@@ -29,6 +29,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- SheetJS (Excel Importer) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- ExcelJS (Xuất Excel giữ nguyên định dạng file mẫu) -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <!-- Google Fonts Hỗ trợ đầy đủ tiếng Việt -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -529,7 +531,25 @@
                 </div>
             </div>
 
-            <div id="admin-panel-box" class="hidden space-y-6">
+            <div id="admin-panel-box" class="hidden space-y-5">
+
+                <!-- THANH ĐIỀU HƯỚNG ADMIN THEO KHỐI CHỨC NĂNG -->
+                <div class="ava-card p-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="AdminSubTabs.switchTab('sync-deals')" id="adm-subtab-btn-sync" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer">
+                            <i data-feather="trending-down" class="w-4 h-4"></i> Đồng bộ &amp; Săn deal 7 ngày
+                        </button>
+                        <button type="button" onclick="AdminSubTabs.switchTab('designer')" id="adm-subtab-btn-designer" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+                            <i data-feather="layout" class="w-4 h-4"></i> Thiết kế mẫu Popup
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-slate-500 px-2 hidden sm:block">
+                        Quản lý đồng bộ giá, theo dõi biến động 7 ngày, xuất Excel &amp; cấu hình Telegram/Zalo
+                    </div>
+                </div>
+
+                <!-- SUBTAB 1: ĐỒNG BỘ GIÁ + BIẾN ĐỘNG 7 NGÀY + EXCEL + ZALO + TELEGRAM -->
+                <div id="admin-subtab-sync" class="space-y-6">
 
                 <!-- KHỐI 1: CẬP NHẬT GIÁ NGAY (GOOGLE APPS SCRIPT -> SUPABASE) -->
                 <div id="admin-sync-card" class="ava-card p-5 space-y-4 border-l-4 border-l-sky-500">
@@ -612,8 +632,226 @@
                     </div>
                 </div>
 
-                <!-- KHỐI 2: TRÌNH THIẾT KẾ MẪU POPUP (CANVAS) -->
-                <div class="space-y-4">
+                <!-- KHỐI 1B: BIẾN ĐỘNG GIÁ & SĂN DEAL 7 NGÀY + EXCEL + ZALO + TELEGRAM -->
+                <div id="admin-deals-section" class="space-y-5">
+                    <div class="ava-card p-5 space-y-4 border-l-4 border-l-ava-pink">
+                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-3 border-b border-slate-100">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-ava-light text-ava-pink flex items-center justify-center shrink-0">
+                                    <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h2 class="text-sm md:text-base font-extrabold text-slate-900">Biến động giá &amp; Săn deal 7 ngày</h2>
+                                        <span id="deal-sample-days-info" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Đang tải dữ liệu...</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        So sánh giá hôm nay với hôm qua và trung bình 7 ngày gần nhất • Cập nhật gần nhất: <strong id="deal-latest-updated" class="text-slate-700">--</strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 justify-end shrink-0">
+                                <input type="file" id="deal-excel-template-input" accept=".xlsx" class="hidden" onchange="AdminDealTracker.handleCustomTemplate(event)">
+                                <button type="button" onclick="document.getElementById('deal-excel-template-input').click()" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5" title="Mặc định dùng file Mau_Bien_Dong_Gia_AVAKids.xlsx có sẵn">
+                                    <i data-feather="upload" class="w-3.5 h-3.5"></i> <span id="deal-template-btn-label">Đổi file mẫu (.xlsx)</span>
+                                </button>
+                                <button type="button" onclick="AdminDealTracker.loadAnalytics(true)" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5">
+                                    <i data-feather="rotate-cw" class="w-3.5 h-3.5"></i> Làm mới
+                                </button>
+                                <button type="button" onclick="AdminDealTracker.exportToExcel()" id="btn-export-deal-excel" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                                    <i data-feather="download" class="w-4 h-4"></i> Xuất Excel theo mẫu
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="deal-migration-notice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs leading-relaxed">
+                            <strong>Lưu ý thiết lập 1 lần:</strong> Chưa tìm thấy view <code class="font-mono font-bold">v_price_analytics_today</code> trên Supabase (đang hiển thị giá hôm nay từ <code class="font-mono">product_catalog</code>). Vui lòng chạy file <code class="font-mono font-bold">supabase_price_history_migration.sql</code> trong <strong>Supabase → SQL Editor</strong> để kích hoạt lưu lịch sử giá theo ngày và so sánh 7 ngày.
+                        </div>
+
+                        <!-- 4 THẺ KPI BẤM LỌC NHANH -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <button type="button" onclick="AdminDealTracker.setQuickFilter('all')" id="kpi-card-all" class="text-left p-3.5 rounded-xl border-2 border-ava-pink bg-ava-light/30 transition cursor-pointer">
+                                <div class="text-[11px] font-bold text-slate-500 uppercase">Tổng mã có giá hôm nay</div>
+                                <div id="kpi-val-all" class="text-xl md:text-2xl font-black text-slate-900 mt-1 tabular-nums">0</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Toàn bộ danh mục hôm nay</div>
+                            </button>
+                            <button type="button" onclick="AdminDealTracker.setQuickFilter('cheaper_prev')" id="kpi-card-prev" class="text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50/40 transition cursor-pointer">
+                                <div class="text-[11px] font-bold text-sky-700 uppercase">Rẻ hơn hôm qua</div>
+                                <div id="kpi-val-prev" class="text-xl md:text-2xl font-black text-sky-700 mt-1 tabular-nums">0</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Giá hôm nay &lt; hôm qua</div>
+                            </button>
+                            <button type="button" onclick="AdminDealTracker.setQuickFilter('cheaper_avg7')" id="kpi-card-avg7" class="text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/40 transition cursor-pointer">
+                                <div class="text-[11px] font-bold text-amber-700 uppercase">Rẻ hơn TB 7 ngày</div>
+                                <div id="kpi-val-avg7" class="text-xl md:text-2xl font-black text-amber-700 mt-1 tabular-nums">0</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Giá hôm nay &lt; TB 7 ngày</div>
+                            </button>
+                            <button type="button" onclick="AdminDealTracker.setQuickFilter('best')" id="kpi-card-best" class="text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/40 transition cursor-pointer">
+                                <div class="text-[11px] font-bold text-emerald-700 uppercase">Giá tốt nhất hôm nay</div>
+                                <div id="kpi-val-best" class="text-xl md:text-2xl font-black text-emerald-700 mt-1 tabular-nums">0</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Rẻ hơn cả hôm qua &amp; TB 7N</div>
+                            </button>
+                        </div>
+
+                        <!-- BỘ LỌC & SẮP XẾP -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <div>
+                                <label class="ava-label">Tìm nhanh (Tên SP / Mã SKU)</label>
+                                <input type="text" id="deal-search-input" oninput="AdminDealTracker.onFilterChange()" placeholder="Vd: nan, bobby, 1475..." class="ava-input bg-white">
+                            </div>
+                            <div>
+                                <label class="ava-label">Nhóm ngành hàng</label>
+                                <select id="deal-group-select" onchange="AdminDealTracker.onFilterChange()" class="ava-input bg-white">
+                                    <option value="">-- Tất cả nhóm ngành --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="ava-label">Trạng thái Deal</label>
+                                <select id="deal-filter-select" onchange="AdminDealTracker.onFilterChange()" class="ava-input bg-white">
+                                    <option value="all">Tất cả sản phẩm</option>
+                                    <option value="best">🔥 Giá tốt nhất hôm nay (Hôm qua &amp; TB 7N)</option>
+                                    <option value="cheaper_prev">📉 Rẻ hơn hôm qua</option>
+                                    <option value="cheaper_avg7">📊 Rẻ hơn TB 7 ngày</option>
+                                    <option value="low_7d">💎 Đang ở Đáy 7 ngày</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="ava-label">Sắp xếp ưu tiên</label>
+                                <select id="deal-sort-select" onchange="AdminDealTracker.onFilterChange()" class="ava-input bg-white">
+                                    <option value="pct_avg7_desc">% rẻ hơn TB 7 ngày nhiều nhất</option>
+                                    <option value="diff_avg7_desc">Giảm tiền (đ) nhiều nhất vs TB 7 ngày</option>
+                                    <option value="pct_prev_desc">% giảm nhiều nhất vs hôm qua</option>
+                                    <option value="diff_prev_desc">Giảm tiền (đ) nhiều nhất vs hôm qua</option>
+                                    <option value="price_asc">Giá hôm nay thấp đến cao</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BỐ CỤC 12 CỘT: BẢNG TƯ VẤN (8 CỘT) + ZALO COPY & TELEGRAM (4 CỘT) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                        <!-- CỘT TRÁI (8 CỘT): BẢNG BIẾN ĐỘNG GIÁ & TƯ VẤN -->
+                        <div class="xl:col-span-8 ava-card overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-200/80 bg-white flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                    <span>Bảng tư vấn giá &amp; Deal rẻ nhất</span>
+                                    <span id="deal-filtered-count" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 mã</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400">Ưu tiên hiển thị các mã giảm sâu so với TB 7 ngày</span>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-[640px] custom-scrollbar">
+                                <table class="ava-table w-full text-xs">
+                                    <thead class="sticky top-0 z-10 shadow-sm">
+                                        <tr>
+                                            <th class="min-w-[230px]">Sản phẩm &amp; Mã SP</th>
+                                            <th class="text-right whitespace-nowrap">Giá hôm nay</th>
+                                            <th class="text-right whitespace-nowrap">Hôm qua &amp; Chênh</th>
+                                            <th class="text-right whitespace-nowrap">TB 7 ngày &amp; Chênh</th>
+                                            <th class="text-right whitespace-nowrap">Thấp nhất 7N</th>
+                                            <th class="text-center whitespace-nowrap">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="deal-table-tbody" class="bg-white">
+                                        <tr><td colspan="6" class="text-center p-10 text-slate-400">Đang tải dữ liệu phân tích giá...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="deal-load-more-bar" class="hidden px-4 py-2.5 bg-slate-50 border-t border-slate-200/80 text-center">
+                                <button type="button" onclick="AdminDealTracker.showMore()" class="ava-btn-secondary px-4 py-1.5 text-xs">Xem thêm 80 dòng nữa</button>
+                            </div>
+                        </div>
+
+                        <!-- CỘT PHẢI (4 CỘT): COPY NHANH ZALO + CẤU HÌNH TELEGRAM -->
+                        <div class="xl:col-span-4 space-y-5">
+                            <!-- KHỐI COPY NHANH CHUẨN ZALO -->
+                            <div id="zalo-copy-card" class="ava-card p-4 space-y-3 border-t-4 border-t-sky-500">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                            <i data-feather="message-circle" class="w-4 h-4 text-sky-600"></i> Bản tin chuẩn Zalo
+                                        </h3>
+                                        <p class="text-[11px] text-slate-400">An toàn 100% — copy dán trực tiếp Zalo nhóm/khách</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                                    <button type="button" onclick="AdminDealTracker.setZaloMode('staff')" id="btn-zalo-mode-staff" class="py-1.5 px-2 rounded-lg text-[11.5px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer">Nhóm cửa hàng</button>
+                                    <button type="button" onclick="AdminDealTracker.setZaloMode('customer')" id="btn-zalo-mode-customer" class="py-1.5 px-2 rounded-lg text-[11.5px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">Gửi khách hàng</button>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="text-[11px] font-semibold text-slate-600">Số lượng mã đưa vào tin:</label>
+                                    <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-auto !py-1 !px-2 text-xs bg-white">
+                                        <option value="10">Top 10 mã</option>
+                                        <option value="15">Top 15 mã</option>
+                                        <option value="20" selected>Top 20 mã</option>
+                                        <option value="30">Top 30 mã</option>
+                                    </select>
+                                </div>
+
+                                <textarea id="zalo-preview-text" rows="11" class="ava-input font-sans text-xs leading-relaxed bg-slate-50 resize-y"></textarea>
+
+                                <button type="button" onclick="AdminDealTracker.copyZaloMessage()" id="btn-copy-zalo" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
+                                    <i data-feather="copy" class="w-4 h-4"></i> Copy tin nhắn Zalo
+                                </button>
+                            </div>
+
+                            <!-- KHỐI CẤU HÌNH & GỬI TELEGRAM TỰ ĐỘNG -->
+                            <div id="telegram-config-card" class="ava-card p-4 space-y-3 border-t-4 border-t-emerald-500">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                            <i data-feather="send" class="w-4 h-4 text-emerald-600"></i> Telegram Bot tự động
+                                        </h3>
+                                        <p class="text-[11px] text-slate-400">Chạy từ Google Apps Script sau mỗi lần cập nhật giá</p>
+                                    </div>
+                                    <span id="tg-config-status" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Đang kiểm tra...</span>
+                                </div>
+
+                                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+                                    <span class="text-xs font-bold text-slate-700">Tự động gửi sau khi cập nhật giá</span>
+                                    <input type="checkbox" id="tg-auto-enabled" class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                                </label>
+
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="ava-label !text-[11px]">Giảm ≥ (%)</label>
+                                        <input type="number" id="tg-min-pct" value="5" min="0" step="1" class="ava-input !px-2 text-center font-bold bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label !text-[11px]">Hoặc ≥ (đ)</label>
+                                        <input type="number" id="tg-min-vnd" value="10000" min="0" step="5000" class="ava-input !px-2 text-center font-bold bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label !text-[11px]">Top N mã</label>
+                                        <input type="number" id="tg-top-n" value="20" min="1" max="100" class="ava-input !px-2 text-center font-bold bg-white">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <button type="button" onclick="AdminTelegramManager.saveConfig()" id="btn-save-tg" class="ava-btn-secondary py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+                                        <i data-feather="save" class="w-3.5 h-3.5"></i> Lưu cấu hình
+                                    </button>
+                                    <button type="button" onclick="AdminTelegramManager.sendNow()" id="btn-send-tg-now" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                                        <i data-feather="send" class="w-3.5 h-3.5"></i> Gửi Telegram ngay
+                                    </button>
+                                </div>
+
+                                <div id="tg-last-sent-info" class="text-[11px] text-slate-500 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+                                    Chưa gửi báo cáo Telegram nào.
+                                </div>
+                                <p class="text-[10.5px] text-slate-400 leading-relaxed">
+                                    Bảo mật: Điền <code class="font-mono text-slate-600">TELEGRAM_BOT_TOKEN</code> và <code class="font-mono text-slate-600">TELEGRAM_CHAT_ID</code> trong <strong>Apps Script → Project Settings → Script Properties</strong> (không lưu trên web).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div> <!-- End admin-subtab-sync -->
+
+                <!-- SUBTAB 2: TRÌNH THIẾT KẾ MẪU POPUP (CANVAS) -->
+                <div id="admin-subtab-designer" class="hidden space-y-4">
                     <div class="ava-card p-4 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
                         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full xl:w-auto">
                             <div class="flex items-center gap-2 shrink-0">
@@ -800,7 +1038,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> <!-- End admin-subtab-designer -->
             </div>
         </section>
 
@@ -2714,6 +2952,12 @@
                                 Utils.showToast(`Đã cập nhật giá mới (${Number(p.insertedCount || 0).toLocaleString('vi-VN')} SP)!`);
                             }).catch(() => {});
                         }
+                        if (typeof AdminDealTracker !== 'undefined') {
+                            AdminDealTracker.loadAnalytics(true).catch(() => {});
+                        }
+                        if (typeof AdminTelegramManager !== 'undefined') {
+                            AdminTelegramManager.loadConfig(true).catch(() => {});
+                        }
                     }
                 } else if (status === 'failed') {
                     this.setControlsLocked(false);
@@ -2863,6 +3107,800 @@
             }
         };
 
+        const AdminSubTabs = {
+            active: 'sync-deals',
+            switchTab(tabName) {
+                this.active = tabName;
+                const syncEl = document.getElementById('admin-subtab-sync');
+                const desEl = document.getElementById('admin-subtab-designer');
+                const btnSync = document.getElementById('adm-subtab-btn-sync');
+                const btnDes = document.getElementById('adm-subtab-btn-designer');
+
+                if (tabName === 'designer') {
+                    if (syncEl) syncEl.classList.add('hidden');
+                    if (desEl) desEl.classList.remove('hidden');
+                    if (btnDes) btnDes.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
+                    if (btnSync) btnSync.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer';
+                    VisualDesigner.init();
+                } else {
+                    if (syncEl) syncEl.classList.remove('hidden');
+                    if (desEl) desEl.classList.add('hidden');
+                    if (btnSync) btnSync.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
+                    if (btnDes) btnDes.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer';
+                }
+                feather.replace();
+            }
+        };
+
+        const AdminDealTracker = {
+            rows: [],
+            filteredRows: [],
+            visibleLimit: 80,
+            zaloMode: 'staff',
+            quickFilter: 'all',
+            customTemplateBuffer: null,
+            customTemplateName: '',
+            usingFallbackCatalog: false,
+            loadedOnce: false,
+
+            init() {
+                if (!this.loadedOnce) {
+                    this.loadedOnce = true;
+                    this.loadAnalytics(false);
+                }
+            },
+
+            stripDiacritics(str) {
+                return String(str || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/đ/g, 'd')
+                    .replace(/Đ/g, 'D')
+                    .toLowerCase()
+                    .trim();
+            },
+
+            formatVnd(num) {
+                if (num === null || num === undefined || num === '') return '--';
+                const n = Number(num);
+                if (!Number.isFinite(n)) return '--';
+                return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+            },
+
+            async fetchPagedSupabase(tableOrView, selectCols, orderCol) {
+                const all = [];
+                const pageSize = 1000;
+                let offset = 0;
+
+                while (true) {
+                    const from = offset;
+                    const to = offset + pageSize - 1;
+                    const url = `${SUPABASE_URL}/rest/v1/${tableOrView}?select=${encodeURIComponent(selectCols)}&order=${encodeURIComponent(orderCol)}`;
+                    const res = await fetch(url, {
+                        headers: {
+                            apikey: SUPABASE_ANON_KEY,
+                            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+                            Range: `${from}-${to}`,
+                            'Range-Unit': 'items'
+                        }
+                    });
+                    if (!res.ok) {
+                        const errText = await res.text();
+                        const err = new Error(`HTTP ${res.status}: ${errText}`);
+                        err.status = res.status;
+                        throw err;
+                    }
+                    const chunk = await res.json();
+                    if (!Array.isArray(chunk) || chunk.length === 0) break;
+                    all.push(...chunk);
+                    if (chunk.length < pageSize) break;
+                    offset += pageSize;
+                }
+                return all;
+            },
+
+            async loadAnalytics(forceToast = false) {
+                const tbody = document.getElementById('deal-table-tbody');
+                const noticeEl = document.getElementById('deal-migration-notice');
+                if (tbody && this.rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-10 text-slate-400">Đang tải dữ liệu phân tích biến động giá...</td></tr>';
+                }
+
+                try {
+                    const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,price_date,prev_day_price,prev_price_date,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
+                    const data = await this.fetchPagedSupabase('v_price_analytics_today', cols, 'sku.asc');
+                    this.rows = data;
+                    this.usingFallbackCatalog = false;
+                    if (noticeEl) noticeEl.classList.add('hidden');
+                } catch (err) {
+                    // Fallback nhẹ nếu chưa chạy SQL migration v_price_analytics_today
+                    try {
+                        const catCols = 'product_code,product_name,category_group,sub_category,brand,original_price,sale_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at';
+                        const rawCat = await this.fetchPagedSupabase('product_catalog', catCols, 'id.asc');
+                        this.rows = rawCat.map((r) => ({
+                            sku: r.product_code,
+                            product_name: r.product_name,
+                            category_group: r.category_group,
+                            sub_category: r.sub_category,
+                            brand: r.brand,
+                            original_price: Number(r.original_price || 0),
+                            current_price: Number(r.sale_price || 0),
+                            discount_pct: Number(r.discount_pct || 0),
+                            price_type: r.price_type,
+                            promo_text: r.promo_text,
+                            is_flash_sale: Boolean(r.is_flash_sale),
+                            updated_at: r.updated_at,
+                            prev_day_price: null,
+                            avg_7d_price: null,
+                            sample_days_7d: 0,
+                            min_7d_price: Number(r.sale_price || 0),
+                            diff_vs_prev: null,
+                            pct_vs_prev: null,
+                            diff_vs_avg7d: null,
+                            pct_vs_avg7d: null,
+                            is_cheaper_than_prev: false,
+                            is_cheaper_than_avg7d: false,
+                            is_best_deal_today: false,
+                            is_7d_low: false
+                        }));
+                        this.usingFallbackCatalog = true;
+                        if (noticeEl) noticeEl.classList.remove('hidden');
+                    } catch (fallbackErr) {
+                        if (tbody) {
+                            tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-rose-600">Không tải được dữ liệu: ${Utils.escapeHTML(fallbackErr.message)}</td></tr>`;
+                        }
+                        return;
+                    }
+                }
+
+                this.populateCategoryFilter();
+                this.updateKPIsAndMeta();
+                this.applyFiltersAndRender();
+                if (forceToast) Utils.showToast(`Đã làm mới bảng biến động giá (${this.rows.length.toLocaleString('vi-VN')} SP)`);
+            },
+
+            populateCategoryFilter() {
+                const sel = document.getElementById('deal-group-select');
+                if (!sel) return;
+                const currentVal = sel.value;
+                const groups = Array.from(new Set(this.rows.map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+                sel.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
+                groups.forEach((g) => {
+                    const opt = document.createElement('option');
+                    opt.value = g;
+                    opt.textContent = g;
+                    if (g === currentVal) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            },
+
+            updateKPIsAndMeta() {
+                const total = this.rows.length;
+                const cheaperPrev = this.rows.filter((r) => r.is_cheaper_than_prev).length;
+                const cheaperAvg7 = this.rows.filter((r) => r.is_cheaper_than_avg7d).length;
+                const bestDeals = this.rows.filter((r) => r.is_best_deal_today).length;
+                const maxSamples = this.rows.reduce((mx, r) => Math.max(mx, Number(r.sample_days_7d || 0)), 0);
+                const latestUpd = this.rows.find((r) => r.updated_at)?.updated_at || '--';
+
+                const setEl = (id, txt) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = txt;
+                };
+                setEl('kpi-val-all', total.toLocaleString('vi-VN'));
+                setEl('kpi-val-prev', cheaperPrev.toLocaleString('vi-VN'));
+                setEl('kpi-val-avg7', cheaperAvg7.toLocaleString('vi-VN'));
+                setEl('kpi-val-best', bestDeals.toLocaleString('vi-VN'));
+                setEl('deal-latest-updated', latestUpd);
+
+                const sampleBadge = document.getElementById('deal-sample-days-info');
+                if (sampleBadge) {
+                    if (this.usingFallbackCatalog) {
+                        sampleBadge.textContent = 'Chưa bật bảng lịch sử';
+                        sampleBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                    } else if (maxSamples === 0) {
+                        sampleBadge.textContent = 'Ngày đầu tiên (0 ngày trước)';
+                        sampleBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+                    } else {
+                        sampleBadge.textContent = `Lịch sử so sánh: ${maxSamples}/7 ngày`;
+                        sampleBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    }
+                }
+            },
+
+            setQuickFilter(mode) {
+                this.quickFilter = mode;
+                const filterSel = document.getElementById('deal-filter-select');
+                if (filterSel) filterSel.value = mode;
+
+                const cardMap = {
+                    all: 'kpi-card-all',
+                    cheaper_prev: 'kpi-card-prev',
+                    cheaper_avg7: 'kpi-card-avg7',
+                    best: 'kpi-card-best'
+                };
+                Object.entries(cardMap).forEach(([k, id]) => {
+                    const card = document.getElementById(id);
+                    if (!card) return;
+                    const active = k === mode;
+                    card.classList.toggle('border-2', active);
+                    card.classList.toggle('border-ava-pink', active);
+                    card.classList.toggle('bg-ava-light/30', active);
+                    card.classList.toggle('border', !active);
+                    card.classList.toggle('border-slate-200', !active);
+                    card.classList.toggle('bg-white', !active);
+                });
+
+                this.visibleLimit = 80;
+                this.applyFiltersAndRender();
+            },
+
+            onFilterChange() {
+                const filterSel = document.getElementById('deal-filter-select');
+                if (filterSel) this.quickFilter = filterSel.value;
+                this.visibleLimit = 80;
+                this.applyFiltersAndRender();
+            },
+
+            applyFiltersAndRender() {
+                const kw = this.stripDiacritics(document.getElementById('deal-search-input')?.value || '');
+                const tokens = kw.split(/\s+/).filter(Boolean);
+                const groupVal = document.getElementById('deal-group-select')?.value || '';
+                const filterMode = document.getElementById('deal-filter-select')?.value || 'all';
+                const sortMode = document.getElementById('deal-sort-select')?.value || 'pct_avg7_desc';
+
+                let list = this.rows.filter((r) => {
+                    if (groupVal && r.category_group !== groupVal) return false;
+                    if (filterMode === 'best' && !r.is_best_deal_today) return false;
+                    if (filterMode === 'cheaper_prev' && !r.is_cheaper_than_prev) return false;
+                    if (filterMode === 'cheaper_avg7' && !r.is_cheaper_than_avg7d) return false;
+                    if (filterMode === 'low_7d' && !r.is_7d_low) return false;
+                    if (tokens.length > 0) {
+                        const hay = this.stripDiacritics(`${r.sku || ''} ${r.product_name || ''} ${r.brand || ''} ${r.sub_category || ''}`);
+                        if (!tokens.every((t) => hay.includes(t))) return false;
+                    }
+                    return true;
+                });
+
+                list.sort((a, b) => {
+                    if (sortMode === 'pct_avg7_desc') {
+                        const da = a.pct_vs_avg7d !== null && a.pct_vs_avg7d !== undefined ? Number(a.pct_vs_avg7d) : 9999;
+                        const db = b.pct_vs_avg7d !== null && b.pct_vs_avg7d !== undefined ? Number(b.pct_vs_avg7d) : 9999;
+                        if (da !== db) return da - db; // Âm nhiều nhất (rẻ hơn % nhiều nhất) đứng đầu
+                        return Number(a.diff_vs_avg7d || 99999999) - Number(b.diff_vs_avg7d || 99999999);
+                    }
+                    if (sortMode === 'diff_avg7_desc') {
+                        const da = a.diff_vs_avg7d !== null && a.diff_vs_avg7d !== undefined ? Number(a.diff_vs_avg7d) : 99999999;
+                        const db = b.diff_vs_avg7d !== null && b.diff_vs_avg7d !== undefined ? Number(b.diff_vs_avg7d) : 99999999;
+                        return da - db;
+                    }
+                    if (sortMode === 'pct_prev_desc') {
+                        const da = a.pct_vs_prev !== null && a.pct_vs_prev !== undefined ? Number(a.pct_vs_prev) : 9999;
+                        const db = b.pct_vs_prev !== null && b.pct_vs_prev !== undefined ? Number(b.pct_vs_prev) : 9999;
+                        return da - db;
+                    }
+                    if (sortMode === 'diff_prev_desc') {
+                        const da = a.diff_vs_prev !== null && a.diff_vs_prev !== undefined ? Number(a.diff_vs_prev) : 99999999;
+                        const db = b.diff_vs_prev !== null && b.diff_vs_prev !== undefined ? Number(b.diff_vs_prev) : 99999999;
+                        return da - db;
+                    }
+                    return Number(a.current_price || 0) - Number(b.current_price || 0);
+                });
+
+                this.filteredRows = list;
+                this.renderTable();
+                this.renderZaloMessage();
+            },
+
+            showMore() {
+                this.visibleLimit += 80;
+                this.renderTable();
+            },
+
+            renderDeltaHtml(diff, pct) {
+                if (diff === null || diff === undefined) {
+                    return '<span class="text-[11px] text-slate-400">Chưa có mẫu</span>';
+                }
+                const d = Number(diff);
+                const p = Number(pct || 0);
+                if (d < 0) {
+                    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10.5px] tabular-nums">-${this.formatVnd(Math.abs(d))} (${p.toFixed(1)}%)</span>`;
+                }
+                if (d > 0) {
+                    return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 font-semibold text-[10.5px] tabular-nums">+${this.formatVnd(d)} (+${p.toFixed(1)}%)</span>`;
+                }
+                return '<span class="text-[10.5px] text-slate-400 font-medium">Không đổi (0%)</span>';
+            },
+
+            renderTable() {
+                const tbody = document.getElementById('deal-table-tbody');
+                const countEl = document.getElementById('deal-filtered-count');
+                const moreBar = document.getElementById('deal-load-more-bar');
+                if (!tbody) return;
+
+                const total = this.filteredRows.length;
+                const slice = this.filteredRows.slice(0, this.visibleLimit);
+                if (countEl) countEl.textContent = `${total.toLocaleString('vi-VN')} mã`;
+                if (moreBar) moreBar.classList.toggle('hidden', total <= this.visibleLimit);
+
+                if (slice.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-10 text-slate-400">Không có sản phẩm nào khớp bộ lọc hiện tại.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = slice.map((r) => {
+                    const badges = [];
+                    if (r.is_best_deal_today) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">🔥 Deal tốt nhất</span>');
+                    if (r.is_7d_low) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">📉 Đáy 7 ngày</span>');
+                    if (r.is_flash_sale) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">⚡ Flash Sale</span>');
+
+                    const origHtml = Number(r.original_price || 0) > Number(r.current_price || 0)
+                        ? `<div class="text-[11px] text-slate-400 line-through tabular-nums">${this.formatVnd(r.original_price)}</div>`
+                        : '';
+
+                    const prevPriceHtml = r.prev_day_price !== null && r.prev_day_price !== undefined
+                        ? `<div class="font-semibold text-slate-700 tabular-nums">${this.formatVnd(r.prev_day_price)}</div>`
+                        : '<div class="text-slate-400">--</div>';
+
+                    const avgPriceHtml = r.avg_7d_price !== null && r.avg_7d_price !== undefined
+                        ? `<div class="font-semibold text-slate-700 tabular-nums">${this.formatVnd(r.avg_7d_price)} <span class="text-[10px] text-slate-400 font-normal">(${r.sample_days_7d || 0}N)</span></div>`
+                        : '<div class="text-slate-400">--</div>';
+
+                    const min7Html = r.min_7d_price !== null && r.min_7d_price !== undefined
+                        ? `<span class="font-bold text-slate-700 tabular-nums">${this.formatVnd(r.min_7d_price)}</span>`
+                        : '--';
+
+                    return `
+                        <tr>
+                            <td data-label="Sản phẩm">
+                                <div class="font-bold text-slate-900 leading-snug">${Utils.escapeHTML(r.product_name || '')}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${Utils.escapeHTML(r.sku || '')}</span>
+                                    ${r.brand ? `<span class="text-[10.5px] px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 font-semibold">${Utils.escapeHTML(r.brand)}</span>` : ''}
+                                    ${badges.join('')}
+                                </div>
+                            </td>
+                            <td class="text-right" data-label="Giá hôm nay">
+                                <div class="font-black text-sm text-rose-600 tabular-nums">${this.formatVnd(r.current_price)}</div>
+                                ${origHtml}
+                            </td>
+                            <td class="text-right" data-label="Hôm qua">
+                                ${prevPriceHtml}
+                                <div class="mt-0.5">${this.renderDeltaHtml(r.diff_vs_prev, r.pct_vs_prev)}</div>
+                            </td>
+                            <td class="text-right" data-label="TB 7 ngày">
+                                ${avgPriceHtml}
+                                <div class="mt-0.5">${this.renderDeltaHtml(r.diff_vs_avg7d, r.pct_vs_avg7d)}</div>
+                            </td>
+                            <td class="text-right" data-label="Thấp nhất 7N">
+                                ${min7Html}
+                            </td>
+                            <td class="text-center" data-label="Thao tác">
+                                <button type="button" onclick="AdminDealTracker.addDealToPrintQueue('${Utils.escapeHTML(r.sku || '')}')" class="ava-btn-primary !px-2.5 !py-1.5 text-[11px] whitespace-nowrap">+ Đưa vào DS in</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            },
+
+            async addDealToPrintQueue(sku) {
+                const item = this.rows.find((r) => String(r.sku) === String(sku));
+                if (!item) return;
+
+                const saleNum = Number(item.current_price) || 0;
+                const origNum = Number(item.original_price) || 0;
+                const finalSale = saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') + ' Đ' : '';
+                const finalOrig = (origNum > 0 && saleNum > 0 && origNum > saleNum)
+                    ? Math.round(origNum).toLocaleString('vi-VN') + ' Đ'
+                    : '';
+
+                const promoParts = [];
+                if (item.is_flash_sale && !/flash\s*sale/i.test(item.promo_text || '')) {
+                    promoParts.push('FLASH SALE');
+                }
+                if (item.promo_text && String(item.promo_text).trim().toLowerCase() !== 'không có') {
+                    promoParts.push(String(item.promo_text).trim());
+                }
+
+                await DBManager.addProduct({
+                    name: String(item.product_name || '').trim(),
+                    price: finalSale,
+                    originalPrice: finalOrig,
+                    promo: promoParts.join('\n'),
+                    date: 'AVAKIDS',
+                    quantity: 1
+                });
+                await ProductController.loadProducts();
+                Utils.showToast(`Đã đưa vào DS chờ in: ${item.product_name}`);
+            },
+
+            setZaloMode(mode) {
+                this.zaloMode = mode;
+                const btnStaff = document.getElementById('btn-zalo-mode-staff');
+                const btnCust = document.getElementById('btn-zalo-mode-customer');
+                if (btnStaff && btnCust) {
+                    const isStaff = mode === 'staff';
+                    btnStaff.className = isStaff
+                        ? 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer'
+                        : 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                    btnCust.className = !isStaff
+                        ? 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold bg-white text-ava-pink shadow-sm transition cursor-pointer'
+                        : 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                }
+                this.renderZaloMessage();
+            },
+
+            renderZaloMessage() {
+                const box = document.getElementById('zalo-preview-text');
+                if (!box) return;
+                const limit = parseInt(document.getElementById('zalo-top-limit')?.value || '20', 10) || 20;
+
+                // Nếu đang xem toàn bộ danh mục thì ưu tiên lấy các mã best deal (hoặc rẻ hơn TB7N) trước
+                let pool = this.filteredRows;
+                const filterVal = document.getElementById('deal-filter-select')?.value || 'all';
+                if (filterVal === 'all') {
+                    const best = this.filteredRows.filter((r) => r.is_best_deal_today);
+                    if (best.length > 0) pool = best;
+                }
+                const picked = pool.slice(0, limit);
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+
+                if (picked.length === 0) {
+                    box.value = `Chưa có dữ liệu deal phù hợp trong ngày ${todayStr}.`;
+                    return;
+                }
+
+                if (this.zaloMode === 'customer') {
+                    const lines = [`🌸 AVAKIDS GỬI MẸ DEAL GIÁ TỐT HÔM NAY (${todayStr}) 🌸`, ''];
+                    picked.forEach((r, idx) => {
+                        const saleStr = this.formatVnd(r.current_price);
+                        const origNum = Number(r.original_price || 0);
+                        const curNum = Number(r.current_price || 0);
+                        const saveNum = origNum > curNum ? (origNum - curNum) : 0;
+                        const savePct = origNum > curNum ? Math.round((saveNum / origNum) * 100) : 0;
+
+                        lines.push(`${idx + 1}. ${r.product_name}`);
+                        if (saveNum > 0) {
+                            lines.push(`• Giá ưu đãi hôm nay: ${saleStr} (Giá niêm yết ${this.formatVnd(origNum)} - Tiết kiệm ${this.formatVnd(saveNum)} | -${savePct}%)`);
+                        } else {
+                            lines.push(`• Giá ưu đãi hôm nay: ${saleStr}${r.is_flash_sale ? ' (Flash Sale)' : ''}`);
+                        }
+                        if (r.promo_text && String(r.promo_text).trim().toLowerCase() !== 'không có') {
+                            lines.push(`• Quà tặng/KM: ${String(r.promo_text).trim()}`);
+                        }
+                        lines.push('');
+                    });
+                    lines.push('📩 Ba mẹ nhắn em giữ suất ưu đãi ngay hôm nay nhé!');
+                    box.value = lines.join('\n').trim();
+                    return;
+                }
+
+                // Mẫu nhóm cửa hàng
+                const lines = [`🔥 DEAL GIÁ TỐT HÔM NAY (${todayStr})`, ''];
+                picked.forEach((r, idx) => {
+                    const flags = [];
+                    if (r.is_7d_low) flags.push('Đáy 7 ngày');
+                    if (r.is_flash_sale) flags.push('Flash Sale');
+                    const flagTxt = flags.length ? ` [${flags.join(' • ')}]` : '';
+
+                    lines.push(`${idx + 1}. [${r.sku}] ${r.product_name}${flagTxt}`);
+                    lines.push(`• Giá hôm nay: ${this.formatVnd(r.current_price)}`);
+                    if (r.prev_day_price !== null && r.prev_day_price !== undefined) {
+                        const dp = Number(r.diff_vs_prev || 0);
+                        const pp = Number(r.pct_vs_prev || 0);
+                        const verb = dp < 0 ? `giảm ${this.formatVnd(Math.abs(dp))} | ${pp.toFixed(1)}%` : (dp > 0 ? `tăng ${this.formatVnd(dp)}` : 'bằng hôm qua');
+                        lines.push(`• Hôm qua: ${this.formatVnd(r.prev_day_price)} (${verb})`);
+                    }
+                    if (r.avg_7d_price !== null && r.avg_7d_price !== undefined) {
+                        const da = Number(r.diff_vs_avg7d || 0);
+                        const pa = Number(r.pct_vs_avg7d || 0);
+                        const verb7 = da < 0 ? `rẻ hơn ${this.formatVnd(Math.abs(da))} | ${pa.toFixed(1)}%` : (da > 0 ? `cao hơn ${this.formatVnd(da)}` : 'bằng TB');
+                        lines.push(`• TB 7 ngày (${r.sample_days_7d || 0}N): ${this.formatVnd(r.avg_7d_price)} (${verb7})`);
+                    }
+                    lines.push('');
+                });
+                box.value = lines.join('\n').trim();
+            },
+
+            async copyZaloMessage() {
+                const box = document.getElementById('zalo-preview-text');
+                if (!box || !box.value.trim()) return;
+                try {
+                    await navigator.clipboard.writeText(box.value);
+                } catch (_) {
+                    box.select();
+                    document.execCommand('copy');
+                }
+                Utils.showToast('Đã copy! Mở Zalo và nhấn Dán (Ctrl+V)');
+            },
+
+            handleCustomTemplate(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.customTemplateBuffer = e.target.result;
+                    this.customTemplateName = file.name;
+                    const lbl = document.getElementById('deal-template-btn-label');
+                    if (lbl) lbl.textContent = `Mẫu: ${file.name}`;
+                    Utils.showToast(`Đã nạp file mẫu Excel: ${file.name}`);
+                };
+                reader.readAsArrayBuffer(file);
+            },
+
+            buildExportRowArray(r, idx) {
+                const dealTags = [];
+                if (r.is_best_deal_today) dealTags.push('Deal tốt nhất');
+                else if (r.is_cheaper_than_prev) dealTags.push('Rẻ hơn hôm qua');
+                else if (r.is_cheaper_than_avg7d) dealTags.push('Rẻ hơn TB 7N');
+                if (r.is_7d_low) dealTags.push('Đáy 7 ngày');
+                if (r.is_flash_sale) dealTags.push('Flash Sale');
+
+                return [
+                    idx + 1,
+                    String(r.sku || ''),
+                    String(r.product_name || ''),
+                    String(r.category_group || ''),
+                    String(r.sub_category || ''),
+                    String(r.brand || ''),
+                    Number(r.original_price || 0),
+                    Number(r.current_price || 0),
+                    r.prev_day_price !== null && r.prev_day_price !== undefined ? Number(r.prev_day_price) : null,
+                    r.diff_vs_prev !== null && r.diff_vs_prev !== undefined ? Number(r.diff_vs_prev) : null,
+                    r.pct_vs_prev !== null && r.pct_vs_prev !== undefined ? Number(r.pct_vs_prev) : null,
+                    r.avg_7d_price !== null && r.avg_7d_price !== undefined ? Number(r.avg_7d_price) : null,
+                    Number(r.sample_days_7d || 0),
+                    r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined ? Number(r.diff_vs_avg7d) : null,
+                    r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined ? Number(r.pct_vs_avg7d) : null,
+                    r.min_7d_price !== null && r.min_7d_price !== undefined ? Number(r.min_7d_price) : null,
+                    dealTags.join(' | ') || 'Ổn định',
+                    String(r.updated_at || '')
+                ];
+            },
+
+            fillStyledSheet(ws, items, updatedLabel) {
+                if (!ws) return;
+                const row2Cell = ws.getCell('A2');
+                if (row2Cell) {
+                    row2Cell.value = `Cập nhật lúc: ${updatedLabel} • Tổng số dòng: ${items.length.toLocaleString('vi-VN')}`;
+                }
+
+                const templateRow = ws.getRow(4);
+                const colCount = 18;
+                const templateStyles = [];
+                for (let c = 1; c <= colCount; c++) {
+                    const cell = templateRow.getCell(c);
+                    templateStyles.push({
+                        font: cell.font ? JSON.parse(JSON.stringify(cell.font)) : undefined,
+                        fill: cell.fill ? JSON.parse(JSON.stringify(cell.fill)) : undefined,
+                        border: cell.border ? JSON.parse(JSON.stringify(cell.border)) : undefined,
+                        alignment: cell.alignment ? JSON.parse(JSON.stringify(cell.alignment)) : undefined,
+                        numFmt: cell.numFmt || undefined
+                    });
+                }
+                const rowHeight = templateRow.height || 22;
+
+                if (ws.rowCount >= 4) {
+                    ws.spliceRows(4, ws.rowCount - 3);
+                }
+
+                items.forEach((item, idx) => {
+                    const rowValues = this.buildExportRowArray(item, idx);
+                    const excelRow = ws.getRow(4 + idx);
+                    excelRow.height = rowHeight;
+                    for (let c = 1; c <= colCount; c++) {
+                        const cell = excelRow.getCell(c);
+                        cell.value = rowValues[c - 1];
+                        const st = templateStyles[c - 1];
+                        if (st) {
+                            if (st.font) cell.font = st.font;
+                            if (st.fill && st.fill.type) cell.fill = st.fill;
+                            if (st.border) cell.border = st.border;
+                            if (st.alignment) cell.alignment = st.alignment;
+                            if (st.numFmt) cell.numFmt = st.numFmt;
+                        }
+                    }
+                });
+
+                ws.autoFilter = `A3:R${Math.max(4, 3 + items.length)}`;
+            },
+
+            async exportToExcel() {
+                if (this.rows.length === 0) {
+                    alert('Chưa có dữ liệu giá để xuất Excel!');
+                    return;
+                }
+                if (typeof ExcelJS === 'undefined') {
+                    alert('Thư viện ExcelJS đang tải hoặc không khả dụng. Vui lòng thử lại sau vài giây.');
+                    return;
+                }
+
+                const btn = document.getElementById('btn-export-deal-excel');
+                if (btn) btn.disabled = true;
+
+                try {
+                    let buffer = this.customTemplateBuffer;
+                    if (!buffer) {
+                        const resp = await fetch(`Mau_Bien_Dong_Gia_AVAKids.xlsx?t=${Date.now()}`);
+                        if (!resp.ok) {
+                            throw new Error('Không tải được file mẫu Mau_Bien_Dong_Gia_AVAKids.xlsx');
+                        }
+                        buffer = await resp.arrayBuffer();
+                    }
+
+                    const wb = new ExcelJS.Workbook();
+                    await wb.xlsx.load(buffer);
+
+                    const updatedLabel = this.rows.find((r) => r.updated_at)?.updated_at || new Date().toLocaleString('vi-VN');
+                    const bestDeals = this.rows
+                        .filter((r) => r.is_best_deal_today)
+                        .sort((a, b) => Number(a.pct_vs_avg7d || 0) - Number(b.pct_vs_avg7d || 0));
+
+                    const wsBest = wb.getWorksheet('Deal tot nhat hom nay') || wb.worksheets[0];
+                    const wsAll = wb.getWorksheet('Tat ca bien dong gia') || wb.worksheets[1];
+
+                    if (wsBest) this.fillStyledSheet(wsBest, bestDeals, updatedLabel);
+                    if (wsAll) this.fillStyledSheet(wsAll, this.filteredRows.length ? this.filteredRows : this.rows, updatedLabel);
+
+                    const outBuffer = await wb.xlsx.writeBuffer();
+                    const blob = new Blob([outBuffer], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+                    const now = new Date();
+                    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `AVAKids_Bien_Dong_Gia_${stamp}.xlsx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    Utils.showToast(`Đã xuất Excel (${bestDeals.length} deal tốt nhất / ${this.rows.length.toLocaleString('vi-VN')} SP)!`);
+                } catch (err) {
+                    alert('Lỗi xuất Excel: ' + err.message);
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            }
+        };
+
+        const AdminTelegramManager = {
+            loadedOnce: false,
+
+            init() {
+                if (!this.loadedOnce) {
+                    this.loadedOnce = true;
+                    this.loadConfig(true);
+                }
+            },
+
+            applyConfigUI(tg) {
+                if (!tg) return;
+                const statusEl = document.getElementById('tg-config-status');
+                const enabledEl = document.getElementById('tg-auto-enabled');
+                const pctEl = document.getElementById('tg-min-pct');
+                const vndEl = document.getElementById('tg-min-vnd');
+                const topEl = document.getElementById('tg-top-n');
+                const lastEl = document.getElementById('tg-last-sent-info');
+
+                if (enabledEl) enabledEl.checked = Boolean(tg.enabled);
+                if (pctEl) pctEl.value = tg.minDropPct ?? 5;
+                if (vndEl) vndEl.value = tg.minDropVnd ?? 10000;
+                if (topEl) topEl.value = tg.topN ?? 20;
+
+                if (statusEl) {
+                    if (tg.hasBotToken && tg.hasChatId) {
+                        statusEl.textContent = `Sẵn sàng (${tg.chatIdPreview || 'Chat OK'})`;
+                        statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+                    } else {
+                        statusEl.textContent = 'Chưa đủ Token/ChatID';
+                        statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+                    }
+                }
+
+                if (lastEl) {
+                    if (tg.lastError) {
+                        lastEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi gửi gần nhất:</span> ${Utils.escapeHTML(tg.lastError)}`;
+                    } else if (tg.lastSentAt) {
+                        lastEl.innerHTML = `Lần gửi gần nhất: <strong>${Utils.escapeHTML(tg.lastSentAt)}</strong> (${tg.lastSentCount || 0} deal)`;
+                    } else {
+                        lastEl.textContent = 'Chưa có lịch sử gửi Telegram.';
+                    }
+                }
+            },
+
+            async loadConfig(silent = true) {
+                const webAppUrl = AdminSyncManager.getWebAppUrl();
+                if (!webAppUrl) return;
+                try {
+                    const sep = webAppUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${webAppUrl}${sep}action=telegram_config&t=${Date.now()}`, { cache: 'no-store' });
+                    const data = await res.json();
+                    if (data && data.ok && data.telegram) {
+                        this.applyConfigUI(data.telegram);
+                    }
+                } catch (err) {
+                    if (!silent) alert('Không tải được cấu hình Telegram: ' + err.message);
+                }
+            },
+
+            async saveConfig() {
+                const webAppUrl = AdminSyncManager.getWebAppUrl();
+                if (!webAppUrl || !supabaseClient) return;
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                const accessToken = sessionData?.session?.access_token || '';
+                if (!accessToken) {
+                    alert('Vui lòng đăng nhập lại Admin!');
+                    return;
+                }
+
+                const btn = document.getElementById('btn-save-tg');
+                if (btn) btn.disabled = true;
+                try {
+                    const res = await fetch(webAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'save_telegram_config',
+                            accessToken,
+                            config: {
+                                enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
+                                minDropPct: Number(document.getElementById('tg-min-pct')?.value || 5),
+                                minDropVnd: Number(document.getElementById('tg-min-vnd')?.value || 10000),
+                                topN: parseInt(document.getElementById('tg-top-n')?.value || '20', 10)
+                            }
+                        })
+                    });
+                    const data = await res.json();
+                    if (!data || !data.ok) throw new Error(data?.error || 'Lưu cấu hình thất bại');
+                    this.applyConfigUI(data.telegram);
+                    Utils.showToast('Đã lưu cấu hình Telegram trên Apps Script!');
+                } catch (err) {
+                    alert('Lỗi lưu cấu hình Telegram: ' + err.message);
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            },
+
+            async sendNow() {
+                const webAppUrl = AdminSyncManager.getWebAppUrl();
+                if (!webAppUrl || !supabaseClient) return;
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                const accessToken = sessionData?.session?.access_token || '';
+                if (!accessToken) {
+                    alert('Vui lòng đăng nhập lại Admin!');
+                    return;
+                }
+
+                const btn = document.getElementById('btn-send-tg-now');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerText = 'Đang gửi...';
+                }
+                try {
+                    const res = await fetch(webAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'send_telegram_now',
+                            accessToken
+                        })
+                    });
+                    const data = await res.json();
+                    if (data && data.telegram) this.applyConfigUI(data.telegram);
+                    if (!data || !data.ok) throw new Error(data?.error || 'Gửi Telegram thất bại');
+                    Utils.showToast(`Đã gửi báo cáo Telegram (${data.result?.sentCount || 0} deal)!`);
+                } catch (err) {
+                    alert('Lỗi gửi Telegram: ' + err.message);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i data-feather="send" class="w-3.5 h-3.5"></i> Gửi Telegram ngay';
+                        feather.replace();
+                    }
+                }
+            }
+        };
+
         const AuthManager = {
             user: null,
             async checkSession() {
@@ -2893,6 +3931,8 @@
                         this.updateUI();
                         VisualDesigner.init();
                         AdminSyncManager.init();
+                        AdminDealTracker.init();
+                        AdminTelegramManager.init();
                     }
                 } finally {
                     if (btn) {
@@ -2989,6 +4029,8 @@
                     if (AuthManager.user) {
                         VisualDesigner.init();
                         AdminSyncManager.init();
+                        AdminDealTracker.init();
+                        AdminTelegramManager.init();
                     }
                 }
             }
