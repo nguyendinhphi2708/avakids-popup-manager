@@ -17,8 +17,34 @@
     selectedCodes: new Set(),
     rowQtyMap: {},
     activeTab: 'super',
-    loadedFrom: ''
+    loadedFrom: '',
+    latestUpdate: '',
+    isRefreshing: false
   };
+
+  function escapeHTML(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function updateHeaderCatalogMeta() {
+    const headerMeta = document.getElementById('header-catalog-meta');
+    if (!headerMeta) return;
+    if (state.items.length > 0) {
+      const countTxt = `${state.items.length.toLocaleString('vi-VN')} SP`;
+      headerMeta.textContent = state.latestUpdate
+        ? `${countTxt} • Cập nhật: ${state.latestUpdate}`
+        : `${countTxt} (từ bộ nhớ tạm)`;
+      headerMeta.classList.remove('hidden');
+    } else {
+      headerMeta.textContent = 'Đang tải danh mục...';
+    }
+  }
 
   function makeItemKey(item) {
     return `${item.product_code || ''}__${item.product_name || ''}`;
@@ -290,33 +316,42 @@
     style.id = 'ist-style';
     style.textContent = `
       .ist-tab-bar {
-        display: inline-flex;
+        display: flex;
         gap: 6px;
         flex-wrap: wrap;
-        margin-bottom: 10px;
+        padding: 10px 14px;
+        background: linear-gradient(180deg, #fafbfd 0%, #f4f6fa 100%);
+        border-bottom: 1px solid #e5e7eb;
       }
       .ist-tab-btn {
-        padding: 8px 14px;
-        border-radius: 8px;
-        border: 1px solid #d1d5db;
-        background: #fff;
-        color: #111827;
+        padding: 8px 15px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
         font-weight: 600;
         font-size: 13px;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: all 0.18s ease;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      }
+      .ist-tab-btn:hover:not(.active) {
+        color: #f05a9d;
+        border-color: #fbcfe8;
+        background: #fdf2f7;
       }
       .ist-tab-btn.active {
-        background: #F05A9D;
+        background: linear-gradient(135deg, #f05a9d 0%, #d94988 100%);
         color: #fff;
-        border-color: #F05A9D;
+        border-color: #e1458c;
+        box-shadow: 0 4px 10px rgba(240, 90, 157, 0.25);
       }
       #ist-panel {
-        background: #f8fafc;
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 14px;
-        margin: 8px 0 14px;
+        background: #ffffff;
+        border: none;
+        border-radius: 0;
+        padding: 16px;
+        margin: 0;
         font-family: inherit;
       }
       .ist-grid-4 {
@@ -327,36 +362,82 @@
       }
       .ist-grid-2 {
         display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 10px;
-        margin-bottom: 10px;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 12px;
+        align-items: end;
+        margin-bottom: 12px;
       }
       @media (max-width: 900px) {
         .ist-grid-4, .ist-grid-2 { grid-template-columns: 1fr; }
       }
       .ist-field label {
         display: block;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
-        color: #334155;
+        color: #475569;
         margin-bottom: 4px;
       }
       .ist-field input, .ist-field select {
         width: 100%;
-        padding: 7px 10px;
-        border: 1px solid #cbd5e1;
-        border-radius: 7px;
-        background: #fff;
+        padding: 8px 11px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #f8fafc;
+        color: #0f172a;
         font-size: 13px;
         box-sizing: border-box;
+        transition: all 0.16s ease;
+      }
+      .ist-field input:focus, .ist-field select:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: #f05a9d;
+        box-shadow: 0 0 0 3px rgba(240, 90, 157, 0.12);
       }
       .ist-header-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 10px;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 10px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        border-bottom: 1px dashed #e2e8f0;
+      }
+      .ist-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #0369a1;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+      .ist-toggle-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 5px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.15s ease;
+      }
+      .ist-toggle-chip:hover {
+        border-color: #cbd5e1;
+        background: #f1f5f9;
+      }
+      .ist-toggle-chip input {
+        accent-color: #f05a9d;
+        cursor: pointer;
       }
       .ist-bulk-bar {
         display: flex;
@@ -364,25 +445,31 @@
         gap: 8px;
         align-items: center;
         justify-content: space-between;
-        padding: 8px 10px;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        border-radius: 8px;
-        margin-bottom: 8px;
+        padding: 9px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 10px;
         font-size: 12px;
+        color: #334155;
       }
       .ist-btn {
-        padding: 6px 11px;
-        border-radius: 7px;
-        border: 1px solid #cbd5e1;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #dbe2ea;
         background: #fff;
-        color: #0f172a;
+        color: #1e293b;
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .ist-btn:hover:not(:disabled) {
+        background: #f8fafc;
+        border-color: #cbd5e1;
       }
       .ist-btn:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: not-allowed;
       }
       .ist-btn-primary {
@@ -390,31 +477,47 @@
         color: #fff;
         border-color: #0284c7;
       }
+      .ist-btn-primary:hover:not(:disabled) {
+        background: #0369a1;
+        border-color: #0369a1;
+      }
       .ist-btn-pink {
-        background: #F05A9D;
+        background: #f05a9d;
         color: #fff;
-        border-color: #F05A9D;
+        border-color: #f05a9d;
+      }
+      .ist-btn-pink:hover:not(:disabled) {
+        background: #d94988;
+        border-color: #d94988;
       }
       .ist-btn-success {
-        background: #15803d;
+        background: #059669;
         color: #fff;
-        border-color: #15803d;
+        border-color: #059669;
+      }
+      .ist-btn-success:hover:not(:disabled) {
+        background: #047857;
+        border-color: #047857;
       }
       .ist-results {
-        max-height: 290px;
+        max-height: 315px;
         overflow-y: auto;
         border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border-radius: 11px;
         background: #fff;
       }
       .ist-item {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
+        gap: 12px;
+        padding: 10px 12px;
         border-bottom: 1px solid #f1f5f9;
         font-size: 13px;
+        transition: background 0.12s ease;
+      }
+      .ist-item:last-child {
+        border-bottom: none;
       }
       .ist-item:hover {
         background: #fdf2f8;
@@ -425,113 +528,215 @@
       .ist-item-left {
         display: flex;
         align-items: flex-start;
-        gap: 8px;
+        gap: 10px;
         flex: 1;
         min-width: 0;
+      }
+      .ist-item-title {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 13.5px;
+        line-height: 1.35;
+        word-break: break-word;
+      }
+      .ist-item-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        font-size: 11.5px;
+        color: #64748b;
+      }
+      .ist-meta-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        font-size: 11px;
+      }
+      .ist-meta-brand {
+        background: #fdf2f8;
+        color: #be185d;
+      }
+      .ist-meta-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10.5px;
       }
       .ist-item-right {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 9px;
         flex-shrink: 0;
       }
       .ist-price-box {
         text-align: right;
         white-space: nowrap;
-        min-width: 78px;
+        min-width: 92px;
+        font-variant-numeric: tabular-nums;
       }
       .ist-sale {
-        font-weight: 700;
-        color: #dc2626;
+        font-weight: 800;
+        font-size: 14.5px;
+        color: #e11d48;
+        line-height: 1.2;
       }
       .ist-orig {
-        font-size: 11px;
+        font-size: 11.5px;
         color: #64748b;
         text-decoration: line-through;
+        margin-top: 1px;
       }
       .ist-badge {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f97316 0%, #e11d48 100%);
+        color: #ffffff;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        margin-left: 6px;
+        vertical-align: middle;
+      }
+      .ist-discount-pill {
+        display: inline-flex;
+        align-items: center;
         font-size: 10px;
         padding: 1px 6px;
         border-radius: 999px;
-        background: #fef3c7;
-        color: #92400e;
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
         font-weight: 700;
-        margin-left: 6px;
+        margin-left: 5px;
+        vertical-align: middle;
       }
       .ist-promo-note {
-        font-size: 11px;
-        color: #b45309;
-        margin-top: 2px;
+        display: inline-block;
+        font-size: 11.5px;
+        color: #92400e;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 7px;
+        padding: 3px 8px;
+        margin-top: 5px;
         white-space: pre-line;
-        max-width: 560px;
+        max-width: 580px;
+        line-height: 1.35;
       }
       .ist-row-qty {
-        width: 48px;
-        padding: 4px 6px;
+        width: 50px;
+        padding: 5px 6px;
         border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        font-size: 12px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
         text-align: center;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      .ist-row-qty:focus {
+        outline: none;
+        border-color: #f05a9d;
+        background: #fff;
+      }
+      @media (max-width: 640px) {
+        .ist-item {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .ist-item-right {
+          justify-content: space-between;
+          padding-top: 6px;
+          border-top: 1px dashed #f1f5f9;
+        }
+        .ist-price-box {
+          text-align: left;
+        }
       }
     `;
     document.head.appendChild(style);
   }
 
   async function fetchAllCatalogFromSupabase(forceRefresh = false) {
-    if (!forceRefresh) {
-      try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed.items) && parsed.items.length > 0) {
-            state.items = parsed.items;
-            state.loadedFrom = `Bộ nhớ tạm (${parsed.items.length.toLocaleString('vi-VN')} SP)`;
-            renderSelectors();
-            renderResults();
-          }
-        }
-      } catch (_) {}
+    const refreshBtn = document.getElementById('ist-refresh-btn');
+    if (forceRefresh && refreshBtn) {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '↻ Đang tải...';
     }
-
-    const allRows = [];
-    let offset = 0;
-
-    while (true) {
-      const from = offset;
-      const to = offset + PAGE_SIZE - 1;
-      const url = `${SUPABASE_URL}/rest/v1/${CATALOG_TABLE}?select=product_code,category_group,sub_category,brand,product_name,original_price,sale_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at&order=id.asc`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_PUBLIC_KEY,
-          Authorization: `Bearer ${SUPABASE_PUBLIC_KEY}`,
-          Range: `${from}-${to}`,
-          'Range-Unit': 'items'
-        }
-      });
-
-      if (!res.ok) {
-        throw new Error(`Không tải được danh mục Supabase (${res.status})`);
-      }
-
-      const chunk = await res.json();
-      if (!Array.isArray(chunk) || chunk.length === 0) break;
-
-      allRows.push(...chunk);
-      if (chunk.length < PAGE_SIZE) break;
-      offset += PAGE_SIZE;
-    }
-
-    state.items = allRows;
-    const latestUpdate = allRows.find((r) => r.updated_at)?.updated_at || '';
-    state.loadedFrom = `${allRows.length.toLocaleString('vi-VN')} SP${latestUpdate ? ` • Cập nhật: ${latestUpdate}` : ''}`;
+    state.isRefreshing = true;
 
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items: state.items }));
-    } catch (_) {}
+      if (!forceRefresh) {
+        try {
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+              state.items = parsed.items;
+              state.latestUpdate = parsed.items.find((r) => r.updated_at)?.updated_at || '';
+              state.loadedFrom = `Bộ nhớ tạm (${parsed.items.length.toLocaleString('vi-VN')} SP)`;
+              updateHeaderCatalogMeta();
+              renderSelectors();
+              renderResults();
+            }
+          }
+        } catch (_) {}
+      }
 
-    renderSelectors();
-    renderResults();
+      const allRows = [];
+      let offset = 0;
+
+      while (true) {
+        const from = offset;
+        const to = offset + PAGE_SIZE - 1;
+        const url = `${SUPABASE_URL}/rest/v1/${CATALOG_TABLE}?select=product_code,category_group,sub_category,brand,product_name,original_price,sale_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at&order=id.asc`;
+        const res = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_PUBLIC_KEY,
+            Authorization: `Bearer ${SUPABASE_PUBLIC_KEY}`,
+            Range: `${from}-${to}`,
+            'Range-Unit': 'items'
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`Không tải được danh mục Supabase (${res.status})`);
+        }
+
+        const chunk = await res.json();
+        if (!Array.isArray(chunk) || chunk.length === 0) break;
+
+        allRows.push(...chunk);
+        if (chunk.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
+
+      state.items = allRows;
+      const latestUpdate = allRows.find((r) => r.updated_at)?.updated_at || '';
+      state.latestUpdate = latestUpdate;
+      state.loadedFrom = `${allRows.length.toLocaleString('vi-VN')} SP${latestUpdate ? ` • Cập nhật: ${latestUpdate}` : ''}`;
+
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items: state.items }));
+      } catch (_) {}
+
+      updateHeaderCatalogMeta();
+      renderSelectors();
+      renderResults();
+      return { count: allRows.length, latestUpdate };
+    } finally {
+      state.isRefreshing = false;
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ Đồng bộ giá';
+      }
+    }
   }
 
   function getFilteredItems() {
@@ -745,26 +950,34 @@
         const key = makeItemKey(item);
         const isChecked = state.selectedCodes.has(key);
         const rowQty = state.rowQtyMap[key] || 1;
-        const saleStr = item.sale_price ? `${formatVND(item.sale_price)}đ` : '';
-        const origStr =
-          item.original_price && Math.abs(Number(item.original_price) - Number(item.sale_price || 0)) > 1e-6
-            ? `${formatVND(item.original_price)}đ`
-            : '';
+        const saleNum = Number(item.sale_price) || 0;
+        const origNum = Number(item.original_price) || 0;
+        const saleStr = saleNum > 0 ? `${formatVND(saleNum)}đ` : '';
+        const origStr = origNum > 0 && saleNum > 0 && origNum > saleNum ? `${formatVND(origNum)}đ` : '';
+        const discountPct = Math.round(Number(item.discount_pct) || 0);
         const promoStr = formatPromoDisplay(item);
+        const safeName = escapeHTML(item.product_name || '');
+        const safeBrand = escapeHTML(item.brand || '');
+        const safeCat = escapeHTML(item.sub_category || item.category_group || '');
+        const safeCode = escapeHTML(item.product_code || '-');
+        const safePromo = escapeHTML(promoStr);
 
         return `
           <div class="ist-item ${isChecked ? 'checked' : ''}" data-idx="${idx}">
             <div class="ist-item-left">
-              <input type="checkbox" class="ist-row-check" data-idx="${idx}" ${isChecked ? 'checked' : ''} style="margin-top:3px;cursor:pointer;" />
+              <input type="checkbox" class="ist-row-check" data-idx="${idx}" ${isChecked ? 'checked' : ''} style="margin-top:4px;cursor:pointer;accent-color:#f05a9d;" />
               <div style="min-width:0;flex:1;">
-                <div style="font-weight:600;color:#0f172a;word-break:break-word;">
-                  ${item.product_name}
-                  ${item.is_flash_sale ? '<span class="ist-badge">FLASH</span>' : ''}
+                <div class="ist-item-title">
+                  ${safeName}
+                  ${item.is_flash_sale ? '<span class="ist-badge">FLASH SALE</span>' : ''}
+                  ${discountPct > 0 ? `<span class="ist-discount-pill">-${discountPct}%</span>` : ''}
                 </div>
-                <div style="font-size:11px;color:#64748b;">
-                  ${item.brand ? `Hãng: <b>${item.brand}</b> • ` : ''}${item.sub_category || item.category_group || ''} • Mã: ${item.product_code || '-'}
+                <div class="ist-item-meta">
+                  <span class="ist-meta-chip ist-meta-code">#${safeCode}</span>
+                  ${safeBrand ? `<span class="ist-meta-chip ist-meta-brand">${safeBrand}</span>` : ''}
+                  ${safeCat ? `<span>${safeCat}</span>` : ''}
                 </div>
-                ${promoStr ? `<div class="ist-promo-note" title="${promoStr.replace(/"/g, '&quot;')}">🎁 ${promoStr}</div>` : ''}
+                ${safePromo ? `<div class="ist-promo-note" title="${safePromo}">🎁 ${safePromo}</div>` : ''}
               </div>
             </div>
             <div class="ist-item-right">
@@ -850,16 +1063,16 @@
     panel.id = 'ist-panel';
     panel.innerHTML = `
       <div class="ist-header-bar">
-        <div>
-          <strong style="font-size:14px;color:#0f172a;">⚡ In siêu tốc</strong>
-          <span id="ist-status" style="font-size:12px;color:#475569;margin-left:8px;">Đang tải danh mục...</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;color:#0f172a;">⚡ Kho giá AVAKids (In siêu tốc)</strong>
+          <span id="ist-status" class="ist-status-pill">Đang tải danh mục...</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <label class="ist-toggle-chip">
             <input type="checkbox" id="ist-compact-promo" checked /> Tóm gọn KM
           </label>
-          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="checkbox" id="ist-flash-only" /> Flash Sale
+          <label class="ist-toggle-chip">
+            <input type="checkbox" id="ist-flash-only" /> Chỉ Flash Sale
           </label>
           <button type="button" id="ist-reset-filter-btn" class="ist-btn">× Xóa lọc</button>
           <button type="button" id="ist-refresh-btn" class="ist-btn ist-btn-primary">↻ Đồng bộ giá</button>
@@ -991,6 +1204,15 @@
         if (st) st.textContent = `Lỗi: ${err.message}`;
       }
     });
+
+    window.AvakidsCatalog = {
+      refresh: (force = true) => fetchAllCatalogFromSupabase(force),
+      getStatus: () => ({
+        count: state.items.length,
+        latestUpdate: state.latestUpdate,
+        loadedFrom: state.loadedFrom
+      })
+    };
 
     renderBulkBar();
     switchMode('super');

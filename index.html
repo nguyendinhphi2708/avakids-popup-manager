@@ -44,14 +44,15 @@
         }
 
         body {
-            background-color: #F7F8FA;
-            color: #30343B;
+            background-color: #F4F6FA;
+            color: #1E293B;
+            -webkit-font-smoothing: antialiased;
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
         /* --- HỆ THỐNG IN ẤN V13.0 (GRID MASTERCLASS) --- */
         @page {
@@ -232,45 +233,49 @@
             display: flex; align-items: center; gap: 12px; z-index: 100; border: 1px solid #E9E9EF;
         }
         [contenteditable="true"]:focus { background-color: rgba(240, 90, 157, 0.05); outline: 1px dashed #F05A9D !important; border-radius: 2px; }
-        .ava-card { background-color: #FFFFFF; border: 1px solid #E9E9EF; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02); transition: box-shadow 0.2s ease; }
-        .ava-input { width: 100%; padding: 8px 12px; border: 1px solid #E9E9EF; border-radius: 8px; font-size: 13px; transition: all 0.2s; background-color: #FAFAFA; }
-        .ava-input:focus { outline: none; border-color: #F05A9D; background-color: #FFFFFF; box-shadow: 0 0 0 3px rgba(240, 90, 157, 0.1); }
-        .ava-label { display: block; font-size: 12px; font-weight: 600; color: #30343B; margin-bottom: 4px; }
-        .ava-btn-primary { background-color: #F05A9D; color: white; border-radius: 8px; font-weight: 600; transition: all 0.2s; border: 1px solid transparent; }
-        .ava-btn-primary:hover { background-color: #D94988; box-shadow: 0 4px 12px rgba(240, 90, 157, 0.2); }
-        .ava-btn-secondary { background-color: #FFFFFF; color: #30343B; border: 1px solid #E9E9EF; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
-        .ava-btn-secondary:hover { background-color: #F7F8FA; border-color: #D1D5DB; }
-        .segmented-control { display: flex; background-color: #FCE7F1; border-radius: 10px; padding: 4px; gap: 4px; }
-        .segmented-btn { flex: 1; text-align: center; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; color: #9299A3; transition: all 0.2s ease; cursor: pointer; border: none; background: transparent; }
-        .segmented-btn.active { background-color: #F05A9D; color: white; box-shadow: 0 2px 4px rgba(240, 90, 157, 0.2); }
-        .segmented-btn:not(.active):hover { color: #F05A9D; background-color: rgba(240, 90, 157, 0.05); }
+        .ava-card { background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 20px rgba(15, 23, 42, 0.03); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+        .ava-input { width: 100%; padding: 8px 12px; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 13px; transition: all 0.18s; background-color: #F8FAFC; color: #0F172A; }
+        .ava-input:focus { outline: none; border-color: #F05A9D; background-color: #FFFFFF; box-shadow: 0 0 0 3px rgba(240, 90, 157, 0.12); }
+        .ava-label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+        .ava-btn-primary { background: linear-gradient(135deg, #F05A9D 0%, #D94988 100%); color: white; border-radius: 9px; font-weight: 700; transition: all 0.18s; border: 1px solid transparent; cursor: pointer; }
+        .ava-btn-primary:hover:not(:disabled) { filter: brightness(0.97); box-shadow: 0 6px 16px rgba(240, 90, 157, 0.28); }
+        .ava-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+        .ava-btn-secondary { background-color: #FFFFFF; color: #334155; border: 1px solid #E2E8F0; border-radius: 9px; font-weight: 600; transition: all 0.18s; cursor: pointer; }
+        .ava-btn-secondary:hover:not(:disabled) { background-color: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+        .ava-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+        .segmented-control { display: flex; background-color: #FDF2F7; border: 1px solid #FBCFE8; border-radius: 11px; padding: 4px; gap: 4px; }
+        .segmented-btn { flex: 1; text-align: center; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 12.5px; color: #64748B; transition: all 0.18s ease; cursor: pointer; border: none; background: transparent; }
+        .segmented-btn.active { background: linear-gradient(135deg, #F05A9D 0%, #D94988 100%); color: white; box-shadow: 0 2px 6px rgba(240, 90, 157, 0.25); }
+        .segmented-btn:not(.active):hover { color: #D94988; background-color: rgba(240, 90, 157, 0.08); }
         .ava-table { table-layout: auto; width: 100%; text-align: left; border-collapse: collapse; }
-        .ava-table th { background-color: #F8F9FA; color: #9299A3; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 14px; border-bottom: 1px solid #E9E9EF; white-space: nowrap; }
-        .ava-table td { padding: 10px 14px; border-bottom: 1px solid #F3F4F6; vertical-align: middle; white-space: normal; word-break: break-word; }
+        .ava-table th { background-color: #F8FAFC; color: #64748B; font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.45px; padding: 11px 14px; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+        .ava-table td { padding: 10px 14px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; white-space: normal; word-break: break-word; }
         .ava-table tr:hover td { background-color: #FDF2F7; }
         .ava-table textarea.tbl-wrap-input,
-        .ava-table input[type="text"], .ava-table input[type="number"] { border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 6px; width: 100%; transition: all 0.2s; font-family: inherit; font-size: inherit; line-height: 1.35; }
+        .ava-table input[type="text"], .ava-table input[type="number"] { border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 7px; width: 100%; transition: all 0.18s; font-family: inherit; font-size: inherit; line-height: 1.35; }
         .ava-table textarea.tbl-wrap-input { resize: none; overflow-y: hidden; display: block; }
-        .ava-table textarea.tbl-wrap-input:hover, .ava-table input[type="text"]:hover, .ava-table input[type="number"]:hover { border-color: #E9E9EF; background: #FFFFFF; }
-        .ava-table textarea.tbl-wrap-input:focus, .ava-table input[type="text"]:focus, .ava-table input[type="number"]:focus { border-color: #F05A9D; background: #FFFFFF; box-shadow: 0 0 0 2px rgba(240, 90, 157, 0.1); outline: none; }
+        .ava-table textarea.tbl-wrap-input:hover, .ava-table input[type="text"]:hover, .ava-table input[type="number"]:hover { border-color: #E2E8F0; background: #FFFFFF; }
+        .ava-table textarea.tbl-wrap-input:focus, .ava-table input[type="text"]:focus, .ava-table input[type="number"]:focus { border-color: #F05A9D; background: #FFFFFF; box-shadow: 0 0 0 2px rgba(240, 90, 157, 0.12); outline: none; }
         
         @media (max-width: 768px) {
             .ava-table thead { display: none; }
-            .ava-table tr { display: flex; flex-direction: column; padding: 12px; border: 1px solid #E9E9EF; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); background-color: #FFFFFF; }
+            .ava-table tr { display: flex; flex-direction: column; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); background-color: #FFFFFF; }
             .ava-table td { border-bottom: none; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; }
-            .ava-table td::before { content: attr(data-label); font-weight: 600; color: #9299A3; font-size: 11px; text-transform: uppercase; margin-right: 12px; white-space: nowrap; }
-            .ava-table td:first-child { padding-bottom: 12px; border-bottom: 1px dashed #E9E9EF; margin-bottom: 6px; justify-content: flex-start; gap: 8px; }
-            .ava-table textarea.tbl-wrap-input, .ava-table input[type="text"], .ava-table input[type="number"] { text-align: right; border: 1px solid #E9E9EF; background: #FAFAFA; }
+            .ava-table td::before { content: attr(data-label); font-weight: 600; color: #64748B; font-size: 11px; text-transform: uppercase; margin-right: 12px; white-space: nowrap; }
+            .ava-table td:first-child { padding-bottom: 12px; border-bottom: 1px dashed #E2E8F0; margin-bottom: 6px; justify-content: flex-start; gap: 8px; }
+            .ava-table textarea.tbl-wrap-input, .ava-table input[type="text"], .ava-table input[type="number"] { text-align: right; border: 1px solid #E2E8F0; background: #F8FAFC; }
         }
         
-        .tab-btn { padding: 10px 16px; font-weight: 600; font-size: 14px; color: #9299A3; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
+        .tab-btn { padding: 11px 16px; font-weight: 600; font-size: 13.5px; color: #64748B; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.18s; }
         .tab-btn.active { color: #F05A9D; border-bottom-color: #F05A9D; }
-        .tab-btn:hover:not(.active) { color: #30343B; }
-        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-btn:hover:not(.active) { color: #1E293B; }
+        .tab-content { display: none; animation: fadeIn 0.25s ease; }
         .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes avaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .ava-spin { animation: avaSpin 1s linear infinite; }
         
-        #ava-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #10B981; color: white; padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); z-index: 9999; opacity: 0; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+        #ava-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #059669; color: white; padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3); z-index: 9999; opacity: 0; transition: all 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 8px; pointer-events: none; }
         #ava-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     </style>
 </head>
@@ -280,28 +285,33 @@
     <div id="ava-toast"><i data-feather="check-circle" class="w-4 h-4"></i> <span id="ava-toast-msg">Đã lưu thay đổi</span></div>
 
     <!-- TOPBAR / NAVIGATION (NO-PRINT) -->
-    <header class="no-print bg-white border-b border-[#E9E9EF] sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-ava-pink rounded-lg flex items-center justify-center text-white font-black text-xl leading-none">A</div>
+                <div class="w-9 h-9 bg-gradient-to-br from-ava-pink to-ava-dark rounded-xl flex items-center justify-center text-white font-black text-lg leading-none shadow-sm shadow-ava-pink/25 overflow-hidden shrink-0">
+                    <img src="LOGO.jpg" alt="AVAKids" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='A';">
+                </div>
                 <div class="flex flex-col">
-                    <span class="text-[15px] font-black tracking-tight text-slate-800 uppercase">AVAKids <span class="text-ava-pink">Popup Pro</span> <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded ml-2"></span></span>
-                    <span id="supabase-status-badge" class="text-[10px] font-medium text-slate-400 mt-[-2px]">Supabase: Ngoại tuyến</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[15px] font-black tracking-tight text-slate-900 uppercase">AVAKids <span class="text-ava-pink">Popup Pro</span></span>
+                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Supabase: Đang kiểm tra...</span>
+                    </div>
+                    <span id="header-catalog-meta" class="text-[11px] font-medium text-slate-500 mt-0.5 hidden">Đang tải danh mục...</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <div class="bg-slate-100 p-1 rounded-lg flex">
-                    <button onclick="App.switchView('user')" id="btn-view-user" class="px-4 py-1.5 rounded-md text-xs font-bold bg-white text-ava-pink shadow-sm transition">Trang Chủ</button>
-                    <button onclick="App.switchView('admin')" id="btn-view-admin" class="px-4 py-1.5 rounded-md text-xs font-bold text-slate-500 hover:text-slate-800 transition">Đăng Nhập</button>
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-100 p-1 rounded-xl flex border border-slate-200/70">
+                    <button onclick="App.switchView('user')" id="btn-view-user" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-ava-pink shadow-sm transition">Trang Chủ</button>
+                    <button onclick="App.switchView('admin')" id="btn-view-admin" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">Đăng Nhập</button>
                 </div>
                 
-                <div id="admin-user-info" class="hidden items-center gap-3 pl-4 border-l border-[#E9E9EF]">
-                    <div class="flex flex-col items-end">
-                        <span class="text-[10px] text-slate-400 font-semibold uppercase hidden">Administrator</span>
-                        <span id="admin-email-display" class="text-xs text-slate-700 font-semibold hidden"></span>
+                <div id="admin-user-info" class="hidden items-center gap-2.5 pl-3 border-l border-slate-200">
+                    <div class="hidden sm:flex flex-col items-end">
+                        <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Quản trị viên</span>
+                        <span id="admin-email-display" class="text-xs text-slate-700 font-bold"></span>
                     </div>
-                    <button onclick="AuthManager.logout()" class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center hover:bg-rose-100 transition" title="Đăng xuất">
+                    <button onclick="AuthManager.logout()" class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 border border-rose-200/70 flex items-center justify-center hover:bg-rose-100 transition" title="Đăng xuất">
                         <i data-feather="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -314,26 +324,32 @@
 
         <section id="user-view" class="space-y-6">
             
-            <!-- KHỐI TRÊN: CỘT TRÁI (CHỌN MẪU + NHẬP LIỆU) & CỘT PHẢI (LIVE PREVIEW TỪ HÀNG CHỌN MẪU ĐẾN HẾT NÚT THÊM SẢN PHẨM) -->
+            <!-- KHỐI TRÊN: CỘT TRÁI (CHỌN MẪU + NHẬP LIỆU) & CỘT PHẢI (LIVE PREVIEW) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <!-- CỘT TRÁI (8 CỘT): THANH CHỌN MẪU POPUP + KHỐI NHẬP LIỆU -->
                 <div class="lg:col-span-8 flex flex-col justify-between gap-4">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full">
-                        <h2 class="text-base font-bold text-slate-800 shrink-0">CHỌN MẪU POPUP</h2>
+                    <div class="ava-card p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 w-full">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="w-7 h-7 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center"><i data-feather="layers" class="w-4 h-4"></i></span>
+                            <div>
+                                <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Chọn mẫu Popup</h2>
+                                <p class="text-[11px] text-slate-400">Áp dụng tức thì cho bảng xem trước &amp; in A4</p>
+                            </div>
+                        </div>
                         <div class="segmented-control w-full sm:w-auto overflow-x-auto" id="template-selector">
-                            <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn active whitespace-nowrap">POPUP A8</button>
+                            <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn whitespace-nowrap">POPUP A8</button>
                             <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn whitespace-nowrap">POPUP A6</button>
                             <button onclick="TemplateEngine.setUserFormat('NGANG')" id="u-tab-NGANG" class="segmented-btn whitespace-nowrap">POPUP NGANG</button>
                             <button onclick="TemplateEngine.setUserFormat('GIAMNGAY')" id="u-tab-GIAMNGAY" class="segmented-btn whitespace-nowrap text-ava-pink">POPUP GIẢM NGAY</button>
-                            <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn whitespace-nowrap">POPUP LỤC GIÁC</button>
+                            <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn active whitespace-nowrap">POPUP BÁT GIÁC</button>
                         </div>
                     </div>
 
                     <div class="ava-card overflow-hidden flex-1 flex flex-col justify-between">
                         <div>
-                            <div class="flex border-b border-[#E9E9EF] px-2 pt-2 bg-slate-50">
+                            <div class="flex border-b border-slate-200 px-3 pt-2 bg-slate-50/80">
                                 <button class="tab-btn active" onclick="UITabs.switchTab('manual-input-tab', this)">
-                                    <span class="flex items-center gap-2"><i data-feather="edit-3" class="w-4 h-4"></i> NHẬP TAY </span>
+                                    <span class="flex items-center gap-2"><i data-feather="edit-3" class="w-4 h-4"></i> NHẬP TAY</span>
                                 </button>
                                 <button class="tab-btn" onclick="UITabs.switchTab('excel-import-tab', this)">
                                     <span class="flex items-center gap-2"><i data-feather="file-text" class="w-4 h-4"></i> IN ĐỒNG LOẠT</span>
@@ -344,31 +360,31 @@
                                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                                     <div class="md:col-span-12">
                                         <label class="ava-label">Tên sản phẩm <span class="text-rose-500">*</span></label>
-                                        <input type="text" id="manual-name" placeholder="Ví dụ: Sữa non AVAKids 800g" class="ava-input text-sm">
+                                        <input type="text" id="manual-name" placeholder="Ví dụ: Sữa non AVAKids 800g" class="ava-input text-sm font-medium">
                                     </div>
                                     <div class="md:col-span-3">
-                                        <label class="ava-label" id="manual-lbl-orig-price">Giá gốc <span class="text-slate-500 font-normal">(để trống nếu ko có)</span></label>
-                                        <input type="text" id="manual-original-price" placeholder="VD: 450.000" class="ava-input">
+                                        <label class="ava-label" id="manual-lbl-orig-price">Giá gốc <span class="text-slate-400 font-normal">(trống nếu ko có)</span></label>
+                                        <input type="text" id="manual-original-price" placeholder="VD: 450.000" class="ava-input tabular-nums">
                                     </div>
                                     <div class="md:col-span-3">
                                         <label class="ava-label">Giá giảm <span class="text-rose-500">*</span></label>
-                                        <input type="text" id="manual-price" placeholder="VD: 250.000" class="ava-input font-bold text-ava-pink">
+                                        <input type="text" id="manual-price" placeholder="VD: 250.000" class="ava-input font-bold text-ava-pink tabular-nums">
                                     </div>
                                     <div class="md:col-span-4">
-                                        <label class="ava-label">Khuyến mãi </label>
-                                        <input type="text" id="manual-promo" placeholder="Khuyến mãi (để trống nếu ko có)" value="" class="ava-input">
+                                        <label class="ava-label">Khuyến mãi</label>
+                                        <input type="text" id="manual-promo" placeholder="Khuyến mãi (trống nếu ko có)" value="" class="ava-input">
                                     </div>
                                     <div class="md:col-span-2">
-                                        <label class="ava-label">Thời Gian Áp Dụng</label>
+                                        <label class="ava-label">TG Áp Dụng</label>
                                         <input type="text" id="manual-date" placeholder="AVAKIDS" value="AVAKIDS" class="ava-input font-medium text-slate-600">
                                     </div>
-                                    <div class="md:col-span-12 flex flex-wrap justify-end items-end gap-3 mt-1">
+                                    <div class="md:col-span-12 flex flex-wrap justify-end items-end gap-3 pt-2 border-t border-slate-100 mt-1">
                                         <div class="w-24">
                                             <label class="ava-label">SL In</label>
                                             <input type="number" id="manual-quantity" value="1" min="1" class="ava-input font-bold text-center">
                                         </div>
                                         <button onclick="ProductController.addManualProduct()" class="ava-btn-primary px-6 h-[38px] flex items-center justify-center shrink-0 shadow-md shadow-ava-pink/20 w-full md:w-auto" title="Thêm vào danh sách">
-                                            <i data-feather="plus" class="w-5 h-5 mr-1"></i> Thêm Sản Phẩm
+                                            <i data-feather="plus" class="w-4 h-4 mr-1.5"></i> Thêm Sản Phẩm
                                         </button>
                                     </div>
                                 </div>
@@ -378,18 +394,18 @@
                                 <div class="max-w-3xl mx-auto flex flex-col items-center">
                                     <div class="text-center mb-3">
                                         <h3 class="font-bold text-slate-800 text-base mb-2">Tải lên danh sách sản phẩm (.xlsx, .csv)</h3>
-                                        <a href="Mau_In_Popup_AVAKids.xlsx" download class="inline-block bg-blue-600 text-white font-black text-sm px-6 py-2 rounded-lg border-b-4 border-blue-800 hover:bg-blue-500 hover:border-blue-700 transition-all mb-2 shadow-lg uppercase tracking-wide"><i data-feather="download" class="w-4 h-4 inline mr-1"></i> DOWNLOAD FILE MẪU</a>
+                                        <a href="Mau_In_Popup_AVAKids.xlsx" download class="inline-flex items-center gap-1.5 bg-sky-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl border-b-4 border-sky-800 hover:bg-sky-500 transition-all mb-2 shadow-md uppercase tracking-wide"><i data-feather="download" class="w-4 h-4"></i> Tải file Excel mẫu</a>
                                     </div>
                                     
-                                    <div class="w-full border-2 border-dashed border-[#cbd5e1] hover:border-ava-pink hover:bg-ava-light/20 rounded-xl p-5 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2" onclick="ExcelImporter.showWarningModal()">
+                                    <div class="w-full border-2 border-dashed border-slate-300 hover:border-ava-pink hover:bg-ava-light/20 rounded-xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2" onclick="ExcelImporter.showWarningModal()">
                                         <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="ExcelImporter.handleFileSelected(event)">
-                                        <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                                        <div class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                                             <i data-feather="upload-cloud" class="w-5 h-5"></i>
                                         </div>
                                         <div>
-                                            <span class="font-semibold text-ava-pink">Nhấn để tải file lên</span> <span class="text-slate-500">hoặc kéo thả vào đây</span>
+                                            <span class="font-bold text-ava-pink">Nhấn để tải file lên</span> <span class="text-slate-500">hoặc kéo thả vào đây</span>
                                         </div>
-                                        <div id="excel-filename-display" class="bg-slate-100 px-3 py-1 rounded text-xs font-mono text-slate-600 font-semibold max-w-full truncate">
+                                        <div id="excel-filename-display" class="bg-slate-100 px-3 py-1 rounded-md text-xs font-mono text-slate-600 font-semibold max-w-full truncate">
                                             Chưa chọn file nào
                                         </div>
                                     </div>
@@ -399,29 +415,32 @@
                     </div>
                 </div> <!-- End col-span-8 -->
                 
-                <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW BẮT ĐẦU NGANG HÀNG CHỌN MẪU ĐẾN HẾT NÚT THÊM SẢN PHẨM -->
+                <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW -->
                 <div class="lg:col-span-4 flex flex-col">
                     <div class="ava-card p-4 flex-1 flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between border-b border-[#E9E9EF] pb-2 mb-2.5">
+                            <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5 mb-2.5">
                                 <h3 class="font-bold text-slate-800 text-xs uppercase flex items-center gap-1.5">
-                                    <i data-feather="image" class="w-3.5 h-3.5 text-ava-pink"></i> XEM TRƯỚC MẪU IN
+                                    <i data-feather="eye" class="w-3.5 h-3.5 text-ava-pink"></i> Xem trước mẫu in
                                 </h3>
-                                <span id="preview-template-name" class="text-[11px] text-ava-pink font-bold uppercase truncate max-w-[140px]">POPUP A8 NHỎ</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="preview-capacity-badge" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">8 tem/A4</span>
+                                    <span id="preview-template-name" class="text-[11px] text-ava-pink font-extrabold uppercase truncate max-w-[130px]">POPUP BÁT GIÁC</span>
+                                </div>
                             </div>
                             
                             <!-- BẢNG ĐIỀU KHIỂN TRANG -->
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 mb-2.5">
-                                <span class="text-[11px] font-bold text-slate-500">Trang <span id="preview-current-page" class="text-ava-pink font-black">1</span> / <span id="preview-total-pages">1</span></span>
-                                <div class="flex gap-1">
-                                    <button onclick="TemplateEngine.changePreviewPage(-1)" class="w-6 h-6 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white text-slate-600 rounded transition-colors"><i data-feather="chevron-left" class="w-3.5 h-3.5"></i></button>
-                                    <button onclick="TemplateEngine.changePreviewPage(1)" class="w-6 h-6 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white text-slate-600 rounded transition-colors"><i data-feather="chevron-right" class="w-3.5 h-3.5"></i></button>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 mb-2.5">
+                                <span class="text-[11.5px] font-bold text-slate-600">Trang <span id="preview-current-page" class="text-ava-pink font-black">1</span> / <span id="preview-total-pages">1</span></span>
+                                <div class="flex gap-1.5">
+                                    <button onclick="TemplateEngine.changePreviewPage(-1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white hover:border-ava-pink text-slate-600 rounded-lg transition-colors"><i data-feather="chevron-left" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="TemplateEngine.changePreviewPage(1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white hover:border-ava-pink text-slate-600 rounded-lg transition-colors"><i data-feather="chevron-right" class="w-3.5 h-3.5"></i></button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO -->
-                        <div class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-0 h-[245px] flex flex-col items-center justify-start shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
+                        <div class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-0 h-[255px] flex flex-col items-center justify-start shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
                             <div class="w-full h-full overflow-auto flex justify-center custom-scrollbar pt-2 pb-6">
                                 <div onmouseup="PrintEngine.saveSelection()" class="relative bg-white rounded shadow-xl border border-slate-300 flex flex-col items-center justify-start z-10 transition-transform duration-300 ease-out" id="realtime-preview-paper" style="transform: scale(0.18); transform-origin: top center; width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
                                     <div id="realtime-preview-content" class="w-full h-full" style="padding: 5mm 0; box-sizing: border-box;">
@@ -429,8 +448,8 @@
                                 </div>
                             </div>
                             
-                            <div class="absolute bottom-1.5 left-0 w-full flex justify-center z-10 pointer-events-none">
-                                <span class="bg-ava-pink text-white text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow border border-white/20 flex items-center gap-1"><i data-feather="zap" class="w-2.5 h-2.5"></i> LIVE A4</span>
+                            <div class="absolute bottom-2 left-0 w-full flex justify-center z-10 pointer-events-none">
+                                <span class="bg-slate-900/80 backdrop-blur text-white text-[9.5px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider shadow flex items-center gap-1"><i data-feather="zap" class="w-2.5 h-2.5 text-ava-pink"></i> LIVE A4</span>
                             </div>
                         </div>
                     </div>
@@ -439,25 +458,32 @@
 
             <!-- KHỐI DƯỚI: BẢNG SẢN PHẨM CHỜ IN MỞ RỘNG FULL 100% CHIỀU NGANG -->
             <div class="ava-card overflow-hidden flex flex-col w-full">
-                <div class="p-4 border-b border-[#E9E9EF] bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <h3 class="font-bold text-base">Sản phẩm chờ in</h3>
+                <div class="p-4 border-b border-slate-200/80 bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center"><i data-feather="printer" class="w-4 h-4"></i></span>
+                            <h3 class="font-bold text-[15px] text-slate-900">Sản phẩm chờ in</h3>
+                        </div>
                         <div class="flex gap-1.5">
-                            <span id="badge-total-items" class="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-bold text-xs">0 SP</span>
+                            <span id="badge-total-items" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-bold text-xs">0 SP</span>
                             <span id="badge-total-prints" class="bg-ava-light text-ava-dark px-2.5 py-0.5 rounded-full font-bold text-xs">0 Bản in</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end flex-1">
-                        <button onclick="ProductController.clearAllProducts()" class="text-sm font-black text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-800 transition px-4 py-2 rounded-lg border border-rose-200 shadow-sm">Xóa tất cả</button>
-                        <button onclick="PrintEngine.openPreviewModal()" class="ava-btn-primary px-6 py-2.5 flex items-center gap-2 shadow-lg shadow-ava-pink/20 hover:-translate-y-0.5 transform w-full sm:w-auto justify-center text-sm">
+                    <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end flex-1">
+                        <div class="relative w-full sm:w-56">
+                            <i data-feather="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="search-product-box" oninput="ProductController.filterTable()" placeholder="Lọc nhanh trong danh sách chờ in..." class="ava-input !pl-8 !py-1.5 text-xs">
+                        </div>
+                        <button onclick="ProductController.clearAllProducts()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-800 transition px-3.5 py-2 rounded-lg border border-rose-200 cursor-pointer">Xóa tất cả</button>
+                        <button onclick="PrintEngine.openPreviewModal()" class="ava-btn-primary px-5 py-2 flex items-center gap-2 shadow-md shadow-ava-pink/20 w-full sm:w-auto justify-center text-xs md:text-sm">
                             <i data-feather="printer" class="w-4 h-4"></i>
-                            <span>Xem trước & In A4</span>
+                            <span>Xem trước &amp; In A4</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto min-h-[300px] max-h-[550px] bg-slate-50 md:bg-white p-2 md:p-0 custom-scrollbar w-full">
+                <div class="overflow-x-auto min-h-[280px] max-h-[550px] bg-slate-50 md:bg-white p-2 md:p-0 custom-scrollbar w-full">
                     <table class="ava-table w-full">
                         <thead class="sticky top-0 z-10 shadow-sm">
                             <tr>
@@ -465,8 +491,8 @@
                                 <th class="min-w-[240px]">Tên sản phẩm</th>
                                 <th class="w-36 min-w-[130px] text-right" id="th-orig-price">Giá gốc</th>
                                 <th class="w-36 min-w-[130px] text-right">Giá giảm</th>
-                                <th class="min-w-[210px]">KHUYẾN MÃI</th>
-                                <th class="w-36 min-w-[130px]">TG ÁP DỤNG</th>
+                                <th class="min-w-[210px]">Khuyến mãi</th>
+                                <th class="w-36 min-w-[130px]">TG áp dụng</th>
                                 <th class="w-20 text-center">SL</th>
                                 <th class="w-14 text-center">Xóa</th>
                             </tr>
@@ -479,16 +505,16 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- 2. TRÌNH THIẾT KẾ ĐỒ HỌA TRỰC QUAN CHO ADMIN (CANVAS) -->
+        <!-- 2. KHU VỰC QUẢN TRỊ: ĐỒNG BỘ GIÁ & THIẾT KẾ MẪU POPUP -->
         <!-- ======================================================= -->
         <section id="admin-view" class="hidden space-y-6">
             
             <div id="admin-login-box" class="max-w-sm mx-auto ava-card p-8 mt-12 text-center">
-                <div class="w-16 h-16 bg-ava-light rounded-full flex items-center justify-center mx-auto mb-4">
+                <div class="w-16 h-16 bg-ava-light rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <i data-feather="lock" class="w-7 h-7 text-ava-pink"></i>
                 </div>
-                <h2 class="text-xl font-black text-slate-800 mb-1 uppercase tracking-tight">Khu vực Quản trị</h2>
-                <p class="text-slate-500 text-xs mb-6">Đăng nhập tài khoản Supabase</p>
+                <h2 class="text-xl font-black text-slate-900 mb-1 uppercase tracking-tight">Khu vực Quản trị</h2>
+                <p class="text-slate-500 text-xs mb-6">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                 
                 <div class="space-y-4 text-left">
                     <div>
@@ -499,188 +525,279 @@
                         <label class="ava-label">Mật khẩu</label>
                         <input type="password" id="admin-password" placeholder="••••••••" class="ava-input">
                     </div>
-                    <button onclick="AuthManager.login()" class="ava-btn-primary w-full py-2.5 mt-2">Đăng nhập</button>
+                    <button onclick="AuthManager.login()" id="btn-admin-login" class="ava-btn-primary w-full py-2.5 mt-2">Đăng nhập</button>
                 </div>
             </div>
 
-            <div id="admin-panel-box" class="hidden space-y-4">
-                
-                <div class="ava-card p-4 flex flex-col sm:flex-row flex-wrap items-start sm:items-center justify-between gap-4">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
-                        <span class="font-bold text-slate-800 text-sm">Chỉnh sửa mẫu:</span>
-                        <div class="segmented-control w-full sm:w-auto overflow-x-auto">
-                            <button onclick="VisualDesigner.switchEditingFormat('A8')" id="adm-btn-A8" class="segmented-btn active whitespace-nowrap">A8 Nhỏ</button>
-                            <button onclick="VisualDesigner.switchEditingFormat('A6')" id="adm-btn-A6" class="segmented-btn whitespace-nowrap">A6 Chuẩn</button>
-                            <button onclick="VisualDesigner.switchEditingFormat('NGANG')" id="adm-btn-NGANG" class="segmented-btn whitespace-nowrap">Ngang</button>
-                            <button onclick="VisualDesigner.switchEditingFormat('GIAMNGAY')" id="adm-btn-GIAMNGAY" class="segmented-btn whitespace-nowrap text-ava-pink">Giảm Ngay</button>
-                            <button onclick="VisualDesigner.switchEditingFormat('TRON')" id="adm-btn-TRON" class="segmented-btn whitespace-nowrap">Bát Giác</button>
+            <div id="admin-panel-box" class="hidden space-y-6">
+
+                <!-- KHỐI 1: CẬP NHẬT GIÁ NGAY (GOOGLE APPS SCRIPT -> SUPABASE) -->
+                <div id="admin-sync-card" class="ava-card p-5 space-y-4 border-l-4 border-l-sky-500">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
+                                <i data-feather="refresh-cw" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 class="text-sm md:text-base font-extrabold text-slate-900">Cập nhật giá AVAKids trực tiếp</h2>
+                                    <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Sẵn sàng</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">Kích hoạt Google Apps Script cào giá AVAKids (bao gồm Flash Sale, GetPopup, quà tặng) và đẩy thẳng lên Supabase. Lịch định kỳ 07:30 &amp; 15:00 vẫn giữ nguyên.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 justify-end shrink-0">
+                            <button type="button" onclick="AdminSyncManager.toggleConfig()" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5">
+                                <i data-feather="sliders" class="w-3.5 h-3.5"></i> Cấu hình Web App
+                            </button>
+                            <button type="button" onclick="AdminSyncManager.fetchStatus(false)" id="btn-check-sync-status" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5">
+                                <i data-feather="activity" class="w-3.5 h-3.5"></i> Kiểm tra tiến độ
+                            </button>
+                            <button type="button" onclick="AdminSyncManager.triggerSync()" id="btn-trigger-price-sync" class="bg-sky-600 hover:bg-sky-700 disabled:opacity-55 disabled:cursor-not-allowed text-white font-bold px-4 py-2 rounded-lg text-xs md:text-sm flex items-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
+                                <i data-feather="zap" class="w-4 h-4"></i>
+                                <span id="btn-trigger-sync-label">Cập nhật giá ngay</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end">
-                        <button onclick="VisualDesigner.undo()" class="w-9 h-9 flex items-center justify-center ava-btn-secondary !p-0" title="Hoàn tác (Ctrl+Z)"><i data-feather="corner-up-left" class="w-4 h-4"></i></button>
-                        <button onclick="VisualDesigner.redo()" class="w-9 h-9 flex items-center justify-center ava-btn-secondary !p-0 mr-2" title="Làm lại (Ctrl+Y)"><i data-feather="corner-up-right" class="w-4 h-4"></i></button>
-                        
-                        <button onclick="VisualDesigner.setAsDefault()" class="ava-btn-secondary px-3 py-1.5 text-xs text-blue-500 border-blue-200 bg-blue-50 hover:bg-blue-100" title="Lưu thiết kế hiện tại làm mốc mặc định (Để dùng cho nút Khôi Phục)">Lưu Mốc Gốc</button>
-                        <button onclick="VisualDesigner.resetToDefault()" class="ava-btn-secondary px-3 py-1.5 text-xs text-slate-500">Khôi phục gốc</button>
-                        <button onclick="VisualDesigner.saveDraft()" class="ava-btn-secondary px-3 py-1.5 text-xs border-slate-300">Lưu nháp</button>
-                        <button onclick="VisualDesigner.publishOnline()" class="ava-btn-primary px-4 py-1.5 text-xs flex items-center gap-1.5 shadow-md shadow-ava-pink/20">
-                            <i data-feather="upload-cloud" class="w-3.5 h-3.5"></i> Xuất bản
-                        </button>
+                    <!-- Cài đặt URL Web App (Không lưu secret key ở client) -->
+                    <div id="sync-config-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                        <div class="flex flex-col md:flex-row md:items-end gap-2.5">
+                            <div class="flex-1">
+                                <label for="gas-webapp-url" class="ava-label">URL Google Apps Script Web App (<code class="text-[11px] font-mono text-sky-700">/exec</code>)</label>
+                                <input type="url" id="gas-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" class="ava-input font-mono text-xs bg-white">
+                            </div>
+                            <button type="button" onclick="AdminSyncManager.saveWebAppUrl()" class="ava-btn-primary px-4 py-2 text-xs shrink-0">Lưu URL</button>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Bảo mật: Secret key của Supabase nằm hoàn toàn trong Script Properties của Google Apps Script. Khi bạn bấm chạy, Web App sẽ xác thực phiên đăng nhập Admin Supabase hiện tại trước khi thực thi.</p>
+                    </div>
+
+                    <!-- Thanh tiến độ & Bước hiện tại -->
+                    <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span id="sync-step-pill" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 shrink-0">Bước 0/8</span>
+                                <span id="sync-step-title" class="text-xs md:text-sm font-bold text-slate-800 truncate">Chưa chạy trong phiên này</span>
+                            </div>
+                            <span id="sync-progress-pct" class="text-xs font-black text-sky-700 tabular-nums">0%</span>
+                        </div>
+
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="sync-progress-fill" class="h-full bg-gradient-to-r from-sky-500 to-ava-pink rounded-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+
+                        <p id="sync-step-detail" class="text-xs text-slate-600">Nhấn <strong>Cập nhật giá ngay</strong> để bắt đầu đồng bộ toàn bộ bảng giá AVAKids.</p>
+
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+                            <div class="bg-white border border-slate-200/80 rounded-lg px-3 py-2">
+                                <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Bắt đầu lúc</div>
+                                <div id="sync-started-at" class="text-xs font-bold text-slate-800 mt-0.5 tabular-nums">--</div>
+                            </div>
+                            <div class="bg-white border border-slate-200/80 rounded-lg px-3 py-2">
+                                <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Thời gian chạy</div>
+                                <div id="sync-elapsed-live" class="text-xs font-black text-sky-700 mt-0.5 tabular-nums">0s</div>
+                            </div>
+                            <div class="bg-white border border-slate-200/80 rounded-lg px-3 py-2">
+                                <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Hoàn tất lúc</div>
+                                <div id="sync-finished-at" class="text-xs font-bold text-slate-800 mt-0.5 tabular-nums">--</div>
+                            </div>
+                            <div class="bg-white border border-slate-200/80 rounded-lg px-3 py-2">
+                                <div class="text-[10.5px] font-semibold text-slate-400 uppercase">Tổng kết</div>
+                                <div id="sync-summary-result" class="text-xs font-bold text-emerald-700 mt-0.5 tabular-nums">--</div>
+                            </div>
+                        </div>
+
+                        <div id="sync-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-lg px-3 py-2 text-xs font-medium"></div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    
-                    <div class="lg:col-span-4 space-y-4">
-                        
-                        <div class="ava-card p-4">
-                            <div class="flex justify-between items-center mb-3">
-                                <span class="font-bold text-sm text-slate-800">Cấu trúc Đối tượng</span>
+                <!-- KHỐI 2: TRÌNH THIẾT KẾ MẪU POPUP (CANVAS) -->
+                <div class="space-y-4">
+                    <div class="ava-card p-4 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full xl:w-auto">
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="w-8 h-8 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center"><i data-feather="layout" class="w-4 h-4"></i></span>
+                                <div>
+                                    <span class="font-extrabold text-slate-900 text-sm block">Thiết kế mẫu Popup</span>
+                                    <span class="text-[11px] text-slate-400">Chọn mẫu để chỉnh tọa độ &amp; kiểu chữ</span>
+                                </div>
                             </div>
-                            <div id="layer-list-container" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 custom-scrollbar"></div>
+                            <div class="segmented-control w-full sm:w-auto overflow-x-auto">
+                                <button onclick="VisualDesigner.switchEditingFormat('A8')" id="adm-btn-A8" class="segmented-btn active whitespace-nowrap">A8 Nhỏ</button>
+                                <button onclick="VisualDesigner.switchEditingFormat('A6')" id="adm-btn-A6" class="segmented-btn whitespace-nowrap">A6 Chuẩn</button>
+                                <button onclick="VisualDesigner.switchEditingFormat('NGANG')" id="adm-btn-NGANG" class="segmented-btn whitespace-nowrap">Ngang</button>
+                                <button onclick="VisualDesigner.switchEditingFormat('GIAMNGAY')" id="adm-btn-GIAMNGAY" class="segmented-btn whitespace-nowrap text-ava-pink">Giảm Ngay</button>
+                                <button onclick="VisualDesigner.switchEditingFormat('TRON')" id="adm-btn-TRON" class="segmented-btn whitespace-nowrap">Bát Giác</button>
+                            </div>
                         </div>
 
-                        <div id="property-inspector-box" class="ava-card p-4 space-y-4">
-                            <div class="flex justify-between items-center border-b border-[#E9E9EF] pb-3">
-                                <span class="font-bold text-sm text-slate-800" id="prop-layer-title">Thuộc tính</span>
-                                <div class="flex items-center gap-3">
-                                    <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer text-slate-600 hover:text-ava-pink transition">
-                                        <input type="checkbox" id="prop-layer-lock" onchange="VisualDesigner.toggleActiveLock(this.checked)" class="accent-ava-pink">
-                                        <span>Khóa</span>
-                                    </label>
-                                    <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer text-slate-600 hover:text-ava-pink transition">
-                                        <input type="checkbox" id="prop-layer-visible" onchange="VisualDesigner.toggleActiveVisibility(this.checked)" class="accent-ava-pink">
-                                        <span>Hiện</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="ava-label">Nội dung mẫu (Tự động in hoa khi in)</label>
-                                <textarea id="prop-text-content" rows="2" class="ava-input resize-none" oninput="VisualDesigner.updateActiveText(this.value)"></textarea>
-                            </div>
-
-                            <div class="grid grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded-xl border border-[#E9E9EF]">
-                                <div>
-                                    <label class="ava-label text-center !text-[10px]">X (mm)</label>
-                                    <input type="number" id="prop-x" step="0.5" class="ava-input !px-1 text-center font-mono" oninput="VisualDesigner.updateActiveGeometry('x', parseFloat(this.value)||0)">
-                                </div>
-                                <div>
-                                    <label class="ava-label text-center !text-[10px]">Y (mm)</label>
-                                    <input type="number" id="prop-y" step="0.5" class="ava-input !px-1 text-center font-mono" oninput="VisualDesigner.updateActiveGeometry('y', parseFloat(this.value)||0)">
-                                </div>
-                                <div>
-                                    <label class="ava-label text-center !text-[10px]">Rộng(mm)</label>
-                                    <input type="number" id="prop-w" step="0.5" class="ava-input !px-1 text-center font-mono" oninput="VisualDesigner.updateActiveGeometry('w', parseFloat(this.value)||0)">
-                                </div>
-                                <div>
-                                    <label class="ava-label text-center !text-[10px]">Cao(mm)</label>
-                                    <input type="number" id="prop-h" step="0.5" class="ava-input !px-1 text-center font-mono" oninput="VisualDesigner.updateActiveGeometry('h', parseFloat(this.value)||0)">
-                                </div>
-                                
-                                <div class="col-span-4 grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-[#E9E9EF]">
-                                    <button onclick="VisualDesigner.alignActiveLayer('center-x')" class="ava-btn-secondary !py-1 !px-2 text-[11px] font-bold text-slate-600 hover:text-ava-pink">
-                                        ↔ Giữa Ngang
-                                    </button>
-                                    <button onclick="VisualDesigner.alignActiveLayer('center-y')" class="ava-btn-secondary !py-1 !px-2 text-[11px] font-bold text-slate-600 hover:text-ava-pink">
-                                        ↕ Giữa Dọc
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="ava-label">Font chữ</label>
-                                    <select id="prop-font-family" class="ava-input" onchange="VisualDesigner.updateActiveStyle('fontFamily', this.value)">
-                                        <option value="Arial, sans-serif">Arial</option>
-                                        <option value="'Roboto', sans-serif">Roboto</option>
-                                        <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
-                                        <option value="'Montserrat', sans-serif">Montserrat</option>
-                                        <option value="'Open Sans', sans-serif">Open Sans</option>
-                                        <option value="'Oswald', sans-serif">Oswald</option>
-                                        <option value="'Roboto Condensed', sans-serif">Roboto Condensed</option>
-                                        <option value="'Inter', sans-serif">Inter</option>
-                                        <option value="'Noto Sans', sans-serif">Noto Sans</option>
-                                        <option value="'Lato', sans-serif">Lato</option>
-                                        <option value="'Tahoma', sans-serif">Tahoma</option>
-                                        <option value="'Times New Roman', serif">Times New Roman</option>
-                                        <option value="'Verdana', sans-serif">Verdana</option>
-                                        <option value="'Anton', sans-serif">Anton (Siêu Đậm)</option>
-                                        <option value="'Bebas Neue', sans-serif">Bebas Neue (Cao Đậm)</option>
-                                        <option value="'Alfa Slab One', cursive">Alfa Slab One (To Dày)</option>
-                                        <option value="'Passion One', cursive">Passion One (Khối Đậm)</option>
-                                        <option value="'Russo One', sans-serif">Russo One (Cứng cáp)</option>
-                                        <option value="'Paytone One', sans-serif">Paytone One (To Tròn)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="ava-label">Cỡ (px)</label>
-                                    <input type="number" id="prop-font-size" class="ava-input font-mono" oninput="VisualDesigner.updateActiveStyle('fontSize', parseInt(this.value)||10)">
-                                </div>
+                        <div class="flex items-center gap-2 flex-wrap w-full xl:w-auto justify-end">
+                            <div class="flex items-center gap-1 pr-2 mr-1 border-r border-slate-200">
+                                <button onclick="VisualDesigner.undo()" class="w-9 h-9 flex items-center justify-center ava-btn-secondary !p-0" title="Hoàn tác (Ctrl+Z)"><i data-feather="corner-up-left" class="w-4 h-4"></i></button>
+                                <button onclick="VisualDesigner.redo()" class="w-9 h-9 flex items-center justify-center ava-btn-secondary !p-0" title="Làm lại (Ctrl+Y)"><i data-feather="corner-up-right" class="w-4 h-4"></i></button>
                             </div>
                             
-                            <!-- FIX 100% LỖI MẤT DRAG BẰNG CÁCH PHỤC HỒI ĐÚNG GIAO DIỆN SELECT GẠCH NGANG -->
-                            <div class="grid grid-cols-4 gap-2">
-                                <div>
-                                    <label class="ava-label text-center !text-[11px]">Căn lề</label>
-                                    <select id="prop-text-align" class="ava-input !px-1" onchange="VisualDesigner.updateActiveStyle('textAlign', this.value)">
-                                        <option value="center">Giữa</option>
-                                        <option value="left">Trái</option>
-                                        <option value="right">Phải</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="ava-label text-center !text-[11px]">Độ đậm</label>
-                                    <select id="prop-font-weight" class="ava-input !px-1" onchange="VisualDesigner.updateActiveStyle('fontWeight', this.value)">
-                                        <option value="900">900</option>
-                                        <option value="700">700</option>
-                                        <option value="600">600</option>
-                                        <option value="400">400</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="ava-label text-center !text-[11px] whitespace-nowrap overflow-hidden text-ellipsis" title="Gạch ngang">Gạch ngang</label>
-                                    <select id="prop-strikethrough" class="ava-input !px-1" onchange="VisualDesigner.updateActiveStyle('isStrike', this.value === 'yes')">
-                                        <option value="no">Không</option>
-                                        <option value="yes">Có</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="ava-label text-center !text-[11px]">Màu chữ</label>
-                                    <input type="color" id="prop-color" class="ava-input !p-0 !h-[30px] w-full border-none cursor-pointer rounded overflow-hidden" oninput="VisualDesigner.updateActiveStyle('color', this.value)">
-                                </div>
-                            </div>
+                            <button onclick="VisualDesigner.setAsDefault()" class="ava-btn-secondary px-3 py-1.5 text-xs text-sky-700 border-sky-200 bg-sky-50 hover:bg-sky-100" title="Lưu thiết kế hiện tại làm mốc mặc định (Để dùng cho nút Khôi Phục)">Lưu Mốc Gốc</button>
+                            <button onclick="VisualDesigner.resetToDefault()" class="ava-btn-secondary px-3 py-1.5 text-xs text-slate-600">Khôi phục gốc</button>
+                            <button onclick="VisualDesigner.saveDraft()" class="ava-btn-secondary px-3 py-1.5 text-xs border-slate-300">Lưu nháp</button>
+                            <button onclick="VisualDesigner.publishOnline()" class="ava-btn-primary px-4 py-1.5 text-xs flex items-center gap-1.5 shadow-md shadow-ava-pink/20">
+                                <i data-feather="upload-cloud" class="w-3.5 h-3.5"></i> Xuất bản
+                            </button>
                         </div>
                     </div>
 
-                    <!-- CỘT PHẢI: VÙNG CANVAS THIẾT KẾ TRỰC QUAN -->
-                    <div class="lg:col-span-8 ava-card p-0 flex flex-col min-h-[500px] lg:min-h-[600px] overflow-hidden bg-[#FAFAFA]">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                         
-                        <!-- Header Canvas -->
-                        <div class="bg-white border-b border-[#E9E9EF] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2">
-                                <i data-feather="layout" class="w-4 h-4 text-slate-400"></i>
-                                <span class="font-bold text-slate-700 text-sm">Vùng thiết kế</span>
-                                <span id="canvas-physical-spec" class="bg-ava-light text-ava-dark px-2 py-0.5 rounded text-[10px] font-mono font-bold ml-2"></span>
+                        <div class="lg:col-span-4 space-y-4">
+                            
+                            <div class="ava-card p-4">
+                                <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
+                                    <span class="font-bold text-xs uppercase tracking-wide text-slate-700">1. Cấu trúc đối tượng</span>
+                                </div>
+                                <div id="layer-list-container" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 custom-scrollbar"></div>
                             </div>
-                            <div class="flex bg-slate-100 rounded-lg p-0.5">
-                                <button onclick="VisualDesigner.setZoom(0.8)" class="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition">80%</button>
-                                <button onclick="VisualDesigner.setZoom(1.0)" class="px-2.5 py-1 text-xs font-bold text-ava-pink bg-white shadow-sm rounded-md transition">100%</button>
-                                <button onclick="VisualDesigner.setZoom(1.2)" class="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition">120%</button>
-                                <button onclick="VisualDesigner.setZoom(1.5)" class="px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition">150%</button>
+
+                            <div id="property-inspector-box" class="ava-card p-4 space-y-4">
+                                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <span class="font-bold text-xs uppercase tracking-wide text-slate-800" id="prop-layer-title">2. Thuộc tính lớp</span>
+                                    <div class="flex items-center gap-3">
+                                        <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer text-slate-600 hover:text-ava-pink transition">
+                                            <input type="checkbox" id="prop-layer-lock" onchange="VisualDesigner.toggleActiveLock(this.checked)" class="accent-ava-pink">
+                                            <span>Khóa</span>
+                                        </label>
+                                        <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer text-slate-600 hover:text-ava-pink transition">
+                                            <input type="checkbox" id="prop-layer-visible" onchange="VisualDesigner.toggleActiveVisibility(this.checked)" class="accent-ava-pink">
+                                            <span>Hiện</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="ava-label">Nội dung mẫu (Tự động in hoa khi in)</label>
+                                    <textarea id="prop-text-content" rows="2" class="ava-input resize-none" oninput="VisualDesigner.updateActiveText(this.value)"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+                                    <div>
+                                        <label class="ava-label text-center !text-[10px]">X (mm)</label>
+                                        <input type="number" id="prop-x" step="0.5" class="ava-input !px-1 text-center font-mono bg-white" oninput="VisualDesigner.updateActiveGeometry('x', parseFloat(this.value)||0)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label text-center !text-[10px]">Y (mm)</label>
+                                        <input type="number" id="prop-y" step="0.5" class="ava-input !px-1 text-center font-mono bg-white" oninput="VisualDesigner.updateActiveGeometry('y', parseFloat(this.value)||0)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label text-center !text-[10px]">Rộng(mm)</label>
+                                        <input type="number" id="prop-w" step="0.5" class="ava-input !px-1 text-center font-mono bg-white" oninput="VisualDesigner.updateActiveGeometry('w', parseFloat(this.value)||0)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label text-center !text-[10px]">Cao(mm)</label>
+                                        <input type="number" id="prop-h" step="0.5" class="ava-input !px-1 text-center font-mono bg-white" oninput="VisualDesigner.updateActiveGeometry('h', parseFloat(this.value)||0)">
+                                    </div>
+                                    
+                                    <div class="col-span-4 grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-200/80">
+                                        <button onclick="VisualDesigner.alignActiveLayer('center-x')" class="ava-btn-secondary !py-1 !px-2 text-[11px] font-bold text-slate-600 hover:text-ava-pink">
+                                            ↔ Giữa Ngang
+                                        </button>
+                                        <button onclick="VisualDesigner.alignActiveLayer('center-y')" class="ava-btn-secondary !py-1 !px-2 text-[11px] font-bold text-slate-600 hover:text-ava-pink">
+                                            ↕ Giữa Dọc
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+                                    <div>
+                                        <label class="ava-label">Font chữ</label>
+                                        <select id="prop-font-family" class="ava-input" onchange="VisualDesigner.updateActiveStyle('fontFamily', this.value)">
+                                            <option value="Arial, sans-serif">Arial</option>
+                                            <option value="'Roboto', sans-serif">Roboto</option>
+                                            <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
+                                            <option value="'Montserrat', sans-serif">Montserrat</option>
+                                            <option value="'Open Sans', sans-serif">Open Sans</option>
+                                            <option value="'Oswald', sans-serif">Oswald</option>
+                                            <option value="'Roboto Condensed', sans-serif">Roboto Condensed</option>
+                                            <option value="'Inter', sans-serif">Inter</option>
+                                            <option value="'Noto Sans', sans-serif">Noto Sans</option>
+                                            <option value="'Lato', sans-serif">Lato</option>
+                                            <option value="'Tahoma', sans-serif">Tahoma</option>
+                                            <option value="'Times New Roman', serif">Times New Roman</option>
+                                            <option value="'Verdana', sans-serif">Verdana</option>
+                                            <option value="'Anton', sans-serif">Anton (Siêu Đậm)</option>
+                                            <option value="'Bebas Neue', sans-serif">Bebas Neue (Cao Đậm)</option>
+                                            <option value="'Alfa Slab One', cursive">Alfa Slab One (To Dày)</option>
+                                            <option value="'Passion One', cursive">Passion One (Khối Đậm)</option>
+                                            <option value="'Russo One', sans-serif">Russo One (Cứng cáp)</option>
+                                            <option value="'Paytone One', sans-serif">Paytone One (To Tròn)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Cỡ (px)</label>
+                                        <input type="number" id="prop-font-size" class="ava-input font-mono" oninput="VisualDesigner.updateActiveStyle('fontSize', parseInt(this.value)||10)">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-4 gap-2">
+                                    <div>
+                                        <label class="ava-label text-center !text-[11px]">Căn lề</label>
+                                        <select id="prop-text-align" class="ava-input !px-1" onchange="VisualDesigner.updateActiveStyle('textAlign', this.value)">
+                                            <option value="center">Giữa</option>
+                                            <option value="left">Trái</option>
+                                            <option value="right">Phải</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="ava-label text-center !text-[11px]">Độ đậm</label>
+                                        <select id="prop-font-weight" class="ava-input !px-1" onchange="VisualDesigner.updateActiveStyle('fontWeight', this.value)">
+                                            <option value="900">900</option>
+                                            <option value="700">700</option>
+                                            <option value="600">600</option>
+                                            <option value="400">400</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="ava-label text-center !text-[11px] whitespace-nowrap overflow-hidden text-ellipsis" title="Gạch ngang">Gạch ngang</label>
+                                        <select id="prop-strikethrough" class="ava-input !px-1" onchange="VisualDesigner.updateActiveStyle('isStrike', this.value === 'yes')">
+                                            <option value="no">Không</option>
+                                            <option value="yes">Có</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="ava-label text-center !text-[11px]">Màu chữ</label>
+                                        <input type="color" id="prop-color" class="ava-input !p-0 !h-[34px] w-full border border-slate-200 cursor-pointer rounded-lg overflow-hidden" oninput="VisualDesigner.updateActiveStyle('color', this.value)">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Vùng vẽ chính -->
-                        <div class="flex-1 overflow-auto p-4 md:p-8 flex items-center justify-center custom-scrollbar">
-                            <div id="visual-canvas-stage" class="editor-canvas-stage bg-white transition-transform origin-center">
-                                <!-- Render động -->
+                        <!-- CỘT PHẢI: VÙNG CANVAS THIẾT KẾ TRỰC QUAN -->
+                        <div class="lg:col-span-8 ava-card p-0 flex flex-col min-h-[500px] lg:min-h-[600px] overflow-hidden bg-[#FAFAFA]">
+                            
+                            <!-- Header Canvas -->
+                            <div class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2">
+                                    <i data-feather="layout" class="w-4 h-4 text-slate-400"></i>
+                                    <span class="font-bold text-slate-700 text-sm">Vùng thiết kế</span>
+                                    <span id="canvas-physical-spec" class="bg-ava-light text-ava-dark px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-bold ml-1"></span>
+                                </div>
+                                <div class="flex bg-slate-100 rounded-lg p-0.5 border border-slate-200/70" id="canvas-zoom-controls">
+                                    <button onclick="VisualDesigner.setZoom(0.8)" data-zoom="0.8" class="zoom-btn px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition">80%</button>
+                                    <button onclick="VisualDesigner.setZoom(1.0)" data-zoom="1" class="zoom-btn px-2.5 py-1 text-xs font-bold text-ava-pink bg-white shadow-sm rounded-md transition">100%</button>
+                                    <button onclick="VisualDesigner.setZoom(1.2)" data-zoom="1.2" class="zoom-btn px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition">120%</button>
+                                    <button onclick="VisualDesigner.setZoom(1.5)" data-zoom="1.5" class="zoom-btn px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition">150%</button>
+                                </div>
                             </div>
-                        </div>
-                        
-                        <div class="bg-white border-t border-[#E9E9EF] p-2 text-center">
-                            <p class="text-[10px] text-slate-400"><i data-feather="mouse-pointer" class="w-3 h-3 inline pb-0.5"></i> Click để chọn. Nhấp đúp 2 lần để sửa chữ. Dùng chuột kéo thả để di chuyển.</p>
+
+                            <!-- Vùng vẽ chính -->
+                            <div class="flex-1 overflow-auto p-4 md:p-8 flex items-center justify-center custom-scrollbar">
+                                <div id="visual-canvas-stage" class="editor-canvas-stage bg-white transition-transform origin-center">
+                                    <!-- Render động -->
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white border-t border-slate-200 p-2 text-center">
+                                <p class="text-[11px] text-slate-400"><i data-feather="mouse-pointer" class="w-3 h-3 inline pb-0.5"></i> Click để chọn. Nhấp đúp 2 lần để sửa chữ. Dùng chuột kéo thả để di chuyển.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -858,6 +975,39 @@
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
             },
+            parseNumericPrice(raw) {
+                if (raw === null || raw === undefined) return null;
+                const cleaned = String(raw)
+                    .trim()
+                    .replace(/\s*(?:vnđ|vnd|đ)\s*$/i, '')
+                    .replace(/\s+/g, '');
+                if (!cleaned || !/^\d[\d.,]*$/.test(cleaned)) return null;
+                let normalized = cleaned;
+                const hasDot = normalized.includes('.');
+                const hasComma = normalized.includes(',');
+                if (hasDot && hasComma) {
+                    const lastDot = normalized.lastIndexOf('.');
+                    const lastComma = normalized.lastIndexOf(',');
+                    if (lastComma > lastDot) normalized = normalized.substring(0, lastComma).replace(/\./g, '');
+                    else normalized = normalized.substring(0, lastDot).replace(/,/g, '');
+                } else if (hasDot) {
+                    const parts = normalized.split('.');
+                    if (parts.every((p, idx) => idx === 0 || p.length === 3)) {
+                        normalized = normalized.replace(/\./g, '');
+                    } else {
+                        normalized = normalized.replace(/\./g, '');
+                    }
+                } else if (hasComma) {
+                    const parts = normalized.split(',');
+                    if (parts.every((p, idx) => idx === 0 || p.length === 3)) {
+                        normalized = normalized.replace(/,/g, '');
+                    } else {
+                        normalized = normalized.replace(/,/g, '.');
+                    }
+                }
+                const num = Number(normalized);
+                return Number.isFinite(num) && num > 0 ? num : null;
+            },
             showToast(msg) {
                 const toast = document.getElementById('ava-toast');
                 const toastMsg = document.getElementById('ava-toast-msg');
@@ -866,7 +1016,7 @@
                     toast.classList.add('show');
                     setTimeout(() => {
                         toast.classList.remove('show');
-                    }, 2000);
+                    }, 2400);
                 }
             }
         };
@@ -1181,8 +1331,11 @@
                     if (error) throw error;
                     
                     // Nếu gọi data không bị lỗi (kể cả bảng chưa có dữ liệu - length = 0), thì xem như đã kết nối Trực Tuyến!
-                    document.getElementById("supabase-status-badge").innerText = "Supabase: Trực tuyến";
-                    document.getElementById("supabase-status-badge").className = "text-[10px] font-medium text-emerald-500 mt-[-2px]";
+                    const statusBadge = document.getElementById("supabase-status-badge");
+                    if (statusBadge) {
+                        statusBadge.innerText = "Supabase: Trực tuyến";
+                        statusBadge.className = "inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80";
+                    }
 
                     if (data && data.length > 0) {
                         data.forEach(row => {
@@ -1199,8 +1352,11 @@
                     }
                 } catch(err) {
                     console.warn("Lỗi Supabase:", err.message);
-                    document.getElementById("supabase-status-badge").innerText = "Supabase Lỗi: " + err.message;
-                    document.getElementById("supabase-status-badge").className = "text-[10px] font-medium text-rose-500 mt-[-2px]";
+                    const statusBadge = document.getElementById("supabase-status-badge");
+                    if (statusBadge) {
+                        statusBadge.innerText = "Supabase Lỗi: " + err.message;
+                        statusBadge.className = "inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80";
+                    }
                 }
             },
 
@@ -1227,17 +1383,23 @@
                 
                 const nameEl = document.getElementById('preview-template-name');
                 if (nameEl) nameEl.innerText = previewNames[format];
+
+                const capBadge = document.getElementById('preview-capacity-badge');
+                if (capBadge && typeof PrintEngine !== 'undefined') {
+                    const cap = PrintEngine.capacityMap[format] || 4;
+                    capBadge.innerText = `${cap} tem/A4`;
+                }
                 
                 const lblOrigPrice = document.getElementById('manual-lbl-orig-price');
                 const inputOrigPrice = document.getElementById('manual-original-price');
                 const thOrigPrice = document.getElementById('th-orig-price');
                 if (lblOrigPrice && inputOrigPrice) {
                     if (format === 'GIAMNGAY') {
-                        lblOrigPrice.innerHTML = 'Nhãn dán <span class="text-slate-500 font-normal">(VD: GIẢM NGAY)</span>';
+                        lblOrigPrice.innerHTML = 'Nhãn dán <span class="text-slate-400 font-normal">(VD: GIẢM NGAY)</span>';
                         inputOrigPrice.placeholder = "Nhập GIẢM NGAY, GIẢM SỐC...";
                         if(thOrigPrice) thOrigPrice.innerText = "Giá gốc / Nhãn dán";
                     } else {
-                        lblOrigPrice.innerHTML = 'Giá gốc <span class="text-slate-500 font-normal">(để trống nếu ko có)</span>';
+                        lblOrigPrice.innerHTML = 'Giá gốc <span class="text-slate-400 font-normal">(trống nếu ko có)</span>';
                         inputOrigPrice.placeholder = "VD: 450.000";
                         if(thOrigPrice) thOrigPrice.innerText = "Giá gốc";
                     }
@@ -1251,6 +1413,7 @@
             renderPopupHTML(product, tplConfig, isPrintView = false, explicitFormat = null) {
                 const isOctagon = tplConfig.isOctagon;
                 const userFont = this.userTempMods.fontFamily;
+                const saleNum = Utils.parseNumericPrice(product.price);
 
                 let layersHTML = "";
                 tplConfig.layers.forEach(layer => {
@@ -1275,13 +1438,16 @@
 
                     if (!content) return; 
 
-                    content = Utils.escapeHTML(content);
+                    const rawContentStr = String(content);
+                    content = Utils.escapeHTML(rawContentStr);
 
-               
                     const finalFont = userFont || layer.fontFamily;
                     const borderStyle = layer.hasBorder ? 'border: 2px solid #000; padding: 1px 4px;' : '';
-                    const hasDigit = /\d/.test(String(content));
-                    const shouldStrike = layer.id === 'orig_price' ? hasDigit : layer.isStrike;
+                    let shouldStrike = layer.isStrike;
+                    if (layer.id === 'orig_price') {
+                        const origNum = Utils.parseNumericPrice(rawContentStr);
+                        shouldStrike = origNum !== null && origNum > 0 && (saleNum === null || origNum > saleNum);
+                    }
 
                     layersHTML += `
                         <div class="layer-uppercase autofit-text" style="
@@ -1346,128 +1512,6 @@
             undoStack: [],
             redoStack: [],
 
-            previewCurrentPage: 1,
-            
-            changePreviewPage: function(delta) {
-                const format = this.activeFormat;
-                const cap = PrintEngine.capacityMap[format] || 4;
-                const totalItems = ProductController.products.reduce((sum, p) => sum + (p.quantity || 1), 0);
-                const totalPages = totalItems > 0 ? Math.ceil(totalItems / cap) : 1;
-                
-                this.previewCurrentPage += delta;
-                if (this.previewCurrentPage < 1) this.previewCurrentPage = 1;
-                if (this.previewCurrentPage > totalPages) this.previewCurrentPage = totalPages;
-                
-                this.updateLivePreview();
-            },
-            
-            updateLivePreview: function() {
-                const previewContainer = document.getElementById('realtime-preview-content');
-                const paper = document.getElementById('realtime-preview-paper');
-                if (!previewContainer || !paper) return;
-                
-                const format = this.activeFormat;
-                const config = this.templates[format];
-                if (!config) return;
-                
-                // Cập nhật số trang UI
-                const cap = PrintEngine.capacityMap[format] || 4;
-                
-                // Giải nén số lượng sản phẩm (Expand quantity)
-                const printList = [];
-                if (ProductController.products.length > 0) {
-                    ProductController.products.forEach(p => {
-                        const qty = p.quantity || 1;
-                        for (let i = 0; i < qty; i++) printList.push(p);
-                    });
-                }
-                
-                const totalPages = printList.length > 0 ? Math.ceil(printList.length / cap) : 1;
-                if (this.previewCurrentPage > totalPages) this.previewCurrentPage = totalPages;
-                
-                document.getElementById('preview-current-page').innerText = this.previewCurrentPage;
-                document.getElementById('preview-total-pages').innerText = totalPages;
-                
-                // Tính khoảng sản phẩm cần lấy cho trang hiện tại
-                const startIndex = (this.previewCurrentPage - 1) * cap;
-                const endIndex = startIndex + cap;
-                
-                let productsToRender = [];
-                if (printList.length > 0) {
-                    productsToRender = printList.slice(startIndex, endIndex);
-                } else {
-                    // Dữ liệu mẫu nếu bảng trống
-                    const dummyCount = (format === 'A6' || format === 'NGANG' || format === 'GIAMNGAY' || format === 'TRON') ? 4 : 15;
-                    for(let i=0; i<dummyCount; i++){
-                        productsToRender.push({
-                            name: "SẢN PHẨM MẪU AVAKIDS " + (i+1),
-                            price: "250.000 Đ",
-                            originalPrice: format === 'GIAMNGAY' ? "GIẢM SỐC" : "450.000 Đ",
-                            promo: "MUA 2 TẶNG 1 ĐỒ CHƠI",
-                            date: "AVAKIDS"
-                        });
-                    }
-                }
-                
-                // TẠO LƯỚI GRID ĐỘC LẬP CHO LIVE PREVIEW ĐỂ KHÔNG BAO GIỜ BỊ RỚT DÒNG
-                previewContainer.className = "w-full h-full grid justify-center content-start";
-                previewContainer.style.padding = "5mm 0"; // Khớp 100% với padding của máy in 
-                
-                if (format === 'NGANG' || format === 'GIAMNGAY') {
-                    previewContainer.style.gridTemplateColumns = "120mm";
-                    previewContainer.style.gap = "5mm";
-                } else if (format === 'A6') {
-                    previewContainer.style.gridTemplateColumns = "105mm 110mm";
-                    previewContainer.style.gap = "0mm 0mm";
-                } else if (format === 'TRON') {
-                    previewContainer.style.gridTemplateColumns = "70mm 70mm";
-                    previewContainer.style.gap = "5mm 5mm"; /* Kéo sát lại để không bị tràn viền A4 ảo */
-                } else if (format === 'A8') {
-                    previewContainer.style.gridTemplateColumns = "52mm 52mm 52mm";
-                    previewContainer.style.gap = "5mm";
-                }
-                
-                // Scale thu nhỏ lại để vừa vùng chứa
-                if (window.innerWidth < 768) {
-                    paper.style.transform = 'scale(0.35)'; // Mobile
-                } else {
-                    paper.style.transform = 'scale(0.45)'; // Desktop
-                }
-                
-                let htmlStr = "";
-                productsToRender.forEach(p => {
-                    htmlStr += this.renderPopupHTML(p, config, true, format); // isPrintView = true để tắt contenteditable
-                });
-                
-                previewContainer.innerHTML = htmlStr;
-                
-                // XÓA MỌI MARGIN/FLOAT KHÔNG CẦN THIẾT Ở LIVE PREVIEW (CHỈ ĐỂ GRID LÀM VIỆC)
-                const cards = previewContainer.querySelectorAll('.popup-card');
-                cards.forEach(c => {
-                    c.style.float = 'none';
-                    c.style.margin = '0';
-                    c.style.position = 'relative'; // Bắt buộc
-                });
-                
-                // Chạy autofit cho chữ trên màn hình Live
-                setTimeout(() => { TemplateEngine.autoScaleTextToFitNode(previewContainer); }, 50);
-                feather.replace();
-            },
-            
-            autoScaleTextToFitNode: function(node) {
-                const textContainers = node.querySelectorAll('.autofit-text');
-                textContainers.forEach(container => {
-                    const span = container.querySelector('span');
-                    if (!span) return;
-                    let currentFontSize = parseFloat(window.getComputedStyle(container).fontSize);
-                    const minFontSize = 6; 
-                    while ((span.offsetWidth > container.clientWidth || span.offsetHeight > container.clientHeight) && currentFontSize > minFontSize) {
-                        currentFontSize -= 0.5;
-                        container.style.fontSize = currentFontSize + 'px';
-                    }
-                });
-            },
-            
             init() {
                 this.loadConfigForFormat('A8');
                 
@@ -1537,7 +1581,14 @@
             setZoom(val) {
                 this.zoom = val;
                 const stage = document.getElementById("visual-canvas-stage");
-                stage.style.transform = `scale(${val})`;
+                if (stage) stage.style.transform = `scale(${val})`;
+                document.querySelectorAll('#canvas-zoom-controls .zoom-btn').forEach(btn => {
+                    const btnZoom = parseFloat(btn.getAttribute('data-zoom'));
+                    const isActive = Math.abs(btnZoom - val) < 0.01;
+                    btn.className = isActive
+                        ? 'zoom-btn px-2.5 py-1 text-xs font-bold text-ava-pink bg-white shadow-sm rounded-md transition'
+                        : 'zoom-btn px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-white hover:shadow-sm rounded-md transition';
+                });
             },
             
             // FIX P1: NÚT CĂN GIỮA THÔNG MINH
@@ -2504,6 +2555,314 @@
             }
         };
 
+        const AdminSyncManager = {
+            STORAGE_KEY: 'avakids_gas_webapp_url_v1',
+            DEFAULT_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzJXvS66oEJKVUAwhvzMpskxHMO5JBnhgDlvS1jkD3MrfFifpZWJjrPVEHicAHiYlj4/exec',
+            isRunning: false,
+            pollTimer: null,
+            elapsedTimer: null,
+            localStartedMs: null,
+            lastCompletedJobId: null,
+
+            init() {
+                const urlInput = document.getElementById('gas-webapp-url');
+                if (urlInput) {
+                    urlInput.value = this.getWebAppUrl();
+                }
+                if (this.getWebAppUrl()) {
+                    this.fetchStatus(true);
+                } else {
+                    const cfgPanel = document.getElementById('sync-config-panel');
+                    if (cfgPanel) cfgPanel.classList.remove('hidden');
+                }
+            },
+
+            getWebAppUrl() {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                return (saved !== null ? saved : this.DEFAULT_WEBAPP_URL).trim();
+            },
+
+            toggleConfig() {
+                const panel = document.getElementById('sync-config-panel');
+                if (panel) panel.classList.toggle('hidden');
+            },
+
+            saveWebAppUrl() {
+                const urlInput = document.getElementById('gas-webapp-url');
+                const val = (urlInput ? urlInput.value : '').trim();
+                if (val && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(val)) {
+                    alert('URL Web App thường có dạng: https://script.google.com/macros/s/.../exec');
+                }
+                localStorage.setItem(this.STORAGE_KEY, val);
+                Utils.showToast('Đã lưu URL Apps Script Web App!');
+                if (val) {
+                    const panel = document.getElementById('sync-config-panel');
+                    if (panel) panel.classList.add('hidden');
+                    this.fetchStatus(true);
+                }
+            },
+
+            formatElapsed(seconds) {
+                const sec = Math.max(0, Math.floor(Number(seconds) || 0));
+                const mins = Math.floor(sec / 60);
+                const rem = sec % 60;
+                return mins > 0 ? `${mins}p ${String(rem).padStart(2, '0')}s` : `${sec}s`;
+            },
+
+            setControlsLocked(running) {
+                this.isRunning = running;
+                const triggerBtn = document.getElementById('btn-trigger-price-sync');
+                const labelEl = document.getElementById('btn-trigger-sync-label');
+                if (triggerBtn) triggerBtn.disabled = running;
+                if (labelEl) labelEl.textContent = running ? 'Đang cập nhật giá...' : 'Cập nhật giá ngay';
+            },
+
+            startElapsedTimer(startedAtMs) {
+                this.stopElapsedTimer();
+                this.localStartedMs = startedAtMs || Date.now();
+                const tick = () => {
+                    const el = document.getElementById('sync-elapsed-live');
+                    if (el && this.localStartedMs) {
+                        el.textContent = this.formatElapsed((Date.now() - this.localStartedMs) / 1000);
+                    }
+                };
+                tick();
+                this.elapsedTimer = setInterval(tick, 1000);
+            },
+
+            stopElapsedTimer() {
+                if (this.elapsedTimer) {
+                    clearInterval(this.elapsedTimer);
+                    this.elapsedTimer = null;
+                }
+            },
+
+            startPolling() {
+                this.stopPolling();
+                this.pollTimer = setInterval(() => {
+                    this.fetchStatus(true);
+                }, 2000);
+            },
+
+            stopPolling() {
+                if (this.pollTimer) {
+                    clearInterval(this.pollTimer);
+                    this.pollTimer = null;
+                }
+            },
+
+            applyProgressUI(p, options = {}) {
+                if (!p) return;
+                const badgeEl = document.getElementById('sync-status-badge');
+                const stepPillEl = document.getElementById('sync-step-pill');
+                const stepTitleEl = document.getElementById('sync-step-title');
+                const pctEl = document.getElementById('sync-progress-pct');
+                const fillEl = document.getElementById('sync-progress-fill');
+                const detailEl = document.getElementById('sync-step-detail');
+                const startedEl = document.getElementById('sync-started-at');
+                const elapsedEl = document.getElementById('sync-elapsed-live');
+                const finishedEl = document.getElementById('sync-finished-at');
+                const summaryEl = document.getElementById('sync-summary-result');
+                const errBox = document.getElementById('sync-error-box');
+
+                const status = p.status || 'idle';
+                const pct = Math.min(100, Math.max(0, Number(p.progressPct) || 0));
+
+                if (stepPillEl) stepPillEl.textContent = `Bước ${p.stepIndex || 0}/${p.totalSteps || 8}`;
+                if (stepTitleEl) stepTitleEl.textContent = p.stepTitle || 'Sẵn sàng';
+                if (pctEl) pctEl.textContent = `${pct}%`;
+                if (fillEl) fillEl.style.width = `${pct}%`;
+                if (detailEl) detailEl.textContent = p.detail || '';
+                if (startedEl) startedEl.textContent = p.startedAtDisplay || '--';
+                if (finishedEl) finishedEl.textContent = p.finishedAtDisplay || '--';
+
+                if (status === 'running') {
+                    this.setControlsLocked(true);
+                    if (badgeEl) {
+                        badgeEl.textContent = 'Đang chạy...';
+                        badgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700';
+                    }
+                    if (errBox) errBox.classList.add('hidden');
+                    if (summaryEl) summaryEl.textContent = 'Đang xử lý...';
+                    if (!this.elapsedTimer) {
+                        this.startElapsedTimer(p.startedAtMs || Date.now());
+                    }
+                    if (!this.pollTimer) {
+                        this.startPolling();
+                    }
+                } else if (status === 'completed') {
+                    this.setControlsLocked(false);
+                    this.stopElapsedTimer();
+                    this.stopPolling();
+                    if (badgeEl) {
+                        badgeEl.textContent = 'Hoàn tất';
+                        badgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                    }
+                    if (errBox) errBox.classList.add('hidden');
+                    if (elapsedEl && p.durationSec != null) {
+                        elapsedEl.textContent = `${p.durationSec}s`;
+                    }
+                    if (summaryEl) {
+                        const countStr = p.insertedCount != null ? `${Number(p.insertedCount).toLocaleString('vi-VN')} SP` : 'Đã cập nhật';
+                        const durStr = p.durationSec != null ? `${p.durationSec}s` : '';
+                        summaryEl.textContent = durStr ? `${countStr} • ${durStr}` : countStr;
+                    }
+                    if (options.refreshOnComplete && p.jobId && this.lastCompletedJobId !== p.jobId) {
+                        this.lastCompletedJobId = p.jobId;
+                        if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
+                            window.AvakidsCatalog.refresh(true).then(() => {
+                                Utils.showToast(`Đã cập nhật giá mới (${Number(p.insertedCount || 0).toLocaleString('vi-VN')} SP)!`);
+                            }).catch(() => {});
+                        }
+                    }
+                } else if (status === 'failed') {
+                    this.setControlsLocked(false);
+                    this.stopElapsedTimer();
+                    this.stopPolling();
+                    if (badgeEl) {
+                        badgeEl.textContent = 'Thất bại';
+                        badgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                    }
+                    if (elapsedEl && p.durationSec != null) {
+                        elapsedEl.textContent = `${p.durationSec}s`;
+                    }
+                    if (summaryEl) summaryEl.textContent = 'Gặp lỗi';
+                    if (errBox) {
+                        errBox.textContent = 'Lỗi chi tiết: ' + (p.error || 'Không xác định');
+                        errBox.classList.remove('hidden');
+                    }
+                } else {
+                    this.setControlsLocked(false);
+                    this.stopElapsedTimer();
+                    this.stopPolling();
+                    if (badgeEl) {
+                        badgeEl.textContent = 'Sẵn sàng';
+                        badgeEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                    }
+                    if (errBox) errBox.classList.add('hidden');
+                }
+            },
+
+            async fetchStatus(silent = false) {
+                const webAppUrl = this.getWebAppUrl();
+                if (!webAppUrl) {
+                    if (!silent) {
+                        const cfgPanel = document.getElementById('sync-config-panel');
+                        if (cfgPanel) cfgPanel.classList.remove('hidden');
+                        alert('Vui lòng nhập URL Google Apps Script Web App trước.');
+                    }
+                    return null;
+                }
+
+                try {
+                    const sep = webAppUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${webAppUrl}${sep}action=status&t=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    });
+                    const data = await res.json();
+                    if (data && data.ok && data.progress) {
+                        this.applyProgressUI(data.progress, { refreshOnComplete: this.isRunning || !silent });
+                        if (!silent) Utils.showToast('Đã cập nhật trạng thái đồng bộ');
+                        return data.progress;
+                    }
+                } catch (err) {
+                    if (!silent) {
+                        const errBox = document.getElementById('sync-error-box');
+                        if (errBox) {
+                            errBox.textContent = 'Không kết nối được Apps Script Web App: ' + err.message;
+                            errBox.classList.remove('hidden');
+                        }
+                    }
+                }
+                return null;
+            },
+
+            async triggerSync() {
+                if (this.isRunning) return;
+                const webAppUrl = this.getWebAppUrl();
+                if (!webAppUrl) {
+                    const cfgPanel = document.getElementById('sync-config-panel');
+                    if (cfgPanel) cfgPanel.classList.remove('hidden');
+                    alert('Chưa có URL Google Apps Script Web App. Vui lòng dán URL Web App (/exec) và bấm Lưu URL.');
+                    return;
+                }
+
+                if (!supabaseClient) {
+                    alert('Chưa khởi tạo kết nối Supabase!');
+                    return;
+                }
+
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                const accessToken = sessionData && sessionData.session ? sessionData.session.access_token : '';
+                if (!accessToken) {
+                    alert('Phiên đăng nhập Admin đã hết hạn. Vui lòng đăng nhập lại!');
+                    return;
+                }
+
+                const startedMs = Date.now();
+                this.setControlsLocked(true);
+                this.startElapsedTimer(startedMs);
+                this.applyProgressUI({
+                    status: 'running',
+                    stepIndex: 1,
+                    totalSteps: 8,
+                    progressPct: 3,
+                    stepTitle: 'Đang gửi lệnh tới Google Apps Script...',
+                    detail: 'Đang xác thực Admin và khởi chạy tiến trình cào giá AVAKids...',
+                    startedAtMs: startedMs,
+                    startedAtDisplay: new Date(startedMs).toLocaleString('vi-VN'),
+                    finishedAtDisplay: '',
+                    error: null
+                });
+                this.startPolling();
+
+                try {
+                    const res = await fetch(webAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'trigger_sync',
+                            accessToken: accessToken
+                        })
+                    });
+
+                    const payload = await res.json();
+                    if (payload && payload.progress) {
+                        this.applyProgressUI(payload.progress, { refreshOnComplete: true });
+                    }
+                    if (!payload || !payload.ok) {
+                        throw new Error((payload && payload.error) || 'Không thể chạy đồng bộ trên Apps Script.');
+                    }
+                    if (payload.alreadyRunning) {
+                        Utils.showToast('Đang có tiến trình chạy sẵn, tiếp tục theo dõi tiến độ...');
+                    }
+                } catch (err) {
+                    // Nếu POST bị rớt mạng/timeout trình duyệt nhưng GAS vẫn đang chạy ngầm, hỏi lại status trước khi báo lỗi
+                    const latest = await this.fetchStatus(true);
+                    if (latest && latest.status === 'running') {
+                        return;
+                    }
+                    if (latest && latest.status === 'completed') {
+                        this.applyProgressUI(latest, { refreshOnComplete: true });
+                        return;
+                    }
+                    this.applyProgressUI({
+                        status: 'failed',
+                        stepIndex: 0,
+                        totalSteps: 8,
+                        progressPct: 0,
+                        stepTitle: 'Không thể kích hoạt cập nhật giá',
+                        detail: 'Kiểm tra lại URL Web App (đã Deploy quyền Anyone) hoặc mạng nội bộ.',
+                        startedAtDisplay: new Date(startedMs).toLocaleString('vi-VN'),
+                        finishedAtDisplay: new Date().toLocaleString('vi-VN'),
+                        durationSec: Number(((Date.now() - startedMs) / 1000).toFixed(1)),
+                        error: err.message
+                    });
+                }
+            }
+        };
+
         const AuthManager = {
             user: null,
             async checkSession() {
@@ -2521,16 +2880,31 @@
                 }
                 const email = document.getElementById("admin-email").value.trim();
                 const password = document.getElementById("admin-password").value.trim();
-                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) alert("Đăng nhập thất bại: " + error.message);
-                else {
-                    this.user = data.user;
-                    this.updateUI();
-                    VisualDesigner.init();
+                const btn = document.getElementById("btn-admin-login");
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerText = "Đang đăng nhập...";
+                }
+                try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) alert("Đăng nhập thất bại: " + error.message);
+                    else {
+                        this.user = data.user;
+                        this.updateUI();
+                        VisualDesigner.init();
+                        AdminSyncManager.init();
+                    }
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerText = "Đăng nhập";
+                    }
                 }
             },
             async logout() {
                 if (supabaseClient) await supabaseClient.auth.signOut();
+                AdminSyncManager.stopPolling();
+                AdminSyncManager.stopElapsedTimer();
                 this.user = null;
                 this.updateUI();
                 App.switchView('user');
@@ -2539,6 +2913,7 @@
                 const loginBox = document.getElementById("admin-login-box");
                 const panelBox = document.getElementById("admin-panel-box");
                 const userInfo = document.getElementById("admin-user-info");
+                const btnAdmin = document.getElementById("btn-view-admin");
 
                 if (this.user) {
                     loginBox.classList.add("hidden");
@@ -2546,11 +2921,13 @@
                     userInfo.classList.remove("hidden");
                     userInfo.classList.add("flex");
                     document.getElementById("admin-email-display").innerText = this.user.email;
+                    if (btnAdmin) btnAdmin.innerText = "Quản Trị";
                 } else {
                     loginBox.classList.remove("hidden");
                     panelBox.classList.add("hidden");
                     userInfo.classList.add("hidden");
                     userInfo.classList.remove("flex");
+                    if (btnAdmin) btnAdmin.innerText = "Đăng Nhập";
                 }
             }
         };
@@ -2571,6 +2948,14 @@
                     manualTab.addEventListener('keypress', function(e) {
                         if (e.key === 'Enter') {
                             ProductController.addManualProduct();
+                        }
+                    });
+                }
+                const loginBox = document.getElementById('admin-login-box');
+                if (loginBox) {
+                    loginBox.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            AuthManager.login();
                         }
                     });
                 }
@@ -2603,6 +2988,7 @@
                     
                     if (AuthManager.user) {
                         VisualDesigner.init();
+                        AdminSyncManager.init();
                     }
                 }
             }
