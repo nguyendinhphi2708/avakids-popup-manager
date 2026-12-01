@@ -900,6 +900,19 @@
                                         <div id="zalo-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
                                     </div>
 
+                                    <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG CHÂN ẢNH TỜ RƠI -->
+                                    <div id="zalo-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[10.5px] font-bold text-amber-900">🏪 Thông tin cửa hàng (Chân tờ rơi)</span>
+                                            <button type="button" onclick="AdminDealTracker.toggleStoreInfoEditor()" id="btn-toggle-store-info" class="text-[10px] font-bold text-sky-700 hover:text-sky-900 underline cursor-pointer">Sửa địa chỉ</button>
+                                        </div>
+                                        <div id="zalo-store-info-preview" class="text-[10px] text-slate-600 leading-snug truncate">AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM</div>
+                                        <div id="zalo-store-info-editor" class="hidden space-y-1.5 pt-1">
+                                            <input type="text" id="zalo-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange()" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
+                                            <input type="text" id="zalo-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange()" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                        </div>
+                                    </div>
+
                                     <!-- NÚT COPY TRANG HIỆN TẠI & TẢI BỘ ẢNH THEO TRANG ĐÃ CHỌN -->
                                     <div class="grid grid-cols-2 gap-2">
                                         <button type="button" onclick="AdminDealTracker.copyCurrentZaloPageImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
@@ -3283,6 +3296,8 @@
             zaloDownloadMode: 'current',
             zaloPerCatPages: 3,
             zaloPageRangeText: '',
+            zaloStoreLine1: 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
+            zaloStoreLine2: 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay',
             zaloImagePage: 0,
             zaloImagesPerPage: 2,
             _isExportingZip: false,
@@ -3294,6 +3309,7 @@
             _zaloOutsideListenerBound: false,
 
             init() {
+                this.loadSavedStoreInfo();
                 if (!this._zaloOutsideListenerBound && typeof document !== 'undefined' && document.addEventListener) {
                     this._zaloOutsideListenerBound = true;
                     document.addEventListener('click', (evt) => {
@@ -3932,6 +3948,64 @@
                 const inp = document.getElementById('zalo-page-range-input');
                 if (inp) this.zaloPageRangeText = inp.value;
                 this.updateZaloDownloadSelectionUI();
+            },
+
+            loadSavedStoreInfo() {
+                try {
+                    const s1 = localStorage.getItem('avakids_zalo_store_line1');
+                    const s2 = localStorage.getItem('avakids_zalo_store_line2');
+                    if (s1 && s1.trim()) this.zaloStoreLine1 = s1.trim();
+                    if (s2 && s2.trim()) this.zaloStoreLine2 = s2.trim();
+                } catch (_) {}
+                const el1 = document.getElementById('zalo-store-line1');
+                const el2 = document.getElementById('zalo-store-line2');
+                const prev = document.getElementById('zalo-store-info-preview');
+                if (el1) el1.value = this.zaloStoreLine1;
+                if (el2) el2.value = this.zaloStoreLine2;
+                if (prev) prev.textContent = this.zaloStoreLine1;
+            },
+
+            toggleStoreInfoEditor() {
+                const ed = document.getElementById('zalo-store-info-editor');
+                const btn = document.getElementById('btn-toggle-store-info');
+                if (!ed) return;
+                const willOpen = ed.classList.contains('hidden');
+                ed.classList.toggle('hidden', !willOpen);
+                if (btn) btn.textContent = willOpen ? 'Thu gọn' : 'Sửa địa chỉ';
+            },
+
+            getStoreFooterLines() {
+                const l1Raw = document.getElementById('zalo-store-line1')?.value ?? this.zaloStoreLine1;
+                const l2Raw = document.getElementById('zalo-store-line2')?.value ?? this.zaloStoreLine2;
+                return {
+                    line1: String(l1Raw || '').trim() || 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
+                    line2: String(l2Raw || '').trim() || 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay'
+                };
+            },
+
+            onStoreInfoChange() {
+                const { line1, line2 } = this.getStoreFooterLines();
+                this.zaloStoreLine1 = line1;
+                this.zaloStoreLine2 = line2;
+                try {
+                    localStorage.setItem('avakids_zalo_store_line1', line1);
+                    localStorage.setItem('avakids_zalo_store_line2', line2);
+                } catch (_) {}
+                const prev = document.getElementById('zalo-store-info-preview');
+                if (prev) prev.textContent = line1;
+
+                // Xóa cache canvas cũ để render lại ngay với địa chỉ cửa hàng mới
+                (this.zaloAlbumPages || []).forEach((pg) => {
+                    pg.canvas = null;
+                    pg.pngBlob = null;
+                    pg.dataUrl = '';
+                });
+                clearTimeout(this._storeRedrawTimer);
+                this._storeRedrawTimer = setTimeout(() => {
+                    if ((this.zaloAlbumPages || []).length > 0) {
+                        this.renderZaloAlbumPreviewPage();
+                    }
+                }, 120);
             },
 
             updateZaloDownloadSelectionUI() {
@@ -5486,25 +5560,86 @@
                 ctx.restore();
             },
 
-            drawProductMiniCardOnSheet(ctx, deal, imgObj, cellX, cellY, cellW, cellH) {
-                const FONT_FAMILY = '"Be Vietnam Pro", "Segoe UI", Arial, sans-serif';
-                const IN_PAD = 24;
-                const innerW = cellW - IN_PAD * 2; // 552px với cellW = 600
-
-                // Thẻ trắng bo góc + đổ bóng nổi khối tinh tế trên nền pastel
+            drawAvakidsElephantMascot(ctx, cx, cy) {
+                // Vẽ biểu tượng linh vật voi con AVAKids vector gọn đẹp (an toàn CORS 100%)
                 ctx.save();
-                ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
-                ctx.shadowBlur = 22;
-                ctx.shadowOffsetY = 8;
+                // Tai trái & tai phải
+                ctx.fillStyle = '#FBCFE8';
+                ctx.beginPath();
+                ctx.arc(cx - 38, cy - 4, 24, 0, Math.PI * 2);
+                ctx.arc(cx + 38, cy - 4, 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#F9A8D4';
+                ctx.beginPath();
+                ctx.arc(cx - 40, cy - 2, 13, 0, Math.PI * 2);
+                ctx.arc(cx + 40, cy - 2, 13, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Đầu voi tròn đáng yêu
                 ctx.fillStyle = '#FFFFFF';
-                this.drawRoundedRectPath(ctx, cellX, cellY, cellW, cellH, 26);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FCE7F3';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Mắt & má hồng
+                ctx.fillStyle = '#0F172A';
+                ctx.beginPath();
+                ctx.arc(cx - 12, cy - 6, 4.2, 0, Math.PI * 2);
+                ctx.arc(cx + 12, cy - 6, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(cx - 13.3, cy - 7.3, 1.5, 0, Math.PI * 2);
+                ctx.arc(cx + 10.7, cy - 7.3, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#F9A8D4';
+                ctx.beginPath();
+                ctx.arc(cx - 21, cy + 5, 5.5, 0, Math.PI * 2);
+                ctx.arc(cx + 21, cy + 5, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vòi voi cong vui nhộn
+                ctx.strokeStyle = '#F472B6';
+                ctx.lineWidth = 10;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + 4);
+                ctx.quadraticCurveTo(cx + 2, cy + 28, cx + 18, cy + 22);
+                ctx.stroke();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 6;
+                ctx.stroke();
+
+                // Vương miện / ngôi sao nhỏ vàng trên đỉnh đầu
+                ctx.fillStyle = '#FDE047';
+                ctx.beginPath();
+                ctx.arc(cx, cy - 38, 6, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
+            },
 
-                ctx.strokeStyle = '#FCE7F3';
-                ctx.lineWidth = 2;
-                this.drawRoundedRectPath(ctx, cellX, cellY, cellW, cellH, 26);
+            drawGridPlusIntersection(ctx, x, y, arm = 10, color = '#F472B6') {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x - arm, y);
+                ctx.lineTo(x + arm, y);
+                ctx.moveTo(x, y - arm);
+                ctx.lineTo(x, y + arm);
                 ctx.stroke();
+                ctx.restore();
+            },
+
+            drawProductMiniCardOnSheet(ctx, deal, imgObj, cellX, cellY, cellW, cellH) {
+                const FONT_FAMILY = '"Be Vietnam Pro", "Segoe UI", Arial, sans-serif';
+                const IN_PAD = 28;
+                const innerW = cellW - IN_PAD * 2; // 628px cho lưới 2 cột (cellW = 684)
 
                 const curPrice = Number(deal.current_price || 0);
                 const origPrice = Number(deal.original_price || 0);
@@ -5514,223 +5649,191 @@
                     : Math.max(0, Math.round(Number(deal.discount_pct || 0)));
                 const pct7 = Number(deal.pct_vs_avg7d || 0);
 
-                // 1. Badge khuyến mãi trên đỉnh thẻ (đo động tránh tràn chữ)
-                let badgeLabel = 'DEAL KHUYẾN MÃI HOT';
-                let badgeBg = '#EC4899';
-                if (deal.is_flash_sale && savePct > 0) {
-                    badgeLabel = `FLASH SALE -${savePct}%`;
-                    badgeBg = '#E11D48';
-                } else if (savePct > 0) {
-                    badgeLabel = `GIẢM SỐC -${savePct}%`;
-                    badgeBg = '#E11D48';
-                } else if (pct7 <= -3) {
-                    badgeLabel = `RẺ HƠN TB 7N ${Math.abs(Math.round(pct7))}%`;
-                    badgeBg = '#059669';
-                } else if (deal.cleanPromo) {
-                    badgeLabel = 'TẶNG QUÀ HẤP DẪN';
-                    badgeBg = '#D97706';
-                }
-
-                let badgeFontSize = 20;
-                ctx.font = `800 ${badgeFontSize}px ${FONT_FAMILY}`;
-                let badgeW = Math.ceil(ctx.measureText(badgeLabel).width) + 34;
-                while (badgeW > innerW && badgeFontSize > 15) {
-                    badgeFontSize -= 2;
-                    ctx.font = `800 ${badgeFontSize}px ${FONT_FAMILY}`;
-                    badgeW = Math.ceil(ctx.measureText(badgeLabel).width) + 28;
-                }
-                badgeW = Math.min(innerW, badgeW);
-                const badgeY = cellY + 20;
-                const badgeH = 38;
-                ctx.fillStyle = badgeBg;
-                this.drawRoundedRectPath(ctx, cellX + IN_PAD, badgeY, badgeW, badgeH, 19);
-                ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(badgeLabel, cellX + IN_PAD + badgeW / 2, badgeY + badgeH / 2 + 1, badgeW - 16);
-                ctx.textAlign = 'left';
-
-                // 2. KHUNG ẢNH SẢN PHẨM NỔI KHỐI (nền sáng sạch nhẹ, viền mảnh tách biệt + bóng đổ + bóng tiếp xúc)
-                const imgBoxX = cellX + IN_PAD;
-                const imgBoxY = badgeY + badgeH + 14; // +72
-                const imgBoxH = 334;
-
-                ctx.save();
-                ctx.shadowColor = 'rgba(15, 23, 42, 0.045)';
-                ctx.shadowBlur = 14;
-                ctx.shadowOffsetY = 4;
-                const stageGrad = ctx.createRadialGradient(
-                    imgBoxX + innerW / 2,
-                    imgBoxY + imgBoxH * 0.44,
-                    30,
-                    imgBoxX + innerW / 2,
-                    imgBoxY + imgBoxH / 2,
-                    innerW * 0.72
-                );
-                stageGrad.addColorStop(0, '#FFFFFF');
-                stageGrad.addColorStop(0.72, '#FCFDFE');
-                stageGrad.addColorStop(1, '#F8FAFC');
-                ctx.fillStyle = stageGrad;
-                this.drawRoundedRectPath(ctx, imgBoxX, imgBoxY, innerW, imgBoxH, 20);
-                ctx.fill();
-                ctx.restore();
-
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.lineWidth = 1.5;
-                this.drawRoundedRectPath(ctx, imgBoxX, imgBoxY, innerW, imgBoxH, 20);
-                ctx.stroke();
-
-                if (imgObj) {
-                    const crop = this.trimImageWhitespaceBounds(imgObj);
-                    const padX = 18;
-                    const padTop = 16;
-                    const padBottom = 24; // chừa khoảng sạch cho bóng tiếp xúc mềm dưới chân SP
-                    const scale = Math.min((innerW - padX * 2) / crop.sw, (imgBoxH - padTop - padBottom) / crop.sh);
-                    const dw = Math.max(1, Math.round(crop.sw * scale));
-                    const dh = Math.max(1, Math.round(crop.sh * scale));
-                    const dx = Math.round(imgBoxX + (innerW - dw) / 2);
-                    const dy = Math.round(imgBoxY + padTop + (imgBoxH - padTop - padBottom - dh) / 2);
-
-                    // Bóng tiếp xúc mềm ngay dưới chân sản phẩm tạo chiều sâu 3D tự nhiên
-                    this.drawProductContactShadow(ctx, dx + dw / 2, dy + dh + 2, dw);
-                    ctx.drawImage(imgObj, crop.sx, crop.sy, crop.sw, crop.sh, dx, dy, dw, dh);
-                } else {
-                    ctx.fillStyle = '#FFF1F6';
-                    this.drawRoundedRectPath(ctx, imgBoxX + 96, imgBoxY + 88, innerW - 192, 156, 20);
-                    ctx.fill();
-                    ctx.fillStyle = '#E11D48';
-                    ctx.font = `800 32px ${FONT_FAMILY}`;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('AVAKIDS', cellX + cellW / 2, imgBoxY + 166);
-                    ctx.textAlign = 'left';
-                }
-
-                // Đường mảnh phân tách nhẹ giữa khung ảnh & khối thông tin bên dưới
-                const dividerY = imgBoxY + imgBoxH + 14;
-                ctx.strokeStyle = '#F1F5F9';
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(imgBoxX, dividerY);
-                ctx.lineTo(imgBoxX + innerW, dividerY);
-                ctx.stroke();
-
-                // 3. TÊN SẢN PHẨM + SIZE (Vùng neo cố định giúp hàng giá luôn thẳng tắp giữa 3 thẻ)
-                let curY = dividerY + 12;
+                // 1. TÊN SẢN PHẨM ĐẬM RÕ NÉT + SIZE GỌN (Vùng trên cùng của ô)
+                let curY = cellY + 22;
                 const cleanTitle = this.formatCleanDealCardTitle(deal.title || deal.baseName || 'Deal hot AVAKids');
-                ctx.fillStyle = '#0F172A';
-                ctx.font = `800 25px ${FONT_FAMILY}`;
+                ctx.fillStyle = '#0F2942';
+                ctx.font = `800 26px ${FONT_FAMILY}`;
                 ctx.textBaseline = 'top';
                 const titleLines = this.wrapCanvasLines(ctx, cleanTitle, innerW, 2);
                 titleLines.forEach((line) => {
-                    ctx.fillText(line, imgBoxX, curY);
-                    curY += 32;
+                    ctx.fillText(line, cellX + IN_PAD, curY);
+                    curY += 33;
                 });
 
                 if (deal.sizeText) {
-                    curY += 6;
-                    const szFont = 17;
-                    ctx.font = `700 ${szFont}px ${FONT_FAMILY}`;
-                    const szW = Math.min(innerW, Math.ceil(ctx.measureText(deal.sizeText).width) + 24);
+                    curY += 5;
+                    ctx.font = `700 17px ${FONT_FAMILY}`;
+                    const szW = Math.min(innerW, Math.ceil(ctx.measureText(deal.sizeText).width) + 22);
                     ctx.fillStyle = '#EFF6FF';
-                    this.drawRoundedRectPath(ctx, imgBoxX, curY, szW, 28, 8);
+                    this.drawRoundedRectPath(ctx, cellX + IN_PAD, curY, szW, 26, 8);
                     ctx.fill();
                     ctx.fillStyle = '#1D4ED8';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(deal.sizeText, imgBoxX + 12, curY + 15, szW - 16);
+                    ctx.fillText(deal.sizeText, cellX + IN_PAD + 11, curY + 14, szW - 14);
                     ctx.textBaseline = 'top';
                 }
 
-                // 4. GIÁ BÁN NỔI BẬT + GIÁ GỐC GẠCH NGANG & TIẾT KIỆM (Neo cố định cân đối giữa mọi thẻ)
-                const priceAnchorY = cellY + 534;
+                // 2. KHU VỰC ẢNH SẢN PHẨM & BADGE QUÀ TẶNG BÊN CẠNH (KHÔNG CHE SẢN PHẨM)
+                const imgZoneY = cellY + 116;
+                const imgZoneH = 264;
+                ctx.font = `700 18px ${FONT_FAMILY}`;
+                const compactGift = deal.cleanPromo ? this.formatCardSingleLineGift(ctx, deal.cleanPromo, 350) : '';
+                const hasGiftBadge = Boolean(compactGift);
+
+                const giftColW = hasGiftBadge ? 196 : 0;
+                const imgAreaX = cellX + IN_PAD;
+                const imgAreaW = hasGiftBadge ? (innerW - giftColW - 16) : innerW;
+
+                // Khung nền trắng sạch tinh tế + bóng tiếp xúc dưới đáy SP
+                if (imgObj) {
+                    const crop = this.trimImageWhitespaceBounds(imgObj);
+                    const padX = 14;
+                    const padTop = 10;
+                    const padBottom = 22;
+                    const scale = Math.min((imgAreaW - padX * 2) / crop.sw, (imgZoneH - padTop - padBottom) / crop.sh);
+                    const dw = Math.max(1, Math.round(crop.sw * scale));
+                    const dh = Math.max(1, Math.round(crop.sh * scale));
+                    const dx = Math.round(imgAreaX + (imgAreaW - dw) / 2);
+                    const dy = Math.round(imgZoneY + padTop + (imgZoneH - padTop - padBottom - dh) / 2);
+
+                    this.drawProductContactShadow(ctx, dx + dw / 2, dy + dh + 2, dw);
+                    ctx.drawImage(imgObj, crop.sx, crop.sy, crop.sw, crop.sh, dx, dy, dw, dh);
+                } else {
+                    const phW = Math.min(260, imgAreaW - 24);
+                    const phH = 142;
+                    const phX = imgAreaX + Math.round((imgAreaW - phW) / 2);
+                    const phY = imgZoneY + Math.round((imgZoneH - phH) / 2);
+                    ctx.fillStyle = '#FFF1F6';
+                    this.drawRoundedRectPath(ctx, phX, phY, phW, phH, 20);
+                    ctx.fill();
+                    ctx.fillStyle = '#E11D48';
+                    ctx.font = `800 30px ${FONT_FAMILY}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('AVAKIDS', phX + phW / 2, phY + phH / 2);
+                    ctx.textAlign = 'left';
+                }
+
+                // Badge quà tặng bo góc gọn bên cạnh ảnh sản phẩm (không che bao bì)
+                if (hasGiftBadge) {
+                    const gx = imgAreaX + imgAreaW + 16;
+                    ctx.font = `700 17px ${FONT_FAMILY}`;
+                    const giftLines = this.wrapCanvasLines(ctx, compactGift, giftColW - 24, 3);
+                    const gBoxH = Math.min(136, 46 + giftLines.length * 23);
+                    const gy = imgZoneY + Math.round((imgZoneH - gBoxH) / 2);
+
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(217, 119, 6, 0.12)';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowOffsetY = 3;
+                    ctx.fillStyle = '#FFFBEB';
+                    this.drawRoundedRectPath(ctx, gx, gy, giftColW, gBoxH, 16);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.strokeStyle = '#F59E0B';
+                    ctx.lineWidth = 1.8;
+                    this.drawRoundedRectPath(ctx, gx, gy, giftColW, gBoxH, 16);
+                    ctx.stroke();
+
+                    this.drawGiftBoxIcon(ctx, gx + 12, gy + 12, 20);
+                    ctx.fillStyle = '#B45309';
+                    ctx.font = `800 15px ${FONT_FAMILY}`;
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('QUÀ TẶNG', gx + 38, gy + 23);
+
+                    ctx.fillStyle = '#92400E';
+                    ctx.font = `700 17px ${FONT_FAMILY}`;
+                    ctx.textBaseline = 'top';
+                    giftLines.forEach((gl, i) => {
+                        const cleanGl = gl.replace(/\.{2,}|…/g, '').trim();
+                        ctx.fillText(cleanGl, gx + 12, gy + 42 + i * 22);
+                    });
+                }
+
+                // 3. CỤM GIÁ PHÍA DƯỚI: GIÁ BÁN ĐỎ HỒNG LỚN + GIÁ GỐC GẠCH NGANG + TEM VÀNG "GIẢM xx%"
+                const priceAnchorY = cellY + 392;
                 const saleStr = this.formatVnd(curPrice);
                 const origStr = (origPrice > curPrice && curPrice > 0) ? this.formatVnd(origPrice) : '';
-                const saveTxt = saveNum > 0 ? `Tiết kiệm ${this.formatVnd(saveNum)}` : '';
 
-                let saleSize = 46;
+                // Tem nhãn màu vàng tươi "GIẢM xx%" ở góc phải cụm giá
+                let tagText = 'DEAL HOT';
+                if (savePct > 0) tagText = `GIẢM ${savePct}%`;
+                else if (pct7 <= -3) tagText = `GIẢM ${Math.abs(Math.round(pct7))}%`;
+
+                ctx.font = `900 22px ${FONT_FAMILY}`;
+                const tagW = Math.max(122, Math.ceil(ctx.measureText(tagText).width) + 30);
+                const tagH = 44;
+                const tagX = cellX + IN_PAD + innerW - tagW;
+                const tagY = priceAnchorY + 6;
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(234, 179, 8, 0.25)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetY = 3;
+                ctx.fillStyle = '#FACC15';
+                this.drawRoundedRectPath(ctx, tagX, tagY, tagW, tagH, 12);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = '#EAB308';
+                ctx.lineWidth = 1.5;
+                this.drawRoundedRectPath(ctx, tagX, tagY, tagW, tagH, 12);
+                ctx.stroke();
+
+                ctx.fillStyle = '#991B1B';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tagText, tagX + tagW / 2, tagY + tagH / 2 + 1);
+                ctx.textAlign = 'left';
+
+                // Giá bán lớn màu đỏ hồng bên trái (auto-fit trước vùng tem vàng)
+                const priceMaxW = innerW - tagW - 18;
+                let saleSize = 48;
                 ctx.font = `900 ${saleSize}px ${FONT_FAMILY}`;
-                while (ctx.measureText(saleStr).width > innerW && saleSize > 30) {
-                    saleSize -= 4;
+                while (ctx.measureText(saleStr).width > priceMaxW && saleSize > 30) {
+                    saleSize -= 3;
                     ctx.font = `900 ${saleSize}px ${FONT_FAMILY}`;
                 }
                 const saleW = Math.ceil(ctx.measureText(saleStr).width);
-                const origSize = 23;
-                ctx.font = `700 ${origSize}px ${FONT_FAMILY}`;
-                const origW = origStr ? Math.ceil(ctx.measureText(origStr).width) : 0;
-
-                ctx.fillStyle = '#E11D48';
-                ctx.font = `900 ${saleSize}px ${FONT_FAMILY}`;
-                ctx.textBaseline = 'alphabetic';
                 const priceBaseY = priceAnchorY + Math.round(saleSize * 0.88);
-                ctx.fillText(saleStr, imgBoxX, priceBaseY);
+                ctx.fillStyle = '#E11D48';
+                ctx.textBaseline = 'alphabetic';
+                ctx.fillText(saleStr, cellX + IN_PAD, priceBaseY);
 
-                // Giá gốc gạch ngang cạnh giá bán nếu đủ thoáng (chừa >= 16px)
-                const canOrigSameRow = Boolean(origStr) && (saleW + 16 + origW <= innerW);
-                if (canOrigSameRow) {
-                    const ox = imgBoxX + saleW + 16;
-                    ctx.fillStyle = '#64748B';
+                // Dòng giá gốc gạch ngang & tiết kiệm gọn bên dưới giá bán (chỉ hiện khi có giá gốc > giá bán)
+                if (origStr) {
+                    const origSize = 23;
+                    const origY = priceBaseY + 26;
                     ctx.font = `700 ${origSize}px ${FONT_FAMILY}`;
-                    ctx.fillText(origStr, ox, priceBaseY - 3);
-                    const sy = priceBaseY - 3 - Math.round(origSize * 0.34);
+                    const origW = Math.ceil(ctx.measureText(origStr).width);
+                    ctx.fillStyle = '#64748B';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(origStr, cellX + IN_PAD, origY);
+
                     ctx.strokeStyle = '#64748B';
                     ctx.lineWidth = 2.2;
                     ctx.beginPath();
-                    ctx.moveTo(ox - 2, sy);
-                    ctx.lineTo(ox + origW + 2, sy);
+                    ctx.moveTo(cellX + IN_PAD - 2, origY);
+                    ctx.lineTo(cellX + IN_PAD + origW + 2, origY);
                     ctx.stroke();
-                }
 
-                const savingsRowY = priceBaseY + 12;
-                if ((origStr && !canOrigSameRow) || saveTxt) {
-                    let rowX = imgBoxX;
-                    if (origStr && !canOrigSameRow) {
-                        ctx.fillStyle = '#64748B';
-                        ctx.font = `700 ${origSize}px ${FONT_FAMILY}`;
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(origStr, rowX, savingsRowY + 15);
-                        ctx.strokeStyle = '#64748B';
-                        ctx.lineWidth = 2.2;
-                        ctx.beginPath();
-                        ctx.moveTo(rowX - 2, savingsRowY + 15);
-                        ctx.lineTo(rowX + origW + 2, savingsRowY + 15);
-                        ctx.stroke();
-                        rowX += origW + 14;
-                    }
-                    if (saveTxt) {
-                        ctx.font = `700 18px ${FONT_FAMILY}`;
-                        const maxSaveW = (imgBoxX + innerW) - rowX;
-                        const saveW = Math.min(maxSaveW, Math.ceil(ctx.measureText(saveTxt).width) + 24);
-                        ctx.fillStyle = '#DCFCE7';
-                        this.drawRoundedRectPath(ctx, rowX, savingsRowY, saveW, 30, 8);
-                        ctx.fill();
-                        ctx.fillStyle = '#166534';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(saveTxt, rowX + saveW / 2, savingsRowY + 16, saveW - 12);
-                        ctx.textAlign = 'left';
-                    }
-                }
-
-                // 5. QUÀ TẶNG RÚT GỌN 1 DÒNG TỰ NHIÊN (không mã kỹ thuật, không "...", chừa mép đáy thoáng 22px)
-                if (deal.cleanPromo) {
-                    const promoBoxH = 44;
-                    const promoBoxY = cellY + cellH - 20 - promoBoxH; // cellY + 670
-                    ctx.font = `700 18px ${FONT_FAMILY}`;
-                    const singleGiftText = this.formatCardSingleLineGift(ctx, deal.cleanPromo, innerW - 56);
-                    if (singleGiftText) {
-                        ctx.fillStyle = '#FFFBEB';
-                        this.drawRoundedRectPath(ctx, imgBoxX, promoBoxY, innerW, promoBoxH, 12);
-                        ctx.fill();
-                        ctx.strokeStyle = '#FDE68A';
-                        ctx.lineWidth = 1.5;
-                        this.drawRoundedRectPath(ctx, imgBoxX, promoBoxY, innerW, promoBoxH, 12);
-                        ctx.stroke();
-
-                        this.drawGiftBoxIcon(ctx, imgBoxX + 12, promoBoxY + 12, 20);
-                        ctx.fillStyle = '#92400E';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(singleGiftText, imgBoxX + 40, promoBoxY + promoBoxH / 2 + 1, innerW - 52);
+                    if (saveNum > 0) {
+                        const saveBadgeTxt = `Tiết kiệm ${this.formatVnd(saveNum)}`;
+                        ctx.font = `700 17px ${FONT_FAMILY}`;
+                        const sx = cellX + IN_PAD + origW + 12;
+                        const maxSw = Math.max(80, tagX - 10 - sx);
+                        const sw = Math.min(maxSw, Math.ceil(ctx.measureText(saveBadgeTxt).width) + 20);
+                        if (sw >= 90) {
+                            ctx.fillStyle = '#DCFCE7';
+                            this.drawRoundedRectPath(ctx, sx, origY - 14, sw, 28, 8);
+                            ctx.fill();
+                            ctx.fillStyle = '#166534';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(saveBadgeTxt, sx + sw / 2, origY + 1, sw - 10);
+                            ctx.textAlign = 'left';
+                        }
                     }
                 }
             },
@@ -5746,125 +5849,239 @@
                     pageObj.items.map((it) => this.loadCorsImageSafe(it.image_url).catch(() => null))
                 );
 
-                const cols = 3;
-                const OUTER_PAD = 48;
-                const GAP = 30;
-                const CELL_W = 600;
-                const CELL_H = 734;
-                const HEADER_H = 152;
-                const W = OUTER_PAD * 2 + cols * CELL_W + (cols - 1) * GAP; // 1956px
+                // Bố cục tờ rơi AVAKids: 2 cột x 3 hàng cho tối đa 6 sản phẩm
+                const cols = 2;
+                const OUTER_PAD = 36;
+                const W = 1440;
+                const INNER_W = W - OUTER_PAD * 2; // 1368px
+                const CELL_W = Math.floor(INNER_W / cols); // 684px
+                const CELL_H = 516;
+                const HEADER_H = 236;
+                const FOOTER_H = 128;
+                const SEC_GAP = 18;
 
                 const n = pageObj.items.length;
-                const rowsCount = Math.ceil(n / cols); // 1 hàng (1-3 SP) hoặc 2 hàng (4-6 SP)
-                const GRID_H = rowsCount * CELL_H + (rowsCount - 1) * GAP;
-                const H = OUTER_PAD + HEADER_H + GRID_H + OUTER_PAD;
+                const rowsCount = Math.ceil(n / cols); // 1, 2 hoặc 3 hàng
+                const GRID_H = rowsCount * CELL_H;
+                const H = OUTER_PAD + HEADER_H + SEC_GAP + GRID_H + SEC_GAP + FOOTER_H + OUTER_PAD;
 
                 const canvas = document.createElement('canvas');
                 canvas.width = W;
                 canvas.height = H;
                 const ctx = canvas.getContext('2d');
 
-                // Nền hồng pastel nhẹ thương hiệu AVAKids đồng nhất cho mọi trang
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#FFEBF3');
-                bg.addColorStop(0.24, '#FFF7FA');
-                bg.addColorStop(1, '#FFFFFF');
-                ctx.fillStyle = bg;
+                // Nền tổng thể hồng phấn nhẹ đồng bộ tờ rơi
+                ctx.fillStyle = '#FFF5F8';
                 ctx.fillRect(0, 0, W, H);
 
-                ctx.strokeStyle = '#FBCFE8';
-                ctx.lineWidth = 4;
-                this.drawRoundedRectPath(ctx, 14, 14, W - 28, H - 28, 34);
+                // === 1. HEADER NỀN HỒNG ĐẬM AVAKIDS + LINH VẬT VOI + TIÊU ĐỀ TRẮNG/VÀNG ===
+                const hdrX = OUTER_PAD;
+                const hdrY = OUTER_PAD;
+                const hdrGrad = ctx.createLinearGradient(hdrX, hdrY, hdrX + INNER_W, hdrY + HEADER_H);
+                hdrGrad.addColorStop(0, '#F02E82');
+                hdrGrad.addColorStop(0.55, '#DC1467');
+                hdrGrad.addColorStop(1, '#BE0E58');
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(219, 20, 103, 0.22)';
+                ctx.shadowBlur = 22;
+                ctx.shadowOffsetY = 8;
+                ctx.fillStyle = hdrGrad;
+                this.drawRoundedRectPath(ctx, hdrX, hdrY, INNER_W, HEADER_H, 28);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, hdrX + 6, hdrY + 6, INNER_W - 12, HEADER_H - 12, 24);
                 ctx.stroke();
 
-                // === PHẦN ĐẦU ẢNH (Nhận diện AVAKIDS + Ngành hàng + Deal hot) ===
-                const topY = OUTER_PAD;
+                // Chấm trang trí lấp lánh nhẹ ở góc
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.32)';
+                [[hdrX + INNER_W - 56, hdrY + 42, 8], [hdrX + INNER_W - 92, hdrY + 64, 5], [hdrX + 46, hdrY + 38, 6]].forEach(([sx, sy, sr]) => {
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                    ctx.fill();
+                });
 
-                // Nhãn thương hiệu AVAKIDS
-                const brandText = 'AVAKIDS';
-                ctx.font = `900 28px ${FONT_FAMILY}`;
-                const brandW = Math.ceil(ctx.measureText(brandText).width) + 48;
-                ctx.fillStyle = '#EC4899';
-                this.drawRoundedRectPath(ctx, OUTER_PAD, topY, brandW, 56, 28);
-                ctx.fill();
+                // Góc trái Header: Linh vật voi AVAKids + Pill chữ AVAKIDS
+                this.drawAvakidsElephantMascot(ctx, hdrX + 126, hdrY + 102);
                 ctx.fillStyle = '#FFFFFF';
+                this.drawRoundedRectPath(ctx, hdrX + 52, hdrY + 168, 148, 42, 21);
+                ctx.fill();
+                ctx.fillStyle = '#DB1467';
+                ctx.font = `900 24px ${FONT_FAMILY}`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(brandText, OUTER_PAD + brandW / 2, topY + 29);
+                ctx.fillText('AVAKIDS', hdrX + 126, hdrY + 190);
+                ctx.textAlign = 'left';
 
-                // Badge phải gọn đẹp cho khách: số lượng deal nổi bật
-                const rightBadgeTxt = `${n} DEAL HOT HÔM NAY`;
-                ctx.font = `800 23px ${FONT_FAMILY}`;
-                const rightBadgeW = Math.ceil(ctx.measureText(rightBadgeTxt).width) + 44;
-                const rightBadgeX = W - OUTER_PAD - rightBadgeW;
-                ctx.fillStyle = '#0EA5E9';
-                this.drawRoundedRectPath(ctx, rightBadgeX, topY, rightBadgeW, 56, 28);
-                ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillText(rightBadgeTxt, rightBadgeX + rightBadgeW / 2, topY + 29);
+                // Tính mức giảm cao nhất trong 6 deal trên trang -> "GIẢM ĐẾN [X]%"
+                let maxDiscPct = 0;
+                for (const it of pageObj.items) {
+                    const curP = Number(it.current_price || 0);
+                    const origP = Number(it.original_price || 0);
+                    const pct = (origP > curP && curP > 0)
+                        ? Math.round(((origP - curP) / origP) * 100)
+                        : Math.max(0, Math.round(Number(it.discount_pct || 0)));
+                    if (pct > maxDiscPct) maxDiscPct = pct;
+                }
 
-                // Nhãn ngành hàng co giãn động ở giữa hàng 1
+                // Khối chữ Header bên phải linh vật
+                const hTextX = hdrX + 244;
+                const hAvailW = INNER_W - 244 - 36;
+
+                // Hàng pill trên: Ngành hàng + Ngày áp dụng (KHÔNG hiện số trang)
                 const catTxt = `NGÀNH: ${String(pageObj.categoryName || '').toUpperCase()}`;
-                const availCatW = Math.max(220, rightBadgeX - (OUTER_PAD + brandW + 16) - 16);
-                let catFont = 25;
+                ctx.font = `800 22px ${FONT_FAMILY}`;
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                const dateTxt = `Áp dụng: ${todayStr}`;
+                ctx.font = `700 20px ${FONT_FAMILY}`;
+                const datePillW = Math.ceil(ctx.measureText(dateTxt).width) + 34;
+
+                let catFont = 22;
                 ctx.font = `800 ${catFont}px ${FONT_FAMILY}`;
-                let catPillW = Math.ceil(ctx.measureText(catTxt).width) + 42;
-                while (catPillW > availCatW && catFont > 17) {
+                const maxCatW = Math.max(240, hAvailW - datePillW - 14);
+                let catPillW = Math.ceil(ctx.measureText(catTxt).width) + 36;
+                while (catPillW > maxCatW && catFont > 15) {
                     catFont -= 2;
                     ctx.font = `800 ${catFont}px ${FONT_FAMILY}`;
-                    catPillW = Math.ceil(ctx.measureText(catTxt).width) + 34;
+                    catPillW = Math.ceil(ctx.measureText(catTxt).width) + 28;
                 }
-                catPillW = Math.min(availCatW, catPillW);
-                const catX = OUTER_PAD + brandW + 16;
+                catPillW = Math.min(maxCatW, catPillW);
+
                 ctx.fillStyle = '#FFFFFF';
-                this.drawRoundedRectPath(ctx, catX, topY, catPillW, 56, 28);
+                this.drawRoundedRectPath(ctx, hTextX, hdrY + 26, catPillW, 42, 21);
                 ctx.fill();
-                ctx.strokeStyle = '#F9A8D4';
-                ctx.lineWidth = 2;
-                this.drawRoundedRectPath(ctx, catX, topY, catPillW, 56, 28);
-                ctx.stroke();
                 ctx.fillStyle = '#BE185D';
-                ctx.fillText(catTxt, catX + catPillW / 2, topY + 29, catPillW - 24);
-                ctx.textAlign = 'left';
-
-                // Hàng 2 header: Tiêu đề DEAL HOT HÔM NAY + Ngày áp dụng
-                const row2Y = topY + 74;
-                ctx.fillStyle = '#0F172A';
-                ctx.font = `900 40px ${FONT_FAMILY}`;
-                ctx.textBaseline = 'middle';
-                ctx.fillText('DEAL HOT HÔM NAY', OUTER_PAD + 4, row2Y + 28);
-
-                const todayStr = new Date().toLocaleDateString('vi-VN');
-                const dateTxt = `Áp dụng ngày: ${todayStr}`;
-                ctx.font = `700 22px ${FONT_FAMILY}`;
-                const dateW = Math.ceil(ctx.measureText(dateTxt).width) + 36;
-                ctx.fillStyle = '#FFF1F6';
-                this.drawRoundedRectPath(ctx, W - OUTER_PAD - dateW, row2Y + 6, dateW, 44, 22);
-                ctx.fill();
-                ctx.strokeStyle = '#FBCFE8';
-                ctx.lineWidth = 1.5;
-                this.drawRoundedRectPath(ctx, W - OUTER_PAD - dateW, row2Y + 6, dateW, 44, 22);
-                ctx.stroke();
-                ctx.fillStyle = '#E11D48';
                 ctx.textAlign = 'center';
-                ctx.fillText(dateTxt, W - OUTER_PAD - dateW / 2, row2Y + 29);
+                ctx.fillText(catTxt, hTextX + catPillW / 2, hdrY + 48, catPillW - 20);
+
+                const datePillX = hdrX + INNER_W - 36 - datePillW;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                this.drawRoundedRectPath(ctx, datePillX, hdrY + 26, datePillW, 42, 21);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `700 20px ${FONT_FAMILY}`;
+                ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + 48);
                 ctx.textAlign = 'left';
 
-                // === PHẦN NỘI DUNG (Lưới 3 cột × tối đa 2 hàng = tối đa 6 SP/trang) ===
-                const gridStartY = OUTER_PAD + HEADER_H;
+                // Tiêu đề chính lớn chữ trắng & vàng nổi bật
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `900 42px ${FONT_FAMILY}`;
+                ctx.textBaseline = 'top';
+                ctx.fillText('DEAL HOT HÔM NAY', hTextX, hdrY + 86);
+
+                const subHeadline = maxDiscPct > 0 ? `GIẢM ĐẾN ${maxDiscPct}%` : 'ƯU ĐÃI QUÀ TẶNG HẤP DẪN';
+                ctx.save();
+                ctx.shadowColor = 'rgba(131, 24, 67, 0.45)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetY = 4;
+                ctx.fillStyle = '#FDE047';
+                ctx.font = `900 ${maxDiscPct > 0 ? 64 : 46}px ${FONT_FAMILY}`;
+                ctx.fillText(subHeadline, hTextX, hdrY + 138, hAvailW);
+                ctx.restore();
+
+                // === 2. THÂN ẢNH (Lưới 2 cột x 3 hàng, nền trắng, đường kẻ mảnh + dấu "+" giao điểm) ===
+                const gridStartY = hdrY + HEADER_H + SEC_GAP;
+                ctx.save();
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+                ctx.shadowBlur = 20;
+                ctx.shadowOffsetY = 6;
+                ctx.fillStyle = '#FFFFFF';
+                this.drawRoundedRectPath(ctx, OUTER_PAD, gridStartY, INNER_W, GRID_H, 26);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = '#FBCFE8';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, OUTER_PAD, gridStartY, INNER_W, GRID_H, 26);
+                ctx.stroke();
+
+                // Vẽ 6 sản phẩm vào lưới 2 cột x 3 hàng
                 for (let r = 0; r < rowsCount; r++) {
                     const rowStartIdx = r * cols;
                     const rowItems = pageObj.items.slice(rowStartIdx, rowStartIdx + cols);
-                    const rowContentW = rowItems.length * CELL_W + (rowItems.length - 1) * GAP;
-                    const rowStartX = Math.round((W - rowContentW) / 2);
-                    const rowY = gridStartY + r * (CELL_H + GAP);
+                    const rowY = gridStartY + r * CELL_H;
+                    const rowOffsetX = rowItems.length === 1 ? Math.round((INNER_W - CELL_W) / 2) : 0;
 
                     rowItems.forEach((item, cIdx) => {
-                        const cellX = rowStartX + cIdx * (CELL_W + GAP);
+                        const cellX = OUTER_PAD + rowOffsetX + cIdx * CELL_W;
                         const imgObj = imgObjs[rowStartIdx + cIdx] || null;
                         this.drawProductMiniCardOnSheet(ctx, item, imgObj, cellX, rowY, CELL_W, CELL_H);
                     });
                 }
+
+                // Đường kẻ mảnh chia ô & dấu "+" tại giao điểm lưới
+                const midX = OUTER_PAD + CELL_W;
+                ctx.save();
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1.5;
+                // Kẻ dọc giữa cột 1 & cột 2 (nếu có ít nhất 2 SP)
+                if (n >= 2) {
+                    const fullRows = Math.floor(n / cols);
+                    const vEndY = gridStartY + fullRows * CELL_H - 18;
+                    if (vEndY > gridStartY + 18) {
+                        ctx.beginPath();
+                        ctx.moveTo(midX, gridStartY + 18);
+                        ctx.lineTo(midX, vEndY);
+                        ctx.stroke();
+                    }
+                }
+                // Kẻ ngang giữa các hàng + vẽ dấu "+" ở tâm giao điểm
+                for (let r = 1; r < rowsCount; r++) {
+                    const lineY = gridStartY + r * CELL_H;
+                    ctx.beginPath();
+                    ctx.moveTo(OUTER_PAD + 20, lineY);
+                    ctx.lineTo(OUTER_PAD + INNER_W - 20, lineY);
+                    ctx.stroke();
+                    this.drawGridPlusIntersection(ctx, midX, lineY, 11, '#F472B6');
+                }
+                ctx.restore();
+
+                // === 3. FOOTER DẢI NỀN VÀNG NỔI BẬT CHỨA THÔNG TIN CỬA HÀNG ===
+                const footerY = gridStartY + GRID_H + SEC_GAP;
+                const fGrad = ctx.createLinearGradient(OUTER_PAD, footerY, OUTER_PAD + INNER_W, footerY + FOOTER_H);
+                fGrad.addColorStop(0, '#FDE047');
+                fGrad.addColorStop(1, '#FACC15');
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(234, 179, 8, 0.24)';
+                ctx.shadowBlur = 14;
+                ctx.shadowOffsetY = 5;
+                ctx.fillStyle = fGrad;
+                this.drawRoundedRectPath(ctx, OUTER_PAD, footerY, INNER_W, FOOTER_H, 24);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = '#EAB308';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, OUTER_PAD, footerY, INNER_W, FOOTER_H, 24);
+                ctx.stroke();
+
+                const storeInfo = this.getStoreFooterLines();
+                const maxStoreW = INNER_W - 72;
+
+                let l1Size = 29;
+                ctx.font = `900 ${l1Size}px ${FONT_FAMILY}`;
+                while (ctx.measureText(storeInfo.line1).width > maxStoreW && l1Size > 18) {
+                    l1Size -= 2;
+                    ctx.font = `900 ${l1Size}px ${FONT_FAMILY}`;
+                }
+                ctx.fillStyle = '#831843';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(storeInfo.line1, W / 2, footerY + 44, maxStoreW);
+
+                let l2Size = 22;
+                ctx.font = `700 ${l2Size}px ${FONT_FAMILY}`;
+                while (ctx.measureText(storeInfo.line2).width > maxStoreW && l2Size > 15) {
+                    l2Size -= 2;
+                    ctx.font = `700 ${l2Size}px ${FONT_FAMILY}`;
+                }
+                ctx.fillStyle = '#0F172A';
+                ctx.fillText(storeInfo.line2, W / 2, footerY + 90, maxStoreW);
+                ctx.textAlign = 'left';
 
                 return canvas;
             },
@@ -6012,7 +6229,7 @@
                             <span class="text-[11px] text-slate-400 font-semibold px-3 text-center">Đang tạo trang ảnh ${pageObj.categoryName} (${pageObj.pageInCat}/${pageObj.totalCatPages})...</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] text-slate-500">Bố cục 3×2 chuẩn gửi Zalo • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}</span>
+                            <span class="text-[10px] text-slate-500">Bố cục tờ rơi 2×3 AVAKids • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}</span>
                             <button type="button" onclick="AdminDealTracker.downloadSingleZaloPageImage(${pageObj.globalIndex})" class="text-[10.5px] font-bold text-sky-700 hover:text-sky-900 bg-white border border-slate-200 px-2 py-1 rounded-lg transition cursor-pointer shrink-0">↓ Tải trang này</button>
                         </div>
                     </div>
