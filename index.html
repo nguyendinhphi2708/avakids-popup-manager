@@ -330,20 +330,17 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <!-- CỘT TRÁI (8 CỘT): THANH CHỌN MẪU POPUP + KHỐI NHẬP LIỆU -->
                 <div class="lg:col-span-8 flex flex-col justify-between gap-4">
-                    <div class="ava-card p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 w-full">
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="w-7 h-7 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center"><i data-feather="layers" class="w-4 h-4"></i></span>
-                            <div>
-                                <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Chọn mẫu Popup</h2>
-                                <p class="text-[11px] text-slate-400">Áp dụng tức thì cho bảng xem trước &amp; in A4</p>
-                            </div>
+                    <div class="ava-card p-3.5 flex flex-col gap-2.5 w-full">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center shrink-0"><i data-feather="layers" class="w-3.5 h-3.5"></i></span>
+                            <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Chọn mẫu Popup</h2>
                         </div>
-                        <div class="segmented-control w-full sm:w-auto overflow-x-auto" id="template-selector">
-                            <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn whitespace-nowrap">POPUP A8</button>
-                            <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn whitespace-nowrap">POPUP A6</button>
-                            <button onclick="TemplateEngine.setUserFormat('NGANG')" id="u-tab-NGANG" class="segmented-btn whitespace-nowrap">POPUP NGANG</button>
-                            <button onclick="TemplateEngine.setUserFormat('GIAMNGAY')" id="u-tab-GIAMNGAY" class="segmented-btn whitespace-nowrap text-ava-pink">POPUP GIẢM NGAY</button>
-                            <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn active whitespace-nowrap">POPUP BÁT GIÁC</button>
+                        <div class="segmented-control grid grid-cols-2 sm:grid-cols-5 w-full" id="template-selector">
+                            <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn !px-2 text-center">POPUP A8</button>
+                            <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn !px-2 text-center">POPUP A6</button>
+                            <button onclick="TemplateEngine.setUserFormat('NGANG')" id="u-tab-NGANG" class="segmented-btn !px-2 text-center">POPUP NGANG</button>
+                            <button onclick="TemplateEngine.setUserFormat('GIAMNGAY')" id="u-tab-GIAMNGAY" class="segmented-btn !px-2 text-center text-ava-pink">POPUP GIẢM NGAY</button>
+                            <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn active !px-2 text-center col-span-2 sm:col-span-1">POPUP BÁT GIÁC</button>
                         </div>
                     </div>
 
@@ -441,10 +438,10 @@
                             </div>
                         </div>
 
-                        <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO -->
-                        <div class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-0 h-[255px] flex flex-col items-center justify-start shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
-                            <div class="w-full h-full overflow-auto flex justify-center custom-scrollbar pt-2 pb-6">
-                                <div onmouseup="PrintEngine.saveSelection()" class="relative bg-white rounded shadow-xl border border-slate-300 flex flex-col items-center justify-start z-10 transition-transform duration-300 ease-out" id="realtime-preview-paper" style="transform: scale(0.18); transform-origin: top center; width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
+                        <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO (NẰM LỌT KHUNG, KHÔNG THANH TRƯỢT) -->
+                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-2.5 h-[340px] sm:h-[380px] lg:h-[395px] flex items-center justify-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
+                            <div id="realtime-preview-scale-box" class="relative overflow-hidden shrink-0" style="width: 240px; height: 340px;">
+                                <div onmouseup="PrintEngine.saveSelection()" class="relative bg-white rounded shadow-xl border border-slate-300 flex flex-col items-center justify-start z-10 transition-transform duration-200 ease-out" id="realtime-preview-paper" style="transform: scale(0.3); transform-origin: top left; width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
                                     <div id="realtime-preview-content" class="w-full h-full" style="padding: 5mm 0; box-sizing: border-box;">
                                     </div>
                                 </div>
@@ -473,10 +470,6 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end flex-1">
-                        <div class="relative w-full sm:w-56">
-                            <i data-feather="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input type="text" id="search-product-box" oninput="ProductController.filterTable()" placeholder="Lọc nhanh trong danh sách chờ in..." class="ava-input !pl-8 !py-1.5 text-xs">
-                        </div>
                         <button onclick="ProductController.clearAllProducts()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-800 transition px-3.5 py-2 rounded-lg border border-rose-200 cursor-pointer">Xóa tất cả</button>
                         <button onclick="PrintEngine.openPreviewModal()" class="ava-btn-primary px-5 py-2 flex items-center gap-2 shadow-md shadow-ava-pink/20 w-full sm:w-auto justify-center text-xs md:text-sm">
                             <i data-feather="printer" class="w-4 h-4"></i>
@@ -713,6 +706,8 @@
                                     <option value="cheaper_prev">📉 Rẻ hơn hôm qua</option>
                                     <option value="cheaper_avg7">📊 Rẻ hơn TB 7 ngày</option>
                                     <option value="low_7d">💎 Đang ở Đáy 7 ngày</option>
+                                    <option value="has_promo">🎁 Đang có Khuyến mãi / Quà tặng</option>
+                                    <option value="promo_changed">🔄 Khuyến mãi thay đổi vs hôm qua</option>
                                 </select>
                             </div>
                             <div>
@@ -744,16 +739,17 @@
                                 <table class="ava-table w-full text-xs">
                                     <thead class="sticky top-0 z-10 shadow-sm">
                                         <tr>
-                                            <th class="min-w-[230px]">Sản phẩm &amp; Mã SP</th>
+                                            <th class="min-w-[220px]">Sản phẩm &amp; Mã SP</th>
                                             <th class="text-right whitespace-nowrap">Giá hôm nay</th>
                                             <th class="text-right whitespace-nowrap">Hôm qua &amp; Chênh</th>
                                             <th class="text-right whitespace-nowrap">TB 7 ngày &amp; Chênh</th>
                                             <th class="text-right whitespace-nowrap">Thấp nhất 7N</th>
+                                            <th class="min-w-[180px]">Khuyến mãi (Hôm nay / Hôm qua)</th>
                                             <th class="text-center whitespace-nowrap">Thao tác</th>
                                         </tr>
                                     </thead>
                                     <tbody id="deal-table-tbody" class="bg-white">
-                                        <tr><td colspan="6" class="text-center p-10 text-slate-400">Đang tải dữ liệu phân tích giá...</td></tr>
+                                        <tr><td colspan="7" class="text-center p-10 text-slate-400">Đang tải dữ liệu phân tích giá...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -1479,7 +1475,7 @@
                     productsToRender = printList.slice(startIndex, endIndex);
                 } else {
                     // Dữ liệu mẫu nếu bảng trống
-                    const dummyCount = (format === 'A6' || format === 'NGANG' || format === 'GIAMNGAY' || format === 'TRON') ? 4 : 15;
+                    const dummyCount = format === 'TRON' ? 8 : (format === 'A8' ? 15 : 4);
                     for(let i=0; i<dummyCount; i++){
                         productsToRender.push({
                             name: "SẢN PHẨM MẪU AVAKIDS " + (i+1),
@@ -1491,29 +1487,38 @@
                     }
                 }
                 
-                // TẠO LƯỚI GRID ĐỘC LẬP CHO LIVE PREVIEW ĐỂ KHÔNG BAO GIỜ BỊ RỚT DÒNG
+                // TẠO LƯỚI GRID ĐỘC LẬP CHO LIVE PREVIEW ĐỂ NẰM LỌT KHUNG A4 KHÔNG CẦN THANH TRƯỢT
                 previewContainer.className = "w-full h-full grid justify-center content-start";
-                previewContainer.style.padding = "5mm 0"; // Khớp 100% với padding của máy in 
+                previewContainer.style.padding = "4mm 0";
                 
                 if (format === 'NGANG' || format === 'GIAMNGAY') {
                     previewContainer.style.gridTemplateColumns = "120mm";
                     previewContainer.style.gap = "5mm";
                 } else if (format === 'A6') {
-                    previewContainer.style.gridTemplateColumns = "105mm 110mm";
-                    previewContainer.style.gap = "5mm 0mm";
+                    previewContainer.style.gridTemplateColumns = "105mm 105mm";
+                    previewContainer.style.gap = "3mm 0mm";
                 } else if (format === 'TRON') {
                     previewContainer.style.gridTemplateColumns = "70mm 70mm";
-                    previewContainer.style.gap = "5mm 5mm"; /* Kéo sát lại để không bị tràn viền A4 ảo */
+                    previewContainer.style.gap = "2mm 8mm";
                 } else if (format === 'A8') {
                     previewContainer.style.gridTemplateColumns = "52mm 52mm 52mm";
-                    previewContainer.style.gap = "5mm";
+                    previewContainer.style.gap = "4mm";
                 }
                 
-                // Scale thu nhỏ lại để vừa vùng chứa
-                if (window.innerWidth < 768) {
-                    paper.style.transform = 'scale(0.35)'; // Mobile
-                } else {
-                    paper.style.transform = 'scale(0.35)'; // Desktop
+                // Tự động tính tỷ lệ thu nhỏ để toàn bộ tờ A4 (210x297mm) nằm lọt hoàn toàn trong khung preview
+                const viewport = document.getElementById('realtime-preview-viewport');
+                const scaleBox = document.getElementById('realtime-preview-scale-box');
+                const paperW = 210 * MM_TO_PX;
+                const paperH = 297 * MM_TO_PX;
+                const availW = (viewport && viewport.clientWidth > 40) ? (viewport.clientWidth - 20) : 280;
+                const availH = (viewport && viewport.clientHeight > 40) ? (viewport.clientHeight - 24) : 340;
+                const fitScale = Math.max(0.16, Math.min(availW / paperW, availH / paperH, 0.45));
+
+                paper.style.transformOrigin = 'top left';
+                paper.style.transform = `scale(${fitScale})`;
+                if (scaleBox) {
+                    scaleBox.style.width = `${Math.round(paperW * fitScale)}px`;
+                    scaleBox.style.height = `${Math.round(paperH * fitScale)}px`;
                 }
                 
                 let htmlStr = "";
@@ -3207,7 +3212,7 @@
                 }
 
                 try {
-                    const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,price_date,prev_day_price,prev_price_date,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
+                    const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,product_url,price_date,prev_day_price,prev_price_date,prev_promo_text,has_promo,promo_changed,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
                     const data = await this.fetchPagedSupabase('v_price_analytics_today', cols, 'sku.asc');
                     this.rows = data;
                     this.usingFallbackCatalog = false;
@@ -3217,37 +3222,45 @@
                     try {
                         const catCols = 'product_code,product_name,category_group,sub_category,brand,original_price,sale_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at';
                         const rawCat = await this.fetchPagedSupabase('product_catalog', catCols, 'id.asc');
-                        this.rows = rawCat.map((r) => ({
-                            sku: r.product_code,
-                            product_name: r.product_name,
-                            category_group: r.category_group,
-                            sub_category: r.sub_category,
-                            brand: r.brand,
-                            original_price: Number(r.original_price || 0),
-                            current_price: Number(r.sale_price || 0),
-                            discount_pct: Number(r.discount_pct || 0),
-                            price_type: r.price_type,
-                            promo_text: r.promo_text,
-                            is_flash_sale: Boolean(r.is_flash_sale),
-                            updated_at: r.updated_at,
-                            prev_day_price: null,
-                            avg_7d_price: null,
-                            sample_days_7d: 0,
-                            min_7d_price: Number(r.sale_price || 0),
-                            diff_vs_prev: null,
-                            pct_vs_prev: null,
-                            diff_vs_avg7d: null,
-                            pct_vs_avg7d: null,
-                            is_cheaper_than_prev: false,
-                            is_cheaper_than_avg7d: false,
-                            is_best_deal_today: false,
-                            is_7d_low: false
-                        }));
+                        this.rows = rawCat.map((r) => {
+                            const pTxt = String(r.promo_text || '').trim();
+                            const hasPr = Boolean(pTxt && pTxt.toLowerCase() !== 'không có');
+                            return {
+                                sku: r.product_code,
+                                product_name: r.product_name,
+                                category_group: r.category_group,
+                                sub_category: r.sub_category,
+                                brand: r.brand,
+                                original_price: Number(r.original_price || 0),
+                                current_price: Number(r.sale_price || 0),
+                                discount_pct: Number(r.discount_pct || 0),
+                                price_type: r.price_type,
+                                promo_text: pTxt || 'Không có',
+                                is_flash_sale: Boolean(r.is_flash_sale),
+                                updated_at: r.updated_at,
+                                product_url: r.product_code ? `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.product_code)}` : 'https://www.avakids.com/',
+                                prev_day_price: null,
+                                prev_promo_text: null,
+                                has_promo: hasPr,
+                                promo_changed: false,
+                                avg_7d_price: null,
+                                sample_days_7d: 0,
+                                min_7d_price: Number(r.sale_price || 0),
+                                diff_vs_prev: null,
+                                pct_vs_prev: null,
+                                diff_vs_avg7d: null,
+                                pct_vs_avg7d: null,
+                                is_cheaper_than_prev: false,
+                                is_cheaper_than_avg7d: false,
+                                is_best_deal_today: false,
+                                is_7d_low: false
+                            };
+                        });
                         this.usingFallbackCatalog = true;
                         if (noticeEl) noticeEl.classList.remove('hidden');
                     } catch (fallbackErr) {
                         if (tbody) {
-                            tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-rose-600">Không tải được dữ liệu: ${Utils.escapeHTML(fallbackErr.message)}</td></tr>`;
+                            tbody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-rose-600">Không tải được dữ liệu: ${Utils.escapeHTML(fallbackErr.message)}</td></tr>`;
                         }
                         return;
                     }
@@ -3354,8 +3367,10 @@
                     if (filterMode === 'cheaper_prev' && !r.is_cheaper_than_prev) return false;
                     if (filterMode === 'cheaper_avg7' && !r.is_cheaper_than_avg7d) return false;
                     if (filterMode === 'low_7d' && !r.is_7d_low) return false;
+                    if (filterMode === 'has_promo' && !(r.has_promo || (r.promo_text && String(r.promo_text).trim().toLowerCase() !== 'không có'))) return false;
+                    if (filterMode === 'promo_changed' && !r.promo_changed) return false;
                     if (tokens.length > 0) {
-                        const hay = this.stripDiacritics(`${r.sku || ''} ${r.product_name || ''} ${r.brand || ''} ${r.sub_category || ''}`);
+                        const hay = this.stripDiacritics(`${r.sku || ''} ${r.product_name || ''} ${r.brand || ''} ${r.sub_category || ''} ${r.promo_text || ''}`);
                         if (!tokens.every((t) => hay.includes(t))) return false;
                     }
                     return true;
@@ -3423,7 +3438,7 @@
                 if (moreBar) moreBar.classList.toggle('hidden', total <= this.visibleLimit);
 
                 if (slice.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-10 text-slate-400">Không có sản phẩm nào khớp bộ lọc hiện tại.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center p-10 text-slate-400">Không có sản phẩm nào khớp bộ lọc hiện tại.</td></tr>';
                     return;
                 }
 
@@ -3432,6 +3447,7 @@
                     if (r.is_best_deal_today) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">🔥 Deal tốt nhất</span>');
                     if (r.is_7d_low) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">📉 Đáy 7 ngày</span>');
                     if (r.is_flash_sale) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700">⚡ Flash Sale</span>');
+                    if (r.promo_changed) badges.push('<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">🔄 Đổi KM</span>');
 
                     const origHtml = Number(r.original_price || 0) > Number(r.current_price || 0)
                         ? `<div class="text-[11px] text-slate-400 line-through tabular-nums">${this.formatVnd(r.original_price)}</div>`
@@ -3449,12 +3465,26 @@
                         ? `<span class="font-bold text-slate-700 tabular-nums">${this.formatVnd(r.min_7d_price)}</span>`
                         : '--';
 
+                    const promoToday = String(r.promo_text || '').trim();
+                    const hasPromoToday = promoToday && promoToday.toLowerCase() !== 'không có';
+                    const promoTodayHtml = hasPromoToday
+                        ? `<div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 leading-snug">🎁 ${Utils.escapeHTML(promoToday)}</div>`
+                        : '<span class="text-[11px] text-slate-400">Không có KM</span>';
+                    const promoPrevHtml = r.promo_changed && r.prev_promo_text
+                        ? `<div class="text-[10.5px] text-slate-500 mt-1 leading-snug"><span class="font-semibold">Hôm qua:</span> ${Utils.escapeHTML(r.prev_promo_text)}</div>`
+                        : '';
+
+                    const officialUrl = r.product_url && /^https?:\/\//i.test(r.product_url)
+                        ? r.product_url
+                        : `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.sku || '')}`;
+
                     return `
                         <tr>
                             <td data-label="Sản phẩm">
                                 <div class="font-bold text-slate-900 leading-snug">${Utils.escapeHTML(r.product_name || '')}</div>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                     <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${Utils.escapeHTML(r.sku || '')}</span>
+                                    <a href="${Utils.escapeHTML(officialUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 text-[10.5px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white border border-sky-200 font-bold transition" title="Mở trang chính thức trên AVAKids để đối chiếu giá">Link ↗</a>
                                     ${r.brand ? `<span class="text-[10.5px] px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 font-semibold">${Utils.escapeHTML(r.brand)}</span>` : ''}
                                     ${badges.join('')}
                                 </div>
@@ -3473,6 +3503,10 @@
                             </td>
                             <td class="text-right" data-label="Thấp nhất 7N">
                                 ${min7Html}
+                            </td>
+                            <td data-label="Khuyến mãi">
+                                ${promoTodayHtml}
+                                ${promoPrevHtml}
                             </td>
                             <td class="text-center" data-label="Thao tác">
                                 <button type="button" onclick="AdminDealTracker.addDealToPrintQueue('${Utils.escapeHTML(r.sku || '')}')" class="ava-btn-primary !px-2.5 !py-1.5 text-[11px] whitespace-nowrap">+ Đưa vào DS in</button>
@@ -3596,6 +3630,13 @@
                         const verb7 = da < 0 ? `rẻ hơn ${this.formatVnd(Math.abs(da))} | ${pa.toFixed(1)}%` : (da > 0 ? `cao hơn ${this.formatVnd(da)}` : 'bằng TB');
                         lines.push(`• TB 7 ngày (${r.sample_days_7d || 0}N): ${this.formatVnd(r.avg_7d_price)} (${verb7})`);
                     }
+                    const promoToday = String(r.promo_text || '').trim();
+                    if (promoToday && promoToday.toLowerCase() !== 'không có') {
+                        lines.push(`• 🎁 KM hôm nay: ${promoToday}`);
+                    }
+                    if (r.promo_changed && r.prev_promo_text) {
+                        lines.push(`• KM hôm qua: ${r.prev_promo_text}`);
+                    }
                     lines.push('');
                 });
                 box.value = lines.join('\n').trim();
@@ -3634,6 +3675,11 @@
                 else if (r.is_cheaper_than_avg7d) dealTags.push('Rẻ hơn TB 7N');
                 if (r.is_7d_low) dealTags.push('Đáy 7 ngày');
                 if (r.is_flash_sale) dealTags.push('Flash Sale');
+                if (r.promo_changed) dealTags.push('Đổi KM');
+
+                const officialUrl = r.product_url && /^https?:\/\//i.test(r.product_url)
+                    ? String(r.product_url)
+                    : `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.sku || '')}`;
 
                 return [
                     idx + 1,
@@ -3652,7 +3698,10 @@
                     r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined ? Number(r.diff_vs_avg7d) : null,
                     r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined ? Number(r.pct_vs_avg7d) : null,
                     r.min_7d_price !== null && r.min_7d_price !== undefined ? Number(r.min_7d_price) : null,
+                    String(r.promo_text || 'Không có'),
+                    String(r.prev_promo_text || ''),
                     dealTags.join(' | ') || 'Ổn định',
+                    officialUrl,
                     String(r.updated_at || '')
                 ];
             },
@@ -3665,7 +3714,7 @@
                 }
 
                 const templateRow = ws.getRow(4);
-                const colCount = 18;
+                const colCount = 21;
                 const templateStyles = [];
                 for (let c = 1; c <= colCount; c++) {
                     const cell = templateRow.getCell(c);
@@ -3701,7 +3750,7 @@
                     }
                 });
 
-                ws.autoFilter = `A3:R${Math.max(4, 3 + items.length)}`;
+                ws.autoFilter = `A3:U${Math.max(4, 3 + items.length)}`;
             },
 
             async exportToExcel() {
@@ -3999,6 +4048,9 @@
                         }
                     });
                 }
+                window.addEventListener('resize', () => {
+                    TemplateEngine.updateLivePreview();
+                });
             },
             switchView(viewName) {
                 const userView = document.getElementById("user-view");
@@ -4015,6 +4067,7 @@
                     
                     btnAdmin.classList.add('text-slate-500', 'hover:text-slate-800');
                     btnAdmin.classList.remove('bg-white', 'text-ava-pink', 'shadow-sm');
+                    setTimeout(() => TemplateEngine.updateLivePreview(), 30);
                     
                 } else {
                     userView.classList.add("hidden");

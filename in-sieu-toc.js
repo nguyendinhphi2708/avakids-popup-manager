@@ -19,8 +19,50 @@
     activeTab: 'super',
     loadedFrom: '',
     latestUpdate: '',
-    isRefreshing: false
+    isRefreshing: false,
+    urlMap: {}
   };
+
+  function getProductOfficialUrl(code, fallbackUrl) {
+    if (fallbackUrl && /^https?:\/\//i.test(fallbackUrl)) return fallbackUrl;
+    const sku = String(code || '').trim();
+    if (sku && state.urlMap && state.urlMap[sku]) return state.urlMap[sku];
+    return sku
+      ? `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(sku)}`
+      : 'https://www.avakids.com/';
+  }
+
+  async function loadProductUrlMap() {
+    try {
+      const nextMap = {};
+      let offset = 0;
+      while (true) {
+        const from = offset;
+        const to = offset + PAGE_SIZE - 1;
+        const url = `${SUPABASE_URL}/rest/v1/v_price_analytics_today?select=sku,product_url&order=sku.asc`;
+        const res = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_PUBLIC_KEY,
+            Authorization: `Bearer ${SUPABASE_PUBLIC_KEY}`,
+            Range: `${from}-${to}`,
+            'Range-Unit': 'items'
+          }
+        });
+        if (!res.ok) break;
+        const chunk = await res.json();
+        if (!Array.isArray(chunk) || chunk.length === 0) break;
+        chunk.forEach((r) => {
+          if (r.sku && r.product_url) nextMap[String(r.sku)] = String(r.product_url);
+        });
+        if (chunk.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
+      if (Object.keys(nextMap).length > 0) {
+        state.urlMap = nextMap;
+        renderResults();
+      }
+    } catch (_) {}
+  }
 
   function escapeHTML(str) {
     if (str === null || str === undefined) return '';
@@ -566,6 +608,25 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 10.5px;
       }
+      .ist-meta-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: #eff6ff;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+        font-weight: 700;
+        font-size: 10.5px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+      }
+      .ist-meta-link:hover {
+        background: #0284c7;
+        color: #ffffff;
+        border-color: #0284c7;
+      }
       .ist-item-right {
         display: flex;
         align-items: center;
@@ -729,6 +790,7 @@
       updateHeaderCatalogMeta();
       renderSelectors();
       renderResults();
+      loadProductUrlMap();
       return { count: allRows.length, latestUpdate };
     } finally {
       state.isRefreshing = false;
@@ -961,6 +1023,7 @@
         const safeCat = escapeHTML(item.sub_category || item.category_group || '');
         const safeCode = escapeHTML(item.product_code || '-');
         const safePromo = escapeHTML(promoStr);
+        const safeUrl = escapeHTML(getProductOfficialUrl(item.product_code, item.product_url));
 
         return `
           <div class="ist-item ${isChecked ? 'checked' : ''}" data-idx="${idx}">
@@ -974,6 +1037,7 @@
                 </div>
                 <div class="ist-item-meta">
                   <span class="ist-meta-chip ist-meta-code">#${safeCode}</span>
+                  <a class="ist-meta-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Mở trang sản phẩm chính thức trên AVAKids để đối chiếu giá">Link ↗</a>
                   ${safeBrand ? `<span class="ist-meta-chip ist-meta-brand">${safeBrand}</span>` : ''}
                   ${safeCat ? `<span>${safeCat}</span>` : ''}
                 </div>
