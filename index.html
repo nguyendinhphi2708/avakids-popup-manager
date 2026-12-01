@@ -31,6 +31,8 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- ExcelJS (Xuất Excel giữ nguyên định dạng file mẫu) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <!-- JSZip (Đóng gói toàn bộ bộ ảnh Deal theo ngành hàng thành 1 file ZIP) -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <!-- Google Fonts Hỗ trợ đầy đủ tiếng Việt -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -787,16 +789,16 @@
                                     <i data-feather="copy" class="w-4 h-4"></i> Copy tin nhắn Zalo
                                 </button>
 
-                                <!-- ẢNH DEAL ĐÍNH KÈM ZALO -->
+                                <!-- ẢNH DEAL ĐÍNH KÈM ZALO (BỘ ẢNH QUẢNG CÁO ĐA NGÀNH HÀNG - NHIỀU TRANG - XUẤT ZIP) -->
                                 <div id="zalo-images-panel" class="pt-3 border-t border-slate-100 space-y-2.5">
                                     <div class="flex items-start justify-between gap-2">
                                         <div>
                                             <span class="text-[11px] font-bold text-slate-700 block">📸 Thẻ ảnh Deal nổi bật gửi kèm Zalo</span>
-                                            <span class="text-[10px] text-slate-400">Chọn tối đa 6 SP • Copy/Tải thành 1 ảnh ghép</span>
+                                            <span class="text-[10px] text-slate-400">Tự chọn Deal tốt theo từng ngành • 6 SP/trang • Xuất ZIP</span>
                                         </div>
                                     </div>
 
-                                    <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG CHO ẢNH DEAL -->
+                                    <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG CHO BỘ ẢNH DEAL -->
                                     <div class="relative" id="zalo-cat-dropdown-wrap">
                                         <button type="button" id="zalo-cat-dropdown-btn" onclick="AdminDealTracker.toggleZaloCategoryDropdown(event)" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
                                             <span class="flex items-center gap-1.5 truncate">
@@ -807,39 +809,50 @@
                                         </button>
                                         <div id="zalo-cat-dropdown-menu" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5">
                                             <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                                                <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng</span>
+                                                <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng xuất ảnh</span>
                                                 <div class="flex items-center gap-1.5">
                                                     <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(true)" class="text-[10.5px] font-bold text-sky-600 hover:text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-50 cursor-pointer">Chọn tất cả</button>
                                                     <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(false)" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
                                                 </div>
                                             </div>
-                                            <div id="zalo-cat-checkbox-list" class="max-h-48 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                            <div id="zalo-cat-checkbox-list" class="max-h-52 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
                                                 <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- NÚT COPY ẢNH GHÉP & TẢI BỘ ẢNH GHÉP -->
+                                    <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
+                                    <div id="zalo-album-stats" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-1 text-[10.5px]">
+                                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-slate-600">
+                                            <span id="zalo-stat-cats" class="font-bold text-slate-800">Đã chọn: 0/0 ngành hàng</span>
+                                            <span id="zalo-stat-deals" class="font-semibold">Deal hợp lệ: 0 SP</span>
+                                            <span id="zalo-stat-pages" class="font-bold text-ava-pink">Dự kiến: 0 trang</span>
+                                        </div>
+                                        <div id="zalo-album-status" class="text-[10.5px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 rounded-lg px-2 py-1 hidden"></div>
+                                    </div>
+
+                                    <!-- NÚT COPY TRANG HIỆN TẠI & TẢI TOÀN BỘ BỘ ẢNH (FILE ZIP) -->
                                     <div class="grid grid-cols-2 gap-2">
-                                        <button type="button" onclick="AdminDealTracker.copyCompositeDealImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
-                                            Copy ảnh (0)
+                                        <button type="button" onclick="AdminDealTracker.copyCurrentZaloPageImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
+                                            Copy trang này
                                         </button>
-                                        <button type="button" onclick="AdminDealTracker.downloadCompositeDealImage()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
-                                            Tải bộ ảnh (0)
+                                        <button type="button" onclick="AdminDealTracker.downloadAllCategoryDealsZip()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                            TẢI BỘ ẢNH (0 TRANG)
                                         </button>
                                     </div>
 
-                                    <!-- THANH ĐIỀU HƯỚNG < > LƯỚT QUA LẠI 6 THẺ DEAL -->
+                                    <!-- THANH ĐIỀU HƯỚNG < > LƯỚT TOÀN BỘ CÁC TRANG ĐÃ TẠO -->
                                     <div id="zalo-images-nav" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                                        <span id="zalo-images-indicator" class="text-[11px] font-bold text-slate-600">Chưa có thẻ ảnh</span>
-                                        <div class="flex items-center gap-1.5">
-                                            <button type="button" id="btn-zalo-img-prev" onclick="AdminDealTracker.navigateZaloImages(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Xem thẻ trước">&lt;</button>
-                                            <button type="button" id="btn-zalo-img-next" onclick="AdminDealTracker.navigateZaloImages(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Xem thẻ tiếp theo">&gt;</button>
+                                        <span id="zalo-images-indicator" class="text-[11px] font-bold text-slate-700 truncate">Chưa có trang ảnh</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button type="button" id="btn-zalo-img-prev" onclick="AdminDealTracker.navigateZaloImages(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Trang trước">&lt;</button>
+                                            <button type="button" id="btn-zalo-img-next" onclick="AdminDealTracker.navigateZaloImages(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Trang sau">&gt;</button>
                                         </div>
                                     </div>
 
-                                    <div id="zalo-images-grid" class="grid grid-cols-2 gap-2.5">
-                                        <div class="col-span-2 text-[11px] text-slate-400 text-center py-2">Đang chờ dữ liệu sản phẩm...</div>
+                                    <!-- PREVIEW TRANG ẢNH QUẢNG CÁO HIỆN TẠI (6 SP / TRANG) -->
+                                    <div id="zalo-images-grid" class="space-y-2">
+                                        <div class="text-[11px] text-slate-400 text-center py-3">Đang chờ dữ liệu sản phẩm...</div>
                                     </div>
                                 </div>
                             </div>
@@ -3195,8 +3208,12 @@
             zaloDealImages: [],
             zaloAllCategories: [],
             zaloSelectedCategories: null,
+            zaloAlbumPages: [],
+            zaloAlbumPageIndex: 0,
+            zaloCategorySummaries: [],
             zaloImagePage: 0,
             zaloImagesPerPage: 2,
+            _isExportingZip: false,
             quickFilter: 'all',
             customTemplateBuffer: null,
             customTemplateName: '',
@@ -3410,13 +3427,15 @@
             },
 
             selectAllZaloCategories(selectAll) {
+                if (this._isExportingZip) return;
                 this.zaloSelectedCategories = selectAll ? new Set(this.zaloAllCategories || []) : new Set();
                 this.renderZaloCategoryCheckboxes();
-                this.zaloImagePage = 0;
+                this.zaloAlbumPageIndex = 0;
                 this.refreshZaloImagesFromSelection();
             },
 
             onZaloCategoryCheckboxChange() {
+                if (this._isExportingZip) return;
                 const listEl = document.getElementById('zalo-cat-checkbox-list');
                 const nextSet = new Set();
                 if (listEl) {
@@ -3426,46 +3445,253 @@
                 }
                 this.zaloSelectedCategories = nextSet;
                 this.updateZaloCategoryDropdownLabel();
-                this.zaloImagePage = 0;
+                this.zaloAlbumPageIndex = 0;
                 this.refreshZaloImagesFromSelection();
             },
 
-            getDealsPoolForZaloImages() {
-                const totalCats = (this.zaloAllCategories || []).length;
+            toCategoryFileSlug(catName) {
+                const ascii = this.stripDiacritics(catName || '')
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]+/g, '_')
+                    .replace(/^_+|_+$/g, '');
+                return ascii || 'NGANH_HANG';
+            },
+
+            extractPromoCashValue(promoText) {
+                const raw = String(promoText || '');
+                if (!raw) return 0;
+                let maxVal = 0;
+                const reDot = /(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|d|vnđ|vnd)?/gi;
+                let m;
+                while ((m = reDot.exec(raw)) !== null) {
+                    const num = parseInt(m[1].replace(/[.,]/g, ''), 10) || 0;
+                    if (num >= 5000 && num <= 5000000 && num > maxVal) maxVal = num;
+                }
+                const reK = /\b(\d{1,4})\s*k\b/gi;
+                while ((m = reK.exec(raw)) !== null) {
+                    const num = (parseInt(m[1], 10) || 0) * 1000;
+                    if (num >= 5000 && num <= 5000000 && num > maxVal) maxVal = num;
+                }
+                return maxVal;
+            },
+
+            isEligiblePromotionalDeal(g) {
+                if (!g) return false;
+                const cur = Number(g.current_price || 0);
+                const orig = Number(g.original_price || 0);
+                const hasPromo = Boolean(g.cleanPromo && g.cleanPromo.trim());
+                const hasDiscount = (orig > cur && cur > 0) || Number(g.discount_pct || 0) > 0;
+                const isFlash = Boolean(g.is_flash_sale);
+                const isPriceDrop = Boolean(g.is_best_deal_today) || Number(g.pct_vs_avg7d || 0) < 0 || Number(g.pct_vs_prev || 0) < 0;
+                return hasPromo || isFlash || hasDiscount || isPriceDrop;
+            },
+
+            scoreDealAttractiveness(g) {
+                if (!g) return 0;
+                const cur = Number(g.current_price || 0);
+                const orig = Number(g.original_price || 0);
+                const saveAmt = (orig > cur && cur > 0) ? (orig - cur) : 0;
+                const savePct = (orig > cur && cur > 0)
+                    ? ((orig - cur) / orig) * 100
+                    : Math.max(0, Number(g.discount_pct || 0));
+                const avg7DropPct = Number(g.pct_vs_avg7d || 0) < 0 ? Math.abs(Number(g.pct_vs_avg7d)) : 0;
+                const avg7DropAmt = Number(g.diff_vs_avg7d || 0) < 0 ? Math.abs(Number(g.diff_vs_avg7d)) : 0;
+
+                // Ưu tiên 1: Mức giảm giá (% giảm, Flash Sale, rẻ hơn TB7N)
+                let score = savePct * 2.0 + avg7DropPct * 1.4;
+                if (g.is_flash_sale) score += 28;
+                if (g.is_best_deal_today) score += 14;
+
+                // Ưu tiên 2: Chương trình khuyến mãi thực tế (quà tặng, combo, mua nhiều, voucher)
+                const promo = String(g.cleanPromo || '').trim();
+                const nameAndPromo = `${g.baseName || ''} ${promo}`;
+                if (promo) {
+                    score += 36;
+                    if (/quà\s+tự\s+chọn|tặng/i.test(promo)) score += 8;
+                }
+                if (/combo|mua\s+\d+|thùng|lốc/i.test(nameAndPromo) && (promo || saveAmt > 0)) {
+                    score += 6;
+                }
+
+                // Ưu tiên 3: Giá trị thực tế tiết kiệm được (tiền giảm + giá trị quà/PMH nếu dữ liệu có ghi)
+                score += Math.min(45, saveAmt / 8000);
+                score += Math.min(20, avg7DropAmt / 8000);
+                score += Math.min(22, this.extractPromoCashValue(promo) / 10000);
+                if (g.image_url && /^https?:\/\//i.test(g.image_url)) score += 1.5;
+
+                return score;
+            },
+
+            buildCategoryDealAlbumPages() {
+                const allCats = this.zaloAllCategories || [];
                 const sel = this.zaloSelectedCategories;
-                const isAllSelected = !sel || totalCats === 0 || sel.size === totalCats;
+                // Lấy đúng danh sách ngành hàng được tick (không giới hạn số lượng ngành)
+                const selectedCats = (sel === null)
+                    ? [...allCats]
+                    : allCats.filter((c) => sel.has(c));
 
-                if (!isAllSelected && sel.size === 0) {
-                    return [];
-                }
+                const pages = [];
+                const summaries = [];
+                let totalEligibleDeals = 0;
+                let fileCatOrder = 0;
 
-                // Nếu chọn tất cả ngành: dùng đúng tập deal nổi bật của bản tin khách hàng
-                if (isAllSelected) {
-                    if (Array.isArray(this._lastCustomerGroupedDeals) && this._lastCustomerGroupedDeals.length >= 6) {
-                        return this._lastCustomerGroupedDeals;
+                selectedCats.forEach((catName) => {
+                    const catRows = (this.rows || []).filter((r) => r.category_group === catName);
+                    const grouped = this.buildGroupedCustomerDeals(catRows);
+
+                    // Chỉ lấy các sản phẩm thực sự có chương trình khuyến mãi / giảm giá hợp lệ
+                    const eligible = grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+                    eligible.sort((a, b) => {
+                        const sb = this.scoreDealAttractiveness(b);
+                        const sa = this.scoreDealAttractiveness(a);
+                        if (sb !== sa) return sb - sa;
+                        const discB = b.original_price > b.current_price ? (b.original_price - b.current_price) : 0;
+                        const discA = a.original_price > a.current_price ? (a.original_price - a.current_price) : 0;
+                        return discB - discA;
+                    });
+
+                    // Bảo đảm không lặp lại sản phẩm giữa các trang trong cùng 1 ngành hàng
+                    const seenSku = new Set();
+                    const seenBase = new Set();
+                    const dedupedEligible = [];
+                    for (const g of eligible) {
+                        const skuKey = String(g.sku || '').trim();
+                        const baseKey = this.stripDiacritics(`${g.baseName || ''}||${Math.round(Number(g.current_price || 0))}`);
+                        if (skuKey && seenSku.has(skuKey)) continue;
+                        if (baseKey && seenBase.has(baseKey)) continue;
+                        if (skuKey) seenSku.add(skuKey);
+                        if (baseKey) seenBase.add(baseKey);
+                        dedupedEligible.push(g);
                     }
-                    const basePool = (this.filteredRows && this.filteredRows.length > 0) ? this.filteredRows : this.rows;
-                    return this.buildGroupedCustomerDeals(basePool);
+
+                    const pageSize = 6;
+                    const pageCount = Math.ceil(dedupedEligible.length / pageSize);
+                    summaries.push({
+                        categoryName: catName,
+                        eligibleCount: dedupedEligible.length,
+                        pageCount
+                    });
+                    totalEligibleDeals += dedupedEligible.length;
+
+                    if (pageCount === 0) return;
+
+                    fileCatOrder += 1;
+                    const catOrder = fileCatOrder;
+                    const catOrderStr = String(catOrder).padStart(2, '0');
+                    const catSlug = this.toCategoryFileSlug(catName);
+
+                    for (let p = 0; p < pageCount; p++) {
+                        const pageInCat = p + 1;
+                        const pageStr = String(pageInCat).padStart(2, '0');
+                        const sliceItems = dedupedEligible.slice(p * pageSize, (p + 1) * pageSize).map((g) => {
+                            const sizes = this.sortSizesNatural(g.sizes || []);
+                            return {
+                                url: String(g.image_url || '').trim(),
+                                image_url: String(g.image_url || '').trim(),
+                                title: g.baseName || g.product_name || g.sku || 'Deal AVAKids',
+                                baseName: g.baseName || g.product_name || '',
+                                sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
+                                current_price: Number(g.current_price || 0),
+                                original_price: Number(g.original_price || 0),
+                                discount_pct: Number(g.discount_pct || 0),
+                                is_flash_sale: Boolean(g.is_flash_sale),
+                                pct_vs_avg7d: Number(g.pct_vs_avg7d || 0),
+                                diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
+                                cleanPromo: g.cleanPromo || '',
+                                sku: g.sku || '',
+                                category_group: g.category_group || catName,
+                                sub_category: g.sub_category || ''
+                            };
+                        });
+
+                        pages.push({
+                            globalIndex: pages.length,
+                            catOrder,
+                            categoryName: catName,
+                            pageInCat,
+                            totalCatPages: pageCount,
+                            fileName: `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
+                            items: sliceItems,
+                            canvas: null,
+                            pngBlob: null,
+                            dataUrl: ''
+                        });
+                    }
+                });
+
+                this.zaloAlbumPages = pages;
+                this.zaloCategorySummaries = summaries;
+                return {
+                    selectedCatCount: selectedCats.length,
+                    totalCatCount: allCats.length,
+                    totalEligibleDeals,
+                    totalPages: pages.length,
+                    summaries,
+                    pages
+                };
+            },
+
+            setZaloAlbumStatus(message, tone = 'info') {
+                const el = document.getElementById('zalo-album-status');
+                if (!el) return;
+                if (!message) {
+                    el.classList.add('hidden');
+                    el.textContent = '';
+                    return;
+                }
+                el.classList.remove('hidden', 'text-sky-700', 'bg-sky-50', 'border-sky-100', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200', 'text-amber-700', 'bg-amber-50', 'border-amber-200', 'text-rose-700', 'bg-rose-50', 'border-rose-200');
+                if (tone === 'success') {
+                    el.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+                } else if (tone === 'warn') {
+                    el.classList.add('text-amber-700', 'bg-amber-50', 'border-amber-200');
+                } else if (tone === 'error') {
+                    el.classList.add('text-rose-700', 'bg-rose-50', 'border-rose-200');
+                } else {
+                    el.classList.add('text-sky-700', 'bg-sky-50', 'border-sky-100');
+                }
+                el.textContent = message;
+            },
+
+            updateZaloAlbumSummaryUI(plan) {
+                const catsEl = document.getElementById('zalo-stat-cats');
+                const dealsEl = document.getElementById('zalo-stat-deals');
+                const pagesEl = document.getElementById('zalo-stat-pages');
+                const copyBtn = document.getElementById('btn-copy-zalo-images');
+                const dlBtn = document.getElementById('btn-download-zalo-images');
+
+                if (catsEl) catsEl.textContent = `Đã chọn: ${plan.selectedCatCount}/${plan.totalCatCount} ngành hàng`;
+                if (dealsEl) dealsEl.textContent = `Deal hợp lệ: ${plan.totalEligibleDeals} SP`;
+                if (pagesEl) pagesEl.textContent = `Số trang ảnh: ${plan.totalPages}`;
+
+                if (!this._isExportingZip) {
+                    if (copyBtn) copyBtn.disabled = plan.totalPages === 0;
+                    if (dlBtn) {
+                        dlBtn.textContent = `TẢI BỘ ẢNH (${plan.totalPages} TRANG)`;
+                        dlBtn.disabled = plan.totalPages === 0;
+                    }
                 }
 
-                // Khi người dùng lọc theo checkbox ngành hàng: lấy trực tiếp các deal nổi bật nhất thuộc những ngành đã chọn (từ toàn bộ danh mục)
-                const matchingAll = (this.rows || []).filter((r) => sel.has(r.category_group));
-                if (matchingAll.length === 0) return [];
-
-                const bestMatching = matchingAll.filter((r) => r.is_best_deal_today);
-                const otherMatching = matchingAll.filter((r) => !r.is_best_deal_today);
-                const groupedBest = this.buildGroupedCustomerDeals(bestMatching);
-                if (groupedBest.length >= 6 || otherMatching.length === 0) {
-                    return groupedBest.length > 0 ? groupedBest : this.buildGroupedCustomerDeals(otherMatching);
+                const emptyCats = (plan.summaries || []).filter((s) => s.eligibleCount === 0).map((s) => s.categoryName);
+                if (!this._isExportingZip) {
+                    if (plan.selectedCatCount === 0) {
+                        this.setZaloAlbumStatus('Vui lòng tích chọn ít nhất 1 ngành hàng để tạo bộ ảnh Deal.', 'warn');
+                    } else if (plan.totalPages === 0) {
+                        this.setZaloAlbumStatus('Không có sản phẩm có khuyến mãi/giảm giá phù hợp trong các ngành hàng đã chọn.', 'warn');
+                    } else if (emptyCats.length > 0) {
+                        this.setZaloAlbumStatus(`Lưu ý: Ngành "${emptyCats.join('", "')}" không có Deal hợp lệ nên không tạo trang.`, 'warn');
+                    } else {
+                        this.setZaloAlbumStatus('');
+                    }
                 }
-                // Nếu ngành đó có ít hơn 6 mã best deal, bổ sung thêm các mã giảm giá tốt nhất trong ngành để đủ 6 thẻ ảnh
-                const groupedExtra = this.buildGroupedCustomerDeals(otherMatching);
-                return [...groupedBest, ...groupedExtra];
             },
 
             refreshZaloImagesFromSelection() {
-                const pool = this.getDealsPoolForZaloImages();
-                this.renderZaloImages(pool);
+                const plan = this.buildCategoryDealAlbumPages();
+                this.updateZaloAlbumSummaryUI(plan);
+                if (this.zaloAlbumPageIndex >= plan.totalPages) {
+                    this.zaloAlbumPageIndex = Math.max(0, plan.totalPages - 1);
+                }
+                this.renderZaloAlbumPreviewPage();
             },
 
             updateKPIsAndMeta() {
@@ -4055,7 +4281,11 @@
                             rawNames: [],
                             current_price: Number(r.current_price || 0),
                             original_price: Number(r.original_price || 0),
+                            discount_pct: Number(r.discount_pct || 0),
                             is_flash_sale: Boolean(r.is_flash_sale),
+                            is_best_deal_today: Boolean(r.is_best_deal_today),
+                            pct_vs_prev: r.pct_vs_prev !== null && r.pct_vs_prev !== undefined ? Number(r.pct_vs_prev) : 0,
+                            diff_vs_prev: r.diff_vs_prev !== null && r.diff_vs_prev !== undefined ? Number(r.diff_vs_prev) : 0,
                             pct_vs_avg7d: r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined ? Number(r.pct_vs_avg7d) : 0,
                             diff_vs_avg7d: r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined ? Number(r.diff_vs_avg7d) : 0,
                             cleanPromo,
@@ -4071,25 +4301,22 @@
                     if (pieceCount) g.pieceCounts.push(pieceCount);
                     if (r.product_name) g.rawNames.push(r.product_name);
                     if (r.is_flash_sale) g.is_flash_sale = true;
+                    if (r.is_best_deal_today) g.is_best_deal_today = true;
+                    if (Number(r.discount_pct || 0) > g.discount_pct) g.discount_pct = Number(r.discount_pct || 0);
                     if (!g.image_url && r.image_url) g.image_url = r.image_url;
                     if (Number(r.original_price || 0) > g.original_price) g.original_price = Number(r.original_price || 0);
                     if (r.pct_vs_avg7d !== null && Number(r.pct_vs_avg7d) < g.pct_vs_avg7d) {
                         g.pct_vs_avg7d = Number(r.pct_vs_avg7d);
                     }
+                    if (r.diff_vs_avg7d !== null && Number(r.diff_vs_avg7d) < g.diff_vs_avg7d) {
+                        g.diff_vs_avg7d = Number(r.diff_vs_avg7d);
+                    }
                 }
 
                 const grouped = this.disambiguateCustomerDealGroups(Array.from(groupsMap.values()));
 
-                // Chấm điểm ưu tiên: Flash Sale > Giảm % sâu vs niêm yết & TB 7N > Có quà tặng hấp dẫn
-                grouped.sort((a, b) => {
-                    if (a.is_flash_sale !== b.is_flash_sale) return a.is_flash_sale ? -1 : 1;
-                    const discA = a.original_price > a.current_price ? ((a.original_price - a.current_price) / a.original_price) * 100 : 0;
-                    const discB = b.original_price > b.current_price ? ((b.original_price - b.current_price) / b.original_price) * 100 : 0;
-                    if (a.pct_vs_avg7d !== b.pct_vs_avg7d) return a.pct_vs_avg7d - b.pct_vs_avg7d;
-                    if (Math.abs(discB - discA) >= 1) return discB - discA;
-                    if (Boolean(a.cleanPromo) !== Boolean(b.cleanPromo)) return a.cleanPromo ? -1 : 1;
-                    return a.diff_vs_avg7d - b.diff_vs_avg7d;
-                });
+                // Sắp xếp theo điểm hấp dẫn tổng hợp (Mức giảm + Flash Sale + Khuyến mãi + Giá trị tiết kiệm thực tế)
+                grouped.sort((a, b) => this.scoreDealAttractiveness(b) - this.scoreDealAttractiveness(a));
                 return grouped;
             },
 
@@ -4827,429 +5054,691 @@
                 return canvas;
             },
 
-            async renderZaloImages(items) {
+            trimImageWhitespaceBounds(imgObj) {
+                const iw = imgObj.naturalWidth || imgObj.width || 1;
+                const ih = imgObj.naturalHeight || imgObj.height || 1;
+                const fallback = { sx: 0, sy: 0, sw: iw, sh: ih };
+                try {
+                    const maxDim = 360;
+                    const scale = Math.min(1, maxDim / Math.max(iw, ih));
+                    const tw = Math.max(12, Math.round(iw * scale));
+                    const th = Math.max(12, Math.round(ih * scale));
+                    const scanCanvas = document.createElement('canvas');
+                    scanCanvas.width = tw;
+                    scanCanvas.height = th;
+                    const sCtx = scanCanvas.getContext('2d');
+                    if (!sCtx || typeof sCtx.getImageData !== 'function') return fallback;
+                    sCtx.drawImage(imgObj, 0, 0, tw, th);
+                    const data = sCtx.getImageData(0, 0, tw, th).data;
+
+                    let minX = tw;
+                    let minY = th;
+                    let maxX = -1;
+                    let maxY = -1;
+                    for (let y = 0; y < th; y++) {
+                        const rowOffset = y * tw * 4;
+                        for (let x = 0; x < tw; x++) {
+                            const idx = rowOffset + x * 4;
+                            const a = data[idx + 3];
+                            if (a < 15) continue;
+                            const r = data[idx];
+                            const g = data[idx + 1];
+                            const b = data[idx + 2];
+                            // Bỏ viền trắng / gần trắng dư thừa quanh ảnh sản phẩm
+                            if (r >= 244 && g >= 244 && b >= 244) continue;
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+
+                    if (maxX <= minX || maxY <= minY) return fallback;
+                    const rawBw = maxX - minX + 1;
+                    const rawBh = maxY - minY + 1;
+                    if (rawBw < tw * 0.12 || rawBh < th * 0.12) return fallback;
+
+                    const padT = Math.max(2, Math.round(Math.max(tw, th) * 0.015));
+                    minX = Math.max(0, minX - padT);
+                    minY = Math.max(0, minY - padT);
+                    maxX = Math.min(tw - 1, maxX + padT);
+                    maxY = Math.min(th - 1, maxY + padT);
+
+                    const sx = Math.max(0, Math.floor(minX / scale));
+                    const sy = Math.max(0, Math.floor(minY / scale));
+                    const sw = Math.min(iw - sx, Math.ceil((maxX - minX + 1) / scale));
+                    const sh = Math.min(ih - sy, Math.ceil((maxY - minY + 1) / scale));
+                    if (sw <= 10 || sh <= 10) return fallback;
+                    return { sx, sy, sw, sh };
+                } catch (_) {
+                    return fallback;
+                }
+            },
+
+            drawProductMiniCardOnSheet(ctx, deal, imgObj, cellX, cellY, cellW, cellH) {
+                const IN_PAD = 22;
+                const innerW = cellW - IN_PAD * 2; // ~548px
+
+                // Thẻ trắng bo góc + đổ bóng nhẹ
+                ctx.save();
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+                ctx.shadowBlur = 18;
+                ctx.shadowOffsetY = 6;
+                ctx.fillStyle = '#FFFFFF';
+                this.drawRoundedRectPath(ctx, cellX, cellY, cellW, cellH, 24);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = '#FCE7F3';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, cellX, cellY, cellW, cellH, 24);
+                ctx.stroke();
+
+                const curPrice = Number(deal.current_price || 0);
+                const origPrice = Number(deal.original_price || 0);
+                const saveNum = (origPrice > curPrice && curPrice > 0) ? (origPrice - curPrice) : 0;
+                const savePct = (origPrice > curPrice && curPrice > 0)
+                    ? Math.round((saveNum / origPrice) * 100)
+                    : Math.max(0, Math.round(Number(deal.discount_pct || 0)));
+                const pct7 = Number(deal.pct_vs_avg7d || 0);
+
+                // Badge khuyến mãi trên đỉnh thẻ (đo động tránh tràn chữ)
+                let badgeLabel = 'DEAL KHUYẾN MÃI HOT';
+                let badgeBg = '#EC4899';
+                if (deal.is_flash_sale && savePct > 0) {
+                    badgeLabel = `FLASH SALE -${savePct}%`;
+                    badgeBg = '#E11D48';
+                } else if (savePct > 0) {
+                    badgeLabel = `GIẢM SỐC -${savePct}%`;
+                    badgeBg = '#E11D48';
+                } else if (pct7 <= -3) {
+                    badgeLabel = `RẺ HƠN TB 7N ${Math.abs(Math.round(pct7))}%`;
+                    badgeBg = '#059669';
+                } else if (deal.cleanPromo) {
+                    badgeLabel = 'TẶNG QUÀ HẤP DẪN';
+                    badgeBg = '#D97706';
+                }
+
+                let badgeFontSize = 21;
+                ctx.font = `800 ${badgeFontSize}px "Segoe UI", Arial, sans-serif`;
+                let badgeW = Math.ceil(ctx.measureText(badgeLabel).width) + 34;
+                while (badgeW > innerW && badgeFontSize > 15) {
+                    badgeFontSize -= 2;
+                    ctx.font = `800 ${badgeFontSize}px "Segoe UI", Arial, sans-serif`;
+                    badgeW = Math.ceil(ctx.measureText(badgeLabel).width) + 28;
+                }
+                badgeW = Math.min(innerW, badgeW);
+                const badgeY = cellY + 18;
+                const badgeH = 38;
+                ctx.fillStyle = badgeBg;
+                this.drawRoundedRectPath(ctx, cellX + IN_PAD, badgeY, badgeW, badgeH, 19);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(badgeLabel, cellX + IN_PAD + badgeW / 2, badgeY + badgeH / 2 + 1, badgeW - 16);
+                ctx.textAlign = 'left';
+
+                // Khung ảnh sản phẩm (to rõ, auto crop viền trắng thừa)
+                const imgBoxY = badgeY + badgeH + 14;
+                const imgBoxH = 304;
+                ctx.fillStyle = '#FFFFFF';
+                this.drawRoundedRectPath(ctx, cellX + IN_PAD, imgBoxY, innerW, imgBoxH, 18);
+                ctx.fill();
+
+                if (imgObj) {
+                    const crop = this.trimImageWhitespaceBounds(imgObj);
+                    const boxPad = 6;
+                    const scale = Math.min((innerW - boxPad * 2) / crop.sw, (imgBoxH - boxPad * 2) / crop.sh);
+                    const dw = Math.round(crop.sw * scale);
+                    const dh = Math.round(crop.sh * scale);
+                    const dx = Math.round(cellX + IN_PAD + (innerW - dw) / 2);
+                    const dy = Math.round(imgBoxY + (imgBoxH - dh) / 2);
+                    ctx.drawImage(imgObj, crop.sx, crop.sy, crop.sw, crop.sh, dx, dy, dw, dh);
+                } else {
+                    ctx.fillStyle = '#FFF1F6';
+                    this.drawRoundedRectPath(ctx, cellX + IN_PAD + 90, imgBoxY + 72, innerW - 180, 156, 20);
+                    ctx.fill();
+                    ctx.fillStyle = '#E11D48';
+                    ctx.font = '800 32px "Segoe UI", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('AVAKIDS', cellX + cellW / 2, imgBoxY + 132);
+                    ctx.fillStyle = '#64748B';
+                    ctx.font = '600 17px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText('Sản phẩm chính hãng', cellX + cellW / 2, imgBoxY + 174);
+                    ctx.textAlign = 'left';
+                }
+
+                // Tên sản phẩm (tối đa 2 dòng rõ nét)
+                let curY = imgBoxY + imgBoxH + 14;
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '800 25px "Segoe UI", Arial, sans-serif';
+                ctx.textBaseline = 'top';
+                const titleLines = this.wrapCanvasLines(ctx, deal.title || deal.baseName || 'Deal hot AVAKids', innerW, 2);
+                titleLines.forEach((line) => {
+                    ctx.fillText(line, cellX + IN_PAD, curY);
+                    curY += 32;
+                });
+                if (titleLines.length === 1) curY += 10;
+
+                // Size pill gọn nếu có
+                if (deal.sizeText) {
+                    curY += 2;
+                    let szFont = 17;
+                    ctx.font = `700 ${szFont}px "Segoe UI", Arial, sans-serif`;
+                    let szW = Math.min(innerW, Math.ceil(ctx.measureText(deal.sizeText).width) + 22);
+                    ctx.fillStyle = '#EFF6FF';
+                    this.drawRoundedRectPath(ctx, cellX + IN_PAD, curY, szW, 28, 8);
+                    ctx.fill();
+                    ctx.fillStyle = '#1D4ED8';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(deal.sizeText, cellX + IN_PAD + 11, curY + 15, szW - 14);
+                    ctx.textBaseline = 'top';
+                    curY += 34;
+                } else {
+                    curY += 6;
+                }
+
+                // Cụm Giá bán khuyến mãi + Giá gốc gạch ngang + Nhãn tiết kiệm
+                const saleStr = this.formatVnd(curPrice);
+                const origStr = (origPrice > curPrice && curPrice > 0) ? this.formatVnd(origPrice) : '';
+                const saveTxt = saveNum > 0 ? `Tiết kiệm ${this.formatVnd(saveNum)}` : '';
+
+                let saleSize = 46;
+                ctx.font = `900 ${saleSize}px "Segoe UI", Arial, sans-serif`;
+                while (ctx.measureText(saleStr).width > innerW && saleSize > 30) {
+                    saleSize -= 4;
+                    ctx.font = `900 ${saleSize}px "Segoe UI", Arial, sans-serif`;
+                }
+                const saleW = Math.ceil(ctx.measureText(saleStr).width);
+                const origSize = 23;
+                ctx.font = `700 ${origSize}px "Segoe UI", Arial, sans-serif`;
+                const origW = origStr ? Math.ceil(ctx.measureText(origStr).width) : 0;
+
+                ctx.fillStyle = '#E11D48';
+                ctx.font = `900 ${saleSize}px "Segoe UI", Arial, sans-serif`;
+                ctx.textBaseline = 'alphabetic';
+                const priceBaseY = curY + Math.round(saleSize * 0.88);
+                ctx.fillText(saleStr, cellX + IN_PAD, priceBaseY);
+
+                // Đặt giá gốc bên cạnh nếu còn chỗ, nếu chật đẩy xuống dòng dưới cùng nhãn tiết kiệm
+                const canOrigSameRow = Boolean(origStr) && (saleW + 14 + origW <= innerW);
+                if (canOrigSameRow) {
+                    const ox = cellX + IN_PAD + saleW + 14;
+                    ctx.fillStyle = '#64748B';
+                    ctx.font = `700 ${origSize}px "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(origStr, ox, priceBaseY - 3);
+                    const sy = priceBaseY - 3 - Math.round(origSize * 0.34);
+                    ctx.strokeStyle = '#64748B';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(ox - 2, sy);
+                    ctx.lineTo(ox + origW + 2, sy);
+                    ctx.stroke();
+                }
+
+                curY = priceBaseY + 12;
+
+                // Hàng thông tin Tiết kiệm (+ giá gốc nếu chưa đặt ở hàng trên)
+                if ((origStr && !canOrigSameRow) || saveTxt) {
+                    let rowX = cellX + IN_PAD;
+                    if (origStr && !canOrigSameRow) {
+                        ctx.fillStyle = '#64748B';
+                        ctx.font = `700 ${origSize}px "Segoe UI", Arial, sans-serif`;
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(origStr, rowX, curY + 15);
+                        ctx.strokeStyle = '#64748B';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(rowX - 2, curY + 15);
+                        ctx.lineTo(rowX + origW + 2, curY + 15);
+                        ctx.stroke();
+                        rowX += origW + 12;
+                    }
+                    if (saveTxt) {
+                        ctx.font = '700 18px "Segoe UI", Arial, sans-serif';
+                        const maxSaveW = (cellX + IN_PAD + innerW) - rowX;
+                        const saveW = Math.min(maxSaveW, Math.ceil(ctx.measureText(saveTxt).width) + 22);
+                        ctx.fillStyle = '#DCFCE7';
+                        this.drawRoundedRectPath(ctx, rowX, curY, saveW, 30, 8);
+                        ctx.fill();
+                        ctx.fillStyle = '#166534';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(saveTxt, rowX + saveW / 2, curY + 16, saveW - 12);
+                        ctx.textAlign = 'left';
+                    }
+                    curY += 38;
+                }
+
+                // Khung khuyến mãi thực tế (quà tặng / PMH / ưu đãi - chỉ vẽ khi có dữ liệu thực)
+                const remainBottomH = (cellY + cellH - 16) - curY;
+                if (deal.cleanPromo && remainBottomH >= 44) {
+                    ctx.font = '700 18px "Segoe UI", Arial, sans-serif';
+                    const pLines = this.wrapCanvasLines(ctx, deal.cleanPromo, innerW - 52, remainBottomH >= 70 ? 2 : 1);
+                    if (pLines.length > 0) {
+                        const pBoxH = Math.min(remainBottomH, pLines.length === 1 ? 42 : 66);
+                        ctx.fillStyle = '#FFFBEB';
+                        this.drawRoundedRectPath(ctx, cellX + IN_PAD, curY, innerW, pBoxH, 12);
+                        ctx.fill();
+                        ctx.strokeStyle = '#FDE68A';
+                        ctx.lineWidth = 1.5;
+                        this.drawRoundedRectPath(ctx, cellX + IN_PAD, curY, innerW, pBoxH, 12);
+                        ctx.stroke();
+
+                        this.drawGiftBoxIcon(ctx, cellX + IN_PAD + 12, curY + Math.round((pBoxH - 20) / 2), 20);
+                        ctx.fillStyle = '#92400E';
+                        ctx.textBaseline = 'top';
+                        const pStartY = pLines.length === 1 ? curY + 12 : curY + 10;
+                        pLines.forEach((pl, idx) => {
+                            ctx.fillText(pl, cellX + IN_PAD + 40, pStartY + idx * 24);
+                        });
+                    }
+                }
+            },
+
+            async renderCategoryDealPageCanvas(pageObj) {
+                if (!pageObj || !pageObj.items || pageObj.items.length === 0) {
+                    throw new Error('Trang không có sản phẩm để vẽ ảnh');
+                }
+
+                // Tải trước toàn bộ ảnh sản phẩm của trang song song (CORS an toàn + fallback nếu ảnh lỗi)
+                const imgObjs = await Promise.all(
+                    pageObj.items.map((it) => this.loadCorsImageSafe(it.image_url).catch(() => null))
+                );
+
+                const cols = 3;
+                const OUTER_PAD = 44;
+                const GAP = 26;
+                const CELL_W = 592;
+                const CELL_H = 684;
+                const HEADER_H = 148;
+                const FOOTER_H = 78;
+                const W = OUTER_PAD * 2 + cols * CELL_W + (cols - 1) * GAP; // 1912px
+
+                const n = pageObj.items.length;
+                const rowsCount = Math.ceil(n / cols); // 1 hàng (1-3 SP) hoặc 2 hàng (4-6 SP)
+                const GRID_H = rowsCount * CELL_H + (rowsCount - 1) * GAP;
+                const H = OUTER_PAD + HEADER_H + GRID_H + FOOTER_H + OUTER_PAD;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+
+                // Nền hồng pastel nhẹ thương hiệu AVAKids đồng nhất cho mọi trang
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#FFEBF3');
+                bg.addColorStop(0.24, '#FFF7FA');
+                bg.addColorStop(1, '#FFFFFF');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = '#FBCFE8';
+                ctx.lineWidth = 4;
+                this.drawRoundedRectPath(ctx, 14, 14, W - 28, H - 28, 32);
+                ctx.stroke();
+
+                // === PHẦN ĐẦU ẢNH (Nhất quán tuyệt đối mọi trang) ===
+                const INNER_TOTAL_W = W - OUTER_PAD * 2;
+                const topY = OUTER_PAD;
+
+                // Hàng 1 header: Logo AVAKIDS + Tên ngành hàng + Số trang
+                const brandText = 'AVAKIDS';
+                ctx.font = '900 28px "Segoe UI", Arial, sans-serif';
+                const brandW = Math.ceil(ctx.measureText(brandText).width) + 48;
+                ctx.fillStyle = '#EC4899';
+                this.drawRoundedRectPath(ctx, OUTER_PAD, topY, brandW, 56, 28);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(brandText, OUTER_PAD + brandW / 2, topY + 29);
+
+                const pageBadgeTxt = `TRANG ${pageObj.pageInCat}/${pageObj.totalCatPages} • ${n} DEAL HOT`;
+                ctx.font = '800 24px "Segoe UI", Arial, sans-serif';
+                const rightBadgeW = Math.ceil(ctx.measureText(pageBadgeTxt).width) + 44;
+                const rightBadgeX = W - OUTER_PAD - rightBadgeW;
+                ctx.fillStyle = '#0EA5E9';
+                this.drawRoundedRectPath(ctx, rightBadgeX, topY, rightBadgeW, 56, 28);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(pageBadgeTxt, rightBadgeX + rightBadgeW / 2, topY + 29);
+
+                // Nhãn ngành hàng co giãn động ở giữa hàng 1
+                const catTxt = `NGÀNH: ${String(pageObj.categoryName || '').toUpperCase()}`;
+                const availCatW = Math.max(220, rightBadgeX - (OUTER_PAD + brandW + 16) - 16);
+                let catFont = 25;
+                ctx.font = `800 ${catFont}px "Segoe UI", Arial, sans-serif`;
+                let catPillW = Math.ceil(ctx.measureText(catTxt).width) + 42;
+                while (catPillW > availCatW && catFont > 17) {
+                    catFont -= 2;
+                    ctx.font = `800 ${catFont}px "Segoe UI", Arial, sans-serif`;
+                    catPillW = Math.ceil(ctx.measureText(catTxt).width) + 34;
+                }
+                catPillW = Math.min(availCatW, catPillW);
+                const catX = OUTER_PAD + brandW + 16;
+                ctx.fillStyle = '#FFFFFF';
+                this.drawRoundedRectPath(ctx, catX, topY, catPillW, 56, 28);
+                ctx.fill();
+                ctx.strokeStyle = '#F9A8D4';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, catX, topY, catPillW, 56, 28);
+                ctx.stroke();
+                ctx.fillStyle = '#BE185D';
+                ctx.fillText(catTxt, catX + catPillW / 2, topY + 29, catPillW - 24);
+                ctx.textAlign = 'left';
+
+                // Hàng 2 header: Tiêu đề DEAL HOT HÔM NAY + Ngày áp dụng
+                const row2Y = topY + 72;
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '900 40px "Segoe UI", Arial, sans-serif';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('DEAL HOT HÔM NAY', OUTER_PAD + 4, row2Y + 28);
+
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                const dateTxt = `Áp dụng ngày: ${todayStr}`;
+                ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
+                const dateW = Math.ceil(ctx.measureText(dateTxt).width) + 36;
+                ctx.fillStyle = '#FFF1F6';
+                this.drawRoundedRectPath(ctx, W - OUTER_PAD - dateW, row2Y + 6, dateW, 44, 22);
+                ctx.fill();
+                ctx.strokeStyle = '#FBCFE8';
+                ctx.lineWidth = 1.5;
+                this.drawRoundedRectPath(ctx, W - OUTER_PAD - dateW, row2Y + 6, dateW, 44, 22);
+                ctx.stroke();
+                ctx.fillStyle = '#E11D48';
+                ctx.textAlign = 'center';
+                ctx.fillText(dateTxt, W - OUTER_PAD - dateW / 2, row2Y + 29);
+                ctx.textAlign = 'left';
+
+                // === PHẦN NỘI DUNG (Lưới 3 cột × tối đa 2 hàng = tối đa 6 SP/trang) ===
+                const gridStartY = OUTER_PAD + HEADER_H;
+                for (let r = 0; r < rowsCount; r++) {
+                    const rowStartIdx = r * cols;
+                    const rowItems = pageObj.items.slice(rowStartIdx, rowStartIdx + cols);
+                    const rowContentW = rowItems.length * CELL_W + (rowItems.length - 1) * GAP;
+                    const rowStartX = Math.round((W - rowContentW) / 2);
+                    const rowY = gridStartY + r * (CELL_H + GAP);
+
+                    rowItems.forEach((item, cIdx) => {
+                        const cellX = rowStartX + cIdx * (CELL_W + GAP);
+                        const imgObj = imgObjs[rowStartIdx + cIdx] || null;
+                        this.drawProductMiniCardOnSheet(ctx, item, imgObj, cellX, rowY, CELL_W, CELL_H);
+                    });
+                }
+
+                // === PHẦN CUỐI ẢNH (CTA theo ngành hàng + nhận diện AVAKids) ===
+                const footerY = gridStartY + GRID_H + 18;
+                const footerCenterY = footerY + Math.round((FOOTER_H - 18) / 2);
+                ctx.strokeStyle = '#FBCFE8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(OUTER_PAD, footerY);
+                ctx.lineTo(W - OUTER_PAD, footerY);
+                ctx.stroke();
+
+                const rawCta = this.resolveCustomerClosingLine(pageObj.items, pageObj.categoryName);
+                const cleanCta = rawCta.replace(/^💬\s*/, '');
+                this.drawChatBubbleIcon(ctx, OUTER_PAD + 4, footerCenterY - 12, 28);
+                ctx.fillStyle = '#1E293B';
+                ctx.font = '700 25px "Segoe UI", Arial, sans-serif';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(cleanCta, OUTER_PAD + 44, footerCenterY + 2);
+
+                const trustTxt = 'AVAKIDS • CHÍNH HÃNG 100%';
+                ctx.font = '800 20px "Segoe UI", Arial, sans-serif';
+                const trustW = Math.ceil(ctx.measureText(trustTxt).width) + 34;
+                const trustX = W - OUTER_PAD - trustW;
+                ctx.fillStyle = '#FDF2F8';
+                this.drawRoundedRectPath(ctx, trustX, footerCenterY - 19, trustW, 38, 19);
+                ctx.fill();
+                ctx.fillStyle = '#BE185D';
+                ctx.textAlign = 'center';
+                ctx.fillText(trustTxt, trustX + trustW / 2, footerCenterY + 1);
+                ctx.textAlign = 'left';
+
+                return canvas;
+            },
+
+            async ensureAlbumPageCanvasAndBlob(pageObj) {
+                if (!pageObj) throw new Error('Không tìm thấy trang ảnh');
+                if (!pageObj.canvas) {
+                    pageObj.canvas = await this.renderCategoryDealPageCanvas(pageObj);
+                }
+                if (!pageObj.pngBlob) {
+                    const blob = await new Promise((resolve) => pageObj.canvas.toBlob((b) => resolve(b), 'image/png'));
+                    if (!blob) throw new Error('Không xuất được dữ liệu PNG');
+                    pageObj.pngBlob = blob;
+                }
+                if (!pageObj.dataUrl && typeof pageObj.canvas.toDataURL === 'function') {
+                    pageObj.dataUrl = pageObj.canvas.toDataURL('image/png');
+                }
+                return pageObj;
+            },
+
+            updateZaloImagesNavigation() {
+                const pages = this.zaloAlbumPages || [];
+                const total = pages.length;
+                const idx = Math.min(Math.max(0, this.zaloAlbumPageIndex || 0), Math.max(0, total - 1));
+                this.zaloAlbumPageIndex = idx;
+
+                const ind = document.getElementById('zalo-images-indicator');
+                if (ind) {
+                    if (total === 0) {
+                        ind.textContent = 'Chưa có trang ảnh';
+                    } else {
+                        const pg = pages[idx];
+                        ind.textContent = `Trang ${idx + 1}/${total} • ${pg.categoryName} (${pg.pageInCat}/${pg.totalCatPages})`;
+                    }
+                }
+
+                const prevBtn = document.getElementById('btn-zalo-img-prev');
+                const nextBtn = document.getElementById('btn-zalo-img-next');
+                if (prevBtn) prevBtn.disabled = total <= 1 || idx <= 0;
+                if (nextBtn) nextBtn.disabled = total <= 1 || idx >= total - 1;
+            },
+
+            navigateZaloImages(delta) {
+                const total = (this.zaloAlbumPages || []).length;
+                if (total <= 1) return;
+                const nextIdx = Math.min(total - 1, Math.max(0, (this.zaloAlbumPageIndex || 0) + delta));
+                if (nextIdx === this.zaloAlbumPageIndex) return;
+                this.zaloAlbumPageIndex = nextIdx;
+                this.renderZaloAlbumPreviewPage();
+            },
+
+            async renderZaloAlbumPreviewPage() {
                 const grid = document.getElementById('zalo-images-grid');
                 if (!grid) return;
 
                 const seq = (this._zaloImgRenderSeq || 0) + 1;
                 this._zaloImgRenderSeq = seq;
 
-                const pool = Array.isArray(items) ? items : [];
-                // Ưu tiên deal có ảnh thật, sau đó bổ sung deal khác để lấy tối đa 6 SP nổi bật không trùng lặp
-                const sortedPool = [
-                    ...pool.filter((it) => /^https?:\/\//i.test(String(it.image_url || '').trim())),
-                    ...pool.filter((it) => !/^https?:\/\//i.test(String(it.image_url || '').trim()))
-                ];
+                const pages = this.zaloAlbumPages || [];
+                this.updateZaloImagesNavigation();
 
-                const seenUrl = new Set();
-                const seenBase = new Set();
-                const seenSku = new Set();
-                const picked = [];
-
-                for (const it of sortedPool) {
-                    const url = String(it.image_url || '').trim();
-                    const skuKey = String(it.sku || '').trim();
-                    const baseKey = this.stripDiacritics(it.baseName || it.product_name || skuKey);
-                    if (skuKey && seenSku.has(skuKey)) continue;
-                    if (baseKey && seenBase.has(baseKey)) continue;
-                    if (url && seenUrl.has(url)) continue;
-
-                    if (skuKey) seenSku.add(skuKey);
-                    if (baseKey) seenBase.add(baseKey);
-                    if (url) seenUrl.add(url);
-
-                    const sizes = this.sortSizesNatural(it.sizes || []);
-                    picked.push({
-                        url,
-                        title: it.baseName || it.product_name || it.sku || 'Deal AVAKids',
-                        baseName: it.baseName || it.product_name || '',
-                        sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
-                        current_price: Number(it.current_price || 0),
-                        original_price: Number(it.original_price || 0),
-                        is_flash_sale: Boolean(it.is_flash_sale),
-                        pct_vs_avg7d: Number(it.pct_vs_avg7d || 0),
-                        cleanPromo: it.cleanPromo || this.cleanCustomerPromoText(it.promo_text || ''),
-                        priceText: this.formatVnd(it.current_price),
-                        sku: skuKey,
-                        image_url: url,
-                        category_group: it.category_group || '',
-                        selected: true,
-                        cardCanvas: null,
-                        cardPngBlob: null,
-                        cardDataUrl: ''
-                    });
-                    if (picked.length >= 6) break;
-                }
-
-                this.zaloDealImages = picked;
-                this.zaloImagePage = 0;
-                this.updateZaloImagesActionCounts();
-
-                if (picked.length === 0) {
-                    grid.innerHTML = '<div class="col-span-2 text-[11px] text-slate-400 text-center py-3">Chưa có deal phù hợp theo ngành hàng đã chọn.</div>';
-                    this.updateZaloImagesNavigation();
+                if (pages.length === 0) {
+                    grid.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 px-3">Chưa có sản phẩm Deal đủ điều kiện trong ngành hàng đã chọn.</div>';
                     return;
                 }
 
-                // Hiển thị sẵn toàn bộ các slot (tối đa 6), dùng CSS ẩn/hiện trang để lướt < > mượt tức thì
-                grid.innerHTML = picked.map((img, idx) => `
-                    <div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center gap-1.5" id="zalo-card-slot-${idx}">
-                        <div class="w-full flex items-center justify-between gap-1 px-0.5">
-                            <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer select-none">
-                                <input type="checkbox" checked onchange="AdminDealTracker.toggleZaloCardSelection(${idx}, this.checked)" class="w-3.5 h-3.5 rounded accent-ava-pink cursor-pointer">
-                                <span>Ghép #${idx + 1}</span>
-                            </label>
-                            <span class="text-[9.5px] font-semibold text-slate-400 truncate max-w-[72px]" title="${Utils.escapeHTML(img.category_group || '')}">${Utils.escapeHTML(img.category_group || '')}</span>
+                const pageObj = pages[this.zaloAlbumPageIndex];
+                if (!pageObj) return;
+
+                grid.innerHTML = `
+                    <div class="border border-slate-200 rounded-xl p-2 bg-slate-50 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-[10.5px]">
+                            <span class="font-bold text-slate-700 truncate">${Utils.escapeHTML(pageObj.categoryName)} (${pageObj.items.length} SP)</span>
+                            <span class="font-mono text-[10px] text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">${Utils.escapeHTML(pageObj.fileName)}</span>
                         </div>
-                        <div class="w-full min-h-[155px] bg-white rounded-lg border border-slate-100 flex items-center justify-center overflow-hidden relative" id="zalo-card-preview-${idx}">
-                            <span class="text-[10px] text-slate-400 font-semibold px-2 text-center">Đang tạo thẻ deal...</span>
+                        <div id="zalo-page-preview-box" class="w-full min-h-[210px] bg-white rounded-lg border border-slate-100 flex items-center justify-center overflow-hidden">
+                            <span class="text-[11px] text-slate-400 font-semibold px-3 text-center">Đang tạo trang ảnh ${pageObj.categoryName} (${pageObj.pageInCat}/${pageObj.totalCatPages})...</span>
                         </div>
-                        <div class="text-[10px] font-bold text-slate-700 line-clamp-1 w-full text-center" title="${Utils.escapeHTML(img.title)}">${Utils.escapeHTML(img.title)}</div>
-                        <div class="flex gap-1 w-full">
-                            <button type="button" onclick="AdminDealTracker.copyImageToClipboard(${idx})" class="flex-1 bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 rounded py-1 text-[10px] font-bold transition cursor-pointer">Copy lẻ</button>
-                            <button type="button" onclick="AdminDealTracker.downloadSingleImage(${idx})" class="bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold transition cursor-pointer" title="Tải thẻ ảnh lẻ PNG">↓</button>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] text-slate-500">Bố cục 3×2 chuẩn gửi Zalo • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}</span>
+                            <button type="button" onclick="AdminDealTracker.downloadSingleZaloPageImage(${pageObj.globalIndex})" class="text-[10.5px] font-bold text-sky-700 hover:text-sky-900 bg-white border border-slate-200 px-2 py-1 rounded-lg transition cursor-pointer shrink-0">↓ Tải trang này</button>
                         </div>
                     </div>
-                `).join('');
+                `;
 
-                this.updateZaloImagesNavigation();
-
-                await Promise.all(picked.map(async (deal, idx) => {
-                    const canvas = await this.safeRenderDealCardCanvas(deal);
-                    if (this._zaloImgRenderSeq !== seq) return;
-                    deal.cardCanvas = canvas;
-                    const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
-                    if (this._zaloImgRenderSeq !== seq) return;
-                    deal.cardPngBlob = blob;
-                    deal.cardDataUrl = canvas.toDataURL('image/png');
-                    const box = document.getElementById(`zalo-card-preview-${idx}`);
-                    if (box) {
-                        box.classList.remove('min-h-[155px]');
-                        box.innerHTML = `<img src="${deal.cardDataUrl}" alt="${Utils.escapeHTML(deal.title)}" class="w-full h-auto block">`;
-                    }
-                }));
-            },
-
-            async safeRenderDealCardCanvas(deal) {
                 try {
-                    return await this.renderDealCardCanvas(deal);
-                } catch (_) {
-                    // Fallback an toàn nếu ảnh nguồn gặp sự cố ngoại lệ
-                    return this.renderDealCardCanvas(Object.assign({}, deal, { image_url: '' }));
-                }
-            },
-
-            toggleZaloCardSelection(idx, checked) {
-                const deal = this.zaloDealImages[idx];
-                if (!deal) return;
-                deal.selected = Boolean(checked);
-                const slot = document.getElementById(`zalo-card-slot-${idx}`);
-                if (slot) {
-                    slot.classList.toggle('opacity-50', !deal.selected);
-                }
-                this.updateZaloImagesActionCounts();
-            },
-
-            getSelectedZaloDealImages() {
-                const list = this.zaloDealImages || [];
-                return list.filter((d) => d.selected !== false);
-            },
-
-            updateZaloImagesActionCounts() {
-                const count = this.getSelectedZaloDealImages().length;
-                const copyBtn = document.getElementById('btn-copy-zalo-images');
-                const dlBtn = document.getElementById('btn-download-zalo-images');
-                if (copyBtn) {
-                    copyBtn.textContent = `Copy ảnh (${count})`;
-                    copyBtn.disabled = count === 0;
-                }
-                if (dlBtn) {
-                    dlBtn.textContent = `Tải bộ ảnh (${count})`;
-                    dlBtn.disabled = count === 0;
-                }
-            },
-
-            navigateZaloImages(delta) {
-                const total = (this.zaloDealImages || []).length;
-                if (total === 0) return;
-                const perPage = this.zaloImagesPerPage || 2;
-                const totalPages = Math.max(1, Math.ceil(total / perPage));
-                const nextPage = Math.min(totalPages - 1, Math.max(0, (this.zaloImagePage || 0) + delta));
-                if (nextPage === this.zaloImagePage) return;
-                this.zaloImagePage = nextPage;
-                this.updateZaloImagesNavigation();
-            },
-
-            updateZaloImagesNavigation() {
-                const total = (this.zaloDealImages || []).length;
-                const perPage = this.zaloImagesPerPage || 2;
-                const totalPages = Math.max(1, Math.ceil(total / perPage));
-                const page = Math.min(totalPages - 1, Math.max(0, this.zaloImagePage || 0));
-                this.zaloImagePage = page;
-
-                const start = page * perPage;
-                const end = Math.min(total, start + perPage);
-
-                for (let i = 0; i < total; i++) {
-                    const slot = document.getElementById(`zalo-card-slot-${i}`);
-                    if (slot) {
-                        slot.classList.toggle('hidden', i < start || i >= end);
+                    await this.ensureAlbumPageCanvasAndBlob(pageObj);
+                    if (this._zaloImgRenderSeq !== seq) return;
+                    const box = document.getElementById('zalo-page-preview-box');
+                    if (box && pageObj.dataUrl) {
+                        box.classList.remove('min-h-[210px]');
+                        box.innerHTML = `<img src="${pageObj.dataUrl}" alt="${Utils.escapeHTML(pageObj.fileName)}" class="w-full h-auto block">`;
+                    }
+                } catch (err) {
+                    if (this._zaloImgRenderSeq !== seq) return;
+                    const box = document.getElementById('zalo-page-preview-box');
+                    if (box) {
+                        box.innerHTML = `<span class="text-[11px] text-rose-600 font-semibold px-3 text-center">Lỗi tạo ảnh trang ${pageObj.pageInCat} (${Utils.escapeHTML(pageObj.categoryName)}): ${Utils.escapeHTML(err.message || String(err))}</span>`;
                     }
                 }
-
-                const ind = document.getElementById('zalo-images-indicator');
-                if (ind) {
-                    ind.textContent = total === 0
-                        ? 'Chưa có thẻ ảnh'
-                        : `Trang ${page + 1}/${totalPages} • SP ${start + 1}–${end}/${total}`;
-                }
-
-                const prevBtn = document.getElementById('btn-zalo-img-prev');
-                const nextBtn = document.getElementById('btn-zalo-img-next');
-                if (prevBtn) prevBtn.disabled = total === 0 || page <= 0;
-                if (nextBtn) nextBtn.disabled = total === 0 || page >= totalPages - 1;
             },
 
-            async ensureCardCanvas(deal) {
-                if (!deal) return null;
-                if (deal.cardCanvas) return deal.cardCanvas;
-                const canvas = await this.safeRenderDealCardCanvas(deal);
-                deal.cardCanvas = canvas;
-                return canvas;
+            async renderZaloImages() {
+                this.refreshZaloImagesFromSelection();
             },
 
-            async ensureCardPngBlob(idx) {
-                const deal = this.zaloDealImages[idx];
-                if (!deal) return null;
-                if (deal.cardPngBlob) return deal.cardPngBlob;
-                const canvas = await this.ensureCardCanvas(deal);
-                const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
-                deal.cardPngBlob = blob;
-                return blob;
-            },
-
-            async renderCompositeDealCanvas(selectedDeals) {
-                const list = (selectedDeals || []).slice(0, 6);
-                if (list.length === 0) throw new Error('Không có ảnh deal nào đang được chọn');
-
-                const cardCanvases = await Promise.all(list.map((d) => this.ensureCardCanvas(d)));
-                const n = cardCanvases.length;
-
-                // Nếu chỉ chọn đúng 1 ảnh thì trả về thẻ đơn sắc nét chuẩn tỷ lệ luôn
-                if (n === 1) return cardCanvases[0];
-
-                // Quy hoạch lưới đối xứng đẹp nhất cho 2..6 thẻ deal:
-                // 2 -> 2x1 | 3 -> 3x1 | 4 -> 2x2 | 5 -> hàng trên 3 + hàng dưới 2 căn giữa | 6 -> 3x2
-                const cols = (n === 2 || n === 4) ? 2 : 3;
-                const cellW = cols === 2 ? 720 : 620;
-                const OUTER_PAD = 44;
-                const GAP = 28;
-                const HEADER_H = 112;
-                const FOOTER_H = 68;
-                const totalW = OUTER_PAD * 2 + cols * cellW + (cols - 1) * GAP;
-
-                const rows = [];
-                for (let i = 0; i < n; i += cols) {
-                    rows.push(cardCanvases.slice(i, i + cols));
-                }
-
-                // Tính chiều cao từng hàng dựa trên tỷ lệ thật của từng card Canvas (không bóp méo)
-                const rowHeights = rows.map((rowCards) => {
-                    return rowCards.reduce((mx, c) => {
-                        const scaledH = Math.round(cellW * ((c.height || 900) / Math.max(1, c.width || 900)));
-                        return Math.max(mx, scaledH);
-                    }, 0);
-                });
-
-                const gridH = rowHeights.reduce((sum, h) => sum + h, 0) + (rows.length - 1) * GAP;
-                const totalH = OUTER_PAD + HEADER_H + gridH + FOOTER_H + OUTER_PAD;
-
-                const compCanvas = document.createElement('canvas');
-                compCanvas.width = totalW;
-                compCanvas.height = totalH;
-                const ctx = compCanvas.getContext('2d');
-
-                // Nền pastel sạch sẽ chuẩn AVAKids
-                const bg = ctx.createLinearGradient(0, 0, 0, totalH);
-                bg.addColorStop(0, '#FFF1F6');
-                bg.addColorStop(0.25, '#FFF8FB');
-                bg.addColorStop(1, '#FFFFFF');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, totalW, totalH);
-
-                // Khung viền tổng thể nhẹ
-                ctx.strokeStyle = '#FCE7F3';
-                ctx.lineWidth = 4;
-                this.drawRoundedRectPath(ctx, 14, 14, totalW - 28, totalH - 28, 32);
-                ctx.stroke();
-
-                // Header tổng hợp trên cùng
-                const todayStr = new Date().toLocaleDateString('vi-VN');
-                const titleBanner = `AVAKIDS • TỔNG HỢP DEAL HOT HÔM NAY (${todayStr})`;
-                const countPill = `${n} DEAL NỔI BẬT`;
-
-                const headerTop = OUTER_PAD;
-                ctx.fillStyle = '#EC4899';
-                ctx.font = '800 30px "Segoe UI", Arial, sans-serif';
-                const leftPillW = Math.min(totalW - OUTER_PAD * 2 - 280, Math.ceil(ctx.measureText(titleBanner).width) + 56);
-                this.drawRoundedRectPath(ctx, OUTER_PAD, headerTop + 10, leftPillW, 66, 33);
-                ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.textBaseline = 'middle';
-                ctx.textAlign = 'center';
-                ctx.fillText(titleBanner, OUTER_PAD + leftPillW / 2, headerTop + 44, leftPillW - 36);
-
-                ctx.font = '800 26px "Segoe UI", Arial, sans-serif';
-                const rightPillW = Math.ceil(ctx.measureText(countPill).width) + 48;
-                const rightPillX = totalW - OUTER_PAD - rightPillW;
-                ctx.fillStyle = '#0EA5E9';
-                this.drawRoundedRectPath(ctx, rightPillX, headerTop + 12, rightPillW, 62, 31);
-                ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillText(countPill, rightPillX + rightPillW / 2, headerTop + 44);
-                ctx.textAlign = 'left';
-
-                // Vẽ từng thẻ deal vào lưới (căn giữa hàng cuối nếu ít hơn số cột, vd 5 SP = 3 + 2)
-                let curY = OUTER_PAD + HEADER_H;
-                rows.forEach((rowCards, rIdx) => {
-                    const rowH = rowHeights[rIdx];
-                    const rowContentW = rowCards.length * cellW + (rowCards.length - 1) * GAP;
-                    const rowStartX = Math.round((totalW - rowContentW) / 2);
-
-                    rowCards.forEach((cardCanvas, cIdx) => {
-                        const cellX = rowStartX + cIdx * (cellW + GAP);
-                        const drawH = Math.round(cellW * ((cardCanvas.height || 900) / Math.max(1, cardCanvas.width || 900)));
-                        const cellY = curY + Math.round((rowH - drawH) / 2);
-
-                        ctx.save();
-                        ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
-                        ctx.shadowBlur = 22;
-                        ctx.shadowOffsetY = 8;
-                        ctx.fillStyle = '#FFFFFF';
-                        this.drawRoundedRectPath(ctx, cellX, cellY, cellW, drawH, 22);
-                        ctx.fill();
-                        ctx.restore();
-
-                        ctx.save();
-                        this.drawRoundedRectPath(ctx, cellX, cellY, cellW, drawH, 22);
-                        ctx.clip();
-                        ctx.drawImage(cardCanvas, cellX, cellY, cellW, drawH);
-                        ctx.restore();
-                    });
-
-                    curY += rowH + GAP;
-                });
-
-                // Footer chung cho khung ảnh ghép
-                const footerCenterY = totalH - OUTER_PAD - Math.round(FOOTER_H / 2) + 6;
-                const footerTxt = 'Nhắn em giữ size / suất ưu đãi hôm nay ba mẹ nhé!';
-                ctx.font = '700 26px "Segoe UI", Arial, sans-serif';
-                const fTextW = Math.ceil(ctx.measureText(footerTxt).width);
-                const iconSize = 28;
-                const groupStartX = Math.round((totalW - (iconSize + 14 + fTextW)) / 2);
-                this.drawChatBubbleIcon(ctx, groupStartX, footerCenterY - 12, iconSize);
-                ctx.fillStyle = '#334155';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(footerTxt, groupStartX + iconSize + 14, footerCenterY);
-
-                return compCanvas;
-            },
-
-            async buildCompositePngBlob() {
-                const selected = this.getSelectedZaloDealImages();
-                if (selected.length === 0) {
-                    throw new Error('Vui lòng chọn ít nhất 1 thẻ ảnh deal');
-                }
-                const compCanvas = await this.renderCompositeDealCanvas(selected);
-                const pngBlob = await new Promise((resolve) => compCanvas.toBlob((b) => resolve(b), 'image/png'));
-                if (!pngBlob) throw new Error('Không xuất được ảnh tổng hợp PNG');
-                return { pngBlob, count: selected.length };
-            },
-
-            async copyCompositeDealImage() {
+            async copyCurrentZaloPageImage() {
+                const pages = this.zaloAlbumPages || [];
+                const pageObj = pages[this.zaloAlbumPageIndex || 0];
+                if (!pageObj) return;
                 const copyBtn = document.getElementById('btn-copy-zalo-images');
                 if (copyBtn) {
                     copyBtn.disabled = true;
-                    copyBtn.textContent = 'Đang ghép ảnh...';
+                    copyBtn.textContent = 'Đang tạo ảnh...';
                 }
                 try {
-                    const { pngBlob, count } = await this.buildCompositePngBlob();
+                    await this.ensureAlbumPageCanvasAndBlob(pageObj);
                     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
                         throw new Error('Trình duyệt không hỗ trợ copy ảnh trực tiếp');
                     }
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-                    Utils.showToast(`Đã copy khung ảnh ghép ${count} deal! Dán (Ctrl+V) thẳng vào Zalo.`);
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pageObj.pngBlob })]);
+                    Utils.showToast(`Đã copy ${pageObj.fileName}! Dán (Ctrl+V) thẳng vào Zalo.`);
                 } catch (err) {
-                    alert('Không copy trực tiếp được ảnh ghép trên trình duyệt này (' + err.message + '). Hệ thống sẽ tự tải ảnh tổng hợp về máy.');
-                    await this.downloadCompositeDealImage();
+                    alert('Không copy trực tiếp được ảnh trên trình duyệt này (' + (err.message || err) + '). Hệ thống sẽ tải trang ảnh PNG về máy.');
+                    await this.downloadSingleZaloPageImage(pageObj.globalIndex);
                 } finally {
-                    this.updateZaloImagesActionCounts();
+                    if (copyBtn) {
+                        copyBtn.textContent = 'Copy trang này';
+                        copyBtn.disabled = pages.length === 0 || this._isExportingZip;
+                    }
                 }
             },
 
-            async downloadCompositeDealImage() {
+            async downloadSingleZaloPageImage(idx) {
+                const pageObj = (this.zaloAlbumPages || [])[idx];
+                if (!pageObj) return;
+                try {
+                    await this.ensureAlbumPageCanvasAndBlob(pageObj);
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(pageObj.pngBlob);
+                    a.download = pageObj.fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    Utils.showToast(`Đã tải: ${pageObj.fileName}`);
+                } catch (err) {
+                    Utils.showToast(`Lỗi tải trang ${pageObj.fileName}: ${err.message || err}`);
+                }
+            },
+
+            setZaloExportControlsDisabled(disabled) {
+                const copyBtn = document.getElementById('btn-copy-zalo-images');
                 const dlBtn = document.getElementById('btn-download-zalo-images');
-                if (dlBtn) {
-                    dlBtn.disabled = true;
-                    dlBtn.textContent = 'Đang ghép ảnh...';
-                }
-                try {
-                    const { pngBlob, count } = await this.buildCompositePngBlob();
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(pngBlob);
-                    const dateStamp = new Date().toISOString().slice(0, 10);
-                    a.download = `AVAKids_DealTongHop_${count}SP_${dateStamp}.png`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(a.href);
-                    Utils.showToast(`Đã tải 1 ảnh ghép gồm ${count} deal nổi bật!`);
-                } catch (err) {
-                    Utils.showToast(`Lỗi tạo ảnh ghép: ${err.message || err}`);
-                } finally {
-                    this.updateZaloImagesActionCounts();
-                }
+                const dropBtn = document.getElementById('zalo-cat-dropdown-btn');
+                if (copyBtn) copyBtn.disabled = disabled || (this.zaloAlbumPages || []).length === 0;
+                if (dlBtn) dlBtn.disabled = disabled || (this.zaloAlbumPages || []).length === 0;
+                if (dropBtn) dropBtn.disabled = disabled;
             },
 
-            async copyImageToClipboard(idx) {
-                const deal = this.zaloDealImages[idx];
-                if (!deal) return;
+            async downloadAllCategoryDealsZip() {
+                if (this._isExportingZip) return;
+
+                const pages = this.zaloAlbumPages || [];
+                const total = pages.length;
+                if (total === 0) {
+                    Utils.showToast('Chưa có trang ảnh Deal nào để tải.');
+                    return;
+                }
+                if (typeof JSZip === 'undefined') {
+                    const errMsg = 'Chưa tải được thư viện JSZip để đóng gói file ZIP. Vui lòng tải lại trang và thử lại.';
+                    this.setZaloAlbumStatus(errMsg, 'error');
+                    alert(errMsg);
+                    return;
+                }
+
+                this._isExportingZip = true;
+                this.setZaloExportControlsDisabled(true);
+                const dlBtn = document.getElementById('btn-download-zalo-images');
+
                 try {
-                    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-                        throw new Error('Trình duyệt không hỗ trợ copy ảnh trực tiếp');
+                    const zip = new JSZip();
+                    for (let i = 0; i < total; i++) {
+                        const pageObj = pages[i];
+                        const progressText = `Đang tạo ảnh: ${i + 1}/${total} (${pageObj.categoryName} - Trang ${pageObj.pageInCat}/${pageObj.totalCatPages})`;
+                        this.setZaloAlbumStatus(progressText, 'info');
+                        if (dlBtn) dlBtn.textContent = `Đang tạo ${i + 1}/${total}...`;
+
+                        // Cho UI kịp cập nhật tiến trình trước mỗi trang
+                        await new Promise((r) => setTimeout(r, 15));
+
+                        try {
+                            await this.ensureAlbumPageCanvasAndBlob(pageObj);
+                            if (!pageObj.pngBlob || pageObj.pngBlob.size === 0) {
+                                throw new Error('File PNG rỗng');
+                            }
+                            zip.file(pageObj.fileName, pageObj.pngBlob);
+                        } catch (pageErr) {
+                            throw new Error(`Ngành "${pageObj.categoryName}" trang ${pageObj.pageInCat}/${pageObj.totalCatPages} (${pageObj.fileName}): ${pageErr.message || pageErr}`);
+                        }
                     }
-                    const pngBlob = await this.ensureCardPngBlob(idx);
-                    if (!pngBlob) throw new Error('Không tạo được thẻ ảnh PNG');
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-                    Utils.showToast('Đã copy thẻ ảnh Deal! Dán (Ctrl+V) thẳng vào Zalo.');
-                } catch (err) {
-                    alert('Không copy trực tiếp được ảnh trên trình duyệt này (' + err.message + '). Hệ thống sẽ tải thẻ ảnh PNG về máy để bạn kéo vào Zalo.');
-                    this.downloadSingleImage(idx);
-                }
-            },
 
-            async downloadSingleImage(idx) {
-                const deal = this.zaloDealImages[idx];
-                if (!deal) return;
-                try {
-                    const pngBlob = await this.ensureCardPngBlob(idx);
-                    if (!pngBlob) throw new Error('Không tạo được thẻ ảnh');
+                    this.setZaloAlbumStatus(`Đang đóng gói ${total} ảnh vào file ZIP...`, 'info');
+                    if (dlBtn) dlBtn.textContent = 'Đang nén ZIP...';
+                    await new Promise((r) => setTimeout(r, 20));
+
+                    const zipBlob = await zip.generateAsync({
+                        type: 'blob',
+                        compression: 'DEFLATE',
+                        compressionOptions: { level: 6 }
+                    });
+
+                    const now = new Date();
+                    const dd = String(now.getDate()).padStart(2, '0');
+                    const mm = String(now.getMonth() + 1).padStart(2, '0');
+                    const yyyy = now.getFullYear();
+                    const zipName = `AVAKIDS_DEAL_HOT_${dd}-${mm}-${yyyy}.zip`;
+
                     const a = document.createElement('a');
-                    a.href = URL.createObjectURL(pngBlob);
-                    const safeName = (deal.sku || `deal_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
-                    a.download = `AVAKids_DealCard_${safeName}.png`;
+                    a.href = URL.createObjectURL(zipBlob);
+                    a.download = zipName;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
                     URL.revokeObjectURL(a.href);
-                    Utils.showToast(`Đã tải thẻ ảnh: ${deal.title}`);
-                } catch (_) {
-                    if (deal.url) window.open(deal.url, '_blank', 'noopener,noreferrer');
+
+                    this.setZaloAlbumStatus(`Hoàn tất: ${zipName} (${total} ảnh)`, 'success');
+                    Utils.showToast(`Đã tải xuống trọn bộ ${total} ảnh Deal (${zipName})!`);
+                } catch (err) {
+                    const msg = `Lỗi xuất bộ ảnh: ${err.message || err}`;
+                    this.setZaloAlbumStatus(msg, 'error');
+                    alert(msg);
+                } finally {
+                    this._isExportingZip = false;
+                    this.setZaloExportControlsDisabled(false);
+                    if (dlBtn) dlBtn.textContent = `TẢI BỘ ẢNH (${(this.zaloAlbumPages || []).length} TRANG)`;
                 }
             },
 
             async downloadTopDealImages() {
-                return this.downloadCompositeDealImage();
+                return this.downloadAllCategoryDealsZip();
             },
 
             async copyZaloMessage() {
