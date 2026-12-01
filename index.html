@@ -538,8 +538,46 @@
                             <i data-feather="layout" class="w-4 h-4"></i> Thiết kế mẫu Popup
                         </button>
                     </div>
-                    <div class="text-[11px] text-slate-500 px-2 hidden sm:block">
-                        Quản lý đồng bộ giá, theo dõi biến động 7 ngày, xuất Excel &amp; cấu hình Telegram/Zalo
+                    <div class="flex items-center gap-2 px-1">
+                        <span class="text-[11px] text-slate-500 hidden lg:inline">
+                            Quản lý đồng bộ giá, biến động 7 ngày, Excel &amp; Zalo/Telegram
+                        </span>
+                        <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+                            <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FORM ĐỔI MẬT KHẨU QUẢN TRỊ (SUPABASE AUTH) -->
+                <div id="admin-change-password-box" class="hidden ava-card p-4 border-l-4 border-l-ava-pink bg-white space-y-3">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center shrink-0">
+                                <i data-feather="key" class="w-4 h-4"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-xs md:text-sm font-extrabold text-slate-900">Đổi mật khẩu tài khoản Quản trị</h3>
+                                <p class="text-[11px] text-slate-500">Cập nhật trực tiếp trên Supabase Auth. Sau khi đổi thành công, hệ thống sẽ đăng xuất để bạn đăng nhập lại bằng mật khẩu mới.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="AuthManager.toggleChangePasswordBox(false)" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg cursor-pointer">✕</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="ava-label">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                            <input type="password" id="admin-new-password" placeholder="Nhập mật khẩu mới..." class="ava-input">
+                        </div>
+                        <div>
+                            <label class="ava-label">Xác nhận mật khẩu mới</label>
+                            <input type="password" id="admin-confirm-password" placeholder="Nhập lại mật khẩu mới..." class="ava-input">
+                        </div>
+                    </div>
+                    <div id="admin-change-pw-msg" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="AuthManager.toggleChangePasswordBox(false)" class="ava-btn-secondary px-3.5 py-2 text-xs">Hủy</button>
+                        <button type="button" onclick="AuthManager.changePassword()" id="btn-admin-save-password" class="ava-btn-primary px-4 py-2 text-xs flex items-center gap-1.5">
+                            <i data-feather="check" class="w-3.5 h-3.5"></i> Xác nhận đổi mật khẩu
+                        </button>
                     </div>
                 </div>
 
@@ -6548,11 +6586,98 @@
             },
             async logout() {
                 if (supabaseClient) await supabaseClient.auth.signOut();
+                // Dọn sạch token phiên Supabase còn sót trong localStorage/sessionStorage (nếu có)
+                try {
+                    [localStorage, sessionStorage].forEach((store) => {
+                        if (!store) return;
+                        Object.keys(store).forEach((k) => {
+                            if (/^sb-.*-auth-token/i.test(k)) store.removeItem(k);
+                        });
+                    });
+                } catch (_) {}
                 AdminSyncManager.stopPolling();
                 AdminSyncManager.stopElapsedTimer();
+                const pwInp = document.getElementById('admin-password');
+                if (pwInp) pwInp.value = '';
+                this.toggleChangePasswordBox(false);
                 this.user = null;
                 this.updateUI();
                 App.switchView('user');
+            },
+            toggleChangePasswordBox(forceOpen) {
+                const box = document.getElementById('admin-change-password-box');
+                const msgEl = document.getElementById('admin-change-pw-msg');
+                const newInp = document.getElementById('admin-new-password');
+                const cfmInp = document.getElementById('admin-confirm-password');
+                if (!box) return;
+                const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
+                box.classList.toggle('hidden', !shouldOpen);
+                if (!shouldOpen) {
+                    if (newInp) newInp.value = '';
+                    if (cfmInp) cfmInp.value = '';
+                    if (msgEl) {
+                        msgEl.classList.add('hidden');
+                        msgEl.textContent = '';
+                    }
+                } else {
+                    if (newInp) setTimeout(() => newInp.focus(), 30);
+                }
+            },
+            setChangePasswordMsg(text, isError) {
+                const msgEl = document.getElementById('admin-change-pw-msg');
+                if (!msgEl) return;
+                if (!text) {
+                    msgEl.classList.add('hidden');
+                    msgEl.textContent = '';
+                    return;
+                }
+                msgEl.className = isError
+                    ? 'text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                msgEl.textContent = text;
+            },
+            async changePassword() {
+                if (!supabaseClient || !this.user) {
+                    this.setChangePasswordMsg('Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.', true);
+                    return;
+                }
+                const newPw = document.getElementById('admin-new-password')?.value || '';
+                const confirmPw = document.getElementById('admin-confirm-password')?.value || '';
+
+                if (!newPw || newPw.length < 6) {
+                    this.setChangePasswordMsg('Mật khẩu mới phải có ít nhất 6 ký tự.', true);
+                    return;
+                }
+                if (newPw !== confirmPw) {
+                    this.setChangePasswordMsg('Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại.', true);
+                    return;
+                }
+
+                const btn = document.getElementById('btn-admin-save-password');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = 'Đang cập nhật...';
+                }
+                this.setChangePasswordMsg('', false);
+
+                try {
+                    const { error } = await supabaseClient.auth.updateUser({ password: newPw });
+                    if (error) {
+                        this.setChangePasswordMsg('Không đổi được mật khẩu: ' + (error.message || 'Lỗi không xác định'), true);
+                        return;
+                    }
+                    Utils.showToast('Đã đổi mật khẩu Quản trị thành công!');
+                    await this.logout();
+                    alert('Đã đổi mật khẩu Quản trị thành công! Vui lòng đăng nhập lại bằng mật khẩu mới.');
+                } catch (err) {
+                    this.setChangePasswordMsg('Lỗi kết nối khi đổi mật khẩu: ' + (err.message || err), true);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i data-feather="check" class="w-3.5 h-3.5"></i> Xác nhận đổi mật khẩu';
+                        if (typeof feather !== 'undefined') feather.replace();
+                    }
+                }
             },
             updateUI() {
                 const loginBox = document.getElementById("admin-login-box");
