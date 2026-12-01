@@ -6183,7 +6183,8 @@
                 ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + 46);
                 ctx.textAlign = 'left';
 
-                // Tiêu đề chính LỚN & NỔI BẬT hơn (chữ trắng + vàng rực đổ bóng sâu)
+                // Tiêu đề chính LỚN & NỔI BẬT hơn (chữ trắng + vàng rực đổ bóng sâu, luôn tách bạch hai dòng)
+                ctx.textBaseline = 'top';
                 ctx.save();
                 ctx.shadowColor = 'rgba(131, 24, 67, 0.42)';
                 ctx.shadowBlur = 10;
@@ -6191,7 +6192,7 @@
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = `900 58px ${FONT_FAMILY}`;
                 ctx.textBaseline = 'top';
-                ctx.fillText('DEAL HOT HÔM NAY', hTextX, hdrY + 82, hAvailW);
+                ctx.fillText('DEAL HOT HÔM NAY', hTextX, hdrY + 80, hAvailW);
                 ctx.restore();
 
                 const subHeadline = maxDiscPct > 0 ? `GIẢM ĐẾN ${maxDiscPct}%` : 'ƯU ĐÃI QUÀ TẶNG HẤP DẪN';
@@ -6200,13 +6201,14 @@
                 ctx.shadowBlur = 14;
                 ctx.shadowOffsetY = 6;
                 ctx.font = `900 ${maxDiscPct > 0 ? 104 : 64}px ${FONT_FAMILY}`;
+                ctx.textBaseline = 'top';
                 if (typeof ctx.strokeText === 'function') {
                     ctx.lineWidth = 5;
                     ctx.strokeStyle = 'rgba(131, 24, 67, 0.45)';
-                    ctx.strokeText(subHeadline, hTextX, hdrY + 150, hAvailW);
+                    ctx.strokeText(subHeadline, hTextX, hdrY + 158, hAvailW);
                 }
                 ctx.fillStyle = '#FDE047';
-                ctx.fillText(subHeadline, hTextX, hdrY + 150, hAvailW);
+                ctx.fillText(subHeadline, hTextX, hdrY + 158, hAvailW);
                 ctx.restore();
 
                 // === 2. THÂN ẢNH (Lưới 4 cột x 3 hàng, nền trắng, đường kẻ mảnh + dấu "+" giao điểm) ===
