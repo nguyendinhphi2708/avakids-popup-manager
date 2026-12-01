@@ -414,10 +414,10 @@
                     </div>
                 </div> <!-- End col-span-8 -->
                 
-                <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW -->
+                <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW CO GIÃN CÂN ĐỐI THEO CỘT TRÁI -->
                 <div class="lg:col-span-4 flex flex-col">
-                    <div class="ava-card p-4 flex-1 flex flex-col justify-between">
-                        <div>
+                    <div class="ava-card p-4 flex-1 flex flex-col gap-2.5">
+                        <div class="shrink-0">
                             <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5 mb-2.5">
                                 <h3 class="font-bold text-slate-800 text-xs uppercase flex items-center gap-1.5">
                                     <i data-feather="eye" class="w-3.5 h-3.5 text-ava-pink"></i> Xem trước mẫu in
@@ -429,7 +429,7 @@
                             </div>
                             
                             <!-- BẢNG ĐIỀU KHIỂN TRANG -->
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 mb-2.5">
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5">
                                 <span class="text-[11.5px] font-bold text-slate-600">Trang <span id="preview-current-page" class="text-ava-pink font-black">1</span> / <span id="preview-total-pages">1</span></span>
                                 <div class="flex gap-1.5">
                                     <button onclick="TemplateEngine.changePreviewPage(-1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white hover:border-ava-pink text-slate-600 rounded-lg transition-colors"><i data-feather="chevron-left" class="w-3.5 h-3.5"></i></button>
@@ -438,8 +438,8 @@
                             </div>
                         </div>
 
-                        <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO (NẰM LỌT KHUNG, KHÔNG THANH TRƯỢT) -->
-                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-2.5 h-[340px] sm:h-[380px] lg:h-[395px] flex items-center justify-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
+                        <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO (CO GIÃN THEO CỘT TRÁI, KHÔNG THANH TRƯỢT) -->
+                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-3 flex-1 min-h-[340px] flex items-center justify-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
                             <div id="realtime-preview-scale-box" class="relative overflow-hidden shrink-0" style="width: 240px; height: 340px;">
                                 <div onmouseup="PrintEngine.saveSelection()" class="relative bg-white rounded shadow-xl border border-slate-300 flex flex-col items-center justify-start z-10 transition-transform duration-200 ease-out" id="realtime-preview-paper" style="transform: scale(0.3); transform-origin: top left; width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
                                     <div id="realtime-preview-content" class="w-full h-full" style="padding: 5mm 0; box-sizing: border-box;">
@@ -772,17 +772,17 @@
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-                                    <button type="button" onclick="AdminDealTracker.setZaloMode('staff')" id="btn-zalo-mode-staff" class="py-1.5 px-2 rounded-lg text-[11.5px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer">Nhóm cửa hàng</button>
-                                    <button type="button" onclick="AdminDealTracker.setZaloMode('customer')" id="btn-zalo-mode-customer" class="py-1.5 px-2 rounded-lg text-[11.5px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">Gửi khách hàng</button>
+                                    <button type="button" onclick="AdminDealTracker.setZaloMode('staff')" id="btn-zalo-mode-staff" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer">Nội bộ cửa hàng</button>
+                                    <button type="button" onclick="AdminDealTracker.setZaloMode('customer')" id="btn-zalo-mode-customer" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">Gửi khách (Gọn, gom size)</button>
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2">
-                                    <label class="text-[11px] font-semibold text-slate-600">Số lượng mã đưa vào tin:</label>
+                                    <label class="text-[11px] font-semibold text-slate-600">Số lượng deal/nhóm:</label>
                                     <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-auto !py-1 !px-2 text-xs bg-white">
-                                        <option value="10">Top 10 mã</option>
-                                        <option value="15">Top 15 mã</option>
-                                        <option value="20" selected>Top 20 mã</option>
-                                        <option value="30">Top 30 mã</option>
+                                        <option value="5">Top 5</option>
+                                        <option value="8">Top 8</option>
+                                        <option value="12">Top 12</option>
+                                        <option value="20" selected>Top 20</option>
                                     </select>
                                 </div>
 
@@ -791,6 +791,19 @@
                                 <button type="button" onclick="AdminDealTracker.copyZaloMessage()" id="btn-copy-zalo" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
                                     <i data-feather="copy" class="w-4 h-4"></i> Copy tin nhắn Zalo
                                 </button>
+
+                                <!-- ẢNH DEAL ĐÍNH KÈM ZALO -->
+                                <div id="zalo-images-panel" class="pt-2 border-t border-slate-100 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-bold text-slate-700">📸 Ảnh deal nổi bật gửi kèm Zalo</span>
+                                        <button type="button" onclick="AdminDealTracker.downloadTopDealImages()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                                            Tải bộ ảnh (0)
+                                        </button>
+                                    </div>
+                                    <div id="zalo-images-grid" class="grid grid-cols-3 gap-2">
+                                        <div class="col-span-3 text-[11px] text-slate-400 text-center py-2">Đang chờ dữ liệu ảnh sản phẩm...</div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- KHỐI CẤU HÌNH & GỬI TELEGRAM TỰ ĐỘNG -->
@@ -1505,14 +1518,14 @@
                     previewContainer.style.gap = "4mm";
                 }
                 
-                // Tự động tính tỷ lệ thu nhỏ để toàn bộ tờ A4 (210x297mm) nằm lọt hoàn toàn trong khung preview
+                // Tự động tính tỷ lệ thu nhỏ để toàn bộ tờ A4 (210x297mm) nằm lọt hoàn toàn trong khung preview (co giãn theo cột trái)
                 const viewport = document.getElementById('realtime-preview-viewport');
                 const scaleBox = document.getElementById('realtime-preview-scale-box');
                 const paperW = 210 * MM_TO_PX;
                 const paperH = 297 * MM_TO_PX;
-                const availW = (viewport && viewport.clientWidth > 40) ? (viewport.clientWidth - 20) : 280;
-                const availH = (viewport && viewport.clientHeight > 40) ? (viewport.clientHeight - 24) : 340;
-                const fitScale = Math.max(0.16, Math.min(availW / paperW, availH / paperH, 0.45));
+                const availW = (viewport && viewport.clientWidth > 40) ? (viewport.clientWidth - 24) : 280;
+                const availH = (viewport && viewport.clientHeight > 40) ? (viewport.clientHeight - 28) : 340;
+                const fitScale = Math.max(0.18, Math.min(availW / paperW, availH / paperH, 0.92));
 
                 paper.style.transformOrigin = 'top left';
                 paper.style.transform = `scale(${fitScale})`;
@@ -3142,6 +3155,7 @@
             filteredRows: [],
             visibleLimit: 80,
             zaloMode: 'staff',
+            zaloDealImages: [],
             quickFilter: 'all',
             customTemplateBuffer: null,
             customTemplateName: '',
@@ -3212,7 +3226,7 @@
                 }
 
                 try {
-                    const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,product_url,price_date,prev_day_price,prev_price_date,prev_promo_text,has_promo,promo_changed,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
+                    const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,product_url,image_url,price_date,prev_day_price,prev_price_date,prev_promo_text,has_promo,promo_changed,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
                     const data = await this.fetchPagedSupabase('v_price_analytics_today', cols, 'sku.asc');
                     this.rows = data;
                     this.usingFallbackCatalog = false;
@@ -3239,6 +3253,7 @@
                                 is_flash_sale: Boolean(r.is_flash_sale),
                                 updated_at: r.updated_at,
                                 product_url: r.product_code ? `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.product_code)}` : 'https://www.avakids.com/',
+                                image_url: '',
                                 prev_day_price: null,
                                 prev_promo_text: null,
                                 has_promo: hasPr,
@@ -3477,16 +3492,25 @@
                     const officialUrl = r.product_url && /^https?:\/\//i.test(r.product_url)
                         ? r.product_url
                         : `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.sku || '')}`;
+                    const imgUrl = r.image_url && /^https?:\/\//i.test(r.image_url) ? r.image_url : '';
+                    const thumbHtml = imgUrl
+                        ? `<img src="${Utils.escapeHTML(imgUrl)}" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0">`
+                        : `<div class="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-bold shrink-0">IMG</div>`;
 
                     return `
                         <tr>
                             <td data-label="Sản phẩm">
-                                <div class="font-bold text-slate-900 leading-snug">${Utils.escapeHTML(r.product_name || '')}</div>
-                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                                    <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${Utils.escapeHTML(r.sku || '')}</span>
-                                    <a href="${Utils.escapeHTML(officialUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 text-[10.5px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white border border-sky-200 font-bold transition" title="Mở trang chính thức trên AVAKids để đối chiếu giá">Link ↗</a>
-                                    ${r.brand ? `<span class="text-[10.5px] px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 font-semibold">${Utils.escapeHTML(r.brand)}</span>` : ''}
-                                    ${badges.join('')}
+                                <div class="flex items-start gap-2.5">
+                                    ${thumbHtml}
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-bold text-slate-900 leading-snug">${Utils.escapeHTML(r.product_name || '')}</div>
+                                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                            <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${Utils.escapeHTML(r.sku || '')}</span>
+                                            <a href="${Utils.escapeHTML(officialUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 text-[10.5px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white border border-sky-200 font-bold transition" title="Mở trang chính thức trên AVAKids để đối chiếu giá">Link ↗</a>
+                                            ${r.brand ? `<span class="text-[10.5px] px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 font-semibold">${Utils.escapeHTML(r.brand)}</span>` : ''}
+                                            ${badges.join('')}
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td class="text-right" data-label="Giá hôm nay">
@@ -3551,16 +3575,152 @@
                 this.zaloMode = mode;
                 const btnStaff = document.getElementById('btn-zalo-mode-staff');
                 const btnCust = document.getElementById('btn-zalo-mode-customer');
+                const limitSel = document.getElementById('zalo-top-limit');
+                if (limitSel) {
+                    if (mode === 'customer' && limitSel.value === '20') limitSel.value = '8';
+                    if (mode === 'staff' && limitSel.value === '8') limitSel.value = '20';
+                }
                 if (btnStaff && btnCust) {
                     const isStaff = mode === 'staff';
                     btnStaff.className = isStaff
-                        ? 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer'
-                        : 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer'
+                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
                     btnCust.className = !isStaff
-                        ? 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold bg-white text-ava-pink shadow-sm transition cursor-pointer'
-                        : 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-ava-pink shadow-sm transition cursor-pointer'
+                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
                 }
                 this.renderZaloMessage();
+            },
+
+            cleanCustomerProductName(rawName) {
+                let s = String(rawName || '').trim();
+                // Bỏ ghi chú kho vận khô khan
+                s = s.replace(/\s*[-–(]\s*giao\s+(bao\s*bì|màu|mẫu|hình).*$/gi, '');
+                s = s.replace(/\s*\(?\s*giao\s+(bao\s*bì|màu|mẫu).*?\)?\s*$/gi, '');
+                s = s.replace(/\s+cộng\s+miếng\s+ngẫu\s+nhiên/gi, '');
+                s = s.replace(/\s+ngẫu\s+nhiên\s*$/gi, '');
+                s = s.replace(/\s{2,}/g, ' ').trim();
+
+                let sizeLabel = '';
+                // Bắt size chữ: size NB, size S, size M, size L, size XL, size XXL, size XXXL, hoặc size số
+                const mSize = s.match(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL|\d+(?:-\d+)?)\b/i);
+                if (mSize) {
+                    sizeLabel = mSize[1].toUpperCase();
+                    s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL|\d+(?:-\d+)?)\b/i, '').replace(/\s{2,}/g, ' ').trim();
+                } else {
+                    const mPackSize = s.match(/\b(NB|S|M|L|XL|XXL|XXXL)\d{1,3}\b/i);
+                    if (mPackSize) {
+                        sizeLabel = mPackSize[1].toUpperCase();
+                        s = s.replace(/\b(NB|S|M|L|XL|XXL|XXXL)\d{1,3}\b/i, '').replace(/\s{2,}/g, ' ').trim();
+                    }
+                }
+                s = s.replace(/[\s,\-–/]+$/g, '').trim();
+                return { baseName: s || rawName, sizeLabel };
+            },
+
+            sortSizesNatural(sizes) {
+                const rank = { NB: 1, S: 2, M: 3, L: 4, XL: 5, XXL: 6, XXXL: 7 };
+                return Array.from(new Set(sizes.filter(Boolean))).sort((a, b) => {
+                    const ra = rank[a.toUpperCase()] || (100 + (parseInt(a, 10) || 0));
+                    const rb = rank[b.toUpperCase()] || (100 + (parseInt(b, 10) || 0));
+                    if (ra !== rb) return ra - rb;
+                    return a.localeCompare(b, 'vi');
+                });
+            },
+
+            toNaturalGiftName(rawGift) {
+                let g = String(rawGift || '').trim();
+                if (!g) return '';
+                g = g.replace(/\(SL:\s*\d+\)/gi, '');
+                g = g.replace(/\s*[-_]\s*(?:KM|Khuyến mãi)\b.*$/gi, '');
+                g = g.replace(/\s*[-–(]\s*(?:GIAO\s+)?(?:MÀU|MẪU|HÌNH|BAO BÌ)\s*NGẪU NHIÊN\s*\)?/gi, '');
+                g = g.replace(/\b(cho bé|trẻ em)\b/gi, '');
+                g = g.replace(/\s{2,}/g, ' ').replace(/^[\s,\-–—/]+|[\s,\-–—/]+$/g, '').trim();
+                if (!g) return '';
+
+                // Nếu viết IN HOA toàn bộ thì chuyển về chữ thường viết hoa chữ đầu thân thiện
+                const letters = g.replace(/[^a-zA-ZÀ-ỹ]/g, '');
+                if (letters && letters === letters.toUpperCase()) {
+                    g = g.toLowerCase();
+                    g = g.charAt(0).toUpperCase() + g.slice(1);
+                }
+                return g;
+            },
+
+            cleanCustomerPromoText(rawPromo) {
+                const raw = String(rawPromo || '').trim();
+                if (!raw || /^không có$/i.test(raw)) return '';
+                const branches = raw.split('|').map((b) => b.trim()).filter(Boolean);
+                const out = [];
+
+                for (const b of branches) {
+                    const colonIdx = b.indexOf(':');
+                    if (colonIdx === -1) {
+                        const cleaned = this.toNaturalGiftName(b);
+                        if (cleaned) out.push(cleaned);
+                        continue;
+                    }
+                    const cond = b.slice(0, colonIdx).trim();
+                    const giftStr = b.slice(colonIdx + 1).trim();
+                    const items = giftStr.split(',').map((x) => this.toNaturalGiftName(x)).filter(Boolean);
+                    const uniqueItems = Array.from(new Set(items));
+
+                    if (uniqueItems.length === 0) {
+                        out.push(cond);
+                    } else if (uniqueItems.length >= 4) {
+                        const isChoice = /chọn/i.test(cond);
+                        const prefix = isChoice ? `Tặng 1 quà tự chọn (${uniqueItems.length} lựa chọn)` : 'Quà tặng kèm';
+                        out.push(`${prefix}: ${uniqueItems.slice(0, 3).join(', ')} hoặc ${uniqueItems[3]}...`);
+                    } else {
+                        const isChoice = /chọn/i.test(cond);
+                        const prefix = isChoice ? 'Tặng 1 quà tự chọn' : (cond || 'Quà tặng');
+                        out.push(`${prefix}: ${uniqueItems.join(', ')}`);
+                    }
+                }
+                return out.join(' • ');
+            },
+
+            buildGroupedCustomerDeals(pool) {
+                const groupsMap = new Map();
+                for (const r of pool) {
+                    const { baseName, sizeLabel } = this.cleanCustomerProductName(r.product_name || '');
+                    const cleanPromo = this.cleanCustomerPromoText(r.promo_text || '');
+                    const priceKey = Math.round(Number(r.current_price || 0));
+                    const key = `${this.stripDiacritics(baseName)}||${priceKey}||${this.stripDiacritics(cleanPromo)}`;
+
+                    if (!groupsMap.has(key)) {
+                        groupsMap.set(key, {
+                            baseName,
+                            sizes: [],
+                            current_price: Number(r.current_price || 0),
+                            original_price: Number(r.original_price || 0),
+                            is_flash_sale: Boolean(r.is_flash_sale),
+                            pct_vs_avg7d: r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined ? Number(r.pct_vs_avg7d) : 0,
+                            diff_vs_avg7d: r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined ? Number(r.diff_vs_avg7d) : 0,
+                            cleanPromo,
+                            image_url: r.image_url || '',
+                            sku: r.sku || '',
+                            product_url: r.product_url || ''
+                        });
+                    }
+                    const g = groupsMap.get(key);
+                    if (sizeLabel) g.sizes.push(sizeLabel);
+                    if (r.is_flash_sale) g.is_flash_sale = true;
+                    if (!g.image_url && r.image_url) g.image_url = r.image_url;
+                    if (Number(r.original_price || 0) > g.original_price) g.original_price = Number(r.original_price || 0);
+                    if (r.pct_vs_avg7d !== null && Number(r.pct_vs_avg7d) < g.pct_vs_avg7d) {
+                        g.pct_vs_avg7d = Number(r.pct_vs_avg7d);
+                    }
+                }
+
+                const grouped = Array.from(groupsMap.values());
+                // Ưu tiên Flash Sale và giảm sâu nhất vs TB 7 ngày lên đầu
+                grouped.sort((a, b) => {
+                    if (a.is_flash_sale !== b.is_flash_sale) return a.is_flash_sale ? -1 : 1;
+                    if (a.pct_vs_avg7d !== b.pct_vs_avg7d) return a.pct_vs_avg7d - b.pct_vs_avg7d;
+                    return a.diff_vs_avg7d - b.diff_vs_avg7d;
+                });
+                return grouped;
             },
 
             renderZaloMessage() {
@@ -3575,40 +3735,43 @@
                     const best = this.filteredRows.filter((r) => r.is_best_deal_today);
                     if (best.length > 0) pool = best;
                 }
-                const picked = pool.slice(0, limit);
                 const todayStr = new Date().toLocaleDateString('vi-VN');
 
-                if (picked.length === 0) {
+                if (pool.length === 0) {
                     box.value = `Chưa có dữ liệu deal phù hợp trong ngày ${todayStr}.`;
+                    this.renderZaloImages([]);
                     return;
                 }
 
                 if (this.zaloMode === 'customer') {
-                    const lines = [`🌸 AVAKIDS GỬI MẸ DEAL GIÁ TỐT HÔM NAY (${todayStr}) 🌸`, ''];
-                    picked.forEach((r, idx) => {
-                        const saleStr = this.formatVnd(r.current_price);
-                        const origNum = Number(r.original_price || 0);
-                        const curNum = Number(r.current_price || 0);
-                        const saveNum = origNum > curNum ? (origNum - curNum) : 0;
-                        const savePct = origNum > curNum ? Math.round((saveNum / origNum) * 100) : 0;
+                    const grouped = this.buildGroupedCustomerDeals(pool).slice(0, limit);
+                    const lines = [`🌸 AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${todayStr}) 🌸`, ''];
+                    grouped.forEach((g, idx) => {
+                        const sortedSizes = this.sortSizesNatural(g.sizes);
+                        const sizeTxt = sortedSizes.length > 0 ? ` (Size ${sortedSizes.join(' / ')})` : '';
+                        const saleStr = this.formatVnd(g.current_price);
+                        const saveNum = g.original_price > g.current_price ? (g.original_price - g.current_price) : 0;
+                        const savePct = g.original_price > g.current_price ? Math.round((saveNum / g.original_price) * 100) : 0;
 
-                        lines.push(`${idx + 1}. ${r.product_name}`);
+                        lines.push(`${idx + 1}. ${g.baseName}${sizeTxt}${g.is_flash_sale ? ' ⚡ Flash Sale' : ''}`);
                         if (saveNum > 0) {
-                            lines.push(`• Giá ưu đãi hôm nay: ${saleStr} (Giá niêm yết ${this.formatVnd(origNum)} - Tiết kiệm ${this.formatVnd(saveNum)} | -${savePct}%)`);
+                            lines.push(`• Giá chỉ: ${saleStr} (Giá gốc ${this.formatVnd(g.original_price)} — Tiết kiệm ${this.formatVnd(saveNum)} | -${savePct}%)`);
                         } else {
-                            lines.push(`• Giá ưu đãi hôm nay: ${saleStr}${r.is_flash_sale ? ' (Flash Sale)' : ''}`);
+                            lines.push(`• Giá chỉ: ${saleStr}`);
                         }
-                        if (r.promo_text && String(r.promo_text).trim().toLowerCase() !== 'không có') {
-                            lines.push(`• Quà tặng/KM: ${String(r.promo_text).trim()}`);
+                        if (g.cleanPromo) {
+                            lines.push(`• 🎁 ${g.cleanPromo}`);
                         }
                         lines.push('');
                     });
-                    lines.push('📩 Ba mẹ nhắn em giữ suất ưu đãi ngay hôm nay nhé!');
+                    lines.push('💬 Ba mẹ nhắn em giữ size và suất ưu đãi hôm nay nhé!');
                     box.value = lines.join('\n').trim();
+                    this.renderZaloImages(grouped);
                     return;
                 }
 
-                // Mẫu nhóm cửa hàng
+                // Mẫu nội bộ cửa hàng (đầy đủ SKU, giá hôm qua, TB 7 ngày, KM hôm nay/hôm qua)
+                const picked = pool.slice(0, limit);
                 const lines = [`🔥 DEAL GIÁ TỐT HÔM NAY (${todayStr})`, ''];
                 picked.forEach((r, idx) => {
                     const flags = [];
@@ -3640,6 +3803,115 @@
                     lines.push('');
                 });
                 box.value = lines.join('\n').trim();
+                this.renderZaloImages(this.buildGroupedCustomerDeals(picked));
+            },
+
+            renderZaloImages(items) {
+                const grid = document.getElementById('zalo-images-grid');
+                const dlBtn = document.getElementById('btn-download-zalo-images');
+                if (!grid) return;
+
+                const seenImg = new Set();
+                const picked = [];
+                for (const it of (items || [])) {
+                    const url = String(it.image_url || '').trim();
+                    if (!url || !/^https?:\/\//i.test(url) || seenImg.has(url)) continue;
+                    seenImg.add(url);
+                    picked.push({
+                        url,
+                        title: it.baseName || it.product_name || it.sku || 'Deal AVAKids',
+                        priceText: this.formatVnd(it.current_price),
+                        sku: it.sku || ''
+                    });
+                    if (picked.length >= 5) break;
+                }
+
+                this.zaloDealImages = picked;
+                if (dlBtn) {
+                    dlBtn.textContent = `Tải bộ ảnh (${picked.length})`;
+                    dlBtn.disabled = picked.length === 0;
+                }
+
+                if (picked.length === 0) {
+                    grid.innerHTML = '<div class="col-span-3 text-[11px] text-slate-400 text-center py-2">Chưa có ảnh sản phẩm (chạy SQL migration &amp; Cập nhật giá ngay để đồng bộ ảnh).</div>';
+                    return;
+                }
+
+                grid.innerHTML = picked.map((img, idx) => `
+                    <div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center gap-1">
+                        <img src="${Utils.escapeHTML(img.url)}" alt="" loading="lazy" class="w-full h-16 object-contain bg-white rounded-lg border border-slate-100 p-0.5">
+                        <div class="text-[10px] font-bold text-rose-600 tabular-nums">${Utils.escapeHTML(img.priceText)}</div>
+                        <div class="text-[10px] text-slate-600 line-clamp-1 w-full text-center" title="${Utils.escapeHTML(img.title)}">${Utils.escapeHTML(img.title)}</div>
+                        <div class="flex gap-1 w-full">
+                            <button type="button" onclick="AdminDealTracker.copyImageToClipboard(${idx})" class="flex-1 bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 rounded py-0.5 text-[10px] font-bold transition cursor-pointer">Copy ảnh</button>
+                            <button type="button" onclick="AdminDealTracker.downloadSingleImage(${idx})" class="bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 rounded px-1.5 py-0.5 text-[10px] font-bold transition cursor-pointer" title="Tải ảnh về máy">↓</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            async fetchImageAsPngBlob(url) {
+                const res = await fetch(url, { mode: 'cors' });
+                if (!res.ok) throw new Error('Không tải được ảnh');
+                const blob = await res.blob();
+                const bmp = await createImageBitmap(blob);
+                const canvas = document.createElement('canvas');
+                canvas.width = bmp.width;
+                canvas.height = bmp.height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(bmp, 0, 0);
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob((pngBlob) => {
+                        if (pngBlob) resolve(pngBlob);
+                        else reject(new Error('Không chuyển đổi được ảnh PNG'));
+                    }, 'image/png');
+                });
+            },
+
+            async copyImageToClipboard(idx) {
+                const img = this.zaloDealImages[idx];
+                if (!img) return;
+                try {
+                    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                        throw new Error('Trình duyệt không hỗ trợ copy ảnh trực tiếp');
+                    }
+                    const pngBlob = await this.fetchImageAsPngBlob(img.url);
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+                    Utils.showToast('Đã copy ảnh! Dán (Ctrl+V) thẳng vào khung chat Zalo.');
+                } catch (err) {
+                    alert('Không copy trực tiếp được ảnh trên trình duyệt này (' + err.message + '). Hệ thống sẽ tải ảnh về máy để bạn kéo vào Zalo.');
+                    this.downloadSingleImage(idx);
+                }
+            },
+
+            async downloadSingleImage(idx) {
+                const img = this.zaloDealImages[idx];
+                if (!img) return;
+                try {
+                    const res = await fetch(img.url, { mode: 'cors' });
+                    const blob = await res.blob();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    const safeName = (img.sku || `deal_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+                    a.download = `AVAKids_${safeName}.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    Utils.showToast(`Đã tải ảnh: ${img.title}`);
+                } catch (_) {
+                    window.open(img.url, '_blank', 'noopener,noreferrer');
+                }
+            },
+
+            async downloadTopDealImages() {
+                if (!this.zaloDealImages || this.zaloDealImages.length === 0) return;
+                for (let i = 0; i < this.zaloDealImages.length; i++) {
+                    await this.downloadSingleImage(i);
+                    await new Promise((r) => setTimeout(r, 250));
+                }
             },
 
             async copyZaloMessage() {
@@ -4051,6 +4323,18 @@
                 window.addEventListener('resize', () => {
                     TemplateEngine.updateLivePreview();
                 });
+                if (typeof ResizeObserver !== 'undefined') {
+                    let resizeRaf = null;
+                    const scheduleRefit = () => {
+                        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+                        resizeRaf = requestAnimationFrame(() => TemplateEngine.updateLivePreview());
+                    };
+                    const ro = new ResizeObserver(scheduleRefit);
+                    const topLeftCol = document.querySelector('#user-view .lg\\:col-span-8');
+                    const previewVp = document.getElementById('realtime-preview-viewport');
+                    if (topLeftCol) ro.observe(topLeftCol);
+                    if (previewVp) ro.observe(previewVp);
+                }
             },
             switchView(viewName) {
                 const userView = document.getElementById("user-view");

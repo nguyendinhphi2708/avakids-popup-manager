@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.price_history_daily (
     is_flash_sale BOOLEAN DEFAULT FALSE,
     promo_text TEXT DEFAULT 'Không có',
     product_url TEXT,
+    image_url TEXT,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_price_history_sku_date UNIQUE (sku, price_date)
 );
@@ -26,9 +27,13 @@ ALTER TABLE public.price_history_daily
     ADD COLUMN IF NOT EXISTS promo_text TEXT DEFAULT 'Không có';
 ALTER TABLE public.price_history_daily
     ADD COLUMN IF NOT EXISTS product_url TEXT;
+ALTER TABLE public.price_history_daily
+    ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 ALTER TABLE public.product_catalog
     ADD COLUMN IF NOT EXISTS product_url TEXT;
+ALTER TABLE public.product_catalog
+    ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_price_history_date_sku
     ON public.price_history_daily (price_date DESC, sku);
@@ -82,11 +87,12 @@ WITH tz AS (
 today_history AS (
     SELECT DISTINCT ON (h.sku)
         h.sku,
-        h.product_url
+        h.product_url,
+        h.image_url
     FROM public.price_history_daily h
     CROSS JOIN tz
     WHERE h.price_date = tz.today_date
-      AND NULLIF(TRIM(h.product_url), '') IS NOT NULL
+      AND (NULLIF(TRIM(h.product_url), '') IS NOT NULL OR NULLIF(TRIM(h.image_url), '') IS NOT NULL)
     ORDER BY h.sku, h.updated_at DESC
 ),
 history_window AS (
@@ -95,7 +101,8 @@ history_window AS (
         h.price_date,
         h.sale_price,
         COALESCE(NULLIF(TRIM(h.promo_text), ''), 'Không có') AS promo_text,
-        h.product_url
+        h.product_url,
+        h.image_url
     FROM public.price_history_daily h
     CROSS JOIN tz
     WHERE h.price_date < tz.today_date
@@ -109,6 +116,7 @@ hist_agg AS (
         (ARRAY_AGG(hw.price_date ORDER BY hw.price_date DESC))[1] AS prev_price_date,
         (ARRAY_AGG(hw.promo_text ORDER BY hw.price_date DESC))[1] AS prev_promo_text,
         (ARRAY_AGG(hw.product_url ORDER BY hw.price_date DESC) FILTER (WHERE NULLIF(TRIM(hw.product_url), '') IS NOT NULL))[1] AS hist_product_url,
+        (ARRAY_AGG(hw.image_url ORDER BY hw.price_date DESC) FILTER (WHERE NULLIF(TRIM(hw.image_url), '') IS NOT NULL))[1] AS hist_image_url,
         ROUND(AVG(hw.sale_price), 0) AS avg_7d_price,
         COUNT(*)::INTEGER AS sample_days_7d,
         MIN(hw.sale_price) AS hist_min_7d_price
@@ -135,6 +143,11 @@ SELECT
         NULLIF(TRIM(ha.hist_product_url), ''),
         'https://www.avakids.com/tim-kiem?key=' || COALESCE(pc.product_code, '')
     ) AS product_url,
+    COALESCE(
+        NULLIF(TRIM(pc.image_url), ''),
+        NULLIF(TRIM(th.image_url), ''),
+        NULLIF(TRIM(ha.hist_image_url), '')
+    ) AS image_url,
     tz.today_date AS price_date,
     ha.prev_day_price,
     ha.prev_price_date,
@@ -193,7 +206,7 @@ GRANT SELECT ON public.v_price_analytics_today TO anon, authenticated;
 -- 5. Khởi tạo / cập nhật dữ liệu ngày hôm nay từ product_catalog hiện có
 INSERT INTO public.price_history_daily (
     sku, price_date, product_name, category_group, sub_category, brand,
-    original_price, sale_price, is_flash_sale, promo_text, product_url, updated_at
+    original_price, sale_price, is_flash_sale, promo_text, product_url, image_url, updated_at
 )
 SELECT
     pc.product_code,
@@ -207,6 +220,7 @@ SELECT
     COALESCE(pc.is_flash_sale, FALSE),
     COALESCE(NULLIF(TRIM(pc.promo_text), ''), 'Không có'),
     pc.product_url,
+    pc.image_url,
     NOW()
 FROM public.product_catalog pc
 WHERE pc.product_code IS NOT NULL AND pc.product_code <> '' AND COALESCE(pc.sale_price, 0) > 0
@@ -220,4 +234,5 @@ ON CONFLICT (sku, price_date) DO UPDATE SET
     is_flash_sale = EXCLUDED.is_flash_sale,
     promo_text = EXCLUDED.promo_text,
     product_url = COALESCE(NULLIF(TRIM(EXCLUDED.product_url), ''), public.price_history_daily.product_url),
+    image_url = COALESCE(NULLIF(TRIM(EXCLUDED.image_url), ''), public.price_history_daily.image_url),
     updated_at = NOW();
