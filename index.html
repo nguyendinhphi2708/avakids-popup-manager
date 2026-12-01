@@ -689,13 +689,32 @@
                                 <button type="button" onclick="document.getElementById('deal-excel-template-input').click()" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5" title="Mặc định dùng file Mau_Bien_Dong_Gia_AVAKids.xlsx có sẵn">
                                     <i data-feather="upload" class="w-3.5 h-3.5"></i> <span id="deal-template-btn-label">Đổi file mẫu (.xlsx)</span>
                                 </button>
-                                <button type="button" onclick="AdminDealTracker.loadAnalytics(true)" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5">
-                                    <i data-feather="rotate-cw" class="w-3.5 h-3.5"></i> Làm mới
+                                <button type="button" id="btn-refresh-deal-analytics" onclick="AdminDealTracker.loadAnalytics(true)" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i data-feather="rotate-cw" id="deal-refresh-icon" class="w-3.5 h-3.5"></i> <span>Làm mới</span>
                                 </button>
                                 <button type="button" onclick="AdminDealTracker.exportToExcel()" id="btn-export-deal-excel" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition cursor-pointer">
                                     <i data-feather="download" class="w-4 h-4"></i> Xuất Excel theo mẫu
                                 </button>
                             </div>
+                        </div>
+
+                        <!-- THANH TIẾN ĐỘ TẢI DỮ LIỆU BIẾN ĐỘNG GIÁ 7 NGÀY -->
+                        <div id="deal-load-progress-bar" class="bg-slate-50/95 border border-slate-200/90 rounded-xl px-4 py-3 space-y-2 transition-all">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span id="deal-load-stage-pill" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 border border-sky-200 shrink-0">Đang khởi tạo</span>
+                                    <span id="deal-load-status-text" class="text-xs font-bold text-slate-800 truncate">Đang kết nối dữ liệu biến động giá 7 ngày...</span>
+                                </div>
+                                <div class="flex items-center gap-2.5 shrink-0 text-[11px] tabular-nums">
+                                    <span id="deal-load-count-text" class="font-semibold text-slate-600">0 SP</span>
+                                    <span id="deal-load-elapsed" class="font-bold text-slate-500">0.0s</span>
+                                    <span id="deal-load-progress-pct" class="text-xs font-black text-sky-700">0%</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="deal-load-progress-fill" class="h-full bg-gradient-to-r from-sky-500 to-ava-pink rounded-full transition-all duration-300" style="width: 5%;"></div>
+                            </div>
+                            <p id="deal-load-detail-text" class="text-[11px] text-slate-500">Đang tải từng lô dữ liệu từ Supabase để tính KPI, giá hôm qua và trung bình 7 ngày...</p>
                         </div>
 
                         <div id="deal-migration-notice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs leading-relaxed">
@@ -3343,32 +3362,120 @@
                 return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
             },
 
-            async fetchPagedSupabase(tableOrView, selectCols, orderCol) {
+            updateLoadProgressUI(opts = {}) {
+                const bar = document.getElementById('deal-load-progress-bar');
+                const stagePill = document.getElementById('deal-load-stage-pill');
+                const statusEl = document.getElementById('deal-load-status-text');
+                const countEl = document.getElementById('deal-load-count-text');
+                const elapsedEl = document.getElementById('deal-load-elapsed');
+                const pctEl = document.getElementById('deal-load-progress-pct');
+                const fillEl = document.getElementById('deal-load-progress-fill');
+                const detailEl = document.getElementById('deal-load-detail-text');
+                const sampleBadge = document.getElementById('deal-sample-days-info');
+
+                if (bar) bar.classList.toggle('hidden', opts.visible === false);
+
+                const state = opts.state || 'loading'; // 'loading' | 'done' | 'error'
+                const pct = Math.min(100, Math.max(0, Math.round(Number(opts.pct ?? 0))));
+                if (pctEl) {
+                    pctEl.textContent = `${pct}%`;
+                    pctEl.className = state === 'error'
+                        ? 'text-xs font-black text-rose-600'
+                        : (state === 'done' ? 'text-xs font-black text-emerald-700' : 'text-xs font-black text-sky-700');
+                }
+                if (fillEl) {
+                    fillEl.style.width = `${pct}%`;
+                    fillEl.className = state === 'error'
+                        ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+                        : (state === 'done'
+                            ? 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300'
+                            : 'h-full bg-gradient-to-r from-sky-500 to-ava-pink rounded-full transition-all duration-300');
+                }
+                if (stagePill && opts.stage !== undefined) {
+                    stagePill.textContent = opts.stage;
+                    stagePill.className = state === 'error'
+                        ? 'text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200 shrink-0'
+                        : (state === 'done'
+                            ? 'text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0'
+                            : 'text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 border border-sky-200 shrink-0');
+                }
+                if (statusEl && opts.status !== undefined) statusEl.textContent = opts.status;
+                if (detailEl && opts.detail !== undefined) detailEl.textContent = opts.detail;
+
+                if (countEl && opts.loaded !== undefined) {
+                    const loadedNum = Number(opts.loaded || 0).toLocaleString('vi-VN');
+                    const totalNum = opts.total ? Number(opts.total).toLocaleString('vi-VN') : '';
+                    countEl.textContent = totalNum ? `${loadedNum} / ${totalNum} SP` : `${loadedNum} SP`;
+                }
+                if (elapsedEl && opts.elapsedSec !== undefined) {
+                    elapsedEl.textContent = `${Number(opts.elapsedSec).toFixed(1)}s`;
+                }
+
+                if (sampleBadge && state === 'loading') {
+                    const loadedNum = opts.loaded ? Number(opts.loaded).toLocaleString('vi-VN') : '';
+                    const totalNum = opts.total ? Number(opts.total).toLocaleString('vi-VN') : '';
+                    if (loadedNum && totalNum) {
+                        sampleBadge.textContent = `Đang tải ${loadedNum}/${totalNum} SP (${pct}%)`;
+                    } else if (loadedNum) {
+                        sampleBadge.textContent = `Đang tải ${loadedNum} SP (${pct}%)`;
+                    } else {
+                        sampleBadge.textContent = `Đang tải dữ liệu (${pct}%)...`;
+                    }
+                    sampleBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+                }
+            },
+
+            async fetchPagedSupabase(tableOrView, selectCols, orderCol, onProgress = null) {
                 const all = [];
                 const pageSize = 1000;
                 let offset = 0;
+                let totalCount = null;
+                let batchIndex = 0;
+
+                if (typeof onProgress === 'function') {
+                    onProgress({ loaded: 0, total: null, batch: 1, pct: 6 });
+                }
 
                 while (true) {
+                    batchIndex += 1;
                     const from = offset;
                     const to = offset + pageSize - 1;
                     const url = `${SUPABASE_URL}/rest/v1/${tableOrView}?select=${encodeURIComponent(selectCols)}&order=${encodeURIComponent(orderCol)}`;
-                    const res = await fetch(url, {
-                        headers: {
-                            apikey: SUPABASE_ANON_KEY,
-                            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-                            Range: `${from}-${to}`,
-                            'Range-Unit': 'items'
-                        }
-                    });
+                    const reqHeaders = {
+                        apikey: SUPABASE_ANON_KEY,
+                        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+                        Range: `${from}-${to}`,
+                        'Range-Unit': 'items'
+                    };
+                    if (offset === 0) {
+                        reqHeaders.Prefer = 'count=exact';
+                    }
+
+                    const res = await fetch(url, { headers: reqHeaders });
                     if (!res.ok) {
                         const errText = await res.text();
                         const err = new Error(`HTTP ${res.status}: ${errText}`);
                         err.status = res.status;
                         throw err;
                     }
+
+                    if (totalCount === null && res.headers && typeof res.headers.get === 'function') {
+                        const cr = res.headers.get('content-range') || res.headers.get('Content-Range') || '';
+                        const mTotal = String(cr).match(/\/(\d+)$/);
+                        if (mTotal) totalCount = Number(mTotal[1]);
+                    }
+
                     const chunk = await res.json();
                     if (!Array.isArray(chunk) || chunk.length === 0) break;
                     all.push(...chunk);
+
+                    if (typeof onProgress === 'function') {
+                        const pct = (totalCount && totalCount > 0)
+                            ? Math.min(86, Math.max(8, Math.round(6 + (all.length / totalCount) * 80)))
+                            : Math.min(82, Math.round(12 + 70 * (1 - Math.exp(-batchIndex * 0.35))));
+                        onProgress({ loaded: all.length, total: totalCount, batch: batchIndex, pct });
+                    }
+
                     if (chunk.length < pageSize) break;
                     offset += pageSize;
                 }
@@ -3376,72 +3483,196 @@
             },
 
             async loadAnalytics(forceToast = false) {
+                if (this._isLoadingAnalytics) return;
+                this._isLoadingAnalytics = true;
+
                 const tbody = document.getElementById('deal-table-tbody');
                 const noticeEl = document.getElementById('deal-migration-notice');
-                if (tbody && this.rows.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-10 text-slate-400">Đang tải dữ liệu phân tích biến động giá...</td></tr>';
+                const refreshBtn = document.getElementById('btn-refresh-deal-analytics');
+                const refreshIcon = document.getElementById('deal-refresh-icon');
+
+                if (this._hideLoadProgressTimer) {
+                    clearTimeout(this._hideLoadProgressTimer);
+                    this._hideLoadProgressTimer = null;
                 }
+                if (this._loadElapsedTimer) {
+                    clearInterval(this._loadElapsedTimer);
+                    this._loadElapsedTimer = null;
+                }
+
+                if (refreshBtn) refreshBtn.disabled = true;
+                if (refreshIcon) refreshIcon.classList.add('animate-spin');
+                if (tbody && this.rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center p-10 text-slate-400">Đang tải dữ liệu phân tích biến động giá...</td></tr>';
+                }
+
+                const startedAt = Date.now();
+                const getElapsed = () => (Date.now() - startedAt) / 1000;
+                this.updateLoadProgressUI({
+                    visible: true,
+                    state: 'loading',
+                    stage: 'Kết nối Supabase',
+                    status: 'Đang kết nối dữ liệu biến động giá 7 ngày...',
+                    detail: 'Đang gửi yêu cầu truy vấn bảng phân tích giá theo lô (1.000 SP/lần)...',
+                    loaded: 0,
+                    total: null,
+                    elapsedSec: 0,
+                    pct: 5
+                });
+
+                this._loadElapsedTimer = setInterval(() => {
+                    const elapsedEl = document.getElementById('deal-load-elapsed');
+                    if (elapsedEl) elapsedEl.textContent = `${getElapsed().toFixed(1)}s`;
+                }, 150);
 
                 try {
-                    const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,product_url,image_url,price_date,prev_day_price,prev_price_date,prev_promo_text,has_promo,promo_changed,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
-                    const data = await this.fetchPagedSupabase('v_price_analytics_today', cols, 'sku.asc');
-                    this.rows = data;
-                    this.usingFallbackCatalog = false;
-                    if (noticeEl) noticeEl.classList.add('hidden');
-                } catch (err) {
-                    // Fallback nhẹ nếu chưa chạy SQL migration v_price_analytics_today
                     try {
-                        const catCols = 'product_code,product_name,category_group,sub_category,brand,original_price,sale_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at';
-                        const rawCat = await this.fetchPagedSupabase('product_catalog', catCols, 'id.asc');
-                        this.rows = rawCat.map((r) => {
-                            const pTxt = String(r.promo_text || '').trim();
-                            const hasPr = Boolean(pTxt && pTxt.toLowerCase() !== 'không có');
-                            return {
-                                sku: r.product_code,
-                                product_name: r.product_name,
-                                category_group: r.category_group,
-                                sub_category: r.sub_category,
-                                brand: r.brand,
-                                original_price: Number(r.original_price || 0),
-                                current_price: Number(r.sale_price || 0),
-                                discount_pct: Number(r.discount_pct || 0),
-                                price_type: r.price_type,
-                                promo_text: pTxt || 'Không có',
-                                is_flash_sale: Boolean(r.is_flash_sale),
-                                updated_at: r.updated_at,
-                                product_url: r.product_code ? `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.product_code)}` : 'https://www.avakids.com/',
-                                image_url: '',
-                                prev_day_price: null,
-                                prev_promo_text: null,
-                                has_promo: hasPr,
-                                promo_changed: false,
-                                avg_7d_price: null,
-                                sample_days_7d: 0,
-                                min_7d_price: Number(r.sale_price || 0),
-                                diff_vs_prev: null,
-                                pct_vs_prev: null,
-                                diff_vs_avg7d: null,
-                                pct_vs_avg7d: null,
-                                is_cheaper_than_prev: false,
-                                is_cheaper_than_avg7d: false,
-                                is_best_deal_today: false,
-                                is_7d_low: false
-                            };
+                        const cols = 'sku,product_name,category_group,sub_category,brand,original_price,current_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at,product_url,image_url,price_date,prev_day_price,prev_price_date,prev_promo_text,has_promo,promo_changed,avg_7d_price,sample_days_7d,min_7d_price,diff_vs_prev,pct_vs_prev,diff_vs_avg7d,pct_vs_avg7d,is_cheaper_than_prev,is_cheaper_than_avg7d,is_best_deal_today,is_7d_low';
+                        const data = await this.fetchPagedSupabase('v_price_analytics_today', cols, 'sku.asc', (pg) => {
+                            this.updateLoadProgressUI({
+                                visible: true,
+                                state: 'loading',
+                                stage: `Lô #${pg.batch}`,
+                                status: pg.loaded > 0 ? 'Đang tải dữ liệu biến động giá 7 ngày...' : 'Đang tải lô dữ liệu đầu tiên...',
+                                detail: pg.total
+                                    ? `Đã nhận ${pg.loaded.toLocaleString('vi-VN')} / ${pg.total.toLocaleString('vi-VN')} sản phẩm từ view phân tích...`
+                                    : `Đã nhận ${pg.loaded.toLocaleString('vi-VN')} sản phẩm...`,
+                                loaded: pg.loaded,
+                                total: pg.total,
+                                elapsedSec: getElapsed(),
+                                pct: pg.pct
+                            });
                         });
-                        this.usingFallbackCatalog = true;
-                        if (noticeEl) noticeEl.classList.remove('hidden');
-                    } catch (fallbackErr) {
-                        if (tbody) {
-                            tbody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-rose-600">Không tải được dữ liệu: ${Utils.escapeHTML(fallbackErr.message)}</td></tr>`;
+                        this.rows = data;
+                        this.usingFallbackCatalog = false;
+                        if (noticeEl) noticeEl.classList.add('hidden');
+                    } catch (err) {
+                        // Fallback nhẹ nếu chưa chạy SQL migration v_price_analytics_today
+                        try {
+                            this.updateLoadProgressUI({
+                                visible: true,
+                                state: 'loading',
+                                stage: 'Dự phòng',
+                                status: 'Đang tải danh mục giá hiện tại (product_catalog)...',
+                                detail: 'Chưa có view lịch sử 7 ngày, tự động chuyển sang tải bảng danh mục chuẩn...',
+                                elapsedSec: getElapsed(),
+                                pct: 20
+                            });
+                            const catCols = 'product_code,product_name,category_group,sub_category,brand,original_price,sale_price,discount_pct,price_type,promo_text,is_flash_sale,updated_at';
+                            const rawCat = await this.fetchPagedSupabase('product_catalog', catCols, 'id.asc', (pg) => {
+                                this.updateLoadProgressUI({
+                                    visible: true,
+                                    state: 'loading',
+                                    stage: `Lô #${pg.batch}`,
+                                    status: 'Đang tải dữ liệu từ product_catalog...',
+                                    detail: pg.total
+                                        ? `Đã nhận ${pg.loaded.toLocaleString('vi-VN')} / ${pg.total.toLocaleString('vi-VN')} sản phẩm...`
+                                        : `Đã nhận ${pg.loaded.toLocaleString('vi-VN')} sản phẩm...`,
+                                    loaded: pg.loaded,
+                                    total: pg.total,
+                                    elapsedSec: getElapsed(),
+                                    pct: pg.pct
+                                });
+                            });
+                            this.rows = rawCat.map((r) => {
+                                const pTxt = String(r.promo_text || '').trim();
+                                const hasPr = Boolean(pTxt && pTxt.toLowerCase() !== 'không có');
+                                return {
+                                    sku: r.product_code,
+                                    product_name: r.product_name,
+                                    category_group: r.category_group,
+                                    sub_category: r.sub_category,
+                                    brand: r.brand,
+                                    original_price: Number(r.original_price || 0),
+                                    current_price: Number(r.sale_price || 0),
+                                    discount_pct: Number(r.discount_pct || 0),
+                                    price_type: r.price_type,
+                                    promo_text: pTxt || 'Không có',
+                                    is_flash_sale: Boolean(r.is_flash_sale),
+                                    updated_at: r.updated_at,
+                                    product_url: r.product_code ? `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.product_code)}` : 'https://www.avakids.com/',
+                                    image_url: '',
+                                    prev_day_price: null,
+                                    prev_promo_text: null,
+                                    has_promo: hasPr,
+                                    promo_changed: false,
+                                    avg_7d_price: null,
+                                    sample_days_7d: 0,
+                                    min_7d_price: Number(r.sale_price || 0),
+                                    diff_vs_prev: null,
+                                    pct_vs_prev: null,
+                                    diff_vs_avg7d: null,
+                                    pct_vs_avg7d: null,
+                                    is_cheaper_than_prev: false,
+                                    is_cheaper_than_avg7d: false,
+                                    is_best_deal_today: false,
+                                    is_7d_low: false
+                                };
+                            });
+                            this.usingFallbackCatalog = true;
+                            if (noticeEl) noticeEl.classList.remove('hidden');
+                        } catch (fallbackErr) {
+                            this.updateLoadProgressUI({
+                                visible: true,
+                                state: 'error',
+                                stage: 'Lỗi tải',
+                                status: 'Không thể tải dữ liệu từ Supabase',
+                                detail: fallbackErr.message || 'Lỗi kết nối không xác định',
+                                elapsedSec: getElapsed(),
+                                pct: 100
+                            });
+                            if (tbody) {
+                                tbody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-rose-600">Không tải được dữ liệu: ${Utils.escapeHTML(fallbackErr.message)}</td></tr>`;
+                            }
+                            return;
                         }
-                        return;
                     }
-                }
 
-                this.populateCategoryFilter();
-                this.updateKPIsAndMeta();
-                this.applyFiltersAndRender();
-                if (forceToast) Utils.showToast(`Đã làm mới bảng biến động giá (${this.rows.length.toLocaleString('vi-VN')} SP)`);
+                    const totalRows = this.rows.length;
+                    this.updateLoadProgressUI({
+                        visible: true,
+                        state: 'loading',
+                        stage: 'Tổng hợp KPI',
+                        status: 'Đang phân loại ngành hàng & tính biến động 7 ngày...',
+                        detail: `Đang xử lý ${totalRows.toLocaleString('vi-VN')} sản phẩm, dựng bộ lọc và tạo trang ảnh Zalo...`,
+                        loaded: totalRows,
+                        total: totalRows,
+                        elapsedSec: getElapsed(),
+                        pct: 92
+                    });
+                    await new Promise((r) => setTimeout(r, 0));
+
+                    this.populateCategoryFilter();
+                    this.updateKPIsAndMeta();
+                    this.applyFiltersAndRender();
+
+                    const totalSec = getElapsed();
+                    this.updateLoadProgressUI({
+                        visible: true,
+                        state: 'done',
+                        stage: 'Hoàn tất',
+                        status: `Đã tải xong ${totalRows.toLocaleString('vi-VN')} sản phẩm`,
+                        detail: `Dữ liệu biến động giá & thẻ deal Zalo đã sẵn sàng (${totalSec.toFixed(1)}s).`,
+                        loaded: totalRows,
+                        total: totalRows,
+                        elapsedSec: totalSec,
+                        pct: 100
+                    });
+                    this._hideLoadProgressTimer = setTimeout(() => {
+                        const bar = document.getElementById('deal-load-progress-bar');
+                        if (bar && !this._isLoadingAnalytics) bar.classList.add('hidden');
+                    }, 4500);
+
+                    if (forceToast) Utils.showToast(`Đã làm mới bảng biến động giá (${this.rows.length.toLocaleString('vi-VN')} SP)`);
+                } finally {
+                    this._isLoadingAnalytics = false;
+                    if (this._loadElapsedTimer) {
+                        clearInterval(this._loadElapsedTimer);
+                        this._loadElapsedTimer = null;
+                    }
+                    if (refreshBtn) refreshBtn.disabled = false;
+                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                }
             },
 
             populateCategoryFilter() {
