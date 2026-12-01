@@ -795,13 +795,16 @@
                                 <!-- ẢNH DEAL ĐÍNH KÈM ZALO -->
                                 <div id="zalo-images-panel" class="pt-2 border-t border-slate-100 space-y-2">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-bold text-slate-700">📸 Ảnh deal nổi bật gửi kèm Zalo</span>
-                                        <button type="button" onclick="AdminDealTracker.downloadTopDealImages()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                                        <div>
+                                            <span class="text-[11px] font-bold text-slate-700 block">📸 Thẻ ảnh Deal nổi bật gửi kèm Zalo</span>
+                                            <span class="text-[10px] text-slate-400">Tự ghép khung giá, % giảm &amp; quà tặng</span>
+                                        </div>
+                                        <button type="button" onclick="AdminDealTracker.downloadTopDealImages()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg transition cursor-pointer shrink-0">
                                             Tải bộ ảnh (0)
                                         </button>
                                     </div>
-                                    <div id="zalo-images-grid" class="grid grid-cols-3 gap-2">
-                                        <div class="col-span-3 text-[11px] text-slate-400 text-center py-2">Đang chờ dữ liệu ảnh sản phẩm...</div>
+                                    <div id="zalo-images-grid" class="grid grid-cols-2 gap-2.5">
+                                        <div class="col-span-2 text-[11px] text-slate-400 text-center py-2">Đang chờ dữ liệu sản phẩm...</div>
                                     </div>
                                 </div>
                             </div>
@@ -3494,7 +3497,7 @@
                         : `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(r.sku || '')}`;
                     const imgUrl = r.image_url && /^https?:\/\//i.test(r.image_url) ? r.image_url : '';
                     const thumbHtml = imgUrl
-                        ? `<img src="${Utils.escapeHTML(imgUrl)}" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0">`
+                        ? `<img src="${Utils.escapeHTML(imgUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-bold shrink-0&quot;>IMG</div>'" class="w-11 h-11 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0">`
                         : `<div class="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-bold shrink-0">IMG</div>`;
 
                     return `
@@ -3594,28 +3597,43 @@
 
             cleanCustomerProductName(rawName) {
                 let s = String(rawName || '').trim();
-                // Bỏ ghi chú kho vận khô khan
-                s = s.replace(/\s*[-–(]\s*giao\s+(bao\s*bì|màu|mẫu|hình).*$/gi, '');
-                s = s.replace(/\s*\(?\s*giao\s+(bao\s*bì|màu|mẫu).*?\)?\s*$/gi, '');
+                // Bỏ ghi chú kho vận khô khan (giao ngẫu nhiên, cộng miếng...)
+                s = s.replace(/\s*[-–(]\s*(?:giao\s+)?(?:bao\s*bì|màu|mẫu|hình)[^)]*ngẫu\s+nhiên\)?.*$/gi, '');
+                s = s.replace(/\s*\(?\s*giao\s+(?:bao\s*bì|màu|mẫu|hình).*?\)?\s*$/gi, '');
                 s = s.replace(/\s+cộng\s+miếng\s+ngẫu\s+nhiên/gi, '');
                 s = s.replace(/\s+ngẫu\s+nhiên\s*$/gi, '');
                 s = s.replace(/\s{2,}/g, ' ').trim();
 
                 let sizeLabel = '';
-                // Bắt size chữ: size NB, size S, size M, size L, size XL, size XXL, size XXXL, hoặc size số
-                const mSize = s.match(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL|\d+(?:-\d+)?)\b/i);
-                if (mSize) {
-                    sizeLabel = mSize[1].toUpperCase();
-                    s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL|\d+(?:-\d+)?)\b/i, '').replace(/\s{2,}/g, ' ').trim();
-                } else {
-                    const mPackSize = s.match(/\b(NB|S|M|L|XL|XXL|XXXL)\d{1,3}\b/i);
-                    if (mPackSize) {
-                        sizeLabel = mPackSize[1].toUpperCase();
-                        s = s.replace(/\b(NB|S|M|L|XL|XXL|XXXL)\d{1,3}\b/i, '').replace(/\s{2,}/g, ' ').trim();
+                let pieceCount = null;
+
+                // Bắt cụm kiểu: "size M (6 - 11kg)", "size XL 48 miếng", "size L60"
+                const mSizePack = s.match(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL|\d+(?:-\d+)?)(?:\s*\(\s*[^)]*kg\s*\))?(?:\s*[-–]?\s*(\d{1,3})\s*(?:miếng|tã|cái))?\b/i);
+                const mSizeCompact = s.match(/\b(?:size\s+)?(NB|S|M|L|XL|XXL|XXXL)(\d{1,3})\b(?:\s*\(\s*[^)]*kg\s*\))?/i);
+
+                if (mSizeCompact && (!mSizePack || mSizeCompact.index <= mSizePack.index)) {
+                    sizeLabel = mSizeCompact[1].toUpperCase();
+                    pieceCount = parseInt(mSizeCompact[2], 10) || null;
+                    s = (s.slice(0, mSizeCompact.index) + ' ' + s.slice(mSizeCompact.index + mSizeCompact[0].length)).replace(/\s{2,}/g, ' ').trim();
+                } else if (mSizePack) {
+                    sizeLabel = mSizePack[1].toUpperCase();
+                    if (mSizePack[2]) pieceCount = parseInt(mSizePack[2], 10) || null;
+                    s = (s.slice(0, mSizePack.index) + ' ' + s.slice(mSizePack.index + mSizePack[0].length)).replace(/\s{2,}/g, ' ').trim();
+                }
+
+                // Tách số miếng riêng lẻ (vd "76 miếng") để tránh ngăn gom size cùng dòng, nhưng giữ lại cho bước phân biệt
+                if (!pieceCount) {
+                    const mPieces = s.match(/\b(\d{2,3})\s*(?:miếng|tã)\b/i);
+                    if (mPieces) {
+                        pieceCount = parseInt(mPieces[1], 10) || null;
+                        s = (s.slice(0, mPieces.index) + ' ' + s.slice(mPieces.index + mPieces[0].length)).replace(/\s{2,}/g, ' ').trim();
                     }
                 }
-                s = s.replace(/[\s,\-–/]+$/g, '').trim();
-                return { baseName: s || rawName, sizeLabel };
+
+                // Bỏ thông số cân nặng rời còn sót trong ngoặc kiểu "(9 - 14kg)"
+                s = s.replace(/\(\s*\d+\s*[-–]\s*\d+\s*kg\s*\)/gi, '');
+                s = s.replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,\-–/]+$/g, '').trim();
+                return { baseName: s || rawName, sizeLabel, pieceCount };
             },
 
             sortSizesNatural(sizes) {
@@ -3628,62 +3646,261 @@
                 });
             },
 
+            formatNaturalVietnameseSentence(str) {
+                let s = String(str || '').trim();
+                if (!s) return '';
+                const letters = s.replace(/[^a-zA-ZÀ-ỹ]/g, '');
+                if (letters && letters === letters.toUpperCase()) {
+                    s = s.toLowerCase();
+                }
+                // Giữ chuẩn viết hoa cho các từ viết tắt thông dụng
+                s = s.replace(/\b(pmh|vip|uv|3d|4d|aa|aaa|usb|led|avakids)\b/gi, (m) => {
+                    const low = m.toLowerCase();
+                    if (low === 'avakids') return 'AVAKids';
+                    return m.toUpperCase();
+                });
+                return s.charAt(0).toUpperCase() + s.slice(1);
+            },
+
             toNaturalGiftName(rawGift) {
                 let g = String(rawGift || '').trim();
                 if (!g) return '';
-                g = g.replace(/\(SL:\s*\d+\)/gi, '');
-                g = g.replace(/\s*[-_]\s*(?:KM|Khuyến mãi)\b.*$/gi, '');
-                g = g.replace(/\s*[-–(]\s*(?:GIAO\s+)?(?:MÀU|MẪU|HÌNH|BAO BÌ)\s*NGẪU NHIÊN\s*\)?/gi, '');
-                g = g.replace(/\b(cho bé|trẻ em)\b/gi, '');
-                g = g.replace(/\s{2,}/g, ' ').replace(/^[\s,\-–—/]+|[\s,\-–—/]+$/g, '').trim();
+
+                // Loại bỏ điều kiện nội bộ, số lựa chọn, mã kho, từ khóa thô
+                g = g.replace(/\(\s*\d+\s*lựa\s*chọn\s*\)/gi, '');
+                g = g.replace(/\(\s*SL\s*:\s*\d+\s*\)/gi, '');
+                g = g.replace(/\(\s*trừ\s+thu\s+hộ[^)]*\)/gi, '');
+                g = g.replace(/\btrừ\s+thu\s+hộ(?:\s*(?:hoặc|và|,|\/)\s*thẻ\s+cào)?(?=$|[\s,.;:!?)/-])/gi, '');
+                g = g.replace(/\b(?:áp\s+dụng\s+)?mua\s+(?:all|tất\s+cả)\s+sản\s+phẩm\s+tại\s+av[a]?kids(?=$|[\s,.;:!?)/-])/gi, '');
+                g = g.replace(/\btại\s+av[a]?kids(?=$|[\s,.;:!?)/-])/gi, '');
+                g = g.replace(/\bmua\s+sản\s+phẩm\s+trên(?=$|[\s,.;:!?)/-])/gi, '');
+                g = g.replace(/\s*[-_]\s*(?:KM|Khuyến\s*mãi)\b.*$/gi, '');
+                g = g.replace(/\s*[-–(]\s*(?:GIAO\s+)?(?:MÀU|MẪU|HÌNH|BAO\s*BÌ)\s*NGẪU\s*NHIÊN\s*\)?/gi, '');
+                g = g.replace(/\b(?:cho\s+bé|trẻ\s+em)(?=$|[\s,.;:!?)/-])/gi, '');
+                g = g.replace(/\bphiếu\s+mua\s+hàng\b/gi, 'PMH');
+                g = g.replace(/\.\.\.|…/g, '');
+                g = g.replace(/\(\s*\)/g, '');
+                g = g.replace(/\s{2,}/g, ' ').replace(/^[\s,\-–—/:•]+|[\s,\-–—/:•]+$/g, '').trim();
                 if (!g) return '';
 
-                // Nếu viết IN HOA toàn bộ thì chuyển về chữ thường viết hoa chữ đầu thân thiện
-                const letters = g.replace(/[^a-zA-ZÀ-ỹ]/g, '');
-                if (letters && letters === letters.toUpperCase()) {
-                    g = g.toLowerCase();
-                    g = g.charAt(0).toUpperCase() + g.slice(1);
-                }
-                return g;
+                // Bỏ hẳn các chuỗi chỉ còn câu điều kiện rỗng
+                if (/^(mua\s+(?:1|2|hóa\s+đơn)|áp\s+dụng|khách\s+hàng|không\s+áp\s+dụng)$/i.test(g)) return '';
+                return this.formatNaturalVietnameseSentence(g);
+            },
+
+            joinVietnameseItemsNatural(items) {
+                const list = Array.from(new Set(items.map((x) => String(x || '').trim()).filter(Boolean)));
+                if (list.length === 0) return '';
+                if (list.length === 1) return list[0];
+                const capped = list.slice(0, 6);
+                // Viết thường chữ đầu của các phần tử đứng sau cho câu trôi chảy (trừ từ viết tắt như PMH)
+                const formatted = capped.map((item, idx) => {
+                    if (idx === 0) return item.charAt(0).toUpperCase() + item.slice(1);
+                    if (/^(PMH|VIP|UV|3D|4D|Set|Bình|Thẻ|Voucher)/i.test(item)) {
+                        if (/^(PMH|VIP|UV|3D|4D)/.test(item)) return item;
+                    }
+                    return item.charAt(0).toLowerCase() + item.slice(1);
+                });
+                return `${formatted.slice(0, -1).join(', ')} hoặc ${formatted[formatted.length - 1]}`;
             },
 
             cleanCustomerPromoText(rawPromo) {
                 const raw = String(rawPromo || '').trim();
                 if (!raw || /^không có$/i.test(raw)) return '';
-                const branches = raw.split('|').map((b) => b.trim()).filter(Boolean);
-                const out = [];
+
+                const branches = raw
+                    .replace(/(?:•|\n)\s*(?:Tặng|Mua)\s+\d+\s+quà\s+(?:tự\s+)?chọn[^:]*:/gi, '| Mua 1 chọn 1 quà:')
+                    .split('|')
+                    .map((b) => b.trim())
+                    .filter(Boolean);
+
+                const choiceGifts = [];
+                const fixedPerks = [];
+                const seenKey = new Set();
+
+                const pushUnique = (targetArr, item) => {
+                    const clean = this.toNaturalGiftName(item);
+                    if (!clean || /^thẻ\s+cào$/i.test(clean)) return;
+                    const key = this.stripDiacritics(clean).replace(/\s+/g, ' ').trim();
+                    if (!key || seenKey.has(key)) return;
+                    seenKey.add(key);
+                    targetArr.push(clean);
+                };
 
                 for (const b of branches) {
-                    const colonIdx = b.indexOf(':');
+                    // Chuẩn hóa nhánh chỉ có PMH hoặc điều kiện thu hộ/thẻ cào
+                    const cleanedBranch = b
+                        .replace(/\(\s*\d+\s*lựa\s*chọn\s*\)/gi, '')
+                        .replace(/\(\s*trừ\s+thu\s+hộ[^)]*\)/gi, '')
+                        .replace(/[,;\s]*\btrừ\s+thu\s+hộ(?:\s*(?:hoặc|và|,|\/)\s*thẻ\s+cào)?/gi, '')
+                        .replace(/\b(?:áp\s+dụng\s+)?mua\s+(?:all|tất\s+cả)\s+sản\s+phẩm\s+tại\s+av[a]?kids\b/gi, '')
+                        .replace(/\s{2,}/g, ' ')
+                        .trim();
+
+                    if (!cleanedBranch) continue;
+
+                    const colonIdx = cleanedBranch.indexOf(':');
                     if (colonIdx === -1) {
-                        const cleaned = this.toNaturalGiftName(b);
-                        if (cleaned) out.push(cleaned);
+                        if (/(?:quà|tặng|pmh|phiếu\s+mua\s+hàng|giảm\s+thêm)/i.test(cleanedBranch)) {
+                            pushUnique(/pmh|phiếu\s+mua\s+hàng/i.test(cleanedBranch) && choiceGifts.length > 0 ? choiceGifts : fixedPerks, cleanedBranch);
+                        }
                         continue;
                     }
-                    const cond = b.slice(0, colonIdx).trim();
-                    const giftStr = b.slice(colonIdx + 1).trim();
-                    const items = giftStr.split(',').map((x) => this.toNaturalGiftName(x)).filter(Boolean);
-                    const uniqueItems = Array.from(new Set(items));
 
-                    if (uniqueItems.length === 0) {
-                        out.push(cond);
-                    } else if (uniqueItems.length >= 4) {
-                        const isChoice = /chọn/i.test(cond);
-                        const prefix = isChoice ? `Tặng 1 quà tự chọn (${uniqueItems.length} lựa chọn)` : 'Quà tặng kèm';
-                        out.push(`${prefix}: ${uniqueItems.slice(0, 3).join(', ')} hoặc ${uniqueItems[3]}...`);
+                    const cond = cleanedBranch.slice(0, colonIdx).trim();
+                    const giftStr = cleanedBranch.slice(colonIdx + 1).trim();
+                    const isChoice = /chọn|tự\s*chọn/i.test(cond);
+                    const subItems = giftStr.split(',').map((x) => x.trim()).filter(Boolean);
+
+                    if (isChoice) {
+                        subItems.forEach((it) => pushUnique(choiceGifts, it));
+                    } else if (/tặng|quà|km|pmh/i.test(cond)) {
+                        subItems.forEach((it) => pushUnique(fixedPerks, it));
                     } else {
-                        const isChoice = /chọn/i.test(cond);
-                        const prefix = isChoice ? 'Tặng 1 quà tự chọn' : (cond || 'Quà tặng');
-                        out.push(`${prefix}: ${uniqueItems.join(', ')}`);
+                        const fullItem = this.toNaturalGiftName(cleanedBranch.slice(colonIdx + 1));
+                        if (fullItem) pushUnique(fixedPerks, fullItem);
                     }
                 }
-                return out.join(' • ');
+
+                // Nếu vừa có danh sách quà chọn vừa có 1 PMH rời, gộp PMH vào cuối lựa chọn cho gọn
+                const extraFixed = [];
+                for (const p of fixedPerks) {
+                    if (choiceGifts.length > 0 && /^PMH\b/i.test(p)) {
+                        choiceGifts.push(p);
+                    } else {
+                        extraFixed.push(p);
+                    }
+                }
+
+                const parts = [];
+                if (choiceGifts.length >= 2) {
+                    parts.push(`Tặng 1 quà tự chọn: ${this.joinVietnameseItemsNatural(choiceGifts)}`);
+                } else if (choiceGifts.length === 1) {
+                    parts.push(`Tặng kèm: ${choiceGifts[0]}`);
+                }
+
+                if (extraFixed.length > 0) {
+                    const mergedFixed = this.joinVietnameseItemsNatural(extraFixed);
+                    if (parts.length > 0) {
+                        parts.push(`kèm ${mergedFixed.charAt(0).toLowerCase() + mergedFixed.slice(1)}`);
+                    } else {
+                        parts.push(`Ưu đãi kèm: ${mergedFixed}`);
+                    }
+                }
+
+                return parts.join(', ').replace(/\.\.\.|…/g, '').trim();
+            },
+
+            disambiguateCustomerDealGroups(groups) {
+                const byBase = new Map();
+                for (const g of groups) {
+                    const baseKey = this.stripDiacritics(g.baseName || '');
+                    if (!byBase.has(baseKey)) byBase.set(baseKey, []);
+                    byBase.get(baseKey).push(g);
+                }
+
+                const stopWords = new Set(['combo', 'ta', 'quan', 'dan', 'bim', 'sua', 'bot', 'goi', 'bich', 'loc', 'hop', 'thung', 'size', 'mieng', 'cho', 'be', 'cua', 'va', 'giao', 'bao', 'bi', 'ngau', 'nhien']);
+
+                for (const [, cluster] of byBase.entries()) {
+                    if (cluster.length <= 1) continue;
+
+                    // Kiểm tra xem có thực sự khác giá hoặc khác khuyến mãi không
+                    const distinctDisplay = new Set(cluster.map((c) => `${Math.round(c.current_price)}|${c.baseName}`));
+                    if (distinctDisplay.size <= 1) continue;
+
+                    // 1. Thử phân biệt bằng số miếng/quy cách lấy từ tên gốc (vd "68–76 miếng" vs "40–48 miếng")
+                    const pieceLabels = cluster.map((c) => {
+                        const nums = (c.pieceCounts || []).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+                        if (nums.length === 0) return '';
+                        const minP = nums[0];
+                        const maxP = nums[nums.length - 1];
+                        return minP === maxP ? `Loại ${minP} miếng` : `Loại ${minP}–${maxP} miếng`;
+                    });
+                    const uniquePieceLabels = new Set(pieceLabels.filter(Boolean));
+                    if (uniquePieceLabels.size === cluster.length) {
+                        cluster.forEach((c, idx) => {
+                            c.baseName = `${c.baseName} (${pieceLabels[idx]})`;
+                        });
+                        continue;
+                    }
+
+                    // 2. Thử tách từ khóa đặc trưng khác biệt từ rawNames (dòng sản phẩm / pack size)
+                    const tokenSets = cluster.map((c) => {
+                        const toks = new Set();
+                        for (const rn of (c.rawNames || [])) {
+                            const cleaned = String(rn || '').replace(/\bsize\s+[a-z0-9-]+\b/gi, '').replace(/\([^)]*\)/g, ' ');
+                            cleaned.split(/[\s,/+\-–]+/).forEach((w) => {
+                                const norm = this.stripDiacritics(w).replace(/[^a-z0-9]/g, '');
+                                if (norm.length >= 2 && !stopWords.has(norm)) toks.add(norm + '::' + w.trim());
+                            });
+                        }
+                        return toks;
+                    });
+
+                    const allNormCounts = new Map();
+                    tokenSets.forEach((ts) => {
+                        const seenInGroup = new Set();
+                        for (const entry of ts) {
+                            const norm = entry.split('::')[0];
+                            if (!seenInGroup.has(norm)) {
+                                seenInGroup.add(norm);
+                                allNormCounts.set(norm, (allNormCounts.get(norm) || 0) + 1);
+                            }
+                        }
+                    });
+
+                    const uniqueDescPerGroup = tokenSets.map((ts) => {
+                        const uniq = [];
+                        for (const entry of ts) {
+                            const [norm, rawTok] = entry.split('::');
+                            if (allNormCounts.get(norm) === 1 && !uniq.some((u) => this.stripDiacritics(u) === norm)) {
+                                uniq.push(rawTok);
+                            }
+                        }
+                        return uniq.slice(0, 3).join(' ');
+                    });
+
+                    if (new Set(uniqueDescPerGroup.filter(Boolean)).size === cluster.length) {
+                        cluster.forEach((c, idx) => {
+                            c.baseName = `${c.baseName} - ${uniqueDescPerGroup[idx]}`;
+                        });
+                        continue;
+                    }
+
+                    // 3. Phân biệt theo quy cách giá niêm yết / dòng gói lớn vs tiêu chuẩn (rất hữu ích cho các Combo 2 tã khác quy cách)
+                    const byOrigDesc = [...cluster].sort((a, b) => (b.original_price || b.current_price) - (a.original_price || a.current_price));
+                    const tierTags = new Map();
+                    byOrigDesc.forEach((c, idx) => {
+                        const refOrig = c.original_price > c.current_price ? c.original_price : 0;
+                        const pieceNote = pieceLabels[cluster.indexOf(c)] ? `${pieceLabels[cluster.indexOf(c)]} • ` : '';
+                        let tierWord = '';
+                        if (cluster.length === 2) {
+                            tierWord = idx === 0 ? 'Gói lớn' : 'Gói tiêu chuẩn';
+                        } else {
+                            tierWord = idx === 0 ? 'Gói lớn' : (idx === cluster.length - 1 ? 'Gói nhỏ' : `Quy cách ${idx + 1}`);
+                        }
+                        const origTxt = refOrig > 0 ? `niêm yết ${this.formatVnd(refOrig)}` : `loại giá ${this.formatVnd(c.current_price)}`;
+                        tierTags.set(c, `${pieceNote}${tierWord} - ${origTxt}`);
+                    });
+
+                    const checkUnique = new Set();
+                    cluster.forEach((c) => {
+                        let candidate = `${c.baseName} (${tierTags.get(c)})`;
+                        if (checkUnique.has(candidate)) {
+                            candidate = `${c.baseName} (${tierTags.get(c)} • Mã ${c.sku})`;
+                        }
+                        checkUnique.add(candidate);
+                        c.baseName = candidate;
+                    });
+                }
+
+                return groups;
             },
 
             buildGroupedCustomerDeals(pool) {
                 const groupsMap = new Map();
                 for (const r of pool) {
-                    const { baseName, sizeLabel } = this.cleanCustomerProductName(r.product_name || '');
+                    const { baseName, sizeLabel, pieceCount } = this.cleanCustomerProductName(r.product_name || '');
                     const cleanPromo = this.cleanCustomerPromoText(r.promo_text || '');
                     const priceKey = Math.round(Number(r.current_price || 0));
                     const key = `${this.stripDiacritics(baseName)}||${priceKey}||${this.stripDiacritics(cleanPromo)}`;
@@ -3692,6 +3909,8 @@
                         groupsMap.set(key, {
                             baseName,
                             sizes: [],
+                            pieceCounts: [],
+                            rawNames: [],
                             current_price: Number(r.current_price || 0),
                             original_price: Number(r.original_price || 0),
                             is_flash_sale: Boolean(r.is_flash_sale),
@@ -3700,11 +3919,14 @@
                             cleanPromo,
                             image_url: r.image_url || '',
                             sku: r.sku || '',
-                            product_url: r.product_url || ''
+                            product_url: r.product_url || '',
+                            sub_category: r.sub_category || ''
                         });
                     }
                     const g = groupsMap.get(key);
                     if (sizeLabel) g.sizes.push(sizeLabel);
+                    if (pieceCount) g.pieceCounts.push(pieceCount);
+                    if (r.product_name) g.rawNames.push(r.product_name);
                     if (r.is_flash_sale) g.is_flash_sale = true;
                     if (!g.image_url && r.image_url) g.image_url = r.image_url;
                     if (Number(r.original_price || 0) > g.original_price) g.original_price = Number(r.original_price || 0);
@@ -3713,14 +3935,39 @@
                     }
                 }
 
-                const grouped = Array.from(groupsMap.values());
-                // Ưu tiên Flash Sale và giảm sâu nhất vs TB 7 ngày lên đầu
+                const grouped = this.disambiguateCustomerDealGroups(Array.from(groupsMap.values()));
+
+                // Chấm điểm ưu tiên: Flash Sale > Giảm % sâu vs niêm yết & TB 7N > Có quà tặng hấp dẫn
                 grouped.sort((a, b) => {
                     if (a.is_flash_sale !== b.is_flash_sale) return a.is_flash_sale ? -1 : 1;
+                    const discA = a.original_price > a.current_price ? ((a.original_price - a.current_price) / a.original_price) * 100 : 0;
+                    const discB = b.original_price > b.current_price ? ((b.original_price - b.current_price) / b.original_price) * 100 : 0;
                     if (a.pct_vs_avg7d !== b.pct_vs_avg7d) return a.pct_vs_avg7d - b.pct_vs_avg7d;
+                    if (Math.abs(discB - discA) >= 1) return discB - discA;
+                    if (Boolean(a.cleanPromo) !== Boolean(b.cleanPromo)) return a.cleanPromo ? -1 : 1;
                     return a.diff_vs_avg7d - b.diff_vs_avg7d;
                 });
                 return grouped;
+            },
+
+            formatCustomerDealLineBlock(g, numIdx) {
+                const sortedSizes = this.sortSizesNatural(g.sizes);
+                const sizeTxt = sortedSizes.length > 0 ? ` (Size ${sortedSizes.join(' / ')})` : '';
+                const saleStr = this.formatVnd(g.current_price);
+                const saveNum = g.original_price > g.current_price ? (g.original_price - g.current_price) : 0;
+                const savePct = g.original_price > g.current_price ? Math.round((saveNum / g.original_price) * 100) : 0;
+                const flashTag = g.is_flash_sale ? ' ⚡ Flash Sale' : '';
+
+                const itemLines = [`${numIdx}. ${g.baseName}${sizeTxt}${flashTag}`];
+                if (saveNum > 0) {
+                    itemLines.push(`• Giá chỉ: ${saleStr} (Giá gốc ${this.formatVnd(g.original_price)} — Tiết kiệm ${this.formatVnd(saveNum)} | -${savePct}%)`);
+                } else {
+                    itemLines.push(`• Giá chỉ: ${saleStr}`);
+                }
+                if (g.cleanPromo) {
+                    itemLines.push(`• 🎁 ${g.cleanPromo}`);
+                }
+                return itemLines.join('\n');
             },
 
             renderZaloMessage() {
@@ -3744,29 +3991,52 @@
                 }
 
                 if (this.zaloMode === 'customer') {
-                    const grouped = this.buildGroupedCustomerDeals(pool).slice(0, limit);
-                    const lines = [`🌸 AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${todayStr}) 🌸`, ''];
-                    grouped.forEach((g, idx) => {
-                        const sortedSizes = this.sortSizesNatural(g.sizes);
-                        const sizeTxt = sortedSizes.length > 0 ? ` (Size ${sortedSizes.join(' / ')})` : '';
-                        const saleStr = this.formatVnd(g.current_price);
-                        const saveNum = g.original_price > g.current_price ? (g.original_price - g.current_price) : 0;
-                        const savePct = g.original_price > g.current_price ? Math.round((saveNum / g.original_price) * 100) : 0;
+                    const groupedAll = this.buildGroupedCustomerDeals(pool).slice(0, limit);
+                    const tierFlash = [];
+                    const tierGood = [];
+                    const tierGift = [];
 
-                        lines.push(`${idx + 1}. ${g.baseName}${sizeTxt}${g.is_flash_sale ? ' ⚡ Flash Sale' : ''}`);
-                        if (saveNum > 0) {
-                            lines.push(`• Giá chỉ: ${saleStr} (Giá gốc ${this.formatVnd(g.original_price)} — Tiết kiệm ${this.formatVnd(saveNum)} | -${savePct}%)`);
+                    for (const g of groupedAll) {
+                        const savePct = g.original_price > g.current_price
+                            ? Math.round(((g.original_price - g.current_price) / g.original_price) * 100)
+                            : 0;
+                        const pct7 = Number(g.pct_vs_avg7d || 0);
+                        if (g.is_flash_sale || savePct >= 25 || pct7 <= -10) {
+                            tierFlash.push(g);
+                        } else if (g.cleanPromo && savePct < 15 && pct7 > -5) {
+                            tierGift.push(g);
                         } else {
-                            lines.push(`• Giá chỉ: ${saleStr}`);
+                            tierGood.push(g);
                         }
-                        if (g.cleanPromo) {
-                            lines.push(`• 🎁 ${g.cleanPromo}`);
+                    }
+
+                    // Nếu deal có quà phong phú ít vào nhóm 3, nhường tối đa 2 deal quà nổi bật từ tierGood nếu tierGift đang trống
+                    if (tierGift.length === 0 && tierGood.length > 2) {
+                        for (let i = tierGood.length - 1; i >= 0 && tierGift.length < 2; i--) {
+                            if (tierGood[i].cleanPromo) {
+                                tierGift.unshift(tierGood.splice(i, 1)[0]);
+                            }
                         }
-                        lines.push('');
-                    });
+                    }
+
+                    const lines = [`🌸 AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${todayStr}) 🌸`, ''];
+                    let seq = 1;
+                    const pushTier = (heading, arr) => {
+                        if (!arr || arr.length === 0) return;
+                        lines.push(heading);
+                        arr.forEach((g) => {
+                            lines.push(this.formatCustomerDealLineBlock(g, seq++));
+                            lines.push('');
+                        });
+                    };
+
+                    pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
+                    pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
+                    pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
+
                     lines.push('💬 Ba mẹ nhắn em giữ size và suất ưu đãi hôm nay nhé!');
-                    box.value = lines.join('\n').trim();
-                    this.renderZaloImages(grouped);
+                    box.value = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+                    this.renderZaloImages([...tierFlash, ...tierGood, ...tierGift]);
                     return;
                 }
 
@@ -3806,22 +4076,321 @@
                 this.renderZaloImages(this.buildGroupedCustomerDeals(picked));
             },
 
-            renderZaloImages(items) {
+            drawRoundedRectPath(ctx, x, y, w, h, r) {
+                const rad = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + rad, y);
+                ctx.arcTo(x + w, y, x + w, y + h, rad);
+                ctx.arcTo(x + w, y + h, x, y + h, rad);
+                ctx.arcTo(x, y + h, x, y, rad);
+                ctx.arcTo(x, y, x + w, y, rad);
+                ctx.closePath();
+            },
+
+            wrapCanvasLines(ctx, text, maxWidth, maxLines) {
+                const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+                if (words.length === 0) return [];
+                const lines = [];
+                let cur = words[0];
+
+                for (let i = 1; i < words.length; i++) {
+                    const test = cur + ' ' + words[i];
+                    if (ctx.measureText(test).width <= maxWidth) {
+                        cur = test;
+                    } else {
+                        lines.push(cur);
+                        cur = words[i];
+                        if (lines.length >= maxLines) break;
+                    }
+                }
+                if (lines.length < maxLines && cur) lines.push(cur);
+
+                if (lines.length === maxLines && words.length > lines.join(' ').split(/\s+/).length) {
+                    let last = lines[maxLines - 1];
+                    while (last.length > 4 && ctx.measureText(last + '…').width > maxWidth) {
+                        last = last.slice(0, -1).trim();
+                    }
+                    lines[maxLines - 1] = last + '…';
+                }
+                return lines;
+            },
+
+            async loadCorsImageSafe(url) {
+                if (!url || !/^https?:\/\//i.test(url)) return null;
+                try {
+                    const img = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.crossOrigin = 'anonymous';
+                        el.referrerPolicy = 'no-referrer';
+                        const timer = setTimeout(() => reject(new Error('timeout')), 6500);
+                        el.onload = () => { clearTimeout(timer); resolve(el); };
+                        el.onerror = () => { clearTimeout(timer); reject(new Error('img-error')); };
+                        el.src = url;
+                    });
+                    return img;
+                } catch (_) {
+                    try {
+                        const res = await fetch(url, { mode: 'cors', referrerPolicy: 'no-referrer' });
+                        if (!res.ok) return null;
+                        const blob = await res.blob();
+                        return await createImageBitmap(blob);
+                    } catch (__) {
+                        return null;
+                    }
+                }
+            },
+
+            async renderDealCardCanvas(deal) {
+                const W = 900;
+                const H = 1125;
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+
+                // Nền sáng nhẹ AVAKids sạch sẽ
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+                bgGrad.addColorStop(0, '#FFF1F6');
+                bgGrad.addColorStop(0.28, '#FFFFFF');
+                bgGrad.addColorStop(1, '#FFF8FA');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Viền ngoài nhẹ
+                ctx.strokeStyle = '#FCE7F3';
+                ctx.lineWidth = 4;
+                this.drawRoundedRectPath(ctx, 16, 16, W - 32, H - 32, 32);
+                ctx.stroke();
+
+                // Header trái: Nhãn AVAKIDS DEAL HOT
+                ctx.fillStyle = '#EC4899';
+                this.drawRoundedRectPath(ctx, 48, 42, 360, 56, 28);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 24px "Segoe UI", Arial, sans-serif';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('AVAKIDS • DEAL HOT HÔM NAY', 70, 71);
+
+                // Header phải: Badge % giảm / Flash Sale (tách biệt phía trên, không đè ảnh SP)
+                const curPrice = Number(deal.current_price || 0);
+                const origPrice = Number(deal.original_price || 0);
+                const saveNum = origPrice > curPrice ? (origPrice - curPrice) : 0;
+                const savePct = origPrice > curPrice ? Math.round((saveNum / origPrice) * 100) : 0;
+                const pct7 = Number(deal.pct_vs_avg7d || 0);
+
+                let badgeLabel = 'GIÁ TỐT HÔM NAY';
+                let badgeBg = '#0EA5E9';
+                if (deal.is_flash_sale && savePct > 0) {
+                    badgeLabel = `FLASH SALE -${savePct}%`;
+                    badgeBg = '#E11D48';
+                } else if (savePct > 0) {
+                    badgeLabel = `GIẢM SỐC -${savePct}%`;
+                    badgeBg = '#E11D48';
+                } else if (pct7 <= -3) {
+                    badgeLabel = `RẺ HƠN TB7N ${Math.abs(Math.round(pct7))}%`;
+                    badgeBg = '#059669';
+                } else if (deal.cleanPromo) {
+                    badgeLabel = 'KÈM QUÀ TẶNG HOT';
+                    badgeBg = '#D97706';
+                }
+
+                ctx.font = '800 25px "Segoe UI", Arial, sans-serif';
+                const badgeW = Math.min(390, ctx.measureText(badgeLabel).width + 52);
+                const badgeX = W - 48 - badgeW;
+                ctx.fillStyle = badgeBg;
+                this.drawRoundedRectPath(ctx, badgeX, 42, badgeW, 56, 28);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.fillText(badgeLabel, badgeX + badgeW / 2, 71);
+                ctx.textAlign = 'left';
+
+                // Khung trắng trung tâm cho ảnh sản phẩm (giữ đúng tỉ lệ ảnh)
+                const boxX = 48;
+                const boxY = 122;
+                const boxW = W - 96;
+                const boxH = 540;
+                ctx.save();
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+                ctx.shadowBlur = 24;
+                ctx.shadowOffsetY = 8;
+                ctx.fillStyle = '#FFFFFF';
+                this.drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 28);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = '#F1F5F9';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 28);
+                ctx.stroke();
+
+                const imgObj = await this.loadCorsImageSafe(deal.image_url);
+                if (imgObj) {
+                    const iw = imgObj.naturalWidth || imgObj.width || 1;
+                    const ih = imgObj.naturalHeight || imgObj.height || 1;
+                    const pad = 28;
+                    const scale = Math.min((boxW - pad * 2) / iw, (boxH - pad * 2) / ih);
+                    const dw = Math.round(iw * scale);
+                    const dh = Math.round(ih * scale);
+                    const dx = Math.round(boxX + (boxW - dw) / 2);
+                    const dy = Math.round(boxY + (boxH - dh) / 2);
+                    ctx.drawImage(imgObj, dx, dy, dw, dh);
+                } else {
+                    ctx.fillStyle = '#FFF1F2';
+                    this.drawRoundedRectPath(ctx, boxX + 244, boxY + 170, 316, 200, 24);
+                    ctx.fill();
+                    ctx.fillStyle = '#E11D48';
+                    ctx.font = '800 42px "Segoe UI", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('AVAKIDS', W / 2, boxY + 255);
+                    ctx.fillStyle = '#64748B';
+                    ctx.font = '600 22px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText('Sản phẩm chính hãng', W / 2, boxY + 305);
+                    ctx.textAlign = 'left';
+                }
+
+                // Khối thông tin giá & tên sản phẩm bên dưới ảnh
+                let curY = 702;
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '800 34px "Segoe UI", Arial, sans-serif';
+                ctx.textBaseline = 'top';
+                const titleLines = this.wrapCanvasLines(ctx, deal.title || deal.baseName || 'Deal hot AVAKids', W - 96, 2);
+                titleLines.forEach((line) => {
+                    ctx.fillText(line, 48, curY);
+                    curY += 44;
+                });
+
+                if (deal.sizeText) {
+                    curY += 6;
+                    ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
+                    const sizePillW = Math.min(W - 96, ctx.measureText(deal.sizeText).width + 36);
+                    ctx.fillStyle = '#EFF6FF';
+                    this.drawRoundedRectPath(ctx, 48, curY, sizePillW, 38, 12);
+                    ctx.fill();
+                    ctx.fillStyle = '#1D4ED8';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(deal.sizeText, 66, curY + 20);
+                    ctx.textBaseline = 'top';
+                    curY += 50;
+                } else {
+                    curY += 10;
+                }
+
+                // Giá bán nổi bật + Giá gốc gạch ngang (chỉ hiện khi giá gốc > giá bán)
+                const priceStr = this.formatVnd(curPrice);
+                ctx.fillStyle = '#E11D48';
+                ctx.font = '900 62px "Segoe UI", Arial, sans-serif';
+                ctx.textBaseline = 'alphabetic';
+                const priceBaselineY = curY + 56;
+                ctx.fillText(priceStr, 48, priceBaselineY);
+                const salePriceWidth = ctx.measureText(priceStr).width;
+
+                if (origPrice > curPrice) {
+                    const origStr = this.formatVnd(origPrice);
+                    const origX = 48 + salePriceWidth + 24;
+                    ctx.fillStyle = '#94A3B8';
+                    ctx.font = '700 32px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText(origStr, origX, priceBaselineY - 6);
+                    const origW = ctx.measureText(origStr).width;
+                    ctx.strokeStyle = '#94A3B8';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(origX - 4, priceBaselineY - 17);
+                    ctx.lineTo(origX + origW + 4, priceBaselineY - 17);
+                    ctx.stroke();
+
+                    // Tag Tiết kiệm
+                    const saveBadgeTxt = `Tiết kiệm ${this.formatVnd(saveNum)}`;
+                    ctx.font = '700 21px "Segoe UI", Arial, sans-serif';
+                    const saveW = ctx.measureText(saveBadgeTxt).width + 28;
+                    if (origX + origW + 18 + saveW <= W - 48) {
+                        const sx = origX + origW + 18;
+                        ctx.fillStyle = '#ECFDF5';
+                        this.drawRoundedRectPath(ctx, sx, priceBaselineY - 40, saveW, 36, 12);
+                        ctx.fill();
+                        ctx.fillStyle = '#047857';
+                        ctx.fillText(saveBadgeTxt, sx + 14, priceBaselineY - 15);
+                    }
+                }
+                curY = priceBaselineY + 26;
+
+                // Khung quà tặng gọn bên dưới cùng (không che ảnh)
+                if (deal.cleanPromo) {
+                    const promoBoxH = H - 36 - curY;
+                    if (promoBoxH >= 64) {
+                        ctx.fillStyle = '#FFFBEB';
+                        this.drawRoundedRectPath(ctx, 48, curY, W - 96, Math.min(118, promoBoxH), 20);
+                        ctx.fill();
+                        ctx.strokeStyle = '#FDE68A';
+                        ctx.lineWidth = 2;
+                        this.drawRoundedRectPath(ctx, 48, curY, W - 96, Math.min(118, promoBoxH), 20);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#B45309';
+                        ctx.font = '700 23px "Segoe UI", Arial, sans-serif';
+                        ctx.textBaseline = 'top';
+                        const promoLines = this.wrapCanvasLines(ctx, `🎁 ${deal.cleanPromo}`, W - 140, 2);
+                        promoLines.forEach((pLine, idx) => {
+                            ctx.fillText(pLine, 68, curY + 20 + idx * 32);
+                        });
+                    }
+                } else {
+                    ctx.fillStyle = '#64748B';
+                    ctx.font = '600 22px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText('💬 Nhắn em giữ suất ưu đãi giá tốt hôm nay ba mẹ nhé!', 48, Math.min(curY + 18, H - 64));
+                }
+
+                return canvas;
+            },
+
+            async renderZaloImages(items) {
                 const grid = document.getElementById('zalo-images-grid');
                 const dlBtn = document.getElementById('btn-download-zalo-images');
                 if (!grid) return;
 
-                const seenImg = new Set();
+                const seq = (this._zaloImgRenderSeq || 0) + 1;
+                this._zaloImgRenderSeq = seq;
+
+                const pool = Array.isArray(items) ? items : [];
+                // Ưu tiên deal có ảnh thật, sau đó mới bổ sung deal text để đủ 3-5 thẻ deal nổi bật không trùng lặp
+                const sortedPool = [
+                    ...pool.filter((it) => /^https?:\/\//i.test(String(it.image_url || '').trim())),
+                    ...pool.filter((it) => !/^https?:\/\//i.test(String(it.image_url || '').trim()))
+                ];
+
+                const seenUrl = new Set();
+                const seenBase = new Set();
+                const seenSku = new Set();
                 const picked = [];
-                for (const it of (items || [])) {
+
+                for (const it of sortedPool) {
                     const url = String(it.image_url || '').trim();
-                    if (!url || !/^https?:\/\//i.test(url) || seenImg.has(url)) continue;
-                    seenImg.add(url);
+                    const skuKey = String(it.sku || '').trim();
+                    const baseKey = this.stripDiacritics(it.baseName || it.product_name || skuKey);
+                    if (skuKey && seenSku.has(skuKey)) continue;
+                    if (baseKey && seenBase.has(baseKey)) continue;
+                    if (url && seenUrl.has(url)) continue;
+
+                    if (skuKey) seenSku.add(skuKey);
+                    if (baseKey) seenBase.add(baseKey);
+                    if (url) seenUrl.add(url);
+
+                    const sizes = this.sortSizesNatural(it.sizes || []);
                     picked.push({
                         url,
                         title: it.baseName || it.product_name || it.sku || 'Deal AVAKids',
+                        baseName: it.baseName || it.product_name || '',
+                        sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
+                        current_price: Number(it.current_price || 0),
+                        original_price: Number(it.original_price || 0),
+                        is_flash_sale: Boolean(it.is_flash_sale),
+                        pct_vs_avg7d: Number(it.pct_vs_avg7d || 0),
+                        cleanPromo: it.cleanPromo || this.cleanCustomerPromoText(it.promo_text || ''),
                         priceText: this.formatVnd(it.current_price),
-                        sku: it.sku || ''
+                        sku: skuKey,
+                        image_url: url,
+                        cardPngBlob: null,
+                        cardDataUrl: ''
                     });
                     if (picked.length >= 5) break;
                 }
@@ -3833,76 +4402,82 @@
                 }
 
                 if (picked.length === 0) {
-                    grid.innerHTML = '<div class="col-span-3 text-[11px] text-slate-400 text-center py-2">Chưa có ảnh sản phẩm (chạy SQL migration &amp; Cập nhật giá ngay để đồng bộ ảnh).</div>';
+                    grid.innerHTML = '<div class="col-span-2 text-[11px] text-slate-400 text-center py-2">Chưa có deal phù hợp để tạo thẻ ảnh.</div>';
                     return;
                 }
 
+                // Hiển thị khung chờ ngay lập tức rồi render Deal Card Canvas sắc nét
                 grid.innerHTML = picked.map((img, idx) => `
-                    <div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center gap-1">
-                        <img src="${Utils.escapeHTML(img.url)}" alt="" loading="lazy" class="w-full h-16 object-contain bg-white rounded-lg border border-slate-100 p-0.5">
-                        <div class="text-[10px] font-bold text-rose-600 tabular-nums">${Utils.escapeHTML(img.priceText)}</div>
-                        <div class="text-[10px] text-slate-600 line-clamp-1 w-full text-center" title="${Utils.escapeHTML(img.title)}">${Utils.escapeHTML(img.title)}</div>
+                    <div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center gap-1.5" id="zalo-card-slot-${idx}">
+                        <div class="w-full aspect-[4/5] bg-white rounded-lg border border-slate-100 flex items-center justify-center overflow-hidden relative" id="zalo-card-preview-${idx}">
+                            <span class="text-[10px] text-slate-400 font-semibold px-2 text-center">Đang tạo thẻ deal...</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-700 line-clamp-1 w-full text-center" title="${Utils.escapeHTML(img.title)}">${Utils.escapeHTML(img.title)}</div>
                         <div class="flex gap-1 w-full">
-                            <button type="button" onclick="AdminDealTracker.copyImageToClipboard(${idx})" class="flex-1 bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 rounded py-0.5 text-[10px] font-bold transition cursor-pointer">Copy ảnh</button>
-                            <button type="button" onclick="AdminDealTracker.downloadSingleImage(${idx})" class="bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 rounded px-1.5 py-0.5 text-[10px] font-bold transition cursor-pointer" title="Tải ảnh về máy">↓</button>
+                            <button type="button" onclick="AdminDealTracker.copyImageToClipboard(${idx})" class="flex-1 bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 rounded py-1 text-[10px] font-bold transition cursor-pointer">Copy ảnh</button>
+                            <button type="button" onclick="AdminDealTracker.downloadSingleImage(${idx})" class="bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold transition cursor-pointer" title="Tải thẻ ảnh PNG về máy">↓</button>
                         </div>
                     </div>
                 `).join('');
+
+                await Promise.all(picked.map(async (deal, idx) => {
+                    const canvas = await this.renderDealCardCanvas(deal);
+                    if (this._zaloImgRenderSeq !== seq) return;
+                    const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
+                    if (this._zaloImgRenderSeq !== seq) return;
+                    deal.cardPngBlob = blob;
+                    deal.cardDataUrl = canvas.toDataURL('image/png');
+                    const box = document.getElementById(`zalo-card-preview-${idx}`);
+                    if (box) {
+                        box.innerHTML = `<img src="${deal.cardDataUrl}" alt="${Utils.escapeHTML(deal.title)}" class="w-full h-full object-contain">`;
+                    }
+                }));
             },
 
-            async fetchImageAsPngBlob(url) {
-                const res = await fetch(url, { mode: 'cors' });
-                if (!res.ok) throw new Error('Không tải được ảnh');
-                const blob = await res.blob();
-                const bmp = await createImageBitmap(blob);
-                const canvas = document.createElement('canvas');
-                canvas.width = bmp.width;
-                canvas.height = bmp.height;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(bmp, 0, 0);
-                return new Promise((resolve, reject) => {
-                    canvas.toBlob((pngBlob) => {
-                        if (pngBlob) resolve(pngBlob);
-                        else reject(new Error('Không chuyển đổi được ảnh PNG'));
-                    }, 'image/png');
-                });
+            async ensureCardPngBlob(idx) {
+                const deal = this.zaloDealImages[idx];
+                if (!deal) return null;
+                if (deal.cardPngBlob) return deal.cardPngBlob;
+                const canvas = await this.renderDealCardCanvas(deal);
+                const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
+                deal.cardPngBlob = blob;
+                return blob;
             },
 
             async copyImageToClipboard(idx) {
-                const img = this.zaloDealImages[idx];
-                if (!img) return;
+                const deal = this.zaloDealImages[idx];
+                if (!deal) return;
                 try {
                     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
                         throw new Error('Trình duyệt không hỗ trợ copy ảnh trực tiếp');
                     }
-                    const pngBlob = await this.fetchImageAsPngBlob(img.url);
+                    const pngBlob = await this.ensureCardPngBlob(idx);
+                    if (!pngBlob) throw new Error('Không tạo được thẻ ảnh PNG');
                     await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-                    Utils.showToast('Đã copy ảnh! Dán (Ctrl+V) thẳng vào khung chat Zalo.');
+                    Utils.showToast('Đã copy thẻ ảnh Deal! Dán (Ctrl+V) thẳng vào Zalo.');
                 } catch (err) {
-                    alert('Không copy trực tiếp được ảnh trên trình duyệt này (' + err.message + '). Hệ thống sẽ tải ảnh về máy để bạn kéo vào Zalo.');
+                    alert('Không copy trực tiếp được ảnh trên trình duyệt này (' + err.message + '). Hệ thống sẽ tải thẻ ảnh PNG về máy để bạn kéo vào Zalo.');
                     this.downloadSingleImage(idx);
                 }
             },
 
             async downloadSingleImage(idx) {
-                const img = this.zaloDealImages[idx];
-                if (!img) return;
+                const deal = this.zaloDealImages[idx];
+                if (!deal) return;
                 try {
-                    const res = await fetch(img.url, { mode: 'cors' });
-                    const blob = await res.blob();
+                    const pngBlob = await this.ensureCardPngBlob(idx);
+                    if (!pngBlob) throw new Error('Không tạo được thẻ ảnh');
                     const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    const safeName = (img.sku || `deal_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
-                    a.download = `AVAKids_${safeName}.jpg`;
+                    a.href = URL.createObjectURL(pngBlob);
+                    const safeName = (deal.sku || `deal_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+                    a.download = `AVAKids_DealCard_${safeName}.png`;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
                     URL.revokeObjectURL(a.href);
-                    Utils.showToast(`Đã tải ảnh: ${img.title}`);
+                    Utils.showToast(`Đã tải thẻ ảnh: ${deal.title}`);
                 } catch (_) {
-                    window.open(img.url, '_blank', 'noopener,noreferrer');
+                    if (deal.url) window.open(deal.url, '_blank', 'noopener,noreferrer');
                 }
             },
 
