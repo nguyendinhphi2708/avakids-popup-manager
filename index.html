@@ -767,22 +767,17 @@
                                         <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
                                             <i data-feather="message-circle" class="w-4 h-4 text-sky-600"></i> Bản tin chuẩn Zalo
                                         </h3>
-                                        <p class="text-[11px] text-slate-400">An toàn 100% — copy dán trực tiếp Zalo nhóm/khách</p>
+                                        <p class="text-[11px] text-slate-400">Bản tin chuẩn gửi khách hàng — gom size gọn đẹp</p>
                                     </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-                                    <button type="button" onclick="AdminDealTracker.setZaloMode('staff')" id="btn-zalo-mode-staff" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer">Nội bộ cửa hàng</button>
-                                    <button type="button" onclick="AdminDealTracker.setZaloMode('customer')" id="btn-zalo-mode-customer" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">Gửi khách (Gọn, gom size)</button>
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2">
                                     <label class="text-[11px] font-semibold text-slate-600">Số lượng deal/nhóm:</label>
                                     <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-auto !py-1 !px-2 text-xs bg-white">
                                         <option value="5">Top 5</option>
-                                        <option value="8">Top 8</option>
+                                        <option value="8" selected>Top 8</option>
                                         <option value="12">Top 12</option>
-                                        <option value="20" selected>Top 20</option>
+                                        <option value="20">Top 20</option>
                                     </select>
                                 </div>
 
@@ -793,16 +788,56 @@
                                 </button>
 
                                 <!-- ẢNH DEAL ĐÍNH KÈM ZALO -->
-                                <div id="zalo-images-panel" class="pt-2 border-t border-slate-100 space-y-2">
-                                    <div class="flex items-center justify-between gap-2">
+                                <div id="zalo-images-panel" class="pt-3 border-t border-slate-100 space-y-2.5">
+                                    <div class="flex items-start justify-between gap-2">
                                         <div>
                                             <span class="text-[11px] font-bold text-slate-700 block">📸 Thẻ ảnh Deal nổi bật gửi kèm Zalo</span>
-                                            <span class="text-[10px] text-slate-400">Tự ghép khung giá, % giảm &amp; quà tặng</span>
+                                            <span class="text-[10px] text-slate-400">Chọn tối đa 6 SP • Copy/Tải thành 1 ảnh ghép</span>
                                         </div>
-                                        <button type="button" onclick="AdminDealTracker.downloadTopDealImages()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg transition cursor-pointer shrink-0">
+                                    </div>
+
+                                    <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG CHO ẢNH DEAL -->
+                                    <div class="relative" id="zalo-cat-dropdown-wrap">
+                                        <button type="button" id="zalo-cat-dropdown-btn" onclick="AdminDealTracker.toggleZaloCategoryDropdown(event)" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                                            <span class="flex items-center gap-1.5 truncate">
+                                                <i data-feather="filter" class="w-3.5 h-3.5 text-ava-pink shrink-0"></i>
+                                                <span id="zalo-cat-dropdown-label" class="truncate">Ngành hàng ảnh: Tất cả</span>
+                                            </span>
+                                            <span class="text-slate-400 text-[10px] shrink-0">▼</span>
+                                        </button>
+                                        <div id="zalo-cat-dropdown-menu" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5">
+                                            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                                                <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng</span>
+                                                <div class="flex items-center gap-1.5">
+                                                    <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(true)" class="text-[10.5px] font-bold text-sky-600 hover:text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-50 cursor-pointer">Chọn tất cả</button>
+                                                    <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(false)" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
+                                                </div>
+                                            </div>
+                                            <div id="zalo-cat-checkbox-list" class="max-h-48 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                                <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- NÚT COPY ẢNH GHÉP & TẢI BỘ ẢNH GHÉP -->
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="AdminDealTracker.copyCompositeDealImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
+                                            Copy ảnh (0)
+                                        </button>
+                                        <button type="button" onclick="AdminDealTracker.downloadCompositeDealImage()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
                                             Tải bộ ảnh (0)
                                         </button>
                                     </div>
+
+                                    <!-- THANH ĐIỀU HƯỚNG < > LƯỚT QUA LẠI 6 THẺ DEAL -->
+                                    <div id="zalo-images-nav" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                        <span id="zalo-images-indicator" class="text-[11px] font-bold text-slate-600">Chưa có thẻ ảnh</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" id="btn-zalo-img-prev" onclick="AdminDealTracker.navigateZaloImages(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Xem thẻ trước">&lt;</button>
+                                            <button type="button" id="btn-zalo-img-next" onclick="AdminDealTracker.navigateZaloImages(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Xem thẻ tiếp theo">&gt;</button>
+                                        </div>
+                                    </div>
+
                                     <div id="zalo-images-grid" class="grid grid-cols-2 gap-2.5">
                                         <div class="col-span-2 text-[11px] text-slate-400 text-center py-2">Đang chờ dữ liệu sản phẩm...</div>
                                     </div>
@@ -3157,15 +3192,29 @@
             rows: [],
             filteredRows: [],
             visibleLimit: 80,
-            zaloMode: 'staff',
             zaloDealImages: [],
+            zaloAllCategories: [],
+            zaloSelectedCategories: null,
+            zaloImagePage: 0,
+            zaloImagesPerPage: 2,
             quickFilter: 'all',
             customTemplateBuffer: null,
             customTemplateName: '',
             usingFallbackCatalog: false,
             loadedOnce: false,
+            _zaloOutsideListenerBound: false,
 
             init() {
+                if (!this._zaloOutsideListenerBound && typeof document !== 'undefined' && document.addEventListener) {
+                    this._zaloOutsideListenerBound = true;
+                    document.addEventListener('click', (evt) => {
+                        const wrap = document.getElementById('zalo-cat-dropdown-wrap');
+                        const menu = document.getElementById('zalo-cat-dropdown-menu');
+                        if (wrap && menu && !menu.classList.contains('hidden') && !wrap.contains(evt.target)) {
+                            menu.classList.add('hidden');
+                        }
+                    });
+                }
                 if (!this.loadedOnce) {
                     this.loadedOnce = true;
                     this.loadAnalytics(false);
@@ -3292,17 +3341,131 @@
 
             populateCategoryFilter() {
                 const sel = document.getElementById('deal-group-select');
-                if (!sel) return;
-                const currentVal = sel.value;
                 const groups = Array.from(new Set(this.rows.map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
-                sel.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
-                groups.forEach((g) => {
-                    const opt = document.createElement('option');
-                    opt.value = g;
-                    opt.textContent = g;
-                    if (g === currentVal) opt.selected = true;
-                    sel.appendChild(opt);
-                });
+                if (sel) {
+                    const currentVal = sel.value;
+                    sel.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
+                    groups.forEach((g) => {
+                        const opt = document.createElement('option');
+                        opt.value = g;
+                        opt.textContent = g;
+                        if (g === currentVal) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                }
+
+                this.zaloAllCategories = groups;
+                if (this.zaloSelectedCategories === null) {
+                    this.zaloSelectedCategories = new Set(groups);
+                } else {
+                    const valid = new Set(groups);
+                    this.zaloSelectedCategories = new Set(Array.from(this.zaloSelectedCategories).filter((g) => valid.has(g)));
+                }
+                this.renderZaloCategoryCheckboxes();
+            },
+
+            toggleZaloCategoryDropdown(evt) {
+                if (evt && evt.stopPropagation) evt.stopPropagation();
+                const menu = document.getElementById('zalo-cat-dropdown-menu');
+                if (menu) menu.classList.toggle('hidden');
+            },
+
+            renderZaloCategoryCheckboxes() {
+                const listEl = document.getElementById('zalo-cat-checkbox-list');
+                const groups = this.zaloAllCategories || [];
+                const selected = this.zaloSelectedCategories || new Set();
+
+                if (listEl) {
+                    if (groups.length === 0) {
+                        listEl.innerHTML = '<div class="text-slate-400 text-[10.5px] py-2 text-center">Chưa có danh sách ngành hàng.</div>';
+                    } else {
+                        listEl.innerHTML = groups.map((g, i) => {
+                            const checked = selected.has(g) ? 'checked' : '';
+                            return `
+                                <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none">
+                                    <input type="checkbox" id="zalo-cat-cb-${i}" value="${Utils.escapeHTML(g)}" ${checked} onchange="AdminDealTracker.onZaloCategoryCheckboxChange()" class="w-3.5 h-3.5 rounded accent-ava-pink cursor-pointer shrink-0">
+                                    <span class="truncate font-medium text-slate-700">${Utils.escapeHTML(g)}</span>
+                                </label>
+                            `;
+                        }).join('');
+                    }
+                }
+                this.updateZaloCategoryDropdownLabel();
+            },
+
+            updateZaloCategoryDropdownLabel() {
+                const lbl = document.getElementById('zalo-cat-dropdown-label');
+                if (!lbl) return;
+                const total = (this.zaloAllCategories || []).length;
+                const selArr = Array.from(this.zaloSelectedCategories || []);
+                if (total === 0 || selArr.length === total) {
+                    lbl.textContent = total > 0 ? `Ngành hàng ảnh: Tất cả (${total})` : 'Ngành hàng ảnh: Tất cả';
+                } else if (selArr.length === 0) {
+                    lbl.textContent = 'Ngành hàng ảnh: Chưa chọn (0)';
+                } else if (selArr.length <= 2) {
+                    lbl.textContent = `Ngành ảnh: ${selArr.join(', ')}`;
+                } else {
+                    lbl.textContent = `Ngành hàng ảnh: Đã chọn ${selArr.length}/${total}`;
+                }
+            },
+
+            selectAllZaloCategories(selectAll) {
+                this.zaloSelectedCategories = selectAll ? new Set(this.zaloAllCategories || []) : new Set();
+                this.renderZaloCategoryCheckboxes();
+                this.zaloImagePage = 0;
+                this.refreshZaloImagesFromSelection();
+            },
+
+            onZaloCategoryCheckboxChange() {
+                const listEl = document.getElementById('zalo-cat-checkbox-list');
+                const nextSet = new Set();
+                if (listEl) {
+                    listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                        if (cb.checked) nextSet.add(cb.value);
+                    });
+                }
+                this.zaloSelectedCategories = nextSet;
+                this.updateZaloCategoryDropdownLabel();
+                this.zaloImagePage = 0;
+                this.refreshZaloImagesFromSelection();
+            },
+
+            getDealsPoolForZaloImages() {
+                const totalCats = (this.zaloAllCategories || []).length;
+                const sel = this.zaloSelectedCategories;
+                const isAllSelected = !sel || totalCats === 0 || sel.size === totalCats;
+
+                if (!isAllSelected && sel.size === 0) {
+                    return [];
+                }
+
+                // Nếu chọn tất cả ngành: dùng đúng tập deal nổi bật của bản tin khách hàng
+                if (isAllSelected) {
+                    if (Array.isArray(this._lastCustomerGroupedDeals) && this._lastCustomerGroupedDeals.length >= 6) {
+                        return this._lastCustomerGroupedDeals;
+                    }
+                    const basePool = (this.filteredRows && this.filteredRows.length > 0) ? this.filteredRows : this.rows;
+                    return this.buildGroupedCustomerDeals(basePool);
+                }
+
+                // Khi người dùng lọc theo checkbox ngành hàng: lấy trực tiếp các deal nổi bật nhất thuộc những ngành đã chọn (từ toàn bộ danh mục)
+                const matchingAll = (this.rows || []).filter((r) => sel.has(r.category_group));
+                if (matchingAll.length === 0) return [];
+
+                const bestMatching = matchingAll.filter((r) => r.is_best_deal_today);
+                const otherMatching = matchingAll.filter((r) => !r.is_best_deal_today);
+                const groupedBest = this.buildGroupedCustomerDeals(bestMatching);
+                if (groupedBest.length >= 6 || otherMatching.length === 0) {
+                    return groupedBest.length > 0 ? groupedBest : this.buildGroupedCustomerDeals(otherMatching);
+                }
+                // Nếu ngành đó có ít hơn 6 mã best deal, bổ sung thêm các mã giảm giá tốt nhất trong ngành để đủ 6 thẻ ảnh
+                const groupedExtra = this.buildGroupedCustomerDeals(otherMatching);
+                return [...groupedBest, ...groupedExtra];
+            },
+
+            refreshZaloImagesFromSelection() {
+                const pool = this.getDealsPoolForZaloImages();
+                this.renderZaloImages(pool);
             },
 
             updateKPIsAndMeta() {
@@ -3572,27 +3735,6 @@
                 });
                 await ProductController.loadProducts();
                 Utils.showToast(`Đã đưa vào DS chờ in: ${item.product_name}`);
-            },
-
-            setZaloMode(mode) {
-                this.zaloMode = mode;
-                const btnStaff = document.getElementById('btn-zalo-mode-staff');
-                const btnCust = document.getElementById('btn-zalo-mode-customer');
-                const limitSel = document.getElementById('zalo-top-limit');
-                if (limitSel) {
-                    if (mode === 'customer' && limitSel.value === '20') limitSel.value = '8';
-                    if (mode === 'staff' && limitSel.value === '8') limitSel.value = '20';
-                }
-                if (btnStaff && btnCust) {
-                    const isStaff = mode === 'staff';
-                    btnStaff.className = isStaff
-                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer'
-                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
-                    btnCust.className = !isStaff
-                        ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-ava-pink shadow-sm transition cursor-pointer'
-                        : 'py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer';
-                }
-                this.renderZaloMessage();
             },
 
             cleanCustomerProductName(rawName) {
@@ -4038,7 +4180,7 @@
             renderZaloMessage() {
                 const box = document.getElementById('zalo-preview-text');
                 if (!box) return;
-                const limit = parseInt(document.getElementById('zalo-top-limit')?.value || '20', 10) || 20;
+                const limit = parseInt(document.getElementById('zalo-top-limit')?.value || '8', 10) || 8;
 
                 // Nếu đang xem toàn bộ danh mục thì ưu tiên lấy các mã best deal (hoặc rẻ hơn TB7N) trước
                 let pool = this.filteredRows;
@@ -4050,97 +4192,62 @@
                 const todayStr = new Date().toLocaleDateString('vi-VN');
 
                 if (pool.length === 0) {
+                    this._lastCustomerGroupedDeals = [];
                     box.value = `Chưa có dữ liệu deal phù hợp trong ngày ${todayStr}.`;
-                    this.renderZaloImages([]);
+                    this.refreshZaloImagesFromSelection();
                     return;
                 }
 
-                if (this.zaloMode === 'customer') {
-                    const groupedAll = this.buildGroupedCustomerDeals(pool).slice(0, limit);
-                    const tierFlash = [];
-                    const tierGood = [];
-                    const tierGift = [];
+                const groupedFull = this.buildGroupedCustomerDeals(pool);
+                this._lastCustomerGroupedDeals = groupedFull;
+                const groupedAll = groupedFull.slice(0, limit);
+                const tierFlash = [];
+                const tierGood = [];
+                const tierGift = [];
 
-                    for (const g of groupedAll) {
-                        const savePct = g.original_price > g.current_price
-                            ? Math.round(((g.original_price - g.current_price) / g.original_price) * 100)
-                            : 0;
-                        const pct7 = Number(g.pct_vs_avg7d || 0);
-                        if (g.is_flash_sale || savePct >= 25 || pct7 <= -10) {
-                            tierFlash.push(g);
-                        } else if (g.cleanPromo && savePct < 15 && pct7 > -5) {
-                            tierGift.push(g);
-                        } else {
-                            tierGood.push(g);
-                        }
+                for (const g of groupedAll) {
+                    const savePct = g.original_price > g.current_price
+                        ? Math.round(((g.original_price - g.current_price) / g.original_price) * 100)
+                        : 0;
+                    const pct7 = Number(g.pct_vs_avg7d || 0);
+                    if (g.is_flash_sale || savePct >= 25 || pct7 <= -10) {
+                        tierFlash.push(g);
+                    } else if (g.cleanPromo && savePct < 15 && pct7 > -5) {
+                        tierGift.push(g);
+                    } else {
+                        tierGood.push(g);
                     }
-
-                    // Nếu deal có quà phong phú ít vào nhóm 3, nhường tối đa 2 deal quà nổi bật từ tierGood nếu tierGift đang trống
-                    if (tierGift.length === 0 && tierGood.length > 2) {
-                        for (let i = tierGood.length - 1; i >= 0 && tierGift.length < 2; i--) {
-                            if (tierGood[i].cleanPromo) {
-                                tierGift.unshift(tierGood.splice(i, 1)[0]);
-                            }
-                        }
-                    }
-
-                    const lines = [`🌸 AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${todayStr}) 🌸`, ''];
-                    let seq = 1;
-                    const pushTier = (heading, arr) => {
-                        if (!arr || arr.length === 0) return;
-                        lines.push(heading);
-                        arr.forEach((g) => {
-                            lines.push(this.formatCustomerDealLineBlock(g, seq++));
-                            lines.push('');
-                        });
-                    };
-
-                    pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
-                    pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
-                    pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
-
-                    const selectedGroupVal = document.getElementById('deal-group-select')?.value || '';
-                    const closingLine = this.resolveCustomerClosingLine(groupedAll, selectedGroupVal);
-                    lines.push(closingLine);
-                    box.value = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-                    this.renderZaloImages([...tierFlash, ...tierGood, ...tierGift]);
-                    return;
                 }
 
-                // Mẫu nội bộ cửa hàng (đầy đủ SKU, giá hôm qua, TB 7 ngày, KM hôm nay/hôm qua)
-                const picked = pool.slice(0, limit);
-                const lines = [`🔥 DEAL GIÁ TỐT HÔM NAY (${todayStr})`, ''];
-                picked.forEach((r, idx) => {
-                    const flags = [];
-                    if (r.is_7d_low) flags.push('Đáy 7 ngày');
-                    if (r.is_flash_sale) flags.push('Flash Sale');
-                    const flagTxt = flags.length ? ` [${flags.join(' • ')}]` : '';
+                // Nếu deal có quà phong phú ít vào nhóm 3, nhường tối đa 2 deal quà nổi bật từ tierGood nếu tierGift đang trống
+                if (tierGift.length === 0 && tierGood.length > 2) {
+                    for (let i = tierGood.length - 1; i >= 0 && tierGift.length < 2; i--) {
+                        if (tierGood[i].cleanPromo) {
+                            tierGift.unshift(tierGood.splice(i, 1)[0]);
+                        }
+                    }
+                }
 
-                    lines.push(`${idx + 1}. [${r.sku}] ${r.product_name}${flagTxt}`);
-                    lines.push(`• Giá hôm nay: ${this.formatVnd(r.current_price)}`);
-                    if (r.prev_day_price !== null && r.prev_day_price !== undefined) {
-                        const dp = Number(r.diff_vs_prev || 0);
-                        const pp = Number(r.pct_vs_prev || 0);
-                        const verb = dp < 0 ? `giảm ${this.formatVnd(Math.abs(dp))} | ${pp.toFixed(1)}%` : (dp > 0 ? `tăng ${this.formatVnd(dp)}` : 'bằng hôm qua');
-                        lines.push(`• Hôm qua: ${this.formatVnd(r.prev_day_price)} (${verb})`);
-                    }
-                    if (r.avg_7d_price !== null && r.avg_7d_price !== undefined) {
-                        const da = Number(r.diff_vs_avg7d || 0);
-                        const pa = Number(r.pct_vs_avg7d || 0);
-                        const verb7 = da < 0 ? `rẻ hơn ${this.formatVnd(Math.abs(da))} | ${pa.toFixed(1)}%` : (da > 0 ? `cao hơn ${this.formatVnd(da)}` : 'bằng TB');
-                        lines.push(`• TB 7 ngày (${r.sample_days_7d || 0}N): ${this.formatVnd(r.avg_7d_price)} (${verb7})`);
-                    }
-                    const promoToday = String(r.promo_text || '').trim();
-                    if (promoToday && promoToday.toLowerCase() !== 'không có') {
-                        lines.push(`• 🎁 KM hôm nay: ${promoToday}`);
-                    }
-                    if (r.promo_changed && r.prev_promo_text) {
-                        lines.push(`• KM hôm qua: ${r.prev_promo_text}`);
-                    }
-                    lines.push('');
-                });
-                box.value = lines.join('\n').trim();
-                this.renderZaloImages(this.buildGroupedCustomerDeals(picked));
+                const lines = [`🌸 AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${todayStr}) 🌸`, ''];
+                let seq = 1;
+                const pushTier = (heading, arr) => {
+                    if (!arr || arr.length === 0) return;
+                    lines.push(heading);
+                    arr.forEach((g) => {
+                        lines.push(this.formatCustomerDealLineBlock(g, seq++));
+                        lines.push('');
+                    });
+                };
+
+                pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
+                pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
+                pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
+
+                const selectedGroupVal = document.getElementById('deal-group-select')?.value || '';
+                const closingLine = this.resolveCustomerClosingLine(groupedAll, selectedGroupVal);
+                lines.push(closingLine);
+                box.value = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+                this.refreshZaloImagesFromSelection();
             },
 
             drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -4722,14 +4829,13 @@
 
             async renderZaloImages(items) {
                 const grid = document.getElementById('zalo-images-grid');
-                const dlBtn = document.getElementById('btn-download-zalo-images');
                 if (!grid) return;
 
                 const seq = (this._zaloImgRenderSeq || 0) + 1;
                 this._zaloImgRenderSeq = seq;
 
                 const pool = Array.isArray(items) ? items : [];
-                // Ưu tiên deal có ảnh thật, sau đó mới bổ sung deal text để đủ 3-5 thẻ deal nổi bật không trùng lặp
+                // Ưu tiên deal có ảnh thật, sau đó bổ sung deal khác để lấy tối đa 6 SP nổi bật không trùng lặp
                 const sortedPool = [
                     ...pool.filter((it) => /^https?:\/\//i.test(String(it.image_url || '').trim())),
                     ...pool.filter((it) => !/^https?:\/\//i.test(String(it.image_url || '').trim()))
@@ -4766,40 +4872,52 @@
                         priceText: this.formatVnd(it.current_price),
                         sku: skuKey,
                         image_url: url,
+                        category_group: it.category_group || '',
+                        selected: true,
+                        cardCanvas: null,
                         cardPngBlob: null,
                         cardDataUrl: ''
                     });
-                    if (picked.length >= 5) break;
+                    if (picked.length >= 6) break;
                 }
 
                 this.zaloDealImages = picked;
-                if (dlBtn) {
-                    dlBtn.textContent = `Tải bộ ảnh (${picked.length})`;
-                    dlBtn.disabled = picked.length === 0;
-                }
+                this.zaloImagePage = 0;
+                this.updateZaloImagesActionCounts();
 
                 if (picked.length === 0) {
-                    grid.innerHTML = '<div class="col-span-2 text-[11px] text-slate-400 text-center py-2">Chưa có deal phù hợp để tạo thẻ ảnh.</div>';
+                    grid.innerHTML = '<div class="col-span-2 text-[11px] text-slate-400 text-center py-3">Chưa có deal phù hợp theo ngành hàng đã chọn.</div>';
+                    this.updateZaloImagesNavigation();
                     return;
                 }
 
-                // Hiển thị khung chờ theo đúng tỷ lệ thẻ thực tế rồi render Deal Card Canvas sắc nét
+                // Hiển thị sẵn toàn bộ các slot (tối đa 6), dùng CSS ẩn/hiện trang để lướt < > mượt tức thì
                 grid.innerHTML = picked.map((img, idx) => `
                     <div class="border border-slate-200 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center gap-1.5" id="zalo-card-slot-${idx}">
+                        <div class="w-full flex items-center justify-between gap-1 px-0.5">
+                            <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer select-none">
+                                <input type="checkbox" checked onchange="AdminDealTracker.toggleZaloCardSelection(${idx}, this.checked)" class="w-3.5 h-3.5 rounded accent-ava-pink cursor-pointer">
+                                <span>Ghép #${idx + 1}</span>
+                            </label>
+                            <span class="text-[9.5px] font-semibold text-slate-400 truncate max-w-[72px]" title="${Utils.escapeHTML(img.category_group || '')}">${Utils.escapeHTML(img.category_group || '')}</span>
+                        </div>
                         <div class="w-full min-h-[155px] bg-white rounded-lg border border-slate-100 flex items-center justify-center overflow-hidden relative" id="zalo-card-preview-${idx}">
                             <span class="text-[10px] text-slate-400 font-semibold px-2 text-center">Đang tạo thẻ deal...</span>
                         </div>
                         <div class="text-[10px] font-bold text-slate-700 line-clamp-1 w-full text-center" title="${Utils.escapeHTML(img.title)}">${Utils.escapeHTML(img.title)}</div>
                         <div class="flex gap-1 w-full">
-                            <button type="button" onclick="AdminDealTracker.copyImageToClipboard(${idx})" class="flex-1 bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 rounded py-1 text-[10px] font-bold transition cursor-pointer">Copy ảnh</button>
-                            <button type="button" onclick="AdminDealTracker.downloadSingleImage(${idx})" class="bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold transition cursor-pointer" title="Tải thẻ ảnh PNG về máy">↓</button>
+                            <button type="button" onclick="AdminDealTracker.copyImageToClipboard(${idx})" class="flex-1 bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 rounded py-1 text-[10px] font-bold transition cursor-pointer">Copy lẻ</button>
+                            <button type="button" onclick="AdminDealTracker.downloadSingleImage(${idx})" class="bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold transition cursor-pointer" title="Tải thẻ ảnh lẻ PNG">↓</button>
                         </div>
                     </div>
                 `).join('');
 
+                this.updateZaloImagesNavigation();
+
                 await Promise.all(picked.map(async (deal, idx) => {
-                    const canvas = await this.renderDealCardCanvas(deal);
+                    const canvas = await this.safeRenderDealCardCanvas(deal);
                     if (this._zaloImgRenderSeq !== seq) return;
+                    deal.cardCanvas = canvas;
                     const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
                     if (this._zaloImgRenderSeq !== seq) return;
                     deal.cardPngBlob = blob;
@@ -4812,14 +4930,285 @@
                 }));
             },
 
+            async safeRenderDealCardCanvas(deal) {
+                try {
+                    return await this.renderDealCardCanvas(deal);
+                } catch (_) {
+                    // Fallback an toàn nếu ảnh nguồn gặp sự cố ngoại lệ
+                    return this.renderDealCardCanvas(Object.assign({}, deal, { image_url: '' }));
+                }
+            },
+
+            toggleZaloCardSelection(idx, checked) {
+                const deal = this.zaloDealImages[idx];
+                if (!deal) return;
+                deal.selected = Boolean(checked);
+                const slot = document.getElementById(`zalo-card-slot-${idx}`);
+                if (slot) {
+                    slot.classList.toggle('opacity-50', !deal.selected);
+                }
+                this.updateZaloImagesActionCounts();
+            },
+
+            getSelectedZaloDealImages() {
+                const list = this.zaloDealImages || [];
+                return list.filter((d) => d.selected !== false);
+            },
+
+            updateZaloImagesActionCounts() {
+                const count = this.getSelectedZaloDealImages().length;
+                const copyBtn = document.getElementById('btn-copy-zalo-images');
+                const dlBtn = document.getElementById('btn-download-zalo-images');
+                if (copyBtn) {
+                    copyBtn.textContent = `Copy ảnh (${count})`;
+                    copyBtn.disabled = count === 0;
+                }
+                if (dlBtn) {
+                    dlBtn.textContent = `Tải bộ ảnh (${count})`;
+                    dlBtn.disabled = count === 0;
+                }
+            },
+
+            navigateZaloImages(delta) {
+                const total = (this.zaloDealImages || []).length;
+                if (total === 0) return;
+                const perPage = this.zaloImagesPerPage || 2;
+                const totalPages = Math.max(1, Math.ceil(total / perPage));
+                const nextPage = Math.min(totalPages - 1, Math.max(0, (this.zaloImagePage || 0) + delta));
+                if (nextPage === this.zaloImagePage) return;
+                this.zaloImagePage = nextPage;
+                this.updateZaloImagesNavigation();
+            },
+
+            updateZaloImagesNavigation() {
+                const total = (this.zaloDealImages || []).length;
+                const perPage = this.zaloImagesPerPage || 2;
+                const totalPages = Math.max(1, Math.ceil(total / perPage));
+                const page = Math.min(totalPages - 1, Math.max(0, this.zaloImagePage || 0));
+                this.zaloImagePage = page;
+
+                const start = page * perPage;
+                const end = Math.min(total, start + perPage);
+
+                for (let i = 0; i < total; i++) {
+                    const slot = document.getElementById(`zalo-card-slot-${i}`);
+                    if (slot) {
+                        slot.classList.toggle('hidden', i < start || i >= end);
+                    }
+                }
+
+                const ind = document.getElementById('zalo-images-indicator');
+                if (ind) {
+                    ind.textContent = total === 0
+                        ? 'Chưa có thẻ ảnh'
+                        : `Trang ${page + 1}/${totalPages} • SP ${start + 1}–${end}/${total}`;
+                }
+
+                const prevBtn = document.getElementById('btn-zalo-img-prev');
+                const nextBtn = document.getElementById('btn-zalo-img-next');
+                if (prevBtn) prevBtn.disabled = total === 0 || page <= 0;
+                if (nextBtn) nextBtn.disabled = total === 0 || page >= totalPages - 1;
+            },
+
+            async ensureCardCanvas(deal) {
+                if (!deal) return null;
+                if (deal.cardCanvas) return deal.cardCanvas;
+                const canvas = await this.safeRenderDealCardCanvas(deal);
+                deal.cardCanvas = canvas;
+                return canvas;
+            },
+
             async ensureCardPngBlob(idx) {
                 const deal = this.zaloDealImages[idx];
                 if (!deal) return null;
                 if (deal.cardPngBlob) return deal.cardPngBlob;
-                const canvas = await this.renderDealCardCanvas(deal);
+                const canvas = await this.ensureCardCanvas(deal);
                 const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
                 deal.cardPngBlob = blob;
                 return blob;
+            },
+
+            async renderCompositeDealCanvas(selectedDeals) {
+                const list = (selectedDeals || []).slice(0, 6);
+                if (list.length === 0) throw new Error('Không có ảnh deal nào đang được chọn');
+
+                const cardCanvases = await Promise.all(list.map((d) => this.ensureCardCanvas(d)));
+                const n = cardCanvases.length;
+
+                // Nếu chỉ chọn đúng 1 ảnh thì trả về thẻ đơn sắc nét chuẩn tỷ lệ luôn
+                if (n === 1) return cardCanvases[0];
+
+                // Quy hoạch lưới đối xứng đẹp nhất cho 2..6 thẻ deal:
+                // 2 -> 2x1 | 3 -> 3x1 | 4 -> 2x2 | 5 -> hàng trên 3 + hàng dưới 2 căn giữa | 6 -> 3x2
+                const cols = (n === 2 || n === 4) ? 2 : 3;
+                const cellW = cols === 2 ? 720 : 620;
+                const OUTER_PAD = 44;
+                const GAP = 28;
+                const HEADER_H = 112;
+                const FOOTER_H = 68;
+                const totalW = OUTER_PAD * 2 + cols * cellW + (cols - 1) * GAP;
+
+                const rows = [];
+                for (let i = 0; i < n; i += cols) {
+                    rows.push(cardCanvases.slice(i, i + cols));
+                }
+
+                // Tính chiều cao từng hàng dựa trên tỷ lệ thật của từng card Canvas (không bóp méo)
+                const rowHeights = rows.map((rowCards) => {
+                    return rowCards.reduce((mx, c) => {
+                        const scaledH = Math.round(cellW * ((c.height || 900) / Math.max(1, c.width || 900)));
+                        return Math.max(mx, scaledH);
+                    }, 0);
+                });
+
+                const gridH = rowHeights.reduce((sum, h) => sum + h, 0) + (rows.length - 1) * GAP;
+                const totalH = OUTER_PAD + HEADER_H + gridH + FOOTER_H + OUTER_PAD;
+
+                const compCanvas = document.createElement('canvas');
+                compCanvas.width = totalW;
+                compCanvas.height = totalH;
+                const ctx = compCanvas.getContext('2d');
+
+                // Nền pastel sạch sẽ chuẩn AVAKids
+                const bg = ctx.createLinearGradient(0, 0, 0, totalH);
+                bg.addColorStop(0, '#FFF1F6');
+                bg.addColorStop(0.25, '#FFF8FB');
+                bg.addColorStop(1, '#FFFFFF');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, totalW, totalH);
+
+                // Khung viền tổng thể nhẹ
+                ctx.strokeStyle = '#FCE7F3';
+                ctx.lineWidth = 4;
+                this.drawRoundedRectPath(ctx, 14, 14, totalW - 28, totalH - 28, 32);
+                ctx.stroke();
+
+                // Header tổng hợp trên cùng
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                const titleBanner = `AVAKIDS • TỔNG HỢP DEAL HOT HÔM NAY (${todayStr})`;
+                const countPill = `${n} DEAL NỔI BẬT`;
+
+                const headerTop = OUTER_PAD;
+                ctx.fillStyle = '#EC4899';
+                ctx.font = '800 30px "Segoe UI", Arial, sans-serif';
+                const leftPillW = Math.min(totalW - OUTER_PAD * 2 - 280, Math.ceil(ctx.measureText(titleBanner).width) + 56);
+                this.drawRoundedRectPath(ctx, OUTER_PAD, headerTop + 10, leftPillW, 66, 33);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textBaseline = 'middle';
+                ctx.textAlign = 'center';
+                ctx.fillText(titleBanner, OUTER_PAD + leftPillW / 2, headerTop + 44, leftPillW - 36);
+
+                ctx.font = '800 26px "Segoe UI", Arial, sans-serif';
+                const rightPillW = Math.ceil(ctx.measureText(countPill).width) + 48;
+                const rightPillX = totalW - OUTER_PAD - rightPillW;
+                ctx.fillStyle = '#0EA5E9';
+                this.drawRoundedRectPath(ctx, rightPillX, headerTop + 12, rightPillW, 62, 31);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(countPill, rightPillX + rightPillW / 2, headerTop + 44);
+                ctx.textAlign = 'left';
+
+                // Vẽ từng thẻ deal vào lưới (căn giữa hàng cuối nếu ít hơn số cột, vd 5 SP = 3 + 2)
+                let curY = OUTER_PAD + HEADER_H;
+                rows.forEach((rowCards, rIdx) => {
+                    const rowH = rowHeights[rIdx];
+                    const rowContentW = rowCards.length * cellW + (rowCards.length - 1) * GAP;
+                    const rowStartX = Math.round((totalW - rowContentW) / 2);
+
+                    rowCards.forEach((cardCanvas, cIdx) => {
+                        const cellX = rowStartX + cIdx * (cellW + GAP);
+                        const drawH = Math.round(cellW * ((cardCanvas.height || 900) / Math.max(1, cardCanvas.width || 900)));
+                        const cellY = curY + Math.round((rowH - drawH) / 2);
+
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
+                        ctx.shadowBlur = 22;
+                        ctx.shadowOffsetY = 8;
+                        ctx.fillStyle = '#FFFFFF';
+                        this.drawRoundedRectPath(ctx, cellX, cellY, cellW, drawH, 22);
+                        ctx.fill();
+                        ctx.restore();
+
+                        ctx.save();
+                        this.drawRoundedRectPath(ctx, cellX, cellY, cellW, drawH, 22);
+                        ctx.clip();
+                        ctx.drawImage(cardCanvas, cellX, cellY, cellW, drawH);
+                        ctx.restore();
+                    });
+
+                    curY += rowH + GAP;
+                });
+
+                // Footer chung cho khung ảnh ghép
+                const footerCenterY = totalH - OUTER_PAD - Math.round(FOOTER_H / 2) + 6;
+                const footerTxt = 'Nhắn em giữ size / suất ưu đãi hôm nay ba mẹ nhé!';
+                ctx.font = '700 26px "Segoe UI", Arial, sans-serif';
+                const fTextW = Math.ceil(ctx.measureText(footerTxt).width);
+                const iconSize = 28;
+                const groupStartX = Math.round((totalW - (iconSize + 14 + fTextW)) / 2);
+                this.drawChatBubbleIcon(ctx, groupStartX, footerCenterY - 12, iconSize);
+                ctx.fillStyle = '#334155';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(footerTxt, groupStartX + iconSize + 14, footerCenterY);
+
+                return compCanvas;
+            },
+
+            async buildCompositePngBlob() {
+                const selected = this.getSelectedZaloDealImages();
+                if (selected.length === 0) {
+                    throw new Error('Vui lòng chọn ít nhất 1 thẻ ảnh deal');
+                }
+                const compCanvas = await this.renderCompositeDealCanvas(selected);
+                const pngBlob = await new Promise((resolve) => compCanvas.toBlob((b) => resolve(b), 'image/png'));
+                if (!pngBlob) throw new Error('Không xuất được ảnh tổng hợp PNG');
+                return { pngBlob, count: selected.length };
+            },
+
+            async copyCompositeDealImage() {
+                const copyBtn = document.getElementById('btn-copy-zalo-images');
+                if (copyBtn) {
+                    copyBtn.disabled = true;
+                    copyBtn.textContent = 'Đang ghép ảnh...';
+                }
+                try {
+                    const { pngBlob, count } = await this.buildCompositePngBlob();
+                    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                        throw new Error('Trình duyệt không hỗ trợ copy ảnh trực tiếp');
+                    }
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+                    Utils.showToast(`Đã copy khung ảnh ghép ${count} deal! Dán (Ctrl+V) thẳng vào Zalo.`);
+                } catch (err) {
+                    alert('Không copy trực tiếp được ảnh ghép trên trình duyệt này (' + err.message + '). Hệ thống sẽ tự tải ảnh tổng hợp về máy.');
+                    await this.downloadCompositeDealImage();
+                } finally {
+                    this.updateZaloImagesActionCounts();
+                }
+            },
+
+            async downloadCompositeDealImage() {
+                const dlBtn = document.getElementById('btn-download-zalo-images');
+                if (dlBtn) {
+                    dlBtn.disabled = true;
+                    dlBtn.textContent = 'Đang ghép ảnh...';
+                }
+                try {
+                    const { pngBlob, count } = await this.buildCompositePngBlob();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(pngBlob);
+                    const dateStamp = new Date().toISOString().slice(0, 10);
+                    a.download = `AVAKids_DealTongHop_${count}SP_${dateStamp}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    Utils.showToast(`Đã tải 1 ảnh ghép gồm ${count} deal nổi bật!`);
+                } catch (err) {
+                    Utils.showToast(`Lỗi tạo ảnh ghép: ${err.message || err}`);
+                } finally {
+                    this.updateZaloImagesActionCounts();
+                }
             },
 
             async copyImageToClipboard(idx) {
@@ -4860,11 +5249,7 @@
             },
 
             async downloadTopDealImages() {
-                if (!this.zaloDealImages || this.zaloDealImages.length === 0) return;
-                for (let i = 0; i < this.zaloDealImages.length; i++) {
-                    await this.downloadSingleImage(i);
-                    await new Promise((r) => setTimeout(r, 250));
-                }
+                return this.downloadCompositeDealImage();
             },
 
             async copyZaloMessage() {
