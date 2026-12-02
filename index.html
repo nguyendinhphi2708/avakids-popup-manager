@@ -295,9 +295,12 @@
         .imgm-dropzone:hover, .imgm-dropzone.dragover { border-color: #F05A9D; background: #FDF2F7; }
         .imgm-thumb { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 2px; }
         .imgm-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .imgm-review-hero { width: 100%; border-radius: 12px; border: 1px solid #E2E8F0; background: #F8FAFC; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.16s ease; }
+        .imgm-review-hero:hover { border-color: #F05A9D; }
+        .imgm-review-hero img { width: 100%; height: auto; max-height: 560px; object-fit: contain; display: block; }
         .imgm-prod-thumb { width: 46px; height: 46px; min-width: 46px; min-height: 46px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 2px; font-size: 9px; font-weight: 800; color: #94A3B8; }
         .imgm-prod-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
-        .imgm-results-scroll { max-height: 460px; overflow-y: auto; padding-right: 2px; }
+        .imgm-results-scroll { max-height: 760px; overflow-y: auto; padding-right: 2px; }
         .imgm-card { border: 1px solid #E2E8F0; border-radius: 12px; background: #FFFFFF; padding: 12px; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
         .imgm-card:hover { border-color: #FBCFE8; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); }
         .imgm-progress-track { width: 100%; height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
@@ -9857,8 +9860,8 @@
                     return `
                         <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg border border-slate-100 hover:border-ava-pink hover:bg-ava-light/20 transition">
                             <div class="flex items-center gap-2 min-w-0 flex-1">
-                                <div class="imgm-prod-thumb !w-[34px] !h-[34px] !min-w-[34px] !min-h-[34px]">
-                                    ${img ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='IMG';">` : 'IMG'}
+                                <div class="imgm-prod-thumb !w-[42px] !h-[42px] !min-w-[42px] !min-h-[42px] ${img ? 'cursor-zoom-in transition hover:border-ava-pink hover:scale-105 hover:shadow-sm' : ''}" ${img ? `data-zoom-src="${safeImg}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
+                                    ${img ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="const box=this.parentElement;if(box){box.classList.remove('cursor-zoom-in');box.removeAttribute('data-zoom-src');}this.outerHTML='IMG';">` : 'IMG'}
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="text-[11.5px] font-bold text-slate-800 truncate">${safeName}</div>
@@ -10038,14 +10041,15 @@
                     : '';
 
                 const addedStripHtml = this.buildAddedItemsStripHtml(qItem);
+                const isLargeReview = !isClearGroup && (qItem.status === 'needs_review' || qItem.status === 'error') && Boolean(safePrev);
 
                 return `
                     <div class="imgm-card space-y-2.5" data-imgm-id="${qItem.id}">
                         <div class="flex items-start justify-between gap-3 flex-wrap">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <div class="imgm-thumb ${safePrev ? 'cursor-zoom-in' : ''}" ${safePrev ? `data-zoom-src="${safePrev}" data-zoom-title="${safeFile}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
+                                ${isLargeReview ? '' : `<div class="imgm-thumb ${safePrev ? 'cursor-zoom-in' : ''}" ${safePrev ? `data-zoom-src="${safePrev}" data-zoom-title="${safeFile}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
                                     ${safePrev ? `<img src="${safePrev}" alt="${safeFile}">` : '<span class="text-[9px] text-slate-400 font-bold">IMG</span>'}
-                                </div>
+                                </div>`}
                                 <div class="min-w-0 flex-1">
                                     <div class="text-xs font-bold text-slate-800 truncate" title="${safeFile}">${safeFile}</div>
                                     <div class="flex flex-wrap items-center gap-1.5 mt-1">
@@ -10072,6 +10076,7 @@
                             </div>
                         </div>
 
+                        ${isLargeReview ? `<div class="imgm-review-hero" onclick="ImageBatchMatcher.openCropModal('${qItem.id}')" title="Nhấn vào ảnh để khoanh nhiều sản phẩm nếu cần"><img src="${safePrev}" alt="${safeFile}"></div>` : ''}
                         <div id="imgm-added-strip-${qItem.id}" class="${addedStripHtml ? '' : 'hidden'} rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px]">${addedStripHtml}</div>
                         ${reasonText ? `<div class="text-[11px] ${qItem.status === 'error' ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-amber-800 bg-amber-50/70 border-amber-200/80'} border rounded-lg px-2.5 py-1.5">${Utils.escapeHTML(reasonText)}</div>` : ''}
                         ${prod ? this.renderProductSummaryHtml(qItem, prod) : ''}
@@ -10161,7 +10166,7 @@
                     html += `
                         <div class="space-y-2">
                             <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 flex items-center gap-1.5">🔍 Nhóm Cần chọn lại (${reviewGroup.length})</h4>
-                            <div class="imgm-results-scroll space-y-2.5 custom-scrollbar">${reviewGroup.map((q) => this.renderItemCardHtml(q, false)).join('')}</div>
+                            <div class="space-y-3">${reviewGroup.map((q) => this.renderItemCardHtml(q, false)).join('')}</div>
                         </div>
                     `;
                 }

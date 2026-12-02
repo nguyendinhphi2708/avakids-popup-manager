@@ -751,8 +751,8 @@
         position: fixed;
         z-index: 99999;
         display: none;
-        width: 248px;
-        padding: 10px;
+        width: 300px;
+        padding: 12px;
         border-radius: 16px;
         background: #ffffff;
         border: 2px solid #fbcfe8;
@@ -767,8 +767,8 @@
         transform: scale(1);
       }
       .ava-img-zoom-frame {
-        width: 224px;
-        height: 224px;
+        width: 272px;
+        height: 272px;
         display: flex;
         align-items: center;
         justify-content: center;
