@@ -1579,6 +1579,40 @@
         </div>
     </div>
 
+    <!-- MODAL KHOANH VÙNG NHIỀU SẢN PHẨM TRÊN 1 ẢNH -->
+    <div id="imgm-crop-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] hidden flex items-center justify-center p-3 md:p-6">
+        <div class="bg-white max-w-4xl w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-extrabold text-sm md:text-base text-slate-900 flex items-center gap-2">
+                        <span>✂ Khoanh nhiều sản phẩm trên cùng 1 tấm ảnh</span>
+                        <span id="imgm-crop-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-ava-light text-ava-pink">0 vùng</span>
+                    </h3>
+                    <p class="text-[11.5px] text-slate-500">Kéo chuột hoặc ngón tay khoanh từng hộp/chai trên ảnh bên dưới; mỗi vùng sẽ tách thành 1 mục đối chiếu riêng.</p>
+                </div>
+                <button type="button" onclick="ImageBatchMatcher.closeCropModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded cursor-pointer text-lg font-bold">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 bg-slate-50 space-y-3 custom-scrollbar">
+                <div class="bg-slate-900/5 border border-slate-200 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                    <canvas id="imgm-crop-canvas" class="max-w-full max-h-[56vh] rounded-lg shadow-sm cursor-crosshair select-none" style="touch-action: none;"></canvas>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="ImageBatchMatcher.undoCropRegion()" class="ava-btn-secondary px-3 py-1.5 text-xs">↶ Xóa khung cuối</button>
+                        <button type="button" onclick="ImageBatchMatcher.clearCropRegions()" class="ava-btn-secondary px-3 py-1.5 text-xs text-rose-600 border-rose-200 hover:bg-rose-50">🗑 Xóa hết khung</button>
+                    </div>
+                    <div id="imgm-crop-regions-list" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-end gap-2.5">
+                <button type="button" onclick="ImageBatchMatcher.closeCropModal()" class="ava-btn-secondary px-4 py-2 text-xs">Đóng</button>
+                <button type="button" id="imgm-crop-commit-btn" onclick="ImageBatchMatcher.commitCropRegions()" disabled class="ava-btn-primary px-5 py-2 text-xs disabled:opacity-50">✨ Cắt &amp; Đối chiếu (0 vùng)</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL 1: ÁNH XẠ CỘT & KIỂM TRA LỖI DỮ LIỆU EXCEL -->
     <!-- ======================================================= -->
     <div id="excel-mapping-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex flex-col items-center justify-center p-4">
@@ -8111,6 +8145,14 @@
             featureDb: null,
             corsBlockedNotice: '',
             lastCatalogKeySet: new Set(),
+            cropState: {
+                parentId: null,
+                img: null,
+                regions: [],
+                dragStart: null,
+                dragCurr: null,
+                bound: false
+            },
 
             /** Khởi tạo sự kiện kéo thả và lắng nghe cập nhật danh mục */
             init() {
@@ -8403,6 +8445,7 @@
                         matchMetrics: null,
                         suggestions: [],
                         selectedProduct: null,
+                        addedItems: [],
                         editingManual: false,
                         searchQuery: '',
                         qty: 1
@@ -9101,17 +9144,7 @@
                 this.render();
             },
 
-            selectManualFromBtn(btn) {
-                if (!btn) return;
-                const qid = btn.getAttribute('data-qid') || '';
-                const code = btn.getAttribute('data-code') || '';
-                const name = btn.getAttribute('data-name') || '';
-                this.selectManualProduct(qid, code, name);
-            },
-
-            selectManualProduct(id, productCode, fallbackName = '') {
-                const qItem = this.queue.find((q) => q.id === id);
-                if (!qItem) return;
+            findCatalogProduct(productCode, fallbackName = '', qItem = null) {
                 const catalog = this.getCatalogItems();
                 let found = null;
                 if (productCode) {
@@ -9121,10 +9154,56 @@
                     const target = this.stripDiacritics(fallbackName);
                     found = catalog.find((c) => this.stripDiacritics(c.product_name) === target);
                 }
-                if (!found && Array.isArray(qItem.suggestions)) {
+                if (!found && qItem && Array.isArray(qItem.suggestions)) {
                     const sug = qItem.suggestions.find((s) => String(s.item.product_code || '') === String(productCode));
                     if (sug) found = sug.item;
                 }
+                return found;
+            },
+
+            async enqueueCatalogProduct(prod, qty = 1) {
+                const useQty = Math.max(1, parseInt(qty, 10) || 1);
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.addItemToQueue === 'function') {
+                    await window.AvakidsCatalog.addItemToQueue(prod, useQty);
+                    return;
+                }
+                const rec = {
+                    name: String(prod.product_name || '').trim(),
+                    price: this.formatMoney(prod.sale_price || prod.original_price),
+                    originalPrice: Number(prod.original_price) > Number(prod.sale_price)
+                        ? this.formatMoney(prod.original_price)
+                        : '',
+                    promo: this.getPromoText(prod),
+                    date: 'AVAKIDS',
+                    quantity: useQty,
+                    product_code: String(prod.product_code || '').trim(),
+                    image_url: this.resolveCatalogImage(prod)
+                };
+                await DBManager.addProduct(rec);
+                await ProductController.loadProducts();
+                Utils.showToast(`Đã thêm: ${rec.name}`);
+            },
+
+            selectManualFromBtn(btn) {
+                if (!btn) return;
+                const qid = btn.getAttribute('data-qid') || '';
+                const code = btn.getAttribute('data-code') || '';
+                const name = btn.getAttribute('data-name') || '';
+                this.selectManualProduct(qid, code, name);
+            },
+
+            quickAddFromBtn(btn) {
+                if (!btn) return;
+                const qid = btn.getAttribute('data-qid') || '';
+                const code = btn.getAttribute('data-code') || '';
+                const name = btn.getAttribute('data-name') || '';
+                this.quickAddProduct(qid, code, name);
+            },
+
+            selectManualProduct(id, productCode, fallbackName = '') {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem) return;
+                const found = this.findCatalogProduct(productCode, fallbackName, qItem);
                 if (!found) return;
 
                 qItem.selectedProduct = found;
@@ -9134,6 +9213,297 @@
                 qItem.editingManual = false;
                 this.render();
                 Utils.showToast(`Đã chọn: ${found.product_name}`);
+            },
+
+            async quickAddProduct(id, productCode, fallbackName = '') {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem) return;
+                const found = this.findCatalogProduct(productCode, fallbackName, qItem);
+                if (!found) return;
+                const qty = Math.max(1, parseInt(qItem.qty, 10) || 1);
+                await this.enqueueCatalogProduct(found, qty);
+                if (!Array.isArray(qItem.addedItems)) qItem.addedItems = [];
+                qItem.addedItems.push({
+                    code: String(found.product_code || ''),
+                    name: String(found.product_name || ''),
+                    price: this.formatMoney(found.sale_price || found.original_price),
+                    qty
+                });
+                const addedStrip = document.getElementById(`imgm-added-strip-${qItem.id}`);
+                if (addedStrip) {
+                    addedStrip.innerHTML = this.buildAddedItemsStripHtml(qItem);
+                    addedStrip.classList.remove('hidden');
+                }
+                const listEl = document.getElementById(`imgm-search-list-${qItem.id}`);
+                if (listEl) listEl.innerHTML = this.buildCatalogSearchResultsHtml(qItem);
+            },
+
+            countAddedForProduct(qItem, prod) {
+                if (!qItem || !Array.isArray(qItem.addedItems) || !prod) return 0;
+                const code = String(prod.product_code || '');
+                const name = this.stripDiacritics(prod.product_name || '');
+                return qItem.addedItems.filter((a) => (code && a.code === code) || (!code && this.stripDiacritics(a.name) === name)).length;
+            },
+
+            buildAddedItemsStripHtml(qItem) {
+                const list = Array.isArray(qItem?.addedItems) ? qItem.addedItems : [];
+                if (list.length === 0) return '';
+                return `<div class="font-bold text-emerald-700 mb-1">✓ Đã thêm vào DS chờ in từ ảnh này (${list.length} lượt):</div>`
+                    + `<div class="flex flex-wrap gap-1">${list.map((a) => `<span class="inline-flex items-center gap-1 bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full text-[10.5px] font-semibold">${Utils.escapeHTML(a.name)}${a.qty > 1 ? ` ×${a.qty}` : ''}</span>`).join('')}</div>`;
+            },
+
+            async openCropModal(id) {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem || !qItem.previewUrl) {
+                    Utils.showToast('Không có ảnh xem trước để khoanh vùng.');
+                    return;
+                }
+                const modal = document.getElementById('imgm-crop-modal');
+                const canvas = document.getElementById('imgm-crop-canvas');
+                if (!modal || !canvas) return;
+                try {
+                    const img = await this.loadImageElement(qItem.previewUrl, false);
+                    this.cropState.parentId = id;
+                    this.cropState.img = img;
+                    this.cropState.regions = [];
+                    this.cropState.dragStart = null;
+                    this.cropState.dragCurr = null;
+
+                    const maxW = 860, maxH = 560;
+                    const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+                    canvas.width = Math.max(120, Math.round(img.naturalWidth * scale));
+                    canvas.height = Math.max(120, Math.round(img.naturalHeight * scale));
+
+                    this.bindCropCanvasEvents(canvas);
+                    modal.classList.remove('hidden');
+                    this.redrawCropCanvas();
+                } catch (_) {
+                    Utils.showToast('Không thể mở ảnh để khoanh vùng.');
+                }
+            },
+
+            closeCropModal() {
+                const modal = document.getElementById('imgm-crop-modal');
+                if (modal) modal.classList.add('hidden');
+                this.cropState.parentId = null;
+                this.cropState.img = null;
+                this.cropState.regions = [];
+                this.cropState.dragStart = null;
+                this.cropState.dragCurr = null;
+            },
+
+            bindCropCanvasEvents(canvas) {
+                if (this.cropState.bound) return;
+                this.cropState.bound = true;
+
+                const getPos = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const x = Math.max(0, Math.min(canvas.width, ((e.clientX - rect.left) / (rect.width || 1)) * canvas.width));
+                    const y = Math.max(0, Math.min(canvas.height, ((e.clientY - rect.top) / (rect.height || 1)) * canvas.height));
+                    return { x, y };
+                };
+
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (!this.cropState.img) return;
+                    e.preventDefault();
+                    if (canvas.setPointerCapture) {
+                        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                    const p = getPos(e);
+                    this.cropState.dragStart = p;
+                    this.cropState.dragCurr = p;
+                    this.redrawCropCanvas();
+                });
+
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!this.cropState.dragStart) return;
+                    e.preventDefault();
+                    this.cropState.dragCurr = getPos(e);
+                    this.redrawCropCanvas();
+                });
+
+                const finishDrag = () => {
+                    if (!this.cropState.dragStart || !this.cropState.dragCurr) return;
+                    const a = this.cropState.dragStart;
+                    const b = this.cropState.dragCurr;
+                    this.cropState.dragStart = null;
+                    this.cropState.dragCurr = null;
+
+                    const x = Math.min(a.x, b.x);
+                    const y = Math.min(a.y, b.y);
+                    const w = Math.abs(b.x - a.x);
+                    const h = Math.abs(b.y - a.y);
+                    if (w >= 16 && h >= 16) {
+                        this.cropState.regions.push({
+                            id: `reg_${Date.now()}_${this.cropState.regions.length + 1}`,
+                            rect: [
+                                x / canvas.width,
+                                y / canvas.height,
+                                w / canvas.width,
+                                h / canvas.height
+                            ]
+                        });
+                    }
+                    this.redrawCropCanvas();
+                };
+
+                canvas.addEventListener('pointerup', finishDrag);
+                canvas.addEventListener('pointercancel', finishDrag);
+            },
+
+            removeCropRegion(index) {
+                if (index >= 0 && index < this.cropState.regions.length) {
+                    this.cropState.regions.splice(index, 1);
+                    this.redrawCropCanvas();
+                }
+            },
+
+            undoCropRegion() {
+                if (this.cropState.regions.length > 0) {
+                    this.cropState.regions.pop();
+                    this.redrawCropCanvas();
+                }
+            },
+
+            clearCropRegions() {
+                this.cropState.regions = [];
+                this.redrawCropCanvas();
+            },
+
+            redrawCropCanvas() {
+                const canvas = document.getElementById('imgm-crop-canvas');
+                const img = this.cropState.img;
+                if (!canvas || !img) return;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                this.cropState.regions.forEach((reg, idx) => {
+                    const [nx, ny, nw, nh] = reg.rect;
+                    const rx = Math.round(nx * canvas.width);
+                    const ry = Math.round(ny * canvas.height);
+                    const rw = Math.round(nw * canvas.width);
+                    const rh = Math.round(nh * canvas.height);
+
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(240, 90, 157, 0.14)';
+                    ctx.fillRect(rx, ry, rw, rh);
+                    ctx.strokeStyle = '#F05A9D';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(rx, ry, rw, rh);
+
+                    const label = `#${idx + 1}`;
+                    ctx.fillStyle = '#F05A9D';
+                    ctx.fillRect(rx, ry, 28, 20);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, rx + 5, ry + 10);
+                    ctx.restore();
+                });
+
+                if (this.cropState.dragStart && this.cropState.dragCurr) {
+                    const a = this.cropState.dragStart;
+                    const b = this.cropState.dragCurr;
+                    const rx = Math.min(a.x, b.x);
+                    const ry = Math.min(a.y, b.y);
+                    const rw = Math.abs(b.x - a.x);
+                    const rh = Math.abs(b.y - a.y);
+                    ctx.save();
+                    ctx.setLineDash([6, 4]);
+                    ctx.strokeStyle = '#0EA5E9';
+                    ctx.lineWidth = 2;
+                    ctx.fillStyle = 'rgba(14, 165, 233, 0.12)';
+                    ctx.fillRect(rx, ry, rw, rh);
+                    ctx.strokeRect(rx, ry, rw, rh);
+                    ctx.restore();
+                }
+
+                const n = this.cropState.regions.length;
+                const badge = document.getElementById('imgm-crop-count-badge');
+                const btn = document.getElementById('imgm-crop-commit-btn');
+                const listEl = document.getElementById('imgm-crop-regions-list');
+                if (badge) badge.textContent = `${n} vùng`;
+                if (btn) {
+                    btn.disabled = n === 0;
+                    btn.textContent = `✨ Cắt & Đối chiếu (${n} vùng)`;
+                }
+                if (listEl) {
+                    listEl.innerHTML = this.cropState.regions.map((r, i) => `
+                        <span class="inline-flex items-center gap-1 bg-white border border-pink-200 text-slate-700 font-bold px-2.5 py-1 rounded-full">
+                            <span>Vùng #${i + 1}</span>
+                            <button type="button" onclick="ImageBatchMatcher.removeCropRegion(${i})" class="text-rose-500 hover:text-rose-700 cursor-pointer ml-0.5">✕</button>
+                        </span>
+                    `).join('');
+                }
+            },
+
+            async commitCropRegions() {
+                const parentIdx = this.queue.findIndex((q) => q.id === this.cropState.parentId);
+                const parent = parentIdx >= 0 ? this.queue[parentIdx] : null;
+                const img = this.cropState.img;
+                const regions = this.cropState.regions.slice();
+                if (!parent || !img || regions.length === 0) return;
+
+                const iw = img.naturalWidth || img.width;
+                const ih = img.naturalHeight || img.height;
+                const created = [];
+
+                for (let i = 0; i < regions.length; i++) {
+                    const [nx, ny, nw, nh] = regions[i].rect;
+                    const sx = Math.max(0, Math.round(nx * iw));
+                    const sy = Math.max(0, Math.round(ny * ih));
+                    const sw = Math.max(12, Math.min(iw - sx, Math.round(nw * iw)));
+                    const sh = Math.max(12, Math.min(ih - sy, Math.round(nh * ih)));
+
+                    const scale = Math.min(1, 900 / Math.max(sw, sh));
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(12, Math.round(sw * scale));
+                    c.height = Math.max(12, Math.round(sh * scale));
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+
+                    const blob = await new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', 0.92));
+                    c.width = 0;
+                    c.height = 0;
+                    if (!blob) continue;
+
+                    const previewUrl = URL.createObjectURL(blob);
+                    const id = `img_${Date.now()}_${++this.seq}`;
+                    created.push({
+                        id,
+                        file: blob,
+                        parentImageId: parent.id,
+                        fileName: `${parent.fileName} [Vùng #${i + 1}]`,
+                        fileSize: blob.size || 0,
+                        fingerprint: `${parent.fingerprint}__crop_${i + 1}_${id}`,
+                        previewUrl,
+                        status: 'queued',
+                        errorType: '',
+                        errorMessage: '',
+                        reviewReason: '',
+                        confidenceLabel: '',
+                        matchMetrics: null,
+                        suggestions: [],
+                        selectedProduct: null,
+                        addedItems: [],
+                        editingManual: false,
+                        searchQuery: '',
+                        qty: 1
+                    });
+                }
+
+                this.closeCropModal();
+                if (created.length === 0) return;
+
+                this.queue.splice(parentIdx + 1, 0, ...created);
+                this.statusMessage = `Đã cắt ${created.length} vùng sản phẩm từ ${parent.fileName}. Đang đối chiếu...`;
+                this.render();
+                if (!this.isRunning) {
+                    this.startBatch();
+                }
             },
 
             updateItemQty(id, val) {
@@ -9178,6 +9548,7 @@
                     const safeCode = Utils.escapeHTML(c.product_code || '');
                     const safeName = Utils.escapeHTML(c.product_name || '');
                     const safeImg = Utils.escapeHTML(img);
+                    const addedCnt = this.countAddedForProduct(qItem, c);
                     return `
                         <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg border border-slate-100 hover:border-ava-pink hover:bg-ava-light/20 transition">
                             <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -9192,7 +9563,10 @@
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${safeCode}" data-name="${safeName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2.5 py-1 rounded-md bg-ava-pink text-white text-[11px] font-bold hover:bg-ava-dark transition shrink-0 cursor-pointer">Chọn</button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${safeCode}" data-name="${safeName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:border-ava-pink hover:text-ava-pink text-[11px] font-bold cursor-pointer">Chọn</button>
+                                <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${safeCode}" data-name="${safeName}" onclick="ImageBatchMatcher.quickAddFromBtn(this)" class="px-2 py-1 rounded-md ${addedCnt > 0 ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-ava-pink hover:bg-ava-dark'} text-white text-[11px] font-bold transition cursor-pointer">${addedCnt > 0 ? `✓ +Thêm (${addedCnt})` : '+ Thêm in'}</button>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -9205,25 +9579,14 @@
                     return;
                 }
                 const qty = Math.max(1, parseInt(qItem.qty, 10) || 1);
-                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.addItemToQueue === 'function') {
-                    await window.AvakidsCatalog.addItemToQueue(qItem.selectedProduct, qty);
-                } else {
-                    const rec = {
-                        name: String(qItem.selectedProduct.product_name || '').trim(),
-                        price: this.formatMoney(qItem.selectedProduct.sale_price || qItem.selectedProduct.original_price),
-                        originalPrice: Number(qItem.selectedProduct.original_price) > Number(qItem.selectedProduct.sale_price)
-                            ? this.formatMoney(qItem.selectedProduct.original_price)
-                            : '',
-                        promo: this.getPromoText(qItem.selectedProduct),
-                        date: 'AVAKIDS',
-                        quantity: qty,
-                        product_code: String(qItem.selectedProduct.product_code || '').trim(),
-                        image_url: this.resolveCatalogImage(qItem.selectedProduct)
-                    };
-                    await DBManager.addProduct(rec);
-                    await ProductController.loadProducts();
-                    Utils.showToast(`Đã thêm: ${rec.name}`);
-                }
+                await this.enqueueCatalogProduct(qItem.selectedProduct, qty);
+                if (!Array.isArray(qItem.addedItems)) qItem.addedItems = [];
+                qItem.addedItems.push({
+                    code: String(qItem.selectedProduct.product_code || ''),
+                    name: String(qItem.selectedProduct.product_name || ''),
+                    price: this.formatMoney(qItem.selectedProduct.sale_price || qItem.selectedProduct.original_price),
+                    qty
+                });
                 qItem.status = 'applied';
                 this.render();
             },
@@ -9356,7 +9719,10 @@
                                                 <span class="font-mono">Điểm: ${sug.score.toFixed(2)}</span>
                                             </div>
                                         </div>
-                                        <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${sCode}" data-name="${sName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2.5 py-1 rounded-md bg-white border border-amber-300 hover:border-ava-pink hover:text-ava-pink text-[11px] font-bold transition shrink-0 cursor-pointer">Chọn SP này</button>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${sCode}" data-name="${sName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2 py-1 rounded-md bg-white border border-amber-300 hover:border-ava-pink hover:text-ava-pink text-[11px] font-bold transition cursor-pointer">Chọn SP này</button>
+                                            <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${sCode}" data-name="${sName}" onclick="ImageBatchMatcher.quickAddFromBtn(this)" class="px-2 py-1 rounded-md bg-ava-pink hover:bg-ava-dark text-white text-[11px] font-bold transition cursor-pointer">+ Thêm in</button>
+                                        </div>
                                     </div>
                                 `;
                             }).join('')}
@@ -9366,13 +9732,15 @@
 
                 const catalogSearchHtml = showPicker
                     ? `<div class="space-y-1.5 pt-2 border-t border-slate-100">
-                        <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Tìm &amp; chọn trong toàn bộ danh mục:</div>
+                        <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Tìm &amp; chọn (hoặc bấm "+ Thêm in" nhiều SP từ ảnh này):</div>
                         <input type="text" value="${Utils.escapeHTML(qItem.searchQuery || '')}" oninput="ImageBatchMatcher.updateSearchQuery('${qItem.id}', this.value)" placeholder="Gõ tên sản phẩm, mã SKU hoặc hãng..." class="ava-input !py-1.5 text-xs bg-white">
                         <div id="imgm-search-list-${qItem.id}" class="max-h-44 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
                             ${this.buildCatalogSearchResultsHtml(qItem)}
                         </div>
                     </div>`
                     : '';
+
+                const addedStripHtml = this.buildAddedItemsStripHtml(qItem);
 
                 return `
                     <div class="imgm-card space-y-2.5" data-imgm-id="${qItem.id}">
@@ -9393,9 +9761,10 @@
                             </div>
 
                             <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                                ${safePrev ? `<button type="button" onclick="ImageBatchMatcher.openCropModal('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px] border-pink-200 text-ava-pink hover:bg-ava-light/40" title="Khoanh từng sản phẩm nếu ảnh chụp nhiều món cùng lúc">✂ Khoanh nhiều SP</button>` : ''}
                                 ${prod ? `
                                     <input type="number" min="1" max="99" value="${qItem.qty || 1}" onchange="ImageBatchMatcher.updateItemQty('${qItem.id}', this.value)" title="Số lượng bản in" class="w-12 text-center font-bold text-xs border border-slate-200 rounded-lg py-1 bg-slate-50">
-                                    <button type="button" onclick="ImageBatchMatcher.toggleManualPicker('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px]">${qItem.editingManual ? 'Đóng chọn' : 'Đổi SP'}</button>
+                                    <button type="button" onclick="ImageBatchMatcher.toggleManualPicker('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px]">${qItem.editingManual ? 'Đóng chọn' : 'Đổi / Thêm SP'}</button>
                                     <button type="button" onclick="ImageBatchMatcher.applyItemToPrint('${qItem.id}')" class="ava-btn-primary px-3 py-1 text-[11px]">
                                         ${qItem.status === 'applied' ? '✓ Thêm lại' : '+ Áp dụng / Thêm in'}
                                     </button>
@@ -9406,6 +9775,7 @@
                             </div>
                         </div>
 
+                        <div id="imgm-added-strip-${qItem.id}" class="${addedStripHtml ? '' : 'hidden'} rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px]">${addedStripHtml}</div>
                         ${reasonText ? `<div class="text-[11px] ${qItem.status === 'error' ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-amber-800 bg-amber-50/70 border-amber-200/80'} border rounded-lg px-2.5 py-1.5">${Utils.escapeHTML(reasonText)}</div>` : ''}
                         ${prod ? this.renderProductSummaryHtml(qItem, prod) : ''}
                         ${suggestionsHtml}
