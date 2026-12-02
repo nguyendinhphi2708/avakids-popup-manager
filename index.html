@@ -258,6 +258,13 @@
         .ava-table textarea.tbl-wrap-input,
         .ava-table input[type="text"], .ava-table input[type="number"] { border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 7px; width: 100%; transition: all 0.18s; font-family: inherit; font-size: inherit; line-height: 1.35; }
         .ava-table textarea.tbl-wrap-input { resize: none; overflow-y: hidden; display: block; }
+        .ava-queue-name-cell { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+        .ava-queue-thumb { width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-width: 44px; max-height: 44px; border-radius: 8px; border: 1px solid #E2E8F0; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px; overflow: hidden; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+        .ava-queue-thumb--zoom { cursor: zoom-in; }
+        .ava-queue-thumb--zoom:hover { border-color: #F05A9D; transform: scale(1.05); box-shadow: 0 2px 8px rgba(240, 90, 157, 0.18); }
+        .ava-queue-thumb--empty { background-color: #F8FAFC; color: #94A3B8; font-size: 9px; font-weight: 800; letter-spacing: 0.3px; }
+        .ava-queue-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .ava-table textarea.ava-queue-name-input { flex: 1 1 0%; width: auto; min-width: 160px; }
         .ava-table textarea.tbl-wrap-input:hover, .ava-table input[type="text"]:hover, .ava-table input[type="number"]:hover { border-color: #E2E8F0; background: #FFFFFF; }
         .ava-table textarea.tbl-wrap-input:focus, .ava-table input[type="text"]:focus, .ava-table input[type="number"]:focus { border-color: #F05A9D; background: #FFFFFF; box-shadow: 0 0 0 2px rgba(240, 90, 157, 0.12); outline: none; }
         
@@ -267,6 +274,8 @@
             .ava-table td { border-bottom: none; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; }
             .ava-table td::before { content: attr(data-label); font-weight: 600; color: #64748B; font-size: 11px; text-transform: uppercase; margin-right: 12px; white-space: nowrap; }
             .ava-table td:first-child { padding-bottom: 12px; border-bottom: 1px dashed #E2E8F0; margin-bottom: 6px; justify-content: flex-start; gap: 8px; }
+            .ava-queue-name-cell { flex: 1; min-width: 0; }
+            .ava-table textarea.ava-queue-name-input { min-width: 0; }
             .ava-table textarea.tbl-wrap-input, .ava-table input[type="text"], .ava-table input[type="number"] { text-align: right; border: 1px solid #E2E8F0; background: #F8FAFC; }
         }
         
@@ -281,6 +290,18 @@
         
         #ava-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #059669; color: white; padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3); z-index: 9999; opacity: 0; transition: all 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 8px; pointer-events: none; }
         #ava-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .imgm-dropzone { border: 2px dashed #CBD5E1; border-radius: 14px; background: #F8FAFC; padding: 18px; text-align: center; transition: all 0.18s ease; cursor: pointer; }
+        .imgm-dropzone:hover, .imgm-dropzone.dragover { border-color: #F05A9D; background: #FDF2F7; }
+        .imgm-thumb { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 2px; }
+        .imgm-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .imgm-prod-thumb { width: 46px; height: 46px; min-width: 46px; min-height: 46px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 2px; font-size: 9px; font-weight: 800; color: #94A3B8; }
+        .imgm-prod-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .imgm-results-scroll { max-height: 460px; overflow-y: auto; padding-right: 2px; }
+        .imgm-card { border: 1px solid #E2E8F0; border-radius: 12px; background: #FFFFFF; padding: 12px; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+        .imgm-card:hover { border-color: #FBCFE8; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); }
+        .imgm-progress-track { width: 100%; height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+        .imgm-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #F05A9D 0%, #D94988 100%); transition: width 0.2s ease; }
     </style>
 </head>
 <body class="text-[13px] flex flex-col min-h-screen font-sans">
@@ -355,6 +376,9 @@
                                 <button class="tab-btn" onclick="UITabs.switchTab('excel-import-tab', this)">
                                     <span class="flex items-center gap-2"><i data-feather="file-text" class="w-4 h-4"></i> IN ĐỒNG LOẠT</span>
                                 </button>
+                                <button id="tab-btn-image-match" class="tab-btn" onclick="UITabs.switchTab('image-match-tab', this); if(window.ImageBatchMatcher) window.ImageBatchMatcher.onTabActivated();">
+                                    <span class="flex items-center gap-2"><i data-feather="image" class="w-4 h-4"></i> IN THEO ẢNH</span>
+                                </button>
                             </div>
 
                             <div id="manual-input-tab" class="tab-content active p-5">
@@ -409,6 +433,89 @@
                                         <div id="excel-filename-display" class="bg-slate-100 px-3 py-1 rounded-md text-xs font-mono text-slate-600 font-semibold max-w-full truncate">
                                             Chưa chọn file nào
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="image-match-tab" class="tab-content p-4 md:p-5 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                    <div>
+                                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                                            <span>📷 Đối chiếu nhiều ảnh cục bộ trên trình duyệt</span>
+                                            <span id="imgm-catalog-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Đang kiểm tra kho SP...</span>
+                                        </h3>
+                                        <p class="text-[11.5px] text-slate-500 mt-0.5">Chọn hoặc chụp nhiều ảnh sản phẩm cùng lúc (JPG, JPEG, PNG, WEBP, tối đa 15MB/ảnh). Xử lý hoàn toàn cục bộ, không dùng API trả phí.</p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label class="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                                            <span>Luồng song song:</span>
+                                            <select id="imgm-concurrency-select" onchange="ImageBatchMatcher.setConcurrency(this.value)" class="bg-transparent font-bold text-slate-800 outline-none cursor-pointer">
+                                                <option value="2">2 ảnh/lượt</option>
+                                                <option value="3" selected>3 ảnh/lượt</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div id="imgm-dropzone" class="imgm-dropzone" onclick="document.getElementById('imgm-file-input').click()">
+                                    <input type="file" id="imgm-file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="ImageBatchMatcher.handleFilesSelected(this.files, this)">
+                                    <input type="file" id="imgm-camera-input" accept="image/*" capture="environment" multiple class="hidden" onchange="ImageBatchMatcher.handleFilesSelected(this.files, this)">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <div class="w-10 h-10 rounded-full bg-ava-light text-ava-pink flex items-center justify-center">
+                                            <i data-feather="camera" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="text-xs md:text-sm font-semibold text-slate-700">
+                                            <span class="text-ava-pink font-extrabold">Nhấn để chọn nhiều ảnh</span> hoặc kéo thả ảnh sản phẩm vào đây
+                                        </div>
+                                        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                                            <button type="button" onclick="event.stopPropagation(); document.getElementById('imgm-file-input').click()" class="ava-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5">
+                                                <i data-feather="upload" class="w-3.5 h-3.5"></i> Chọn nhiều ảnh
+                                            </button>
+                                            <button type="button" onclick="event.stopPropagation(); document.getElementById('imgm-camera-input').click()" class="ava-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5">
+                                                <i data-feather="aperture" class="w-3.5 h-3.5 text-ava-pink"></i> Chụp ảnh
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="imgm-upload-errors" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 space-y-1"></div>
+                                <div id="imgm-cors-notice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800"></div>
+
+                                <div id="imgm-progress-panel" class="hidden rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 space-y-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div id="imgm-status-line" class="text-xs font-bold text-slate-800">Sẵn sàng đối chiếu</div>
+                                        <div id="imgm-percent-badge" class="text-xs font-black text-ava-pink tabular-nums">0%</div>
+                                    </div>
+                                    <div class="imgm-progress-track">
+                                        <div id="imgm-progress-fill" class="imgm-progress-fill"></div>
+                                    </div>
+                                    <div id="imgm-stats-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold"></div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button type="button" id="imgm-btn-start" onclick="ImageBatchMatcher.startBatch()" class="ava-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5">
+                                                ▶ Đối chiếu ảnh chờ
+                                            </button>
+                                            <button type="button" id="imgm-btn-cancel" onclick="ImageBatchMatcher.cancelBatch()" class="hidden ava-btn-secondary px-3 py-1.5 text-xs text-rose-600 border-rose-200 hover:bg-rose-50">
+                                                ⏹ Hủy lô đang chạy
+                                            </button>
+                                            <button type="button" id="imgm-btn-retry" onclick="ImageBatchMatcher.retryFailed()" class="hidden ava-btn-secondary px-3 py-1.5 text-xs">
+                                                ↺ Thử lại ảnh lỗi
+                                            </button>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button type="button" id="imgm-btn-apply-matched" onclick="ImageBatchMatcher.applyAllMatched()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                                                + Áp dụng tất cả SP đã khớp
+                                            </button>
+                                            <button type="button" id="imgm-btn-clear" onclick="ImageBatchMatcher.clearQueue()" class="ava-btn-secondary px-3 py-1.5 text-xs text-slate-600">
+                                                🗑 Xóa DS ảnh
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="imgm-results-wrap" class="space-y-4">
+                                    <div id="imgm-empty-hint" class="text-center py-6 text-xs text-slate-400">
+                                        Chưa có ảnh nào trong hàng đợi đối chiếu.
                                     </div>
                                 </div>
                             </div>
@@ -2930,9 +3037,9 @@
                 const pidAttr = p?.id !== undefined && p?.id !== null ? `data-pid="${Utils.escapeHTML(String(p.id))}"` : '';
                 if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
                     const safeImg = Utils.escapeHTML(imgUrl);
-                    return `<div ${pidAttr} data-zoom-src="${safeImg}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()" class="ava-queue-thumb w-[44px] h-[44px] rounded-lg border border-slate-200 bg-white flex items-center justify-center shrink-0 p-0.5 overflow-hidden cursor-zoom-in transition hover:border-ava-pink hover:scale-105 hover:shadow-sm"><img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="const box=this.parentElement;if(box){box.classList.remove('cursor-zoom-in');box.removeAttribute('data-zoom-src');box.classList.add('text-[9px]','font-extrabold','text-slate-400','bg-slate-50');}this.outerHTML='IMG';" class="w-full h-full object-contain block"></div>`;
+                    return `<div ${pidAttr} data-zoom-src="${safeImg}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()" class="ava-queue-thumb ava-queue-thumb--zoom"><img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="const box=this.parentElement;if(box){box.classList.remove('ava-queue-thumb--zoom');box.classList.add('ava-queue-thumb--empty');box.removeAttribute('data-zoom-src');}this.outerHTML='IMG';"></div>`;
                 }
-                return `<div ${pidAttr} class="ava-queue-thumb w-[44px] h-[44px] rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[9px] font-extrabold flex items-center justify-center shrink-0" title="Chưa có ảnh SP">IMG</div>`;
+                return `<div ${pidAttr} class="ava-queue-thumb ava-queue-thumb--empty" title="Chưa có ảnh SP">IMG</div>`;
             },
 
             refreshThumbnails() {
@@ -2947,6 +3054,7 @@
                     prod.image_url = resolved;
                     slot.outerHTML = this.buildQueueThumbHtml(prod, resolved);
                 });
+                this.resizeAllTextareas();
             },
 
             renderTable(list) {
@@ -2974,9 +3082,9 @@
                     tr.innerHTML = `
                         <td class="text-center text-slate-400 font-mono" data-label="#">${idx + 1}</td>
                         <td data-label="Tên sản phẩm">
-                            <div class="flex items-center gap-2.5">
+                            <div class="ava-queue-name-cell">
                                 ${thumbHtml}
-                                <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'name', this.value)" class="tbl-wrap-input font-bold text-slate-700 w-full flex-1 min-w-[160px]">${Utils.escapeHTML(p.name)}</textarea>
+                                <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'name', this.value)" class="tbl-wrap-input ava-queue-name-input font-bold text-slate-700">${Utils.escapeHTML(p.name)}</textarea>
                             </div>
                         </td>
                         <td class="text-right" data-label="Giá gốc / Nhãn">
@@ -3002,12 +3110,23 @@
                     `;
                     tbody.appendChild(tr);
                 });
-                tbody.querySelectorAll('textarea.tbl-wrap-input').forEach(ta => ProductController.autoResizeTextarea(ta));
+                this.resizeAllTextareas();
+                requestAnimationFrame(() => this.resizeAllTextareas());
                 feather.replace();
+            },
+
+            resizeAllTextareas() {
+                const tbody = document.getElementById("product-list-tbody");
+                if (!tbody) return;
+                tbody.querySelectorAll('textarea.tbl-wrap-input').forEach(ta => this.autoResizeTextarea(ta));
             },
 
             autoResizeTextarea(el) {
                 if (!el) return;
+                if (el.offsetParent === null || el.clientWidth <= 20) {
+                    el.style.height = 'auto';
+                    return;
+                }
                 el.style.height = 'auto';
                 el.style.height = (el.scrollHeight > 0 ? el.scrollHeight : 28) + 'px';
             },
@@ -7958,6 +8077,1253 @@
             }
         };
 
+        const ImageBatchMatcher = {
+            FEATURE_CACHE_KEY: 'avakids_img_feature_cache_v1',
+            MAX_FILE_BYTES: 15 * 1024 * 1024,
+            ALLOWED_EXT_RX: /\.(jpe?g|png|webp)$/i,
+            ALLOWED_MIME_SET: new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
+            CLEAR_SCORE_THRESHOLD: 0.78,
+            CLEAR_MARGIN_THRESHOLD: 0.06,
+            PROBABLE_SCORE_THRESHOLD: 0.64,
+            STATUS_LABELS: {
+                queued: 'Đang chờ',
+                processing: 'Đang quét',
+                matched: 'Đã khớp',
+                needs_review: 'Cần chọn lại',
+                manual_selected: 'Đã chọn thủ công',
+                applied: 'Đã áp dụng',
+                error: 'Lỗi tải ảnh'
+            },
+
+            queue: [],
+            seq: 0,
+            concurrency: 3,
+            isRunning: false,
+            isCancelled: false,
+            runToken: 0,
+            statusMessage: 'Sẵn sàng đối chiếu',
+            featureCache: new Map(),
+            featureCacheLoaded: false,
+            corsBlockedNotice: '',
+            lastCatalogKeySet: new Set(),
+
+            /** Khởi tạo sự kiện kéo thả và lắng nghe cập nhật danh mục */
+            init() {
+                this.loadFeatureCache();
+                this.bindDropzone();
+                this.updateCatalogBadge();
+                window.addEventListener('avakids-catalog-updated', () => {
+                    this.pruneStaleFeatureCache();
+                    this.updateCatalogBadge();
+                });
+                if (typeof window !== 'undefined') {
+                    window.ImageBatchMatcher = this;
+                }
+            },
+
+            onTabActivated() {
+                this.updateCatalogBadge();
+                this.render();
+            },
+
+            setConcurrency(val) {
+                const n = parseInt(val, 10);
+                this.concurrency = (n === 2 || n === 3) ? n : 3;
+            },
+
+            bindDropzone() {
+                const dz = document.getElementById('imgm-dropzone');
+                if (!dz || dz.dataset.bound === '1') return;
+                dz.dataset.bound = '1';
+                dz.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dz.classList.add('dragover');
+                });
+                dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+                dz.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dz.classList.remove('dragover');
+                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        this.handleFilesSelected(e.dataTransfer.files);
+                    }
+                });
+            },
+
+            stripDiacritics(str) {
+                return String(str || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/đ/g, 'd')
+                    .replace(/Đ/g, 'D')
+                    .toLowerCase()
+                    .trim();
+            },
+
+            formatMoney(num) {
+                const n = Number(num) || 0;
+                return n > 0 ? Math.round(n).toLocaleString('vi-VN') + ' Đ' : '';
+            },
+
+            /** Lấy danh sách sản phẩm đầy đủ từ kho hiện có mà không tạo DB song song */
+            getCatalogItems() {
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function') {
+                    const items = window.AvakidsCatalog.getItems();
+                    if (Array.isArray(items) && items.length > 0) return items;
+                }
+                if (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.rows) && AdminDealTracker.rows.length > 0) {
+                    return AdminDealTracker.rows.map((r) => ({
+                        product_code: r.sku || '',
+                        product_name: r.product_name || '',
+                        brand: r.brand || '',
+                        category_group: r.category_group || '',
+                        sub_category: r.sub_category || '',
+                        original_price: r.original_price || 0,
+                        sale_price: r.current_price || r.sale_price || 0,
+                        promo_text: r.promo_text || '',
+                        is_flash_sale: Boolean(r.is_flash_sale),
+                        image_url: r.image_url || ''
+                    }));
+                }
+                return [];
+            },
+
+            resolveCatalogImage(item) {
+                if (!item) return '';
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.getImageUrl === 'function') {
+                    return window.AvakidsCatalog.getImageUrl(item.product_code, item.product_name, item.image_url);
+                }
+                const direct = String(item.image_url || '').trim();
+                return /^https?:\/\//i.test(direct) ? direct : '';
+            },
+
+            getPromoText(item) {
+                if (!item) return '';
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.formatPromo === 'function') {
+                    return window.AvakidsCatalog.formatPromo(item);
+                }
+                if (typeof window !== 'undefined' && window.AvakidsPromoHelper && typeof window.AvakidsPromoHelper.formatPromoDisplay === 'function') {
+                    return window.AvakidsPromoHelper.formatPromoDisplay(item);
+                }
+                return String(item.promo_text || '').trim();
+            },
+
+            updateCatalogBadge() {
+                const badge = document.getElementById('imgm-catalog-badge');
+                if (!badge) return;
+                const items = this.getCatalogItems();
+                if (items.length === 0) {
+                    badge.textContent = 'Đang chờ nạp kho SP...';
+                    return;
+                }
+                let withImg = 0;
+                for (let i = 0; i < items.length; i++) {
+                    if (this.resolveCatalogImage(items[i])) withImg++;
+                }
+                badge.textContent = `${items.length.toLocaleString('vi-VN')} SP (${withImg.toLocaleString('vi-VN')} có ảnh)`;
+            },
+
+            loadFeatureCache() {
+                if (this.featureCacheLoaded) return;
+                this.featureCacheLoaded = true;
+                try {
+                    const raw = localStorage.getItem(this.FEATURE_CACHE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        Object.keys(parsed).forEach((url) => {
+                            const f = parsed[url];
+                            if (f && Array.isArray(f.h) && Array.isArray(f.v) && Array.isArray(f.g) && Array.isArray(f.u)) {
+                                this.featureCache.set(url, f);
+                            }
+                        });
+                    }
+                } catch (_) {}
+            },
+
+            saveFeatureCache() {
+                try {
+                    const obj = {};
+                    let count = 0;
+                    for (const [url, feat] of this.featureCache.entries()) {
+                        obj[url] = feat;
+                        count++;
+                        if (count >= 2500) break;
+                    }
+                    localStorage.setItem(this.FEATURE_CACHE_KEY, JSON.stringify(obj));
+                } catch (_) {}
+            },
+
+            pruneStaleFeatureCache() {
+                const items = this.getCatalogItems();
+                if (items.length === 0) return;
+                const activeUrls = new Set();
+                for (const it of items) {
+                    const u = this.resolveCatalogImage(it);
+                    if (u) activeUrls.add(u);
+                }
+                let changed = false;
+                for (const cachedUrl of Array.from(this.featureCache.keys())) {
+                    if (!activeUrls.has(cachedUrl)) {
+                        this.featureCache.delete(cachedUrl);
+                        changed = true;
+                    }
+                }
+                if (changed) this.saveFeatureCache();
+            },
+
+            makeFileFingerprint(file) {
+                return `${file.name || ''}__${file.size || 0}__${file.lastModified || 0}`;
+            },
+
+            isValidImageFile(file) {
+                if (!file) return { ok: false, reason: 'File không hợp lệ.' };
+                const mime = String(file.type || '').toLowerCase();
+                const name = String(file.name || '');
+                const validType = (mime && this.ALLOWED_MIME_SET.has(mime)) || this.ALLOWED_EXT_RX.test(name);
+                if (!validType) {
+                    return { ok: false, reason: 'Định dạng không hỗ trợ (chỉ nhận JPG, JPEG, PNG, WEBP).' };
+                }
+                if (!file.size || file.size <= 0) {
+                    return { ok: false, reason: 'File ảnh bị rỗng (0 byte).' };
+                }
+                if (file.size > this.MAX_FILE_BYTES) {
+                    const mb = (file.size / (1024 * 1024)).toFixed(1);
+                    return { ok: false, reason: `Dung lượng ${mb}MB vượt giới hạn 15MB.` };
+                }
+                return { ok: true };
+            },
+
+            handleFilesSelected(fileList, inputEl) {
+                const files = Array.from(fileList || []);
+                if (inputEl) inputEl.value = '';
+                if (files.length === 0) return;
+
+                const existingFingerprints = new Set(this.queue.map((q) => q.fingerprint));
+                const errors = [];
+                let dupCount = 0;
+                let addedCount = 0;
+
+                files.forEach((file) => {
+                    const check = this.isValidImageFile(file);
+                    if (!check.ok) {
+                        errors.push(`${file.name || 'Không tên'}: ${check.reason}`);
+                        return;
+                    }
+                    const fp = this.makeFileFingerprint(file);
+                    if (existingFingerprints.has(fp)) {
+                        dupCount++;
+                        return;
+                    }
+                    existingFingerprints.add(fp);
+
+                    const id = `img_${Date.now()}_${++this.seq}`;
+                    const previewUrl = (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
+                        ? URL.createObjectURL(file)
+                        : '';
+
+                    this.queue.push({
+                        id,
+                        file,
+                        fileName: file.name || `anh_${this.seq}.jpg`,
+                        fileSize: file.size || 0,
+                        fingerprint: fp,
+                        previewUrl,
+                        status: 'queued',
+                        errorType: '',
+                        errorMessage: '',
+                        reviewReason: '',
+                        confidenceLabel: '',
+                        matchMetrics: null,
+                        suggestions: [],
+                        selectedProduct: null,
+                        editingManual: false,
+                        searchQuery: '',
+                        qty: 1
+                    });
+                    addedCount++;
+                });
+
+                this.renderUploadErrors(errors);
+                if (dupCount > 0) {
+                    Utils.showToast(`Đã bỏ qua ${dupCount} ảnh trùng trong danh sách.`);
+                }
+                if (addedCount > 0) {
+                    this.statusMessage = `Đã nạp ${addedCount} ảnh mới. Bấm "Đối chiếu ảnh chờ" hoặc tự động chạy...`;
+                    this.render();
+                    if (!this.isRunning) {
+                        this.startBatch();
+                    }
+                } else {
+                    this.render();
+                }
+            },
+
+            renderUploadErrors(errors) {
+                const box = document.getElementById('imgm-upload-errors');
+                if (!box) return;
+                if (!errors || errors.length === 0) {
+                    box.classList.add('hidden');
+                    box.innerHTML = '';
+                    return;
+                }
+                box.classList.remove('hidden');
+                box.innerHTML = `<div class="font-bold flex items-center justify-between gap-2"><span>⚠ Một số file không hợp lệ:</span><button type="button" onclick="this.closest('#imgm-upload-errors').classList.add('hidden')" class="underline text-[11px] cursor-pointer">Đóng</button></div>`
+                    + errors.map((e) => `<div>• ${Utils.escapeHTML(e)}</div>`).join('');
+            },
+
+            /** Giải phóng canvas tạm và URL blob khi cần */
+            cleanupItemUrl(item) {
+                if (item && item.previewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                    try { URL.revokeObjectURL(item.previewUrl); } catch (_) {}
+                    item.previewUrl = '';
+                }
+            },
+
+            loadImageElement(src, isExternalCors = false) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    if (isExternalCors) {
+                        img.crossOrigin = 'anonymous';
+                        img.referrerPolicy = 'no-referrer';
+                    }
+                    const timer = setTimeout(() => {
+                        img.onload = null;
+                        img.onerror = null;
+                        reject(new Error(isExternalCors ? 'cors_timeout' : 'load_timeout'));
+                    }, 7000);
+                    img.onload = () => {
+                        clearTimeout(timer);
+                        if (!img.naturalWidth || !img.naturalHeight) {
+                            reject(new Error('invalid_dimensions'));
+                            return;
+                        }
+                        resolve(img);
+                    };
+                    img.onerror = () => {
+                        clearTimeout(timer);
+                        reject(new Error(isExternalCors ? 'cors_or_load' : 'load_error'));
+                    };
+                    img.src = src;
+                });
+            },
+
+            /** Chuẩn hóa ảnh lên Canvas 64x64 nền trắng để xử lý ảnh trong suốt và rút gọn kích thước */
+            drawNormalizedToCanvas(img, size = 64, cropCenterRatio = 1) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, size, size);
+
+                const iw = img.naturalWidth || img.width || size;
+                const ih = img.naturalHeight || img.height || size;
+                const sx = cropCenterRatio < 1 ? Math.round(iw * (1 - cropCenterRatio) / 2) : 0;
+                const sy = cropCenterRatio < 1 ? Math.round(ih * (1 - cropCenterRatio) / 2) : 0;
+                const sw = Math.max(1, iw - sx * 2);
+                const sh = Math.max(1, ih - sy * 2);
+
+                const scale = Math.min(size / sw, size / sh);
+                const dw = sw * scale;
+                const dh = sh * scale;
+                const dx = (size - dw) / 2;
+                const dy = (size - dh) / 2;
+                ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+                return { canvas, ctx };
+            },
+
+            /** Trích xuất dHash ngang/dọc (64+64 bit), lưới màu 4x4 và histogram màu foreground */
+            computeFeaturesFromImage(img, includeCenterCrop = false) {
+                const size = 64;
+                const { canvas, ctx } = this.drawNormalizedToCanvas(img, size, 1);
+                let data;
+                try {
+                    data = ctx.getImageData(0, 0, size, size).data;
+                } catch (err) {
+                    canvas.width = 0;
+                    canvas.height = 0;
+                    const e = new Error('cors_tainted');
+                    e.cause = err;
+                    throw e;
+                }
+
+                const luma = new Float32Array(size * size);
+                const gridSum = new Float32Array(16 * 3);
+                const gridCnt = new Uint16Array(16);
+                const hist = new Float32Array(16);
+                let fgPixels = 0;
+
+                for (let y = 0; y < size; y++) {
+                    const gy = Math.min(3, Math.floor(y / 16));
+                    for (let x = 0; x < size; x++) {
+                        const gx = Math.min(3, Math.floor(x / 16));
+                        const p = (y * size + x) * 4;
+                        const r = data[p];
+                        const g = data[p + 1];
+                        const b = data[p + 2];
+                        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                        luma[y * size + x] = lum;
+
+                        const cell = (gy * 4 + gx) * 3;
+                        gridSum[cell] += r;
+                        gridSum[cell + 1] += g;
+                        gridSum[cell + 2] += b;
+                        gridCnt[gy * 4 + gx]++;
+
+                        // Bỏ qua nền trắng tinh để giảm nhiễu phông nền
+                        if (!(r > 240 && g > 240 && b > 240)) {
+                            fgPixels++;
+                            const max = Math.max(r, g, b);
+                            const min = Math.min(r, g, b);
+                            const delta = max - min;
+                            if (delta < 18) {
+                                const lumBin = 12 + Math.min(3, Math.floor(lum / 64));
+                                hist[lumBin]++;
+                            } else {
+                                let hue = 0;
+                                if (max === r) hue = ((g - b) / delta) % 6;
+                                else if (max === g) hue = (b - r) / delta + 2;
+                                else hue = (r - g) / delta + 4;
+                                hue *= 60;
+                                if (hue < 0) hue += 360;
+                                const bin = Math.min(11, Math.floor(hue / 30));
+                                hist[bin]++;
+                            }
+                        }
+                    }
+                }
+                canvas.width = 0;
+                canvas.height = 0;
+
+                const h = this.computeDHashPair(luma, size, true);
+                const v = this.computeDHashPair(luma, size, false);
+
+                const gOut = new Array(48);
+                for (let c = 0; c < 16; c++) {
+                    const cnt = gridCnt[c] || 1;
+                    gOut[c * 3] = Math.round(gridSum[c * 3] / cnt);
+                    gOut[c * 3 + 1] = Math.round(gridSum[c * 3 + 1] / cnt);
+                    gOut[c * 3 + 2] = Math.round(gridSum[c * 3 + 2] / cnt);
+                }
+
+                const uOut = new Array(16);
+                const normDiv = fgPixels > 0 ? fgPixels : 1;
+                for (let b = 0; b < 16; b++) {
+                    uOut[b] = Math.round((hist[b] / normDiv) * 100);
+                }
+
+                const feat = { h, v, g: gOut, u: uOut };
+                if (includeCenterCrop) {
+                    const cropped = this.drawNormalizedToCanvas(img, size, 0.72);
+                    try {
+                        const cData = cropped.ctx.getImageData(0, 0, size, size).data;
+                        const cLuma = new Float32Array(size * size);
+                        for (let i = 0; i < size * size; i++) {
+                            const p = i * 4;
+                            cLuma[i] = 0.299 * cData[p] + 0.587 * cData[p + 1] + 0.114 * cData[p + 2];
+                        }
+                        feat.ch = this.computeDHashPair(cLuma, size, true);
+                        feat.cv = this.computeDHashPair(cLuma, size, false);
+                    } catch (_) {}
+                    cropped.canvas.width = 0;
+                    cropped.canvas.height = 0;
+                }
+                return feat;
+            },
+
+            /** Tính 64-bit dHash (lưu dưới dạng 2 số nguyên 32-bit [hi, lo]) */
+            computeDHashPair(luma64, size, horizontal) {
+                const sample = (gx, gy, maxX, maxY) => {
+                    const sx = Math.min(size - 1, Math.floor((gx + 0.5) * (size / maxX)));
+                    const sy = Math.min(size - 1, Math.floor((gy + 0.5) * (size / maxY)));
+                    return luma64[sy * size + sx];
+                };
+                let hi = 0;
+                let lo = 0;
+                let bit = 0;
+                if (horizontal) {
+                    for (let y = 0; y < 8; y++) {
+                        for (let x = 0; x < 8; x++) {
+                            const a = sample(x, y, 9, 8);
+                            const b = sample(x + 1, y, 9, 8);
+                            if (a > b) {
+                                if (bit < 32) hi |= (1 << bit);
+                                else lo |= (1 << (bit - 32));
+                            }
+                            bit++;
+                        }
+                    }
+                } else {
+                    for (let y = 0; y < 8; y++) {
+                        for (let x = 0; x < 8; x++) {
+                            const a = sample(x, y, 8, 9);
+                            const b = sample(x, y + 1, 8, 9);
+                            if (a > b) {
+                                if (bit < 32) hi |= (1 << bit);
+                                else lo |= (1 << (bit - 32));
+                            }
+                            bit++;
+                        }
+                    }
+                }
+                return [hi >>> 0, lo >>> 0];
+            },
+
+            popcount32(n) {
+                n = n >>> 0;
+                n = n - ((n >>> 1) & 0x55555555);
+                n = (n & 0x33333333) + ((n >>> 2) & 0x33333333);
+                return (((n + (n >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+            },
+
+            hammingPair(p1, p2) {
+                if (!p1 || !p2) return 64;
+                return this.popcount32((p1[0] ^ p2[0]) >>> 0) + this.popcount32((p1[1] ^ p2[1]) >>> 0);
+            },
+
+            compareFeatures(qFeat, rFeat) {
+                const distFull = this.hammingPair(qFeat.h, rFeat.h) + this.hammingPair(qFeat.v, rFeat.v);
+                const fullHashSim = 1 - distFull / 128;
+
+                let hashSim = fullHashSim;
+                if (qFeat.ch && qFeat.cv) {
+                    const distCenter = this.hammingPair(qFeat.ch, rFeat.h) + this.hammingPair(qFeat.cv, rFeat.v);
+                    const centerHashSim = 1 - distCenter / 128;
+                    hashSim = 0.72 * fullHashSim + 0.28 * Math.max(fullHashSim, centerHashSim);
+                }
+
+                let gridDiff = 0;
+                for (let i = 0; i < 48; i++) {
+                    gridDiff += Math.abs((qFeat.g[i] || 0) - (rFeat.g[i] || 0));
+                }
+                const gridSim = 1 - gridDiff / (48 * 255);
+
+                let hueInter = 0;
+                for (let i = 0; i < 16; i++) {
+                    hueInter += Math.min(qFeat.u[i] || 0, rFeat.u[i] || 0);
+                }
+                const hueSim = Math.min(1, hueInter / 100);
+
+                return Math.max(0, Math.min(1, 0.50 * hashSim + 0.30 * gridSim + 0.20 * hueSim));
+            },
+
+            /** Chuẩn bị chỉ mục đặc trưng ảnh tham chiếu theo URL, có ngắt mạch nếu CDN chặn CORS hàng loạt */
+            async prepareReferenceIndex(runToken) {
+                const catalog = this.getCatalogItems();
+                const uniqueEntries = [];
+                const seenUrl = new Set();
+
+                for (const item of catalog) {
+                    const url = this.resolveCatalogImage(item);
+                    if (!url) continue;
+                    if (!seenUrl.has(url)) {
+                        seenUrl.add(url);
+                        uniqueEntries.push({ url, item });
+                    }
+                }
+
+                const uncached = uniqueEntries.filter((e) => !this.featureCache.has(e.url));
+                let corsFailed = 0;
+                let otherFailed = 0;
+                let loadedOk = uniqueEntries.length - uncached.length;
+
+                if (uncached.length > 0) {
+                    // Thăm dò nhanh tối đa 20 ảnh đầu để phát hiện sớm trường hợp CDN chặn CORS toàn bộ
+                    const probeLimit = Math.min(20, uncached.length);
+                    let cursor = 0;
+                    let corsCircuitTripped = false;
+
+                    const processRef = async (entry) => {
+                        if (this.isCancelled || runToken !== this.runToken || corsCircuitTripped) return;
+                        try {
+                            const img = await this.loadImageElement(entry.url, true);
+                            if (this.isCancelled || runToken !== this.runToken) return;
+                            const feat = this.computeFeaturesFromImage(img, false);
+                            this.featureCache.set(entry.url, feat);
+                            loadedOk++;
+                        } catch (err) {
+                            const msg = String(err && err.message || '');
+                            if (msg.includes('cors')) corsFailed++;
+                            else otherFailed++;
+                        }
+                    };
+
+                    const workers = [];
+                    const refConcurrency = Math.min(6, uncached.length);
+                    for (let w = 0; w < refConcurrency; w++) {
+                        workers.push((async () => {
+                            while (!this.isCancelled && runToken === this.runToken && !corsCircuitTripped) {
+                                const idx = cursor++;
+                                if (idx >= uncached.length) break;
+                                await processRef(uncached[idx]);
+                                if (idx + 1 >= probeLimit && loadedOk === 0 && corsFailed >= Math.min(12, probeLimit)) {
+                                    corsCircuitTripped = true;
+                                    break;
+                                }
+                                if (idx % 12 === 0) {
+                                    this.statusMessage = `Đang chuẩn bị dữ liệu ảnh tham chiếu (${Math.min(idx + 1, uncached.length)}/${uncached.length})...`;
+                                    this.renderProgressOnly();
+                                    await new Promise((r) => setTimeout(r, 0));
+                                }
+                            }
+                        })());
+                    }
+                    await Promise.all(workers);
+                    if (this.featureCache.size > 0) this.saveFeatureCache();
+                }
+
+                const readyPool = [];
+                for (const item of catalog) {
+                    const url = this.resolveCatalogImage(item);
+                    if (!url) continue;
+                    const feat = this.featureCache.get(url);
+                    if (feat) readyPool.push({ item, url, feat });
+                }
+
+                return {
+                    catalogCount: catalog.length,
+                    urlCount: uniqueEntries.length,
+                    readyPool,
+                    corsFailed,
+                    otherFailed
+                };
+            },
+
+            classifyTopCandidates(ranked, refInfo) {
+                if (!refInfo || refInfo.readyPool.length === 0) {
+                    return {
+                        status: 'needs_review',
+                        reviewReason: refInfo && refInfo.corsFailed > 0 ? 'cors_blocked' : 'no_reference',
+                        confidenceLabel: 'Cần xác nhận',
+                        selectedProduct: null,
+                        suggestions: [],
+                        matchMetrics: null
+                    };
+                }
+
+                const top1 = ranked[0];
+                const top2 = ranked[1] || null;
+                const gap = top2 ? (top1.score - top2.score) : 1;
+                const metrics = {
+                    top1Score: Number(top1.score.toFixed(3)),
+                    top2Score: top2 ? Number(top2.score.toFixed(3)) : null,
+                    margin: Number(gap.toFixed(3)),
+                    validRefCount: refInfo.readyPool.length
+                };
+
+                const suggestions = ranked.slice(0, 5).map((entry) => ({
+                    item: entry.item,
+                    url: entry.url,
+                    score: Number(entry.score.toFixed(3))
+                }));
+
+                const isClear = top1.score >= this.CLEAR_SCORE_THRESHOLD && (!top2 || gap >= this.CLEAR_MARGIN_THRESHOLD);
+                if (isClear) {
+                    return {
+                        status: 'matched',
+                        reviewReason: '',
+                        confidenceLabel: 'Khớp rõ ràng',
+                        selectedProduct: top1.item,
+                        suggestions,
+                        matchMetrics: metrics
+                    };
+                }
+
+                const reviewReason = top1.score < this.CLEAR_SCORE_THRESHOLD ? 'below_threshold' : 'ambiguous_candidates';
+                const confidenceLabel = top1.score >= this.PROBABLE_SCORE_THRESHOLD ? 'Có khả năng khớp' : 'Cần xác nhận';
+                return {
+                    status: 'needs_review',
+                    reviewReason,
+                    confidenceLabel,
+                    selectedProduct: null,
+                    suggestions,
+                    matchMetrics: metrics
+                };
+            },
+
+            async processSingleQueueItem(qItem, refInfo, runToken) {
+                let queryFeat;
+                try {
+                    const img = await this.loadImageElement(qItem.previewUrl, false);
+                    if (this.isCancelled || runToken !== this.runToken) return;
+                    queryFeat = this.computeFeaturesFromImage(img, true);
+                } catch (err) {
+                    if (this.isCancelled || runToken !== this.runToken) return;
+                    qItem.status = 'error';
+                    qItem.errorType = 'load';
+                    qItem.errorMessage = 'Lỗi tải ảnh (không đọc được tệp ảnh trên trình duyệt).';
+                    return;
+                }
+
+                try {
+                    if (refInfo.readyPool.length === 0) {
+                        const res = this.classifyTopCandidates([], refInfo);
+                        Object.assign(qItem, res);
+                        return;
+                    }
+                    const scored = [];
+                    for (let i = 0; i < refInfo.readyPool.length; i++) {
+                        const ref = refInfo.readyPool[i];
+                        scored.push({
+                            item: ref.item,
+                            url: ref.url,
+                            score: this.compareFeatures(queryFeat, ref.feat)
+                        });
+                    }
+                    scored.sort((a, b) => b.score - a.score);
+                    const classified = this.classifyTopCandidates(scored, refInfo);
+                    if (this.isCancelled || runToken !== this.runToken) return;
+                    Object.assign(qItem, classified);
+                } catch (err) {
+                    if (this.isCancelled || runToken !== this.runToken) return;
+                    qItem.status = 'error';
+                    qItem.errorType = 'compare';
+                    qItem.errorMessage = 'Không thể so sánh ảnh.';
+                }
+            },
+
+            async startBatch() {
+                const pending = this.queue.filter((q) => q.status === 'queued');
+                if (pending.length === 0) {
+                    Utils.showToast('Không có ảnh đang chờ đối chiếu.');
+                    return;
+                }
+                if (this.isRunning) return;
+
+                const myToken = ++this.runToken;
+                this.isRunning = true;
+                this.isCancelled = false;
+                this.corsBlockedNotice = '';
+                this.statusMessage = 'Đang kiểm tra dữ liệu ảnh tham chiếu...';
+                this.render();
+
+                const refInfo = await this.prepareReferenceIndex(myToken);
+                if (this.isCancelled || myToken !== this.runToken) {
+                    this.isRunning = false;
+                    this.render();
+                    return;
+                }
+
+                if (refInfo.corsFailed > 0 && refInfo.readyPool.length === 0) {
+                    this.corsBlockedNotice = `Nguồn ảnh tham chiếu hiện bị chặn CORS khi đọc pixel trên trình duyệt (${refInfo.corsFailed} ảnh kiểm tra đầu tiên). Các ảnh đã chuyển sang nhóm "Cần chọn lại" để anh tìm & chọn trực tiếp từ danh mục ${refInfo.catalogCount.toLocaleString('vi-VN')} SP.`;
+                } else if (refInfo.corsFailed > 0) {
+                    this.corsBlockedNotice = `Đã đối chiếu trên ${refInfo.readyPool.length.toLocaleString('vi-VN')} ảnh tham chiếu khả dụng (bỏ qua ${refInfo.corsFailed} ảnh CDN hạn chế CORS).`;
+                } else {
+                    this.corsBlockedNotice = '';
+                }
+
+                let cursor = 0;
+                const totalToRun = pending.length;
+                let completedInRun = 0;
+                const workerCount = Math.min(this.concurrency, totalToRun);
+
+                const workers = [];
+                for (let w = 0; w < workerCount; w++) {
+                    workers.push((async () => {
+                        while (!this.isCancelled && myToken === this.runToken) {
+                            const idx = cursor++;
+                            if (idx >= pending.length) break;
+                            const target = pending[idx];
+                            if (!this.queue.includes(target) || target.status !== 'queued') continue;
+
+                            target.status = 'processing';
+                            this.statusMessage = `Đang xử lý ảnh ${Math.min(completedInRun + 1, totalToRun)}/${totalToRun}...`;
+                            this.render();
+                            await new Promise((r) => setTimeout(r, 0));
+
+                            await this.processSingleQueueItem(target, refInfo, myToken);
+                            if (this.isCancelled || myToken !== this.runToken) {
+                                if (target.status === 'processing') target.status = 'queued';
+                                break;
+                            }
+                            completedInRun++;
+                            this.render();
+                            await new Promise((r) => setTimeout(r, 0));
+                        }
+                    })());
+                }
+
+                await Promise.all(workers);
+
+                if (myToken === this.runToken) {
+                    this.isRunning = false;
+                    if (this.isCancelled) {
+                        this.queue.forEach((q) => { if (q.status === 'processing') q.status = 'queued'; });
+                        this.statusMessage = 'Đã hủy lô đang chạy.';
+                    } else {
+                        this.statusMessage = `Hoàn tất đối chiếu ${completedInRun}/${totalToRun} ảnh.`;
+                    }
+                    this.render();
+                }
+            },
+
+            cancelBatch() {
+                if (!this.isRunning) return;
+                this.isCancelled = true;
+                this.runToken++;
+                this.isRunning = false;
+                this.queue.forEach((q) => {
+                    if (q.status === 'processing') q.status = 'queued';
+                });
+                this.statusMessage = 'Đã hủy xử lý lô ảnh.';
+                this.render();
+                Utils.showToast('Đã hủy lô đối chiếu ảnh.');
+            },
+
+            retryFailed() {
+                let count = 0;
+                this.queue.forEach((q) => {
+                    if (q.status === 'error') {
+                        q.status = 'queued';
+                        q.errorType = '';
+                        q.errorMessage = '';
+                        count++;
+                    }
+                });
+                if (count > 0) {
+                    this.render();
+                    this.startBatch();
+                }
+            },
+
+            rescanItem(id) {
+                const item = this.queue.find((q) => q.id === id);
+                if (!item) return;
+                item.status = 'queued';
+                item.errorType = '';
+                item.errorMessage = '';
+                item.reviewReason = '';
+                this.render();
+                if (!this.isRunning) this.startBatch();
+            },
+
+            removeItem(id) {
+                const idx = this.queue.findIndex((q) => q.id === id);
+                if (idx === -1) return;
+                this.cleanupItemUrl(this.queue[idx]);
+                this.queue.splice(idx, 1);
+                this.render();
+            },
+
+            clearQueue() {
+                if (this.isRunning) this.cancelBatch();
+                this.queue.forEach((q) => this.cleanupItemUrl(q));
+                this.queue = [];
+                this.corsBlockedNotice = '';
+                this.statusMessage = 'Sẵn sàng đối chiếu';
+                this.renderUploadErrors([]);
+                this.render();
+            },
+
+            toggleManualPicker(id) {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem) return;
+                qItem.editingManual = !qItem.editingManual;
+                this.render();
+            },
+
+            selectManualFromBtn(btn) {
+                if (!btn) return;
+                const qid = btn.getAttribute('data-qid') || '';
+                const code = btn.getAttribute('data-code') || '';
+                const name = btn.getAttribute('data-name') || '';
+                this.selectManualProduct(qid, code, name);
+            },
+
+            selectManualProduct(id, productCode, fallbackName = '') {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem) return;
+                const catalog = this.getCatalogItems();
+                let found = null;
+                if (productCode) {
+                    found = catalog.find((c) => String(c.product_code || '') === String(productCode));
+                }
+                if (!found && fallbackName) {
+                    const target = this.stripDiacritics(fallbackName);
+                    found = catalog.find((c) => this.stripDiacritics(c.product_name) === target);
+                }
+                if (!found && Array.isArray(qItem.suggestions)) {
+                    const sug = qItem.suggestions.find((s) => String(s.item.product_code || '') === String(productCode));
+                    if (sug) found = sug.item;
+                }
+                if (!found) return;
+
+                qItem.selectedProduct = found;
+                qItem.status = 'manual_selected';
+                qItem.reviewReason = '';
+                qItem.confidenceLabel = 'Đã chọn thủ công';
+                qItem.editingManual = false;
+                this.render();
+                Utils.showToast(`Đã chọn: ${found.product_name}`);
+            },
+
+            updateItemQty(id, val) {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem) return;
+                qItem.qty = Math.max(1, parseInt(val, 10) || 1);
+            },
+
+            updateSearchQuery(id, val) {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem) return;
+                qItem.searchQuery = val;
+                const listEl = document.getElementById(`imgm-search-list-${id}`);
+                if (listEl) {
+                    listEl.innerHTML = this.buildCatalogSearchResultsHtml(qItem);
+                }
+            },
+
+            buildCatalogSearchResultsHtml(qItem) {
+                const catalog = this.getCatalogItems();
+                if (catalog.length === 0) {
+                    return `<div class="text-[11px] text-slate-400 py-2">Kho danh mục chưa nạp xong...</div>`;
+                }
+                const tokens = this.stripDiacritics(qItem.searchQuery || '').split(/\s+/).filter(Boolean);
+                let matches;
+                if (tokens.length === 0) {
+                    matches = catalog.slice(0, 8);
+                } else {
+                    matches = [];
+                    for (let i = 0; i < catalog.length && matches.length < 15; i++) {
+                        const c = catalog[i];
+                        const hay = this.stripDiacritics(`${c.product_code || ''} ${c.product_name || ''} ${c.brand || ''}`);
+                        if (tokens.every((t) => hay.includes(t))) matches.push(c);
+                    }
+                }
+                if (matches.length === 0) {
+                    return `<div class="text-[11px] text-slate-400 py-2">Không thấy sản phẩm phù hợp từ khóa.</div>`;
+                }
+                return matches.map((c) => {
+                    const img = this.resolveCatalogImage(c);
+                    const sale = this.formatMoney(c.sale_price || c.original_price);
+                    const safeCode = Utils.escapeHTML(c.product_code || '');
+                    const safeName = Utils.escapeHTML(c.product_name || '');
+                    const safeImg = Utils.escapeHTML(img);
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg border border-slate-100 hover:border-ava-pink hover:bg-ava-light/20 transition">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <div class="imgm-prod-thumb !w-[34px] !h-[34px] !min-w-[34px] !min-h-[34px]">
+                                    ${img ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='IMG';">` : 'IMG'}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[11.5px] font-bold text-slate-800 truncate">${safeName}</div>
+                                    <div class="text-[10.5px] text-slate-500 flex items-center gap-2">
+                                        <span class="font-mono">#${safeCode || '-'}</span>
+                                        ${sale ? `<span class="font-extrabold text-ava-pink">${sale}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${safeCode}" data-name="${safeName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2.5 py-1 rounded-md bg-ava-pink text-white text-[11px] font-bold hover:bg-ava-dark transition shrink-0 cursor-pointer">Chọn</button>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            async applyItemToPrint(id) {
+                const qItem = this.queue.find((q) => q.id === id);
+                if (!qItem || !qItem.selectedProduct) {
+                    Utils.showToast('Vui lòng chọn sản phẩm trước khi thêm in.');
+                    return;
+                }
+                const qty = Math.max(1, parseInt(qItem.qty, 10) || 1);
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.addItemToQueue === 'function') {
+                    await window.AvakidsCatalog.addItemToQueue(qItem.selectedProduct, qty);
+                } else {
+                    const rec = {
+                        name: String(qItem.selectedProduct.product_name || '').trim(),
+                        price: this.formatMoney(qItem.selectedProduct.sale_price || qItem.selectedProduct.original_price),
+                        originalPrice: Number(qItem.selectedProduct.original_price) > Number(qItem.selectedProduct.sale_price)
+                            ? this.formatMoney(qItem.selectedProduct.original_price)
+                            : '',
+                        promo: this.getPromoText(qItem.selectedProduct),
+                        date: 'AVAKIDS',
+                        quantity: qty,
+                        product_code: String(qItem.selectedProduct.product_code || '').trim(),
+                        image_url: this.resolveCatalogImage(qItem.selectedProduct)
+                    };
+                    await DBManager.addProduct(rec);
+                    await ProductController.loadProducts();
+                    Utils.showToast(`Đã thêm: ${rec.name}`);
+                }
+                qItem.status = 'applied';
+                this.render();
+            },
+
+            async applyAllMatched() {
+                const targets = this.queue.filter((q) => (q.status === 'matched' || q.status === 'manual_selected') && q.selectedProduct);
+                if (targets.length === 0) return;
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.addItemsBatchToQueue === 'function') {
+                    const added = await window.AvakidsCatalog.addItemsBatchToQueue(
+                        targets.map((q) => ({ item: q.selectedProduct, qty: q.qty || 1 }))
+                    );
+                    if (added > 0) {
+                        targets.forEach((q) => { q.status = 'applied'; });
+                    }
+                } else {
+                    for (const q of targets) {
+                        await this.applyItemToPrint(q.id);
+                    }
+                }
+                this.render();
+            },
+
+            computeStats() {
+                const stats = {
+                    total: this.queue.length,
+                    queued: 0,
+                    processing: 0,
+                    matched: 0,
+                    needs_review: 0,
+                    manual_selected: 0,
+                    applied: 0,
+                    error: 0
+                };
+                for (const q of this.queue) {
+                    if (stats[q.status] !== undefined) stats[q.status]++;
+                }
+                stats.done = stats.total - stats.queued - stats.processing;
+                stats.percent = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
+                return stats;
+            },
+
+            renderProgressOnly() {
+                const stats = this.computeStats();
+                const statusEl = document.getElementById('imgm-status-line');
+                const pctEl = document.getElementById('imgm-percent-badge');
+                const fillEl = document.getElementById('imgm-progress-fill');
+                if (statusEl) statusEl.textContent = this.statusMessage;
+                if (pctEl) pctEl.textContent = `${stats.percent}% (${stats.done}/${stats.total})`;
+                if (fillEl) fillEl.style.width = `${stats.percent}%`;
+            },
+
+            getReviewReasonText(qItem) {
+                if (qItem.status === 'error') return qItem.errorMessage || 'Lỗi xử lý ảnh';
+                if (qItem.reviewReason === 'cors_blocked') return 'Nguồn ảnh danh mục bị chặn CORS trên trình duyệt — vui lòng tìm & chọn thủ công bên dưới.';
+                if (qItem.reviewReason === 'no_reference') return 'Kho danh mục chưa có ảnh tham chiếu khả dụng — vui lòng chọn thủ công.';
+                if (qItem.reviewReason === 'ambiguous_candidates') return 'Có nhiều sản phẩm gần giống nhau (độ chênh lệch thấp) — cần xác nhận lại.';
+                if (qItem.reviewReason === 'below_threshold') return 'Độ khớp dưới ngưỡng rõ ràng (ảnh chụp lệch góc/nhiễu hoặc sản phẩm khác) — cần xác nhận.';
+                return '';
+            },
+
+            getStatusPillHtml(qItem) {
+                const map = {
+                    queued: 'bg-slate-100 text-slate-600 border-slate-200',
+                    processing: 'bg-sky-50 text-sky-700 border-sky-200',
+                    matched: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    needs_review: 'bg-amber-50 text-amber-700 border-amber-200',
+                    manual_selected: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                    applied: 'bg-pink-50 text-ava-pink border-pink-200',
+                    error: 'bg-rose-50 text-rose-700 border-rose-200'
+                };
+                const label = qItem.status === 'error' && qItem.errorType === 'compare'
+                    ? 'Không thể so sánh ảnh'
+                    : (this.STATUS_LABELS[qItem.status] || qItem.status);
+                const cls = map[qItem.status] || map.queued;
+                return `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border ${cls}">${Utils.escapeHTML(label)}</span>`;
+            },
+
+            renderProductSummaryHtml(qItem, prod) {
+                const pImg = this.resolveCatalogImage(prod);
+                const safeName = Utils.escapeHTML(prod.product_name || '');
+                const safeCode = Utils.escapeHTML(prod.product_code || '');
+                const sale = this.formatMoney(prod.sale_price || prod.original_price);
+                const orig = (Number(prod.original_price) > Number(prod.sale_price) && Number(prod.sale_price) > 0)
+                    ? this.formatMoney(prod.original_price)
+                    : '';
+                const promo = this.getPromoText(prod);
+                return `
+                    <div class="flex items-start gap-2.5 bg-slate-50/90 border border-slate-200/80 rounded-lg p-2">
+                        <div class="imgm-prod-thumb ${pImg ? 'cursor-zoom-in' : ''}" ${pImg ? `data-zoom-src="${Utils.escapeHTML(pImg)}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
+                            ${pImg ? `<img src="${Utils.escapeHTML(pImg)}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='IMG';">` : 'IMG'}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-extrabold text-slate-800 leading-snug">${safeName}</div>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span class="text-xs font-black text-ava-pink tabular-nums">${Utils.escapeHTML(sale)}</span>
+                                ${orig ? `<span class="text-[11px] text-slate-400 line-through tabular-nums">${Utils.escapeHTML(orig)}</span>` : ''}
+                                ${safeCode ? `<span class="text-[10px] font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-500">#${safeCode}</span>` : ''}
+                            </div>
+                            ${promo ? `<div class="text-[11px] text-slate-600 mt-1 line-clamp-2" title="${Utils.escapeHTML(promo)}">🎁 ${Utils.escapeHTML(promo.replace(/\n+/g, ' • '))}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderItemCardHtml(qItem, isClearGroup) {
+                const safeFile = Utils.escapeHTML(qItem.fileName);
+                const safePrev = Utils.escapeHTML(qItem.previewUrl || '');
+                const sizeKb = Math.max(1, Math.round((qItem.fileSize || 0) / 1024));
+                const showPicker = qItem.editingManual || (!isClearGroup && (qItem.status === 'needs_review' || qItem.status === 'error'));
+                const prod = qItem.selectedProduct;
+                const reasonText = this.getReviewReasonText(qItem);
+
+                const suggestionsHtml = (showPicker && Array.isArray(qItem.suggestions) && qItem.suggestions.length > 0)
+                    ? `<div class="space-y-1">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Gợi ý gần nhất:</div>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${qItem.suggestions.map((sug) => {
+                                const sp = sug.item;
+                                const sCode = Utils.escapeHTML(sp.product_code || '');
+                                const sName = Utils.escapeHTML(sp.product_name || '');
+                                const sPrice = this.formatMoney(sp.sale_price || sp.original_price);
+                                const sOrig = Number(sp.original_price) > Number(sp.sale_price) ? this.formatMoney(sp.original_price) : '';
+                                return `
+                                    <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-amber-50/50 border border-amber-200/70">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-[11.5px] font-bold text-slate-800 truncate">${sName}</div>
+                                            <div class="text-[10.5px] text-slate-500 flex items-center gap-2">
+                                                <span class="font-extrabold text-ava-pink">${Utils.escapeHTML(sPrice)}</span>
+                                                ${sOrig ? `<span class="line-through">${Utils.escapeHTML(sOrig)}</span>` : ''}
+                                                <span class="font-mono">Điểm: ${sug.score.toFixed(2)}</span>
+                                            </div>
+                                        </div>
+                                        <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${sCode}" data-name="${sName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2.5 py-1 rounded-md bg-white border border-amber-300 hover:border-ava-pink hover:text-ava-pink text-[11px] font-bold transition shrink-0 cursor-pointer">Chọn SP này</button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>`
+                    : '';
+
+                const catalogSearchHtml = showPicker
+                    ? `<div class="space-y-1.5 pt-2 border-t border-slate-100">
+                        <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Tìm &amp; chọn trong toàn bộ danh mục:</div>
+                        <input type="text" value="${Utils.escapeHTML(qItem.searchQuery || '')}" oninput="ImageBatchMatcher.updateSearchQuery('${qItem.id}', this.value)" placeholder="Gõ tên sản phẩm, mã SKU hoặc hãng..." class="ava-input !py-1.5 text-xs bg-white">
+                        <div id="imgm-search-list-${qItem.id}" class="max-h-44 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
+                            ${this.buildCatalogSearchResultsHtml(qItem)}
+                        </div>
+                    </div>`
+                    : '';
+
+                return `
+                    <div class="imgm-card space-y-2.5" data-imgm-id="${qItem.id}">
+                        <div class="flex items-start justify-between gap-3 flex-wrap">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div class="imgm-thumb ${safePrev ? 'cursor-zoom-in' : ''}" ${safePrev ? `data-zoom-src="${safePrev}" data-zoom-title="${safeFile}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
+                                    ${safePrev ? `<img src="${safePrev}" alt="${safeFile}">` : '<span class="text-[9px] text-slate-400 font-bold">IMG</span>'}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-slate-800 truncate" title="${safeFile}">${safeFile}</div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        ${this.getStatusPillHtml(qItem)}
+                                        ${qItem.confidenceLabel ? `<span class="text-[10.5px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">${Utils.escapeHTML(qItem.confidenceLabel)}</span>` : ''}
+                                        <span class="text-[10px] text-slate-400 font-mono">${sizeKb} KB</span>
+                                    </div>
+                                    ${qItem.matchMetrics ? `<div class="text-[10.5px] text-slate-400 mt-0.5 tabular-nums">Điểm tương đồng hình ảnh: ${qItem.matchMetrics.top1Score}${qItem.matchMetrics.top2Score !== null ? ` • Chênh Top 2: +${qItem.matchMetrics.margin}` : ''}</div>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                                ${prod ? `
+                                    <input type="number" min="1" max="99" value="${qItem.qty || 1}" onchange="ImageBatchMatcher.updateItemQty('${qItem.id}', this.value)" title="Số lượng bản in" class="w-12 text-center font-bold text-xs border border-slate-200 rounded-lg py-1 bg-slate-50">
+                                    <button type="button" onclick="ImageBatchMatcher.toggleManualPicker('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px]">${qItem.editingManual ? 'Đóng chọn' : 'Đổi SP'}</button>
+                                    <button type="button" onclick="ImageBatchMatcher.applyItemToPrint('${qItem.id}')" class="ava-btn-primary px-3 py-1 text-[11px]">
+                                        ${qItem.status === 'applied' ? '✓ Thêm lại' : '+ Áp dụng / Thêm in'}
+                                    </button>
+                                ` : `
+                                    <button type="button" onclick="ImageBatchMatcher.rescanItem('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px]">↺ Quét lại</button>
+                                `}
+                                <button type="button" onclick="ImageBatchMatcher.removeItem('${qItem.id}')" class="text-slate-400 hover:text-rose-500 p-1 rounded cursor-pointer" title="Xóa ảnh khỏi hàng đợi">✕</button>
+                            </div>
+                        </div>
+
+                        ${reasonText ? `<div class="text-[11px] ${qItem.status === 'error' ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-amber-800 bg-amber-50/70 border-amber-200/80'} border rounded-lg px-2.5 py-1.5">${Utils.escapeHTML(reasonText)}</div>` : ''}
+                        ${prod ? this.renderProductSummaryHtml(qItem, prod) : ''}
+                        ${suggestionsHtml}
+                        ${catalogSearchHtml}
+                    </div>
+                `;
+            },
+
+            render() {
+                const panel = document.getElementById('imgm-progress-panel');
+                const statsPills = document.getElementById('imgm-stats-pills');
+                const resultsWrap = document.getElementById('imgm-results-wrap');
+                const corsBox = document.getElementById('imgm-cors-notice');
+                if (!panel || !resultsWrap) return;
+
+                const stats = this.computeStats();
+                if (stats.total === 0) {
+                    panel.classList.add('hidden');
+                    if (corsBox) corsBox.classList.add('hidden');
+                    resultsWrap.innerHTML = `<div id="imgm-empty-hint" class="text-center py-6 text-xs text-slate-400">Chưa có ảnh nào trong hàng đợi đối chiếu.</div>`;
+                    return;
+                }
+
+                panel.classList.remove('hidden');
+                this.renderProgressOnly();
+
+                if (statsPills) {
+                    statsPills.innerHTML = `
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">Tổng: ${stats.total}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Đã xong: ${stats.done}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">Đã khớp: ${stats.matched}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700">Cần chọn lại: ${stats.needs_review}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700">Đã chọn tay: ${stats.manual_selected}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-pink-50 border border-pink-200 text-ava-pink">Đã áp dụng: ${stats.applied}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700">Lỗi: ${stats.error}</span>
+                    `;
+                }
+
+                const btnStart = document.getElementById('imgm-btn-start');
+                const btnCancel = document.getElementById('imgm-btn-cancel');
+                const btnRetry = document.getElementById('imgm-btn-retry');
+                const btnApplyAll = document.getElementById('imgm-btn-apply-matched');
+
+                if (btnStart) {
+                    btnStart.classList.toggle('hidden', this.isRunning || stats.queued === 0);
+                    btnStart.textContent = `▶ Đối chiếu ${stats.queued} ảnh chờ`;
+                }
+                if (btnCancel) btnCancel.classList.toggle('hidden', !this.isRunning);
+                if (btnRetry) btnRetry.classList.toggle('hidden', this.isRunning || stats.error === 0);
+                if (btnApplyAll) {
+                    const readyApply = stats.matched + stats.manual_selected;
+                    btnApplyAll.classList.toggle('hidden', readyApply === 0);
+                    btnApplyAll.textContent = `+ Áp dụng tất cả (${readyApply} SP)`;
+                }
+
+                if (corsBox) {
+                    if (this.corsBlockedNotice) {
+                        corsBox.classList.remove('hidden');
+                        corsBox.textContent = `⚠ ${this.corsBlockedNotice}`;
+                    } else {
+                        corsBox.classList.add('hidden');
+                    }
+                }
+
+                const clearGroup = this.queue.filter((q) => q.status === 'matched' || (q.selectedProduct && (q.status === 'applied' || q.status === 'manual_selected')));
+                const reviewGroup = this.queue.filter((q) => q.status === 'needs_review' || q.status === 'error');
+                const activeGroup = this.queue.filter((q) => q.status === 'queued' || q.status === 'processing');
+
+                let html = '';
+                if (activeGroup.length > 0) {
+                    html += `
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-600 flex items-center gap-1.5">⏳ Đang chờ / đang xử lý (${activeGroup.length})</h4>
+                            <div class="space-y-2">${activeGroup.map((q) => this.renderItemCardHtml(q, false)).join('')}</div>
+                        </div>
+                    `;
+                }
+                if (clearGroup.length > 0) {
+                    html += `
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 flex items-center gap-1.5">✅ Nhóm Khớp rõ ràng &amp; Đã chọn SP (${clearGroup.length})</h4>
+                            <div class="imgm-results-scroll space-y-2.5 custom-scrollbar">${clearGroup.map((q) => this.renderItemCardHtml(q, true)).join('')}</div>
+                        </div>
+                    `;
+                }
+                if (reviewGroup.length > 0) {
+                    html += `
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 flex items-center gap-1.5">🔍 Nhóm Cần chọn lại (${reviewGroup.length})</h4>
+                            <div class="imgm-results-scroll space-y-2.5 custom-scrollbar">${reviewGroup.map((q) => this.renderItemCardHtml(q, false)).join('')}</div>
+                        </div>
+                    `;
+                }
+                resultsWrap.innerHTML = html;
+            }
+        };
+
         const App = {
             async init() {
                 TemplateEngine.init();
@@ -7965,6 +9331,7 @@
                 await TemplateEngine.fetchTemplatesOnline();
                 await ProductController.loadProducts();
                 await AuthManager.checkSession();
+                ImageBatchMatcher.init();
                 this.bindEvents();
                 
             },
@@ -7987,7 +9354,11 @@
                 }
                 window.addEventListener('resize', () => {
                     TemplateEngine.updateLivePreview();
+                    ProductController.resizeAllTextareas();
                 });
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => ProductController.resizeAllTextareas());
+                }
                 if (typeof ResizeObserver !== 'undefined') {
                     let resizeRaf = null;
                     const scheduleRefit = () => {
@@ -8016,7 +9387,11 @@
                     
                     btnAdmin.classList.add('text-slate-500', 'hover:text-slate-800');
                     btnAdmin.classList.remove('bg-white', 'text-ava-pink', 'shadow-sm');
-                    setTimeout(() => TemplateEngine.updateLivePreview(), 30);
+                    ProductController.resizeAllTextareas();
+                    setTimeout(() => {
+                        TemplateEngine.updateLivePreview();
+                        ProductController.resizeAllTextareas();
+                    }, 30);
                     
                 } else {
                     userView.classList.add("hidden");

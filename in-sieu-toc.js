@@ -186,6 +186,7 @@
         if (typeof ProductController !== 'undefined' && typeof ProductController.refreshThumbnails === 'function') {
           ProductController.refreshThumbnails();
         }
+        try { window.dispatchEvent(new CustomEvent('avakids-catalog-updated')); } catch (_) {}
       }
     } catch (_) {}
   }
@@ -465,11 +466,14 @@
     const candidates = Array.from(document.querySelectorAll('button, [role="tab"], a'));
     const manualTab = candidates.find((el) => /nhập\s*tay|thủ\s*công/i.test(el.textContent || ''));
     const batchTab = candidates.find((el) => /đồng\s*loạt|tự\s*động|excel/i.test(el.textContent || ''));
+    const imageTab =
+      document.getElementById('tab-btn-image-match') ||
+      candidates.find((el) => /in\s*theo\s*ảnh/i.test(el.textContent || ''));
     if (manualTab && batchTab && manualTab.parentElement === batchTab.parentElement) {
-      return { parent: manualTab.parentElement, manualTab, batchTab };
+      return { parent: manualTab.parentElement, manualTab, batchTab, imageTab };
     }
     if (manualTab && manualTab.parentElement) {
-      return { parent: manualTab.parentElement, manualTab, batchTab: null };
+      return { parent: manualTab.parentElement, manualTab, batchTab: null, imageTab };
     }
     return null;
   }
@@ -1009,6 +1013,7 @@
       renderSelectors();
       renderResults();
       loadProductUrlMap();
+      try { window.dispatchEvent(new CustomEvent('avakids-catalog-updated')); } catch (_) {}
       return { count: allRows.length, latestUpdate };
     } finally {
       state.isRefreshing = false;
@@ -1326,7 +1331,7 @@
     if (!tabInfo) return;
 
     injectStyles();
-    const { parent, manualTab, batchTab } = tabInfo;
+    const { parent, manualTab, batchTab, imageTab } = tabInfo;
     if (document.getElementById('ist-tab-bar')) return;
 
     const targetForm = findFormContainer(manualTab);
@@ -1351,9 +1356,16 @@
     btnBatch.className = 'ist-tab-btn';
     btnBatch.textContent = 'In đồng loạt';
 
+    const btnImage = document.createElement('button');
+    btnImage.type = 'button';
+    btnImage.id = 'ist-tab-image-btn';
+    btnImage.className = 'ist-tab-btn';
+    btnImage.textContent = '📷 In Theo Ảnh';
+
     tabBar.appendChild(btnManual);
     tabBar.appendChild(btnSuper);
     tabBar.appendChild(btnBatch);
+    tabBar.appendChild(btnImage);
 
     const panel = document.createElement('div');
     panel.id = 'ist-panel';
@@ -1422,6 +1434,7 @@
       btnManual.classList.toggle('active', mode === 'manual');
       btnSuper.classList.toggle('active', mode === 'super');
       btnBatch.classList.toggle('active', mode === 'batch');
+      btnImage.classList.toggle('active', mode === 'image');
 
       panel.style.display = mode === 'super' ? 'block' : 'none';
       if (targetForm) {
@@ -1429,6 +1442,12 @@
       }
       if (mode === 'manual' && manualTab) manualTab.click();
       if (mode === 'batch' && batchTab) batchTab.click();
+      if (mode === 'image' && imageTab) {
+        imageTab.click();
+        if (window.ImageBatchMatcher && typeof window.ImageBatchMatcher.onTabActivated === 'function') {
+          window.ImageBatchMatcher.onTabActivated();
+        }
+      }
       if (mode === 'super') {
         document.getElementById('ist-search-input')?.focus();
       }
@@ -1437,6 +1456,7 @@
     btnManual.addEventListener('click', () => switchMode('manual'));
     btnSuper.addEventListener('click', () => switchMode('super'));
     btnBatch.addEventListener('click', () => switchMode('batch'));
+    btnImage.addEventListener('click', () => switchMode('image'));
 
     document.getElementById('ist-group-select')?.addEventListener('change', (e) => {
       state.selectedGroup = e.target.value;
@@ -1504,6 +1524,33 @@
     window.AvakidsCatalog = {
       refresh: (force = true) => fetchAllCatalogFromSupabase(force),
       getImageUrl: getProductImageUrl,
+      getItems: () => state.items.slice(),
+      getMediaInfo: () => ({
+        imageMapCount: Object.keys(state.imageMap || {}).length,
+        nameImageMapCount: Object.keys(state.nameImageMap || {}).length
+      }),
+      formatPromo: (item) => formatPromoDisplay(item),
+      buildQueueRecord: (item, qty = 1) => buildAvakidsQueueRecord(item, qty),
+      addItemToQueue: (item, qty = 1) => applySingleItemToQueue(item, qty),
+      addItemsBatchToQueue: async (entries) => {
+        const list = Array.isArray(entries) ? entries : [];
+        const batch = list
+          .map((e) => buildAvakidsQueueRecord(e.item || e, e.qty || 1))
+          .filter((r) => r.name && r.price);
+        if (batch.length === 0) return 0;
+        if (typeof DBManager !== 'undefined' && typeof DBManager.addProductsBatch === 'function' && typeof ProductController !== 'undefined') {
+          await DBManager.addProductsBatch(batch);
+          await ProductController.loadProducts();
+          if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+            Utils.showToast(`Đã thêm ${batch.length} sản phẩm vào DS chờ in!`);
+          }
+          return batch.length;
+        }
+        for (const e of list) {
+          await applySingleItemToQueue(e.item || e, e.qty || 1);
+        }
+        return batch.length;
+      },
       getStatus: () => ({
         count: state.items.length,
         latestUpdate: state.latestUpdate,
