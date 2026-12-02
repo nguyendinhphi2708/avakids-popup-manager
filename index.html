@@ -10004,37 +10004,6 @@
                 const prod = qItem.selectedProduct;
                 const reasonText = this.getReviewReasonText(qItem);
 
-                const suggestionsHtml = (showPicker && Array.isArray(qItem.suggestions) && qItem.suggestions.length > 0)
-                    ? `<div class="space-y-1">
-                        <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Gợi ý gần nhất:</div>
-                        <div class="grid grid-cols-1 gap-1.5">
-                            ${qItem.suggestions.map((sug) => {
-                                const sp = sug.item;
-                                const sCode = Utils.escapeHTML(sp.product_code || '');
-                                const sName = Utils.escapeHTML(sp.product_name || '');
-                                const sPrice = this.formatMoney(sp.sale_price || sp.original_price);
-                                const sOrig = Number(sp.original_price) > Number(sp.sale_price) ? this.formatMoney(sp.original_price) : '';
-                                return `
-                                    <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-amber-50/50 border border-amber-200/70">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="text-[11.5px] font-bold text-slate-800 truncate">${sName}</div>
-                                            <div class="text-[10.5px] text-slate-500 flex items-center gap-2">
-                                                <span class="font-extrabold text-ava-pink">${Utils.escapeHTML(sPrice)}</span>
-                                                ${sOrig ? `<span class="line-through">${Utils.escapeHTML(sOrig)}</span>` : ''}
-                                                <span class="font-mono">Điểm: ${sug.score.toFixed(2)}</span>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center gap-1 shrink-0">
-                                            <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${sCode}" data-name="${sName}" onclick="ImageBatchMatcher.selectManualFromBtn(this)" class="px-2 py-1 rounded-md bg-white border border-amber-300 hover:border-ava-pink hover:text-ava-pink text-[11px] font-bold transition cursor-pointer">Chọn SP này</button>
-                                            <button type="button" data-qid="${Utils.escapeHTML(qItem.id)}" data-code="${sCode}" data-name="${sName}" onclick="ImageBatchMatcher.quickAddFromBtn(this)" class="px-2 py-1 rounded-md bg-ava-pink hover:bg-ava-dark text-white text-[11px] font-bold transition cursor-pointer">+ Thêm in</button>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>`
-                    : '';
-
                 const ocrTags = Array.isArray(qItem.ocrBrandTags) ? qItem.ocrBrandTags : [];
                 const ocrFilterBarHtml = qItem.ocrPending
                     ? `<div class="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5"><span>🔎 Đang đọc chữ / thương hiệu trên ảnh...</span></div>`
@@ -10106,7 +10075,6 @@
                         <div id="imgm-added-strip-${qItem.id}" class="${addedStripHtml ? '' : 'hidden'} rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px]">${addedStripHtml}</div>
                         ${reasonText ? `<div class="text-[11px] ${qItem.status === 'error' ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-amber-800 bg-amber-50/70 border-amber-200/80'} border rounded-lg px-2.5 py-1.5">${Utils.escapeHTML(reasonText)}</div>` : ''}
                         ${prod ? this.renderProductSummaryHtml(qItem, prod) : ''}
-                        ${suggestionsHtml}
                         ${catalogSearchHtml}
                     </div>
                 `;
