@@ -2905,6 +2905,50 @@
                 this.updateCounters();
             },
 
+            resolveProductImage(p) {
+                if (!p) return '';
+                const direct = String(p.image_url || '').trim();
+                if (/^https?:\/\//i.test(direct)) return direct;
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.getImageUrl === 'function') {
+                    const viaCatalog = window.AvakidsCatalog.getImageUrl(p.product_code || p.sku || '', p.name || '', '');
+                    if (viaCatalog) return viaCatalog;
+                }
+                if (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.rows) && AdminDealTracker.rows.length > 0) {
+                    const sku = String(p.product_code || p.sku || '').trim();
+                    let found = sku ? AdminDealTracker.rows.find((r) => String(r.sku || '') === sku && /^https?:\/\//i.test(r.image_url || '')) : null;
+                    if (!found && p.name && typeof AdminDealTracker.stripDiacritics === 'function') {
+                        const targetName = AdminDealTracker.stripDiacritics(p.name);
+                        found = AdminDealTracker.rows.find((r) => AdminDealTracker.stripDiacritics(r.product_name || '') === targetName && /^https?:\/\//i.test(r.image_url || ''));
+                    }
+                    if (found) return String(found.image_url).trim();
+                }
+                return '';
+            },
+
+            buildQueueThumbHtml(p, imgUrl) {
+                const safeName = Utils.escapeHTML(p?.name || '');
+                const pidAttr = p?.id !== undefined && p?.id !== null ? `data-pid="${Utils.escapeHTML(String(p.id))}"` : '';
+                if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
+                    const safeImg = Utils.escapeHTML(imgUrl);
+                    return `<div ${pidAttr} data-zoom-src="${safeImg}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()" class="ava-queue-thumb w-[44px] h-[44px] rounded-lg border border-slate-200 bg-white flex items-center justify-center shrink-0 p-0.5 overflow-hidden cursor-zoom-in transition hover:border-ava-pink hover:scale-105 hover:shadow-sm"><img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="const box=this.parentElement;if(box){box.classList.remove('cursor-zoom-in');box.removeAttribute('data-zoom-src');box.classList.add('text-[9px]','font-extrabold','text-slate-400','bg-slate-50');}this.outerHTML='IMG';" class="w-full h-full object-contain block"></div>`;
+                }
+                return `<div ${pidAttr} class="ava-queue-thumb w-[44px] h-[44px] rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[9px] font-extrabold flex items-center justify-center shrink-0" title="Chưa có ảnh SP">IMG</div>`;
+            },
+
+            refreshThumbnails() {
+                const tbody = document.getElementById("product-list-tbody");
+                if (!tbody || !Array.isArray(this.products) || this.products.length === 0) return;
+                tbody.querySelectorAll('.ava-queue-thumb[data-pid]:not([data-zoom-src])').forEach((slot) => {
+                    const pid = slot.getAttribute('data-pid');
+                    const prod = this.products.find((item) => String(item.id) === String(pid));
+                    if (!prod) return;
+                    const resolved = this.resolveProductImage(prod);
+                    if (!resolved) return;
+                    prod.image_url = resolved;
+                    slot.outerHTML = this.buildQueueThumbHtml(prod, resolved);
+                });
+            },
+
             renderTable(list) {
                 const tbody = document.getElementById("product-list-tbody");
                 tbody.innerHTML = "";
@@ -2924,11 +2968,16 @@
                     const tr = document.createElement("tr");
                     tr.className = "hover:bg-slate-50 transition";
                     const pDate = p.date || `AVAKIDS`;
+                    const imgUrl = this.resolveProductImage(p);
+                    const thumbHtml = this.buildQueueThumbHtml(p, imgUrl);
                     
                     tr.innerHTML = `
                         <td class="text-center text-slate-400 font-mono" data-label="#">${idx + 1}</td>
                         <td data-label="Tên sản phẩm">
-                            <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'name', this.value)" class="tbl-wrap-input font-bold text-slate-700 w-full">${Utils.escapeHTML(p.name)}</textarea>
+                            <div class="flex items-center gap-2.5">
+                                ${thumbHtml}
+                                <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'name', this.value)" class="tbl-wrap-input font-bold text-slate-700 w-full flex-1 min-w-[160px]">${Utils.escapeHTML(p.name)}</textarea>
+                            </div>
                         </td>
                         <td class="text-right" data-label="Giá gốc / Nhãn">
                             <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'originalPrice', this.value)" class="tbl-wrap-input text-right text-slate-500 w-full">${Utils.escapeHTML(p.originalPrice || '')}</textarea>
@@ -2994,13 +3043,15 @@
                     origFormatted = origRes.formatted;
                 }
 
+                const resolvedImg = this.resolveProductImage({ name });
                 await DBManager.addProduct({
                     name,
                     price: priceRes.formatted,
                     originalPrice: origFormatted,
                     promo: promo || "", 
                     date: dateVal || `AVAKIDS`,
-                    quantity: qty
+                    quantity: qty,
+                    image_url: resolvedImg
                 });
 
                 document.getElementById("manual-name").value = "";
@@ -5129,7 +5180,9 @@
                     originalPrice: finalOrig,
                     promo: promoParts.join('\n'),
                     date: 'AVAKIDS',
-                    quantity: 1
+                    quantity: 1,
+                    product_code: String(item.sku || '').trim(),
+                    image_url: String(item.image_url || '').trim()
                 });
                 await ProductController.loadProducts();
                 Utils.showToast(`Đã đưa vào DS chờ in: ${item.product_name}`);

@@ -3,6 +3,7 @@
   const SUPABASE_PUBLIC_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
   const CATALOG_TABLE = 'product_catalog';
   const CACHE_KEY = 'avakids_in_sieu_toc_cache_v5';
+  const CACHE_MEDIA_KEY = 'avakids_in_sieu_toc_media_v1';
   const PAGE_SIZE = 1000;
 
   const state = {
@@ -20,8 +21,40 @@
     loadedFrom: '',
     latestUpdate: '',
     isRefreshing: false,
-    urlMap: {}
+    urlMap: {},
+    imageMap: {},
+    nameImageMap: {}
   };
+
+  function isHttpImgUrl(u) {
+    return Boolean(u && /^https?:\/\//i.test(String(u).trim()));
+  }
+
+  function loadCachedMediaMap() {
+    try {
+      const raw = localStorage.getItem(CACHE_MEDIA_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.urlMap && typeof parsed.urlMap === 'object') state.urlMap = parsed.urlMap;
+        if (parsed.imageMap && typeof parsed.imageMap === 'object') state.imageMap = parsed.imageMap;
+        if (parsed.nameImageMap && typeof parsed.nameImageMap === 'object') state.nameImageMap = parsed.nameImageMap;
+      }
+    } catch (_) {}
+  }
+
+  function getProductImageUrl(code, name, fallbackUrl) {
+    if (isHttpImgUrl(fallbackUrl)) return String(fallbackUrl).trim();
+    const sku = String(code || '').trim();
+    if (sku && state.imageMap && isHttpImgUrl(state.imageMap[sku])) {
+      return state.imageMap[sku];
+    }
+    const nameKey = stripDiacritics(name || '');
+    if (nameKey && state.nameImageMap && isHttpImgUrl(state.nameImageMap[nameKey])) {
+      return state.nameImageMap[nameKey];
+    }
+    return '';
+  }
 
   function getProductOfficialUrl(code, fallbackUrl) {
     if (fallbackUrl && /^https?:\/\//i.test(fallbackUrl)) return fallbackUrl;
@@ -32,14 +65,88 @@
       : 'https://www.avakids.com/';
   }
 
+  const AvakidsImageZoom = {
+    el: null,
+    scrollBound: false,
+    ensureEl() {
+      if (typeof document === 'undefined' || !document.body) return null;
+      if (!this.el) {
+        const box = document.createElement('div');
+        box.id = 'ava-img-zoom-popover';
+        box.className = 'ava-img-zoom-popover';
+        box.innerHTML = '<div class="ava-img-zoom-frame"><img alt="" referrerpolicy="no-referrer" /></div><div class="ava-img-zoom-caption"></div>';
+        document.body.appendChild(box);
+        this.el = box;
+      }
+      if (!this.scrollBound) {
+        this.scrollBound = true;
+        window.addEventListener('scroll', () => this.hide(), true);
+        window.addEventListener('blur', () => this.hide());
+      }
+      return this.el;
+    },
+    show(anchorEl, customSrc, customTitle) {
+      if (!anchorEl) return;
+      const src = customSrc || anchorEl.getAttribute('data-zoom-src') || '';
+      if (!isHttpImgUrl(src)) return;
+      const title = customTitle !== undefined ? customTitle : (anchorEl.getAttribute('data-zoom-title') || '');
+      const box = this.ensureEl();
+      if (!box) return;
+
+      const imgEl = box.querySelector('img');
+      const capEl = box.querySelector('.ava-img-zoom-caption');
+      if (imgEl) imgEl.src = src;
+      if (capEl) {
+        capEl.textContent = title || '';
+        capEl.style.display = title ? 'block' : 'none';
+      }
+
+      box.style.display = 'block';
+      box.classList.add('visible');
+
+      const rect = anchorEl.getBoundingClientRect();
+      const popW = box.offsetWidth || 248;
+      const popH = box.offsetHeight || 280;
+      const pad = 12;
+
+      let left = rect.right + 12;
+      if (left + popW > window.innerWidth - pad) {
+        left = rect.left - popW - 12;
+      }
+      if (left < pad) {
+        left = Math.max(pad, Math.min(window.innerWidth - popW - pad, rect.left));
+      }
+
+      let top = rect.top + rect.height / 2 - popH / 2;
+      if (top + popH > window.innerHeight - pad) {
+        top = window.innerHeight - popH - pad;
+      }
+      if (top < pad) top = pad;
+
+      box.style.left = `${Math.round(left)}px`;
+      box.style.top = `${Math.round(top)}px`;
+    },
+    hide() {
+      if (!this.el) return;
+      this.el.classList.remove('visible');
+      this.el.style.display = 'none';
+    }
+  };
+
+  if (typeof window !== 'undefined') {
+    window.AvakidsImageZoom = AvakidsImageZoom;
+  }
+
   async function loadProductUrlMap() {
     try {
-      const nextMap = {};
+      const nextUrlMap = {};
+      const nextImgMap = {};
+      const nextNameImgMap = {};
       let offset = 0;
       while (true) {
         const from = offset;
         const to = offset + PAGE_SIZE - 1;
-        const url = `${SUPABASE_URL}/rest/v1/v_price_analytics_today?select=sku,product_url&order=sku.asc`;
+        const url = `${SUPABASE_URL}/rest/v1/v_price_analytics_today?select=sku,product_name,product_url,image_url&order=sku.asc`;
         const res = await fetch(url, {
           headers: {
             apikey: SUPABASE_PUBLIC_KEY,
@@ -52,14 +159,33 @@
         const chunk = await res.json();
         if (!Array.isArray(chunk) || chunk.length === 0) break;
         chunk.forEach((r) => {
-          if (r.sku && r.product_url) nextMap[String(r.sku)] = String(r.product_url);
+          const sku = String(r.sku || '').trim();
+          if (sku && r.product_url) nextUrlMap[sku] = String(r.product_url);
+          if (isHttpImgUrl(r.image_url)) {
+            const cleanImg = String(r.image_url).trim();
+            if (sku) nextImgMap[sku] = cleanImg;
+            const nKey = stripDiacritics(r.product_name || '');
+            if (nKey && !nextNameImgMap[nKey]) nextNameImgMap[nKey] = cleanImg;
+          }
         });
         if (chunk.length < PAGE_SIZE) break;
         offset += PAGE_SIZE;
       }
-      if (Object.keys(nextMap).length > 0) {
-        state.urlMap = nextMap;
+      if (Object.keys(nextUrlMap).length > 0 || Object.keys(nextImgMap).length > 0) {
+        if (Object.keys(nextUrlMap).length > 0) state.urlMap = nextUrlMap;
+        if (Object.keys(nextImgMap).length > 0) state.imageMap = nextImgMap;
+        if (Object.keys(nextNameImgMap).length > 0) state.nameImageMap = nextNameImgMap;
+        try {
+          localStorage.setItem(CACHE_MEDIA_KEY, JSON.stringify({
+            urlMap: state.urlMap,
+            imageMap: state.imageMap,
+            nameImageMap: state.nameImageMap
+          }));
+        } catch (_) {}
         renderResults();
+        if (typeof ProductController !== 'undefined' && typeof ProductController.refreshThumbnails === 'function') {
+          ProductController.refreshThumbnails();
+        }
       }
     } catch (_) {}
   }
@@ -579,10 +705,92 @@
       }
       .ist-item-left {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 10px;
         flex: 1;
         min-width: 0;
+      }
+      .ist-thumb-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 3px;
+        cursor: zoom-in;
+        transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        overflow: hidden;
+      }
+      .ist-thumb-box:hover {
+        transform: scale(1.06);
+        border-color: #f05a9d;
+        box-shadow: 0 4px 12px rgba(240, 90, 157, 0.18);
+      }
+      .ist-thumb-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .ist-thumb-fallback {
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #94a3b8;
+        letter-spacing: 0.4px;
+        cursor: default;
+      }
+      .ava-img-zoom-popover {
+        position: fixed;
+        z-index: 99999;
+        display: none;
+        width: 248px;
+        padding: 10px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 2px solid #fbcfe8;
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+        pointer-events: none;
+        opacity: 0;
+        transform: scale(0.95);
+        transition: opacity 0.12s ease, transform 0.12s ease;
+      }
+      .ava-img-zoom-popover.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .ava-img-zoom-frame {
+        width: 224px;
+        height: 224px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .ava-img-zoom-frame img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .ava-img-zoom-caption {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.35;
+        text-align: center;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
       .ist-item-title {
         font-weight: 700;
@@ -843,6 +1051,7 @@
 
     const promoText = formatPromoDisplay(item);
     const applyDate = (state.applyTime || '').trim() || 'AVAKIDS';
+    const imgUrl = getProductImageUrl(item.product_code, item.product_name, item.image_url);
 
     return {
       name: String(item.product_name || '').trim(),
@@ -850,7 +1059,9 @@
       originalPrice: finalOrig,
       promo: promoText,
       date: applyDate,
-      quantity: useQty
+      quantity: useQty,
+      product_code: String(item.product_code || '').trim(),
+      image_url: imgUrl
     };
   }
 
@@ -1034,11 +1245,17 @@
         const safeCode = escapeHTML(item.product_code || '-');
         const safePromo = escapeHTML(promoStr);
         const safeUrl = escapeHTML(getProductOfficialUrl(item.product_code, item.product_url));
+        const imgUrl = getProductImageUrl(item.product_code, item.product_name, item.image_url);
+        const safeImg = escapeHTML(imgUrl);
+        const thumbHtml = imgUrl
+          ? `<div class="ist-thumb-box" data-zoom-src="${safeImg}" data-zoom-title="${safeName}"><img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('ist-thumb-fallback');this.parentElement.removeAttribute('data-zoom-src');this.outerHTML='IMG';" /></div>`
+          : `<div class="ist-thumb-box ist-thumb-fallback" title="Chưa có ảnh SP">IMG</div>`;
 
         return `
           <div class="ist-item ${isChecked ? 'checked' : ''}" data-idx="${idx}">
             <div class="ist-item-left">
-              <input type="checkbox" class="ist-row-check" data-idx="${idx}" ${isChecked ? 'checked' : ''} style="margin-top:4px;cursor:pointer;accent-color:#f05a9d;" />
+              <input type="checkbox" class="ist-row-check" data-idx="${idx}" ${isChecked ? 'checked' : ''} style="cursor:pointer;accent-color:#f05a9d;flex-shrink:0;" />
+              ${thumbHtml}
               <div style="min-width:0;flex:1;">
                 <div class="ist-item-title">
                   ${safeName}
@@ -1096,6 +1313,11 @@
         const qty = state.rowQtyMap[key] || 1;
         await applySingleItemToQueue(item, qty);
       });
+    });
+
+    listEl.querySelectorAll('.ist-thumb-box[data-zoom-src]').forEach((box) => {
+      box.addEventListener('mouseenter', () => AvakidsImageZoom.show(box));
+      box.addEventListener('mouseleave', () => AvakidsImageZoom.hide());
     });
   }
 
@@ -1281,6 +1503,7 @@
 
     window.AvakidsCatalog = {
       refresh: (force = true) => fetchAllCatalogFromSupabase(force),
+      getImageUrl: getProductImageUrl,
       getStatus: () => ({
         count: state.items.length,
         latestUpdate: state.latestUpdate,
@@ -1288,6 +1511,7 @@
       })
     };
 
+    loadCachedMediaMap();
     renderBulkBar();
     switchMode('super');
 
