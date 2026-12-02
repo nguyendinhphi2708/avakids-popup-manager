@@ -8079,12 +8079,15 @@
 
         const ImageBatchMatcher = {
             FEATURE_CACHE_KEY: 'avakids_img_feature_cache_v1',
+            FEATURE_DB_NAME: 'AvakidsImgFeatureDB',
+            FEATURE_DB_VER: 2,
+            FEATURE_SCHEMA_VER: 2,
             MAX_FILE_BYTES: 15 * 1024 * 1024,
             ALLOWED_EXT_RX: /\.(jpe?g|png|webp)$/i,
             ALLOWED_MIME_SET: new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
-            CLEAR_SCORE_THRESHOLD: 0.78,
-            CLEAR_MARGIN_THRESHOLD: 0.06,
-            PROBABLE_SCORE_THRESHOLD: 0.64,
+            CLEAR_SCORE_THRESHOLD: 0.68,
+            CLEAR_MARGIN_THRESHOLD: 0.025,
+            PROBABLE_SCORE_THRESHOLD: 0.60,
             STATUS_LABELS: {
                 queued: 'Đang chờ',
                 processing: 'Đang quét',
@@ -8104,12 +8107,15 @@
             statusMessage: 'Sẵn sàng đối chiếu',
             featureCache: new Map(),
             featureCacheLoaded: false,
+            featureCachePromise: null,
+            featureDb: null,
             corsBlockedNotice: '',
             lastCatalogKeySet: new Set(),
 
             /** Khởi tạo sự kiện kéo thả và lắng nghe cập nhật danh mục */
             init() {
-                this.loadFeatureCache();
+                try { localStorage.removeItem(this.FEATURE_CACHE_KEY); } catch (_) {}
+                this.ensureFeatureCacheLoaded();
                 this.bindDropzone();
                 this.updateCatalogBadge();
                 window.addEventListener('avakids-catalog-updated', () => {
@@ -8222,38 +8228,90 @@
                 badge.textContent = `${items.length.toLocaleString('vi-VN')} SP (${withImg.toLocaleString('vi-VN')} có ảnh)`;
             },
 
-            loadFeatureCache() {
-                if (this.featureCacheLoaded) return;
-                this.featureCacheLoaded = true;
-                try {
-                    const raw = localStorage.getItem(this.FEATURE_CACHE_KEY);
-                    if (!raw) return;
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        Object.keys(parsed).forEach((url) => {
-                            const f = parsed[url];
-                            if (f && Array.isArray(f.h) && Array.isArray(f.v) && Array.isArray(f.g) && Array.isArray(f.u)) {
-                                this.featureCache.set(url, f);
+            openFeatureDb() {
+                if (this.featureDb) return Promise.resolve(this.featureDb);
+                if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+                return new Promise((resolve) => {
+                    try {
+                        const req = indexedDB.open(this.FEATURE_DB_NAME, this.FEATURE_DB_VER);
+                        req.onupgradeneeded = (e) => {
+                            const db = e.target.result;
+                            if (db.objectStoreNames.contains('features')) {
+                                db.deleteObjectStore('features');
                             }
-                        });
+                            db.createObjectStore('features', { keyPath: 'url' });
+                        };
+                        req.onsuccess = (e) => {
+                            this.featureDb = e.target.result;
+                            resolve(this.featureDb);
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (_) {
+                        resolve(null);
                     }
-                } catch (_) {}
+                });
             },
 
-            saveFeatureCache() {
-                try {
-                    const obj = {};
-                    let count = 0;
-                    for (const [url, feat] of this.featureCache.entries()) {
-                        obj[url] = feat;
-                        count++;
-                        if (count >= 2500) break;
+            ensureFeatureCacheLoaded() {
+                if (this.featureCacheLoaded) return Promise.resolve();
+                if (this.featureCachePromise) return this.featureCachePromise;
+                this.featureCachePromise = (async () => {
+                    const db = await this.openFeatureDb();
+                    if (!db) {
+                        this.featureCacheLoaded = true;
+                        return;
                     }
-                    localStorage.setItem(this.FEATURE_CACHE_KEY, JSON.stringify(obj));
-                } catch (_) {}
+                    await new Promise((resolve) => {
+                        try {
+                            const tx = db.transaction('features', 'readonly');
+                            const store = tx.objectStore('features');
+                            const req = store.getAll();
+                            req.onsuccess = () => {
+                                const rows = req.result || [];
+                                for (const row of rows) {
+                                    if (row && row.url && row.v === this.FEATURE_SCHEMA_VER && row.full) {
+                                        this.featureCache.set(row.url, { full: row.full, left: row.left || null, top: row.top || null });
+                                    }
+                                }
+                                resolve();
+                            };
+                            req.onerror = () => resolve();
+                        } catch (_) {
+                            resolve();
+                        }
+                    });
+                    this.featureCacheLoaded = true;
+                })();
+                return this.featureCachePromise;
             },
 
-            pruneStaleFeatureCache() {
+            async saveFeatureBatch(entries) {
+                if (!entries || entries.length === 0) return;
+                const db = await this.openFeatureDb();
+                if (!db) return;
+                await new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('features', 'readwrite');
+                        const store = tx.objectStore('features');
+                        for (const item of entries) {
+                            store.put({
+                                url: item.url,
+                                v: this.FEATURE_SCHEMA_VER,
+                                full: item.feat.full,
+                                left: item.feat.left || null,
+                                top: item.feat.top || null
+                            });
+                        }
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => resolve();
+                    } catch (_) {
+                        resolve();
+                    }
+                });
+            },
+
+            async pruneStaleFeatureCache() {
+                await this.ensureFeatureCacheLoaded();
                 const items = this.getCatalogItems();
                 if (items.length === 0) return;
                 const activeUrls = new Set();
@@ -8261,14 +8319,23 @@
                     const u = this.resolveCatalogImage(it);
                     if (u) activeUrls.add(u);
                 }
-                let changed = false;
+                const stale = [];
                 for (const cachedUrl of Array.from(this.featureCache.keys())) {
                     if (!activeUrls.has(cachedUrl)) {
                         this.featureCache.delete(cachedUrl);
-                        changed = true;
+                        stale.push(cachedUrl);
                     }
                 }
-                if (changed) this.saveFeatureCache();
+                if (stale.length > 0) {
+                    const db = await this.openFeatureDb();
+                    if (db) {
+                        try {
+                            const tx = db.transaction('features', 'readwrite');
+                            const store = tx.objectStore('features');
+                            stale.forEach((u) => store.delete(u));
+                        } catch (_) {}
+                    }
+                }
             },
 
             makeFileFingerprint(file) {
@@ -8407,35 +8474,65 @@
                 });
             },
 
-            /** Chuẩn hóa ảnh lên Canvas 64x64 nền trắng để xử lý ảnh trong suốt và rút gọn kích thước */
-            drawNormalizedToCanvas(img, size = 64, cropCenterRatio = 1) {
+            /** Cắt viền trắng xung quanh ảnh studio để giữ nguyên phần sản phẩm chính */
+            getForegroundBox(img) {
+                const iw = img.naturalWidth || img.width || 64;
+                const ih = img.naturalHeight || img.height || 64;
+                const maxS = 80;
+                const sc = Math.min(1, maxS / Math.max(iw, ih));
+                const w = Math.max(8, Math.round(iw * sc));
+                const h = Math.max(8, Math.round(ih * sc));
+                const tmp = document.createElement('canvas');
+                tmp.width = w;
+                tmp.height = h;
+                const ctx = tmp.getContext('2d', { willReadFrequently: true });
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                let d;
+                try {
+                    d = ctx.getImageData(0, 0, w, h).data;
+                } catch (err) {
+                    tmp.width = 0;
+                    tmp.height = 0;
+                    const e = new Error('cors_tainted');
+                    e.cause = err;
+                    throw e;
+                }
+                tmp.width = 0;
+                tmp.height = 0;
+
+                let minX = w, minY = h, maxX = -1, maxY = -1;
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        const p = (y * w + x) * 4;
+                        if (d[p] < 242 || d[p + 1] < 242 || d[p + 2] < 242) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+                if (maxX <= minX || maxY <= minY) return { sx: 0, sy: 0, sw: iw, sh: ih };
+                return {
+                    sx: Math.floor((minX / w) * iw),
+                    sy: Math.floor((minY / h) * ih),
+                    sw: Math.max(8, Math.ceil(((maxX - minX + 1) / w) * iw)),
+                    sh: Math.max(8, Math.ceil(((maxY - minY + 1) / h) * ih))
+                };
+            },
+
+            /** Trích xuất vector đặc trưng cho một vùng crop vẽ căng vừa khung 48x48 */
+            extractCropDescriptor(img, sx, sy, sw, sh) {
+                const size = 48;
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
                 canvas.height = size;
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, size, size);
-
-                const iw = img.naturalWidth || img.width || size;
-                const ih = img.naturalHeight || img.height || size;
-                const sx = cropCenterRatio < 1 ? Math.round(iw * (1 - cropCenterRatio) / 2) : 0;
-                const sy = cropCenterRatio < 1 ? Math.round(ih * (1 - cropCenterRatio) / 2) : 0;
-                const sw = Math.max(1, iw - sx * 2);
-                const sh = Math.max(1, ih - sy * 2);
-
-                const scale = Math.min(size / sw, size / sh);
-                const dw = sw * scale;
-                const dh = sh * scale;
-                const dx = (size - dw) / 2;
-                const dy = (size - dh) / 2;
-                ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
-                return { canvas, ctx };
-            },
-
-            /** Trích xuất dHash ngang/dọc (64+64 bit), lưới màu 4x4 và histogram màu foreground */
-            computeFeaturesFromImage(img, includeCenterCrop = false) {
-                const size = 64;
-                const { canvas, ctx } = this.drawNormalizedToCanvas(img, size, 1);
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
                 let data;
                 try {
                     data = ctx.getImageData(0, 0, size, size).data;
@@ -8446,17 +8543,21 @@
                     e.cause = err;
                     throw e;
                 }
+                canvas.width = 0;
+                canvas.height = 0;
 
                 const luma = new Float32Array(size * size);
                 const gridSum = new Float32Array(16 * 3);
                 const gridCnt = new Uint16Array(16);
-                const hist = new Float32Array(16);
-                let fgPixels = 0;
+                const hsvHist = new Float32Array(28);
+                let hWeightSum = 0;
+                const topHist = new Float32Array(28);
+                let tWeightSum = 0;
 
                 for (let y = 0; y < size; y++) {
-                    const gy = Math.min(3, Math.floor(y / 16));
+                    const gy = Math.min(3, Math.floor(y / 12));
                     for (let x = 0; x < size; x++) {
-                        const gx = Math.min(3, Math.floor(x / 16));
+                        const gx = Math.min(3, Math.floor(x / 12));
                         const p = (y * size + x) * 4;
                         const r = data[p];
                         const g = data[p + 1];
@@ -8470,15 +8571,14 @@
                         gridSum[cell + 2] += b;
                         gridCnt[gy * 4 + gx]++;
 
-                        // Bỏ qua nền trắng tinh để giảm nhiễu phông nền
                         if (!(r > 240 && g > 240 && b > 240)) {
-                            fgPixels++;
                             const max = Math.max(r, g, b);
                             const min = Math.min(r, g, b);
                             const delta = max - min;
-                            if (delta < 18) {
-                                const lumBin = 12 + Math.min(3, Math.floor(lum / 64));
-                                hist[lumBin]++;
+                            const sat = max > 0 ? delta / max : 0;
+                            let bin;
+                            if (sat < 0.16) {
+                                bin = 24 + Math.min(3, Math.floor(lum / 64));
                             } else {
                                 let hue = 0;
                                 if (max === r) hue = ((g - b) / delta) % 6;
@@ -8486,49 +8586,94 @@
                                 else hue = (r - g) / delta + 4;
                                 hue *= 60;
                                 if (hue < 0) hue += 360;
-                                const bin = Math.min(11, Math.floor(hue / 30));
-                                hist[bin]++;
+                                bin = Math.min(11, Math.floor(hue / 30)) * 2 + (sat > 0.45 ? 1 : 0);
+                            }
+                            hsvHist[bin] += 1;
+                            hWeightSum += 1;
+                            if (y < 27) {
+                                topHist[bin] += 1;
+                                tWeightSum += 1;
                             }
                         }
                     }
                 }
-                canvas.width = 0;
-                canvas.height = 0;
 
                 const h = this.computeDHashPair(luma, size, true);
                 const v = this.computeDHashPair(luma, size, false);
 
+                // Lưới màu 4x4 chuẩn hóa trừ trung bình ảnh để chống lệch cân bằng trắng camera
+                const meanRGB = [0, 0, 0];
+                for (let i = 0; i < 16; i++) {
+                    const cnt = gridCnt[i] || 1;
+                    meanRGB[0] += gridSum[i * 3] / cnt;
+                    meanRGB[1] += gridSum[i * 3 + 1] / cnt;
+                    meanRGB[2] += gridSum[i * 3 + 2] / cnt;
+                }
+                meanRGB[0] /= 16;
+                meanRGB[1] /= 16;
+                meanRGB[2] /= 16;
+                const gNorm = new Float32Array(48);
+                let gNormSq = 0;
+                for (let i = 0; i < 48; i++) {
+                    const val = (gridSum[i] / (gridCnt[Math.floor(i / 3)] || 1)) - meanRGB[i % 3];
+                    gNorm[i] = val;
+                    gNormSq += val * val;
+                }
+                const gMag = Math.sqrt(gNormSq) || 1;
                 const gOut = new Array(48);
-                for (let c = 0; c < 16; c++) {
-                    const cnt = gridCnt[c] || 1;
-                    gOut[c * 3] = Math.round(gridSum[c * 3] / cnt);
-                    gOut[c * 3 + 1] = Math.round(gridSum[c * 3 + 1] / cnt);
-                    gOut[c * 3 + 2] = Math.round(gridSum[c * 3 + 2] / cnt);
-                }
+                for (let i = 0; i < 48; i++) gOut[i] = Math.round((gNorm[i] / gMag) * 1000);
 
-                const uOut = new Array(16);
-                const normDiv = fgPixels > 0 ? fgPixels : 1;
-                for (let b = 0; b < 16; b++) {
-                    uOut[b] = Math.round((hist[b] / normDiv) * 100);
-                }
-
-                const feat = { h, v, g: gOut, u: uOut };
-                if (includeCenterCrop) {
-                    const cropped = this.drawNormalizedToCanvas(img, size, 0.72);
-                    try {
-                        const cData = cropped.ctx.getImageData(0, 0, size, size).data;
-                        const cLuma = new Float32Array(size * size);
-                        for (let i = 0; i < size * size; i++) {
-                            const p = i * 4;
-                            cLuma[i] = 0.299 * cData[p] + 0.587 * cData[p + 1] + 0.114 * cData[p + 2];
+                // Cấu trúc độ sáng 12x12 chuẩn hóa (NCC)
+                const s12 = new Float32Array(144);
+                let sSum = 0;
+                for (let y = 0; y < 12; y++) {
+                    for (let x = 0; x < 12; x++) {
+                        let sum = 0, cnt = 0;
+                        for (let py = y * 4; py < (y + 1) * 4; py++) {
+                            for (let px = x * 4; px < (x + 1) * 4; px++) {
+                                sum += luma[py * size + px];
+                                cnt++;
+                            }
                         }
-                        feat.ch = this.computeDHashPair(cLuma, size, true);
-                        feat.cv = this.computeDHashPair(cLuma, size, false);
-                    } catch (_) {}
-                    cropped.canvas.width = 0;
-                    cropped.canvas.height = 0;
+                        const val = sum / (cnt || 1);
+                        s12[y * 12 + x] = val;
+                        sSum += val;
+                    }
                 }
-                return feat;
+                const sMean = sSum / 144;
+                let sSq = 0;
+                for (let i = 0; i < 144; i++) {
+                    s12[i] -= sMean;
+                    sSq += s12[i] * s12[i];
+                }
+                const sMag = Math.sqrt(sSq) || 1;
+                const sOut = new Array(144);
+                for (let i = 0; i < 144; i++) sOut[i] = Math.round((s12[i] / sMag) * 1000);
+
+                const uOut = new Array(28);
+                const tuOut = new Array(28);
+                for (let i = 0; i < 28; i++) {
+                    uOut[i] = hWeightSum > 0 ? Math.round((hsvHist[i] / hWeightSum) * 1000) : 0;
+                    tuOut[i] = tWeightSum > 0 ? Math.round((topHist[i] / tWeightSum) * 1000) : 0;
+                }
+                return { h, v, g: gOut, s: sOut, u: uOut, tu: tuOut };
+            },
+
+            /** Trích xuất đặc trưng đa vùng cho ảnh người dùng (isQuery=true) hoặc ảnh tham chiếu studio */
+            computeFeaturesFromImage(img, isQuery = false) {
+                const iw = img.naturalWidth || img.width || 64;
+                const ih = img.naturalHeight || img.height || 64;
+                if (isQuery) {
+                    const qFull = this.extractCropDescriptor(img, 0, 0, iw, ih);
+                    const qCenter = this.extractCropDescriptor(img, Math.round(iw * 0.06), Math.round(ih * 0.04), Math.max(8, Math.round(iw * 0.88)), Math.max(8, Math.round(ih * 0.90)));
+                    const qNoTop = this.extractCropDescriptor(img, 0, Math.round(ih * 0.06), iw, Math.max(8, Math.round(ih * 0.92)));
+                    return { queries: [qFull, qCenter, qNoTop] };
+                }
+                const box = this.getForegroundBox(img);
+                const full = this.extractCropDescriptor(img, box.sx, box.sy, box.sw, box.sh);
+                const left = this.extractCropDescriptor(img, box.sx, box.sy, Math.max(8, Math.round(box.sw * 0.68)), box.sh);
+                const top = this.extractCropDescriptor(img, box.sx, box.sy, box.sw, Math.max(8, Math.round(box.sh * 0.72)));
+                return { full, left, top };
             },
 
             /** Tính 64-bit dHash (lưu dưới dạng 2 số nguyên 32-bit [hi, lo]) */
@@ -8581,35 +8726,59 @@
                 return this.popcount32((p1[0] ^ p2[0]) >>> 0) + this.popcount32((p1[1] ^ p2[1]) >>> 0);
             },
 
-            compareFeatures(qFeat, rFeat) {
-                const distFull = this.hammingPair(qFeat.h, rFeat.h) + this.hammingPair(qFeat.v, rFeat.v);
-                const fullHashSim = 1 - distFull / 128;
-
-                let hashSim = fullHashSim;
-                if (qFeat.ch && qFeat.cv) {
-                    const distCenter = this.hammingPair(qFeat.ch, rFeat.h) + this.hammingPair(qFeat.cv, rFeat.v);
-                    const centerHashSim = 1 - distCenter / 128;
-                    hashSim = 0.72 * fullHashSim + 0.28 * Math.max(fullHashSim, centerHashSim);
-                }
-
-                let gridDiff = 0;
-                for (let i = 0; i < 48; i++) {
-                    gridDiff += Math.abs((qFeat.g[i] || 0) - (rFeat.g[i] || 0));
-                }
-                const gridSim = 1 - gridDiff / (48 * 255);
-
-                let hueInter = 0;
-                for (let i = 0; i < 16; i++) {
-                    hueInter += Math.min(qFeat.u[i] || 0, rFeat.u[i] || 0);
-                }
-                const hueSim = Math.min(1, hueInter / 100);
-
-                return Math.max(0, Math.min(1, 0.50 * hashSim + 0.30 * gridSim + 0.20 * hueSim));
+            dotScaled(a, b) {
+                if (!a || !b) return 0;
+                let s = 0;
+                for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+                return Math.max(-1, Math.min(1, s / 1000000));
             },
 
-            /** Chuẩn bị chỉ mục đặc trưng ảnh tham chiếu theo URL, có ngắt mạch nếu CDN chặn CORS hàng loạt */
+            histInterScaled(a, b) {
+                if (!a || !b) return 0;
+                let s = 0;
+                for (let i = 0; i < a.length; i++) s += Math.min(a[i], b[i]);
+                return Math.min(1, s / 1000);
+            },
+
+            compareSinglePair(q, r) {
+                const dHashSim = 1 - (this.hammingPair(q.h, r.h) + this.hammingPair(q.v, r.v)) / 128;
+                const nccSim = (this.dotScaled(q.s, r.s) + 1) / 2;
+                const gridCos = (this.dotScaled(q.g, r.g) + 1) / 2;
+                const hueSim = this.histInterScaled(q.u, r.u);
+                const topHueSim = this.histInterScaled(q.tu, r.tu);
+                return Math.max(0, Math.min(1, 0.22 * dHashSim + 0.25 * nccSim + 0.23 * gridCos + 0.20 * hueSim + 0.10 * topHueSim));
+            },
+
+            compareFeatures(qFeat, rFeat) {
+                const queries = Array.isArray(qFeat?.queries) ? qFeat.queries : [qFeat];
+                const variants = rFeat?.full ? [rFeat.full, rFeat.left, rFeat.top].filter(Boolean) : [rFeat];
+                let best = 0;
+                for (let qi = 0; qi < queries.length; qi++) {
+                    for (let vi = 0; vi < variants.length; vi++) {
+                        const weight = vi === 0 ? 1.0 : 0.985;
+                        const sc = weight * this.compareSinglePair(queries[qi], variants[vi]);
+                        if (sc > best) best = sc;
+                    }
+                }
+                return best;
+            },
+
+            /** Chuẩn bị chỉ mục đặc trưng ảnh tham chiếu theo URL (cache IndexedDB vĩnh viễn không giới hạn 2500 SP) */
             async prepareReferenceIndex(runToken) {
-                const catalog = this.getCatalogItems();
+                await this.ensureFeatureCacheLoaded();
+
+                let catalog = this.getCatalogItems();
+                // Chờ nhẹ nếu danh mục hoặc map ảnh từ Supabase đang tải xong ở giây đầu
+                for (let wait = 0; wait < 12; wait++) {
+                    if (this.isCancelled || runToken !== this.runToken) break;
+                    catalog = this.getCatalogItems();
+                    const withAnyImg = catalog.some((it) => Boolean(this.resolveCatalogImage(it)));
+                    if (catalog.length > 0 && withAnyImg) break;
+                    this.statusMessage = 'Đang đồng bộ danh mục & URL ảnh từ kho...';
+                    this.renderProgressOnly();
+                    await new Promise((r) => setTimeout(r, 250));
+                }
+
                 const uniqueEntries = [];
                 const seenUrl = new Set();
 
@@ -8628,10 +8797,16 @@
                 let loadedOk = uniqueEntries.length - uncached.length;
 
                 if (uncached.length > 0) {
-                    // Thăm dò nhanh tối đa 20 ảnh đầu để phát hiện sớm trường hợp CDN chặn CORS toàn bộ
                     const probeLimit = Math.min(20, uncached.length);
                     let cursor = 0;
                     let corsCircuitTripped = false;
+                    let pendingSave = [];
+
+                    const flushBatch = async () => {
+                        if (pendingSave.length === 0) return;
+                        const slice = pendingSave.splice(0, pendingSave.length);
+                        await this.saveFeatureBatch(slice);
+                    };
 
                     const processRef = async (entry) => {
                         if (this.isCancelled || runToken !== this.runToken || corsCircuitTripped) return;
@@ -8640,6 +8815,7 @@
                             if (this.isCancelled || runToken !== this.runToken) return;
                             const feat = this.computeFeaturesFromImage(img, false);
                             this.featureCache.set(entry.url, feat);
+                            pendingSave.push({ url: entry.url, feat });
                             loadedOk++;
                         } catch (err) {
                             const msg = String(err && err.message || '');
@@ -8649,7 +8825,7 @@
                     };
 
                     const workers = [];
-                    const refConcurrency = Math.min(6, uncached.length);
+                    const refConcurrency = Math.min(12, uncached.length);
                     for (let w = 0; w < refConcurrency; w++) {
                         workers.push((async () => {
                             while (!this.isCancelled && runToken === this.runToken && !corsCircuitTripped) {
@@ -8660,8 +8836,11 @@
                                     corsCircuitTripped = true;
                                     break;
                                 }
-                                if (idx % 12 === 0) {
-                                    this.statusMessage = `Đang chuẩn bị dữ liệu ảnh tham chiếu (${Math.min(idx + 1, uncached.length)}/${uncached.length})...`;
+                                if (pendingSave.length >= 150) {
+                                    await flushBatch();
+                                }
+                                if (idx % 20 === 0) {
+                                    this.statusMessage = `Đang lập chỉ mục ảnh tham chiếu (${Math.min(idx + 1, uncached.length).toLocaleString('vi-VN')}/${uncached.length.toLocaleString('vi-VN')} SP mới — tự lưu cache cho các lần sau)...`;
                                     this.renderProgressOnly();
                                     await new Promise((r) => setTimeout(r, 0));
                                 }
@@ -8669,7 +8848,7 @@
                         })());
                     }
                     await Promise.all(workers);
-                    if (this.featureCache.size > 0) this.saveFeatureCache();
+                    await flushBatch();
                 }
 
                 const readyPool = [];
