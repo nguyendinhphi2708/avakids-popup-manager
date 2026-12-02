@@ -325,6 +325,16 @@
     return parts.join('\n');
   }
 
+  // Xuất helper rút gọn KM dùng chung cho cả phần In và tab Truyền Thông (Bản tin Zalo)
+  if (typeof window !== 'undefined') {
+    window.AvakidsPromoHelper = {
+      compactPromoText,
+      formatPromoDisplay,
+      compressPromoBranch,
+      parseGiftItem
+    };
+  }
+
   function findTabContainer() {
     const candidates = Array.from(document.querySelectorAll('button, [role="tab"], a'));
     const manualTab = candidates.find((el) => /nhập\s*tay|thủ\s*công/i.test(el.textContent || ''));

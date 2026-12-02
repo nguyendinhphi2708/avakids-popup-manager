@@ -534,13 +534,16 @@
                         <button type="button" onclick="AdminSubTabs.switchTab('sync-deals')" id="adm-subtab-btn-sync" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer">
                             <i data-feather="trending-down" class="w-4 h-4"></i> Đồng bộ &amp; Săn deal 7 ngày
                         </button>
+                        <button type="button" onclick="AdminSubTabs.switchTab('comms')" id="adm-subtab-btn-comms" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+                            <i data-feather="share-2" class="w-4 h-4"></i> Truyền Thông
+                        </button>
                         <button type="button" onclick="AdminSubTabs.switchTab('designer')" id="adm-subtab-btn-designer" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
                             <i data-feather="layout" class="w-4 h-4"></i> Thiết kế mẫu Popup
                         </button>
                     </div>
                     <div class="flex items-center gap-2 px-1">
                         <span class="text-[11px] text-slate-500 hidden lg:inline">
-                            Quản lý đồng bộ giá, biến động 7 ngày, Excel &amp; Zalo/Telegram
+                            Quản lý đồng bộ giá, biến động 7 ngày, Truyền thông &amp; Telegram
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -817,145 +820,21 @@
                             </div>
                         </div>
 
-                        <!-- CỘT PHẢI (4 CỘT): COPY NHANH ZALO + CẤU HÌNH TELEGRAM -->
+                        <!-- CỘT PHẢI (4 CỘT): CẤU HÌNH TELEGRAM + LỐI TẮT TRUYỀN THÔNG -->
                         <div class="xl:col-span-4 space-y-5">
-                            <!-- KHỐI COPY NHANH CHUẨN ZALO -->
-                            <div id="zalo-copy-card" class="ava-card p-4 space-y-3 border-t-4 border-t-sky-500">
-                                <div class="flex items-center justify-between gap-2">
+                            <!-- LỐI TẮT MỞ TAB TRUYỀN THÔNG (ZALO & ẢNH DEAL HÔM NAY / HÔM QUA) -->
+                            <div class="ava-card p-4 border-t-4 border-t-ava-pink bg-gradient-to-br from-white to-pink-50/50 space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
                                     <div>
                                         <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
-                                            <i data-feather="message-circle" class="w-4 h-4 text-sky-600"></i> Bản tin chuẩn Zalo
+                                            <i data-feather="share-2" class="w-4 h-4 text-ava-pink"></i> Trung tâm Truyền Thông
                                         </h3>
-                                        <p class="text-[11px] text-slate-400">Bản tin chuẩn gửi khách hàng — gom size gọn đẹp</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Bản tin Zalo (KM rút gọn chuẩn In), Deal Hot Hôm Nay &amp; Deal Hot Hôm Qua không gian rộng rãi.</p>
                                     </div>
                                 </div>
-
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="text-[11px] font-semibold text-slate-600">Số lượng deal/nhóm:</label>
-                                    <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-auto !py-1 !px-2 text-xs bg-white">
-                                        <option value="5">Top 5</option>
-                                        <option value="8" selected>Top 8</option>
-                                        <option value="12">Top 12</option>
-                                        <option value="20">Top 20</option>
-                                    </select>
-                                </div>
-
-                                <textarea id="zalo-preview-text" rows="11" class="ava-input font-sans text-xs leading-relaxed bg-slate-50 resize-y"></textarea>
-
-                                <button type="button" onclick="AdminDealTracker.copyZaloMessage()" id="btn-copy-zalo" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
-                                    <i data-feather="copy" class="w-4 h-4"></i> Copy tin nhắn Zalo
+                                <button type="button" onclick="AdminSubTabs.switchTab('comms')" class="w-full bg-ava-pink hover:bg-pink-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shadow-pink-600/15 transition cursor-pointer">
+                                    <i data-feather="external-link" class="w-4 h-4"></i> Mở tab Truyền Thông →
                                 </button>
-
-                                <!-- ẢNH DEAL ĐÍNH KÈM ZALO (BỘ ẢNH QUẢNG CÁO ĐA NGÀNH HÀNG - CHỌN TRANG TẢI) -->
-                                <div id="zalo-images-panel" class="pt-3 border-t border-slate-100 space-y-2.5">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div>
-                                            <span class="text-[11px] font-bold text-slate-700 block">📸 Thẻ ảnh Deal nổi bật gửi kèm Zalo</span>
-                                            <span class="text-[10px] text-slate-400">Tự chọn Deal tốt theo từng ngành • 12 SP/trang • Chọn trang tải</span>
-                                        </div>
-                                    </div>
-
-                                    <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG CHO BỘ ẢNH DEAL -->
-                                    <div class="relative" id="zalo-cat-dropdown-wrap">
-                                        <button type="button" id="zalo-cat-dropdown-btn" onclick="AdminDealTracker.toggleZaloCategoryDropdown(event)" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
-                                            <span class="flex items-center gap-1.5 truncate">
-                                                <i data-feather="filter" class="w-3.5 h-3.5 text-ava-pink shrink-0"></i>
-                                                <span id="zalo-cat-dropdown-label" class="truncate">Ngành hàng ảnh: Tất cả</span>
-                                            </span>
-                                            <span class="text-slate-400 text-[10px] shrink-0">▼</span>
-                                        </button>
-                                        <div id="zalo-cat-dropdown-menu" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5">
-                                            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                                                <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng xuất ảnh</span>
-                                                <div class="flex items-center gap-1.5">
-                                                    <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(true)" class="text-[10.5px] font-bold text-sky-600 hover:text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-50 cursor-pointer">Chọn tất cả</button>
-                                                    <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(false)" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
-                                                </div>
-                                            </div>
-                                            <div id="zalo-cat-checkbox-list" class="max-h-52 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
-                                                <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
-                                    <div id="zalo-album-stats" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-1 text-[10.5px]">
-                                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-slate-600">
-                                            <span id="zalo-stat-cats" class="font-bold text-slate-800">Đã chọn: 0/0 ngành hàng</span>
-                                            <span id="zalo-stat-deals" class="font-semibold">Deal hợp lệ: 0 SP</span>
-                                            <span id="zalo-stat-pages" class="font-bold text-ava-pink">Tổng số trang: 0</span>
-                                        </div>
-                                        <div id="zalo-album-status" class="text-[10.5px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 rounded-lg px-2 py-1 hidden"></div>
-                                    </div>
-
-                                    <!-- CHỌN TRANG CẦN TẢI BỘ ẢNH (KHÔNG TẢI TOÀN BỘ MẶC ĐỊNH) -->
-                                    <div id="zalo-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải bộ ảnh</span>
-                                            <span id="zalo-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
-                                        </div>
-                                        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
-                                            <button type="button" id="btn-zalo-dl-mode-current" onclick="AdminDealTracker.setZaloDownloadMode('current')" class="py-1 px-1 rounded-md bg-white text-sky-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
-                                            <button type="button" id="btn-zalo-dl-mode-per_cat" onclick="AdminDealTracker.setZaloDownloadMode('per_cat')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate" title="Chọn N trang đầu tiên của mỗi ngành hàng">Mỗi ngành</button>
-                                            <button type="button" id="btn-zalo-dl-mode-custom" onclick="AdminDealTracker.setZaloDownloadMode('custom')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
-                                            <button type="button" id="btn-zalo-dl-mode-all" onclick="AdminDealTracker.setZaloDownloadMode('all')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
-                                        </div>
-                                        <div id="zalo-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
-                                            <div class="flex items-center justify-between gap-1.5">
-                                                <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
-                                                <div class="flex items-center gap-1">
-                                                    <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(1)" data-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">1</button>
-                                                    <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(2)" data-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">2</button>
-                                                    <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(3)" data-per-cat-preset="3" class="px-2 py-0.5 rounded bg-ava-pink border border-ava-pink text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
-                                                    <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(5)" data-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">5</button>
-                                                    <input type="number" id="zalo-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onZaloPerCatInput()" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800" title="Nhập số trang đầu mỗi ngành">
-                                                </div>
-                                            </div>
-                                            <div id="zalo-per-cat-summary" class="text-[10px] font-semibold text-sky-700">Lấy 3 trang đầu mỗi ngành</div>
-                                        </div>
-                                        <div id="zalo-page-range-wrap" class="hidden space-y-1">
-                                            <input type="text" id="zalo-page-range-input" oninput="AdminDealTracker.onZaloPageRangeInput()" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
-                                        </div>
-                                        <div id="zalo-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
-                                    </div>
-
-                                    <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG CHÂN ẢNH TỜ RƠI -->
-                                    <div id="zalo-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[10.5px] font-bold text-amber-900">🏪 Thông tin cửa hàng (Chân tờ rơi)</span>
-                                            <button type="button" onclick="AdminDealTracker.toggleStoreInfoEditor()" id="btn-toggle-store-info" class="text-[10px] font-bold text-sky-700 hover:text-sky-900 underline cursor-pointer">Sửa địa chỉ</button>
-                                        </div>
-                                        <div id="zalo-store-info-preview" class="text-[10px] text-red-600 font-bold leading-snug truncate">AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM</div>
-                                        <div id="zalo-store-info-editor" class="hidden space-y-1.5 pt-1">
-                                            <input type="text" id="zalo-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange()" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
-                                            <input type="text" id="zalo-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange()" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
-                                        </div>
-                                    </div>
-
-                                    <!-- NÚT COPY TRANG HIỆN TẠI & TẢI BỘ ẢNH THEO TRANG ĐÃ CHỌN -->
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <button type="button" onclick="AdminDealTracker.copyCurrentZaloPageImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
-                                            Copy trang này
-                                        </button>
-                                        <button type="button" onclick="AdminDealTracker.downloadAllCategoryDealsZip()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
-                                            TẢI BỘ ẢNH (0 TRANG)
-                                        </button>
-                                    </div>
-
-                                    <!-- THANH ĐIỀU HƯỚNG < > ĐỂ XEM TỪNG TRANG TRƯỚC KHI CHỌN TẢI -->
-                                    <div id="zalo-images-nav" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                                        <span id="zalo-images-indicator" class="text-[11px] font-bold text-slate-700 truncate">Chưa có trang ảnh</span>
-                                        <div class="flex items-center gap-1.5 shrink-0">
-                                            <button type="button" id="btn-zalo-img-prev" onclick="AdminDealTracker.navigateZaloImages(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Trang trước">&lt;</button>
-                                            <button type="button" id="btn-zalo-img-next" onclick="AdminDealTracker.navigateZaloImages(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Trang sau">&gt;</button>
-                                        </div>
-                                    </div>
-
-                                    <!-- PREVIEW TRANG ẢNH QUẢNG CÁO HIỆN TẠI (6 SP / TRANG) -->
-                                    <div id="zalo-images-grid" class="space-y-2">
-                                        <div class="text-[11px] text-slate-400 text-center py-3">Đang chờ dữ liệu sản phẩm...</div>
-                                    </div>
-                                </div>
                             </div>
 
                             <!-- KHỐI CẤU HÌNH & GỬI TELEGRAM TỰ ĐỘNG -->
@@ -1010,6 +889,364 @@
                     </div>
                 </div>
                 </div> <!-- End admin-subtab-sync -->
+
+                <!-- SUBTAB TRUNG TÂM TRUYỀN THÔNG: 3 TRANG (BẢNG TIN ZALO / DEAL HOT HÔM NAY / DEAL HOT HÔM QUA) -->
+                <div id="admin-subtab-comms" class="hidden space-y-5">
+                    <!-- Thanh tiêu đề & chuyển 3 trang/chế độ Truyền Thông -->
+                    <div class="ava-card p-4 border-l-4 border-l-ava-pink flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-ava-light text-ava-pink flex items-center justify-center shrink-0">
+                                <i data-feather="share-2" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 class="text-sm md:text-base font-extrabold text-slate-900">Trung tâm Truyền Thông AVAKids</h2>
+                                    <span id="comms-data-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Đang chờ dữ liệu...</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">Không gian hiển thị rộng rãi để soạn bản tin Zalo và xuất/in tờ rơi Deal Hot Hôm Nay &amp; Deal Hot Hôm Qua.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200/80 shrink-0">
+                            <button type="button" onclick="AdminDealTracker.switchCommsPage('zalo-text')" id="btn-comms-page-zalo-text" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-feather="message-circle" class="w-3.5 h-3.5"></i> BẢNG TIN ZALO
+                            </button>
+                            <button type="button" onclick="AdminDealTracker.switchCommsPage('today')" id="btn-comms-page-today" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-feather="zap" class="w-3.5 h-3.5"></i> DEAL HOT HÔM NAY
+                            </button>
+                            <button type="button" onclick="AdminDealTracker.switchCommsPage('yesterday')" id="btn-comms-page-yesterday" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-pink-700 transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-feather="trending-down" class="w-3.5 h-3.5"></i> DEAL HOT HÔM QUA
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TRANG 1: BẢNG TIN ZALO (RỘNG RÃI, ĐỒNG BỘ RÚT GỌN KM TỪ PHẦN IN) -->
+                    <div id="comms-page-zalo-text" class="space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                            <!-- Cột trái điều khiển Bảng tin Zalo -->
+                            <div id="zalo-copy-card" class="lg:col-span-4 ava-card p-5 space-y-4 border-t-4 border-t-sky-500">
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                        <i data-feather="message-circle" class="w-4 h-4 text-sky-600"></i> Bản tin chuẩn Zalo
+                                    </h3>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Bản tin chuẩn gửi khách hàng — gom size gọn đẹp &amp; rút gọn khuyến mãi đồng nhất với phần In tem.</p>
+                                </div>
+
+                                <div class="space-y-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="text-xs font-bold text-slate-700">Lọc nhóm ngành:</label>
+                                        <select id="zalo-msg-cat-select" onchange="AdminDealTracker.onCommsMsgFilterChange()" class="ava-input !w-44 !py-1.5 !px-2.5 text-xs bg-white">
+                                            <option value="">-- Tất cả nhóm ngành --</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="text-xs font-bold text-slate-700">Số lượng deal/nhóm:</label>
+                                        <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-44 !py-1.5 !px-2.5 text-xs bg-white">
+                                            <option value="5">Top 5</option>
+                                            <option value="8" selected>Top 8</option>
+                                            <option value="12">Top 12</option>
+                                            <option value="20">Top 20</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="bg-sky-50 border border-sky-200/80 rounded-xl p-3 text-[11px] text-sky-900 leading-relaxed space-y-1">
+                                    <div class="font-bold flex items-center gap-1.5">
+                                        <i data-feather="check-circle" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                                        <span>Chuẩn rút gọn KM đồng bộ Phần In</span>
+                                    </div>
+                                    <p class="text-sky-800/90">Tái sử dụng trực tiếp bộ lọc rút gọn khuyến mãi (<code class="font-mono font-semibold">compactPromoText</code>) của In Siêu Tốc để loại bỏ mã nội bộ, lặp quà và câu dài rườm rà.</p>
+                                </div>
+
+                                <div id="zalo-msg-summary-badge" class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between">
+                                    <span>Trạng thái bản tin:</span>
+                                    <span id="zalo-msg-deal-count" class="font-bold text-sky-700">0 deal</span>
+                                </div>
+
+                                <button type="button" onclick="AdminDealTracker.copyZaloMessage()" id="btn-copy-zalo" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl text-xs md:text-sm flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
+                                    <i data-feather="copy" class="w-4 h-4"></i> Copy tin nhắn Zalo
+                                </button>
+                            </div>
+
+                            <!-- Cột phải rộng: Khung xem & chỉnh sửa trực tiếp Bản tin Zalo -->
+                            <div class="lg:col-span-8 ava-card p-5 space-y-3 border-t-4 border-t-sky-500">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-sm font-extrabold text-slate-900">Nội dung bản tin gửi khách hàng Zalo</span>
+                                    <span class="text-[11px] text-slate-400">Có thể chỉnh sửa nhẹ trước khi bấm Copy tin nhắn Zalo</span>
+                                </div>
+                                <textarea id="zalo-preview-text" rows="20" class="ava-input font-sans text-xs md:text-[13px] leading-relaxed bg-slate-50 resize-y min-h-[460px]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TRANG 2: DEAL HOT HÔM NAY (KẾ THỪA THẺ ẢNH DEAL NỔI BẬT + HIỂN THỊ LỚN & IN/TẢI GỌN ĐẸP) -->
+                    <div id="comms-page-today" class="hidden">
+                        <div id="zalo-images-panel" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                            <!-- Cột điều khiển bên trái (4 cột) -->
+                            <div class="xl:col-span-4 ava-card p-4 space-y-3 border-t-4 border-t-sky-500">
+                                <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+                                    <div>
+                                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                                            <span>📸 Deal Hot Hôm Nay (4×3)</span>
+                                        </h3>
+                                        <span class="text-[10.5px] text-slate-500">Tự chọn Deal tốt theo từng ngành • 12 SP/trang • Chọn trang tải/in</span>
+                                    </div>
+                                </div>
+
+                                <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG CHO BỘ ẢNH DEAL -->
+                                <div class="relative" id="zalo-cat-dropdown-wrap">
+                                    <button type="button" id="zalo-cat-dropdown-btn" onclick="AdminDealTracker.toggleZaloCategoryDropdown(event)" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <i data-feather="filter" class="w-3.5 h-3.5 text-ava-pink shrink-0"></i>
+                                            <span id="zalo-cat-dropdown-label" class="truncate">Ngành hàng ảnh: Tất cả</span>
+                                        </span>
+                                        <span class="text-slate-400 text-[10px] shrink-0">▼</span>
+                                    </button>
+                                    <div id="zalo-cat-dropdown-menu" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                                            <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng xuất ảnh</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(true)" class="text-[10.5px] font-bold text-sky-600 hover:text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-50 cursor-pointer">Chọn tất cả</button>
+                                                <button type="button" onclick="AdminDealTracker.selectAllZaloCategories(false)" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
+                                            </div>
+                                        </div>
+                                        <div id="zalo-cat-checkbox-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                            <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
+                                <div id="zalo-album-stats" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-1 text-[10.5px]">
+                                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-slate-600">
+                                        <span id="zalo-stat-cats" class="font-bold text-slate-800">Đã chọn: 0/0 ngành hàng</span>
+                                        <span id="zalo-stat-deals" class="font-semibold">Deal hợp lệ: 0 SP</span>
+                                        <span id="zalo-stat-pages" class="font-bold text-ava-pink">Tổng số trang: 0</span>
+                                    </div>
+                                    <div id="zalo-album-status" class="text-[10.5px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 rounded-lg px-2 py-1 hidden"></div>
+                                </div>
+
+                                <!-- CHỌN TRANG CẦN TẢI / IN BỘ ẢNH (KHÔNG TẢI TOÀN BỘ MẶC ĐỊNH) -->
+                                <div id="zalo-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
+                                        <span id="zalo-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+                                        <button type="button" id="btn-zalo-dl-mode-current" onclick="AdminDealTracker.setZaloDownloadMode('current')" class="py-1 px-1 rounded-md bg-white text-sky-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
+                                        <button type="button" id="btn-zalo-dl-mode-per_cat" onclick="AdminDealTracker.setZaloDownloadMode('per_cat')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate" title="Chọn N trang đầu tiên của mỗi ngành hàng">Mỗi ngành</button>
+                                        <button type="button" id="btn-zalo-dl-mode-custom" onclick="AdminDealTracker.setZaloDownloadMode('custom')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
+                                        <button type="button" id="btn-zalo-dl-mode-all" onclick="AdminDealTracker.setZaloDownloadMode('all')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
+                                    </div>
+                                    <div id="zalo-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(1)" data-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">1</button>
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(2)" data-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">2</button>
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(3)" data-per-cat-preset="3" class="px-2 py-0.5 rounded bg-ava-pink border border-ava-pink text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(5)" data-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">5</button>
+                                                <input type="number" id="zalo-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onZaloPerCatInput()" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800" title="Nhập số trang đầu mỗi ngành">
+                                            </div>
+                                        </div>
+                                        <div id="zalo-per-cat-summary" class="text-[10px] font-semibold text-sky-700">Lấy 3 trang đầu mỗi ngành</div>
+                                    </div>
+                                    <div id="zalo-page-range-wrap" class="hidden space-y-1">
+                                        <input type="text" id="zalo-page-range-input" oninput="AdminDealTracker.onZaloPageRangeInput()" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
+                                    </div>
+                                    <div id="zalo-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
+                                </div>
+
+                                <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG CHÂN ẢNH TỜ RƠI -->
+                                <div id="zalo-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-amber-900">🏪 Thông tin cửa hàng (Chân tờ rơi)</span>
+                                        <button type="button" onclick="AdminDealTracker.toggleStoreInfoEditor('today')" id="btn-toggle-store-info" class="text-[10px] font-bold text-sky-700 hover:text-sky-900 underline cursor-pointer">Sửa địa chỉ</button>
+                                    </div>
+                                    <div id="zalo-store-info-preview" class="text-[10px] text-red-600 font-bold leading-snug truncate">AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM</div>
+                                    <div id="zalo-store-info-editor" class="hidden space-y-1.5 pt-1">
+                                        <input type="text" id="zalo-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('today')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
+                                        <input type="text" id="zalo-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('today')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                    </div>
+                                </div>
+
+                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI BỘ ẢNH / IN TRANG ĐÃ CHỌN -->
+                                <div class="space-y-2 pt-1">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="AdminDealTracker.copyCurrentZaloPageImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
+                                            Copy trang này
+                                        </button>
+                                        <button type="button" onclick="AdminDealTracker.downloadAllCategoryDealsZip()" id="btn-download-zalo-images" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                            TẢI BỘ ẢNH (0 TRANG)
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="AdminDealTracker.printSelectedAlbumPages('today')" id="btn-print-zalo-images" class="w-full text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                        <i data-feather="printer" class="w-3.5 h-3.5"></i> In trang đã chọn
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải rộng: Khung xem trước tờ rơi LỚN & điều hướng trang (8 cột) -->
+                            <div class="xl:col-span-8 ava-card p-4 space-y-3 border-t-4 border-t-sky-500">
+                                <!-- THANH ĐIỀU HƯỚNG < > ĐỂ XEM TỪNG TRANG TRƯỚC KHI TẢI / IN -->
+                                <div id="zalo-images-nav" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                                    <span id="zalo-images-indicator" class="text-xs font-extrabold text-slate-800 truncate">Chưa có trang ảnh</span>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" id="btn-zalo-img-prev" onclick="AdminDealTracker.navigateZaloImages(-1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm flex items-center justify-center transition cursor-pointer" title="Trang trước">&lt;</button>
+                                        <button type="button" id="btn-zalo-img-next" onclick="AdminDealTracker.navigateZaloImages(1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm flex items-center justify-center transition cursor-pointer" title="Trang sau">&gt;</button>
+                                    </div>
+                                </div>
+
+                                <!-- PREVIEW TRANG ẢNH QUẢNG CÁO LỚN (4x3 / 12 SP) -->
+                                <div id="zalo-images-grid" class="space-y-2">
+                                    <div class="text-xs text-slate-400 text-center py-10">Đang chờ dữ liệu sản phẩm...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TRANG 3: DEAL HOT HÔM QUA (SO SÁNH GIÁ HÔM QUA & TB 7 NGÀY - VIỀN HỒNG ĐẬM) -->
+                    <div id="comms-page-yesterday" class="hidden">
+                        <div id="yest-images-panel" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                            <!-- Cột điều khiển bên trái (4 cột) -->
+                            <div class="xl:col-span-4 ava-card p-4 space-y-3 border-t-4 border-t-pink-600">
+                                <div class="pb-2 border-b border-pink-100">
+                                    <h3 class="text-sm font-extrabold text-pink-700 flex items-center gap-1.5">
+                                        <span>🔥 Deal Hot Hôm Qua &amp; Rẻ Nhất 7N</span>
+                                    </h3>
+                                    <span class="text-[10.5px] text-slate-500">Tổng hợp SP có giá thấp hơn hôm qua &amp;/hoặc TB 7 ngày • Khung viền hồng đậm nổi bật</span>
+                                </div>
+
+                                <!-- CHECKBOX TIÊU CHÍ SO SÁNH GIÁ -->
+                                <div class="bg-pink-50/70 border border-pink-200 rounded-xl p-3 space-y-2">
+                                    <span class="text-[11px] font-extrabold text-pink-900 block">Tiêu chí lọc sản phẩm so sánh giá</span>
+                                    <label class="flex items-center justify-between gap-2 bg-white border border-pink-200/80 rounded-lg px-2.5 py-2 cursor-pointer hover:bg-pink-50/40 transition">
+                                        <span class="flex items-center gap-2 text-xs font-bold text-slate-800">
+                                            <input type="checkbox" id="yest-cond-prev" checked onchange="AdminDealTracker.onYesterdayCriteriaChange()" class="w-4 h-4 rounded accent-pink-600 cursor-pointer shrink-0">
+                                            <span>Giá thấp hơn hôm qua</span>
+                                        </span>
+                                        <span id="yest-cond-prev-count" class="text-[10.5px] font-bold text-pink-700 bg-pink-100 px-2 py-0.5 rounded-full tabular-nums">0</span>
+                                    </label>
+                                    <label class="flex items-center justify-between gap-2 bg-white border border-pink-200/80 rounded-lg px-2.5 py-2 cursor-pointer hover:bg-pink-50/40 transition">
+                                        <span class="flex items-center gap-2 text-xs font-bold text-slate-800">
+                                            <input type="checkbox" id="yest-cond-avg7" checked onchange="AdminDealTracker.onYesterdayCriteriaChange()" class="w-4 h-4 rounded accent-pink-600 cursor-pointer shrink-0">
+                                            <span>Thấp hơn trung bình 7 ngày</span>
+                                        </span>
+                                        <span id="yest-cond-avg7-count" class="text-[10.5px] font-bold text-pink-700 bg-pink-100 px-2 py-0.5 rounded-full tabular-nums">0</span>
+                                    </label>
+                                    <div id="yest-data-notice" class="hidden text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-relaxed"></div>
+                                </div>
+
+                                <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG -->
+                                <div class="relative" id="yest-cat-dropdown-wrap">
+                                    <button type="button" id="yest-cat-dropdown-btn" onclick="AdminDealTracker.toggleAlbumCategoryDropdown(event, 'yesterday')" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-pink-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <i data-feather="filter" class="w-3.5 h-3.5 text-pink-600 shrink-0"></i>
+                                            <span id="yest-cat-dropdown-label" class="truncate">Ngành hàng ảnh: Tất cả</span>
+                                        </span>
+                                        <span class="text-slate-400 text-[10px] shrink-0">▼</span>
+                                    </button>
+                                    <div id="yest-cat-dropdown-menu" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-pink-200 rounded-xl shadow-xl p-2 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                                            <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng xuất ảnh</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <button type="button" onclick="AdminDealTracker.selectAllAlbumCategories(true, 'yesterday')" class="text-[10.5px] font-bold text-pink-600 hover:text-pink-800 px-1.5 py-0.5 rounded hover:bg-pink-50 cursor-pointer">Chọn tất cả</button>
+                                                <button type="button" onclick="AdminDealTracker.selectAllAlbumCategories(false, 'yesterday')" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
+                                            </div>
+                                        </div>
+                                        <div id="yest-cat-checkbox-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                            <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
+                                <div id="yest-album-stats" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-1 text-[10.5px]">
+                                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-slate-600">
+                                        <span id="yest-stat-cats" class="font-bold text-slate-800">Đã chọn: 0/0 ngành hàng</span>
+                                        <span id="yest-stat-deals" class="font-semibold">Deal hợp lệ: 0 SP</span>
+                                        <span id="yest-stat-pages" class="font-bold text-pink-700">Tổng số trang: 0</span>
+                                    </div>
+                                    <div id="yest-album-status" class="text-[10.5px] font-semibold text-pink-700 bg-pink-50 border border-pink-100 rounded-lg px-2 py-1 hidden"></div>
+                                </div>
+
+                                <!-- CHỌN TRANG MUỐN TẢI / IN -->
+                                <div id="yest-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
+                                        <span id="yest-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+                                        <button type="button" id="btn-yest-dl-mode-current" onclick="AdminDealTracker.setAlbumDownloadMode('current', 'yesterday')" class="py-1 px-1 rounded-md bg-white text-pink-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
+                                        <button type="button" id="btn-yest-dl-mode-per_cat" onclick="AdminDealTracker.setAlbumDownloadMode('per_cat', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Mỗi ngành</button>
+                                        <button type="button" id="btn-yest-dl-mode-custom" onclick="AdminDealTracker.setAlbumDownloadMode('custom', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
+                                        <button type="button" id="btn-yest-dl-mode-all" onclick="AdminDealTracker.setAlbumDownloadMode('all', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
+                                    </div>
+                                    <div id="yest-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(1, 'yesterday')" data-yest-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">1</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(2, 'yesterday')" data-yest-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">2</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(3, 'yesterday')" data-yest-per-cat-preset="3" class="px-2 py-0.5 rounded bg-pink-600 border border-pink-600 text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(5, 'yesterday')" data-yest-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">5</button>
+                                                <input type="number" id="yest-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onAlbumPerCatInput('yesterday')" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800">
+                                            </div>
+                                        </div>
+                                        <div id="yest-per-cat-summary" class="text-[10px] font-semibold text-pink-700">Lấy 3 trang đầu mỗi ngành</div>
+                                    </div>
+                                    <div id="yest-page-range-wrap" class="hidden space-y-1">
+                                        <input type="text" id="yest-page-range-input" oninput="AdminDealTracker.onAlbumPageRangeInput('yesterday')" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
+                                    </div>
+                                    <div id="yest-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
+                                </div>
+
+                                <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG (ĐỒNG BỘ VỚI TRANG HÔM NAY) -->
+                                <div id="yest-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-amber-900">🏪 Thông tin cửa hàng (Chân tờ rơi)</span>
+                                        <button type="button" onclick="AdminDealTracker.toggleStoreInfoEditor('yesterday')" id="btn-toggle-yest-store-info" class="text-[10px] font-bold text-pink-700 hover:text-pink-900 underline cursor-pointer">Sửa địa chỉ</button>
+                                    </div>
+                                    <div id="yest-store-info-preview" class="text-[10px] text-red-600 font-bold leading-snug truncate">AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM</div>
+                                    <div id="yest-store-info-editor" class="hidden space-y-1.5 pt-1">
+                                        <input type="text" id="yest-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('yesterday')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
+                                        <input type="text" id="yest-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('yesterday')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                    </div>
+                                </div>
+
+                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI / IN -->
+                                <div class="space-y-2 pt-1">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="AdminDealTracker.copyCurrentAlbumPageImage('yesterday')" id="btn-copy-yest-images" class="text-[11px] font-bold text-white bg-pink-600 hover:bg-pink-700 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
+                                            Copy trang này
+                                        </button>
+                                        <button type="button" onclick="AdminDealTracker.downloadAlbumPagesZip('yesterday')" id="btn-download-yest-images" class="text-[11px] font-bold text-pink-700 hover:text-pink-900 bg-pink-50 hover:bg-pink-100 border border-pink-300 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                            TẢI BỘ ẢNH (0 TRANG)
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="AdminDealTracker.printSelectedAlbumPages('yesterday')" id="btn-print-yest-images" class="w-full text-[11px] font-bold text-pink-800 hover:text-pink-950 bg-pink-50/70 hover:bg-pink-100 border border-pink-200 px-3 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                        <i data-feather="printer" class="w-3.5 h-3.5"></i> In trang đã chọn
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải rộng: Khung xem trước tờ rơi VIỀN HỒNG ĐẬM (8 cột) -->
+                            <div class="xl:col-span-8 ava-card p-4 space-y-3 border-2 border-pink-600 ring-2 ring-pink-200 bg-pink-50/20">
+                                <div id="yest-images-nav" class="flex items-center justify-between gap-2 bg-pink-50 border border-pink-300 rounded-xl px-3 py-2">
+                                    <span id="yest-images-indicator" class="text-xs font-extrabold text-pink-900 truncate">Chưa có trang ảnh</span>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" id="btn-yest-img-prev" onclick="AdminDealTracker.navigateAlbumImages(-1, 'yesterday')" class="w-8 h-8 rounded-lg bg-white border border-pink-200 text-pink-700 hover:bg-pink-100 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm flex items-center justify-center transition cursor-pointer" title="Trang trước">&lt;</button>
+                                        <button type="button" id="btn-yest-img-next" onclick="AdminDealTracker.navigateAlbumImages(1, 'yesterday')" class="w-8 h-8 rounded-lg bg-white border border-pink-200 text-pink-700 hover:bg-pink-100 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm flex items-center justify-center transition cursor-pointer" title="Trang sau">&gt;</button>
+                                    </div>
+                                </div>
+
+                                <div id="yest-images-grid" class="space-y-2">
+                                    <div class="text-xs text-pink-600/80 text-center py-10">Đang chờ dữ liệu so sánh giá hôm qua &amp; 7 ngày...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- End admin-subtab-comms -->
 
                 <!-- SUBTAB 2: TRÌNH THIẾT KẾ MẪU POPUP (CANVAS) -->
                 <div id="admin-subtab-designer" class="hidden space-y-4">
@@ -3280,25 +3517,31 @@
         const AdminSubTabs = {
             active: 'sync-deals',
             switchTab(tabName) {
-                this.active = tabName;
-                const syncEl = document.getElementById('admin-subtab-sync');
-                const desEl = document.getElementById('admin-subtab-designer');
-                const btnSync = document.getElementById('adm-subtab-btn-sync');
-                const btnDes = document.getElementById('adm-subtab-btn-designer');
+                const map = {
+                    'sync-deals': { panelId: 'admin-subtab-sync', btnId: 'adm-subtab-btn-sync' },
+                    comms: { panelId: 'admin-subtab-comms', btnId: 'adm-subtab-btn-comms' },
+                    designer: { panelId: 'admin-subtab-designer', btnId: 'adm-subtab-btn-designer' }
+                };
+                const targetKey = map[tabName] ? tabName : 'sync-deals';
+                this.active = targetKey;
 
-                if (tabName === 'designer') {
-                    if (syncEl) syncEl.classList.add('hidden');
-                    if (desEl) desEl.classList.remove('hidden');
-                    if (btnDes) btnDes.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
-                    if (btnSync) btnSync.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer';
+                const activeBtnCls = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
+                const idleBtnCls = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer';
+
+                Object.entries(map).forEach(([key, cfg]) => {
+                    const isActive = key === targetKey;
+                    const panel = document.getElementById(cfg.panelId);
+                    const btn = document.getElementById(cfg.btnId);
+                    if (panel) panel.classList.toggle('hidden', !isActive);
+                    if (btn) btn.className = isActive ? activeBtnCls : idleBtnCls;
+                });
+
+                if (targetKey === 'designer' && typeof VisualDesigner !== 'undefined') {
                     VisualDesigner.init();
-                } else {
-                    if (syncEl) syncEl.classList.remove('hidden');
-                    if (desEl) desEl.classList.add('hidden');
-                    if (btnSync) btnSync.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold bg-ava-pink text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
-                    if (btnDes) btnDes.className = 'px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer';
+                } else if (targetKey === 'comms' && typeof AdminDealTracker !== 'undefined' && typeof AdminDealTracker.onCommsTabActivated === 'function') {
+                    AdminDealTracker.onCommsTabActivated();
                 }
-                feather.replace();
+                if (typeof feather !== 'undefined') feather.replace();
             }
         };
 
@@ -3306,6 +3549,7 @@
             rows: [],
             filteredRows: [],
             visibleLimit: 80,
+            activeCommsPage: 'zalo-text',
             zaloDealImages: [],
             zaloAllCategories: [],
             zaloSelectedCategories: null,
@@ -3315,6 +3559,15 @@
             zaloDownloadMode: 'current',
             zaloPerCatPages: 3,
             zaloPageRangeText: '',
+            yestSelectedCategories: null,
+            yestAlbumPages: [],
+            yestAlbumPageIndex: 0,
+            yestCategorySummaries: [],
+            yestDownloadMode: 'current',
+            yestPerCatPages: 3,
+            yestPageRangeText: '',
+            yestFilterPrev: true,
+            yestFilterAvg7: true,
             zaloStoreLine1: 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
             zaloStoreLine2: 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay',
             zaloImagePage: 0,
@@ -3332,11 +3585,14 @@
                 if (!this._zaloOutsideListenerBound && typeof document !== 'undefined' && document.addEventListener) {
                     this._zaloOutsideListenerBound = true;
                     document.addEventListener('click', (evt) => {
-                        const wrap = document.getElementById('zalo-cat-dropdown-wrap');
-                        const menu = document.getElementById('zalo-cat-dropdown-menu');
-                        if (wrap && menu && !menu.classList.contains('hidden') && !wrap.contains(evt.target)) {
-                            menu.classList.add('hidden');
-                        }
+                        ['today', 'yesterday'].forEach((sc) => {
+                            const cfg = this.getAlbumScopeConfig(sc);
+                            const wrap = document.getElementById(`${cfg.prefix}-cat-dropdown-wrap`);
+                            const menu = document.getElementById(`${cfg.prefix}-cat-dropdown-menu`);
+                            if (wrap && menu && !menu.classList.contains('hidden') && !wrap.contains(evt.target)) {
+                                menu.classList.add('hidden');
+                            }
+                        });
                     });
                 }
                 if (!this.loadedOnce) {
@@ -3675,41 +3931,222 @@
                 }
             },
 
+            getAlbumScopeConfig(scope = 'today') {
+                if (scope === 'yesterday') {
+                    return {
+                        scope: 'yesterday',
+                        prefix: 'yest',
+                        selectedKey: 'yestSelectedCategories',
+                        pagesKey: 'yestAlbumPages',
+                        pageIndexKey: 'yestAlbumPageIndex',
+                        summariesKey: 'yestCategorySummaries',
+                        modeKey: 'yestDownloadMode',
+                        perCatKey: 'yestPerCatPages',
+                        rangeKey: 'yestPageRangeText',
+                        presetAttr: 'data-yest-per-cat-preset',
+                        activeTabBtnCls: 'py-1 px-1 rounded-md bg-white text-pink-700 shadow-sm transition cursor-pointer truncate',
+                        activePresetCls: 'px-2 py-0.5 rounded bg-pink-600 border border-pink-600 text-[10.5px] font-bold text-white transition cursor-pointer',
+                        idlePresetCls: 'px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer',
+                        zipPrefix: 'AVAKIDS_DEAL_HOM_QUA'
+                    };
+                }
+                return {
+                    scope: 'today',
+                    prefix: 'zalo',
+                    selectedKey: 'zaloSelectedCategories',
+                    pagesKey: 'zaloAlbumPages',
+                    pageIndexKey: 'zaloAlbumPageIndex',
+                    summariesKey: 'zaloCategorySummaries',
+                    modeKey: 'zaloDownloadMode',
+                    perCatKey: 'zaloPerCatPages',
+                    rangeKey: 'zaloPageRangeText',
+                    presetAttr: 'data-per-cat-preset',
+                    activeTabBtnCls: 'py-1 px-1 rounded-md bg-white text-sky-700 shadow-sm transition cursor-pointer truncate',
+                    activePresetCls: 'px-2 py-0.5 rounded bg-ava-pink border border-ava-pink text-[10.5px] font-bold text-white transition cursor-pointer',
+                    idlePresetCls: 'px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer',
+                    zipPrefix: 'AVAKIDS_DEAL_HOT'
+                };
+            },
+
+            switchCommsPage(pageName) {
+                const pages = ['zalo-text', 'today', 'yesterday'];
+                const target = pages.includes(pageName) ? pageName : 'zalo-text';
+                this.activeCommsPage = target;
+
+                const btnStyles = {
+                    'zalo-text': 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer',
+                    today: 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer',
+                    yesterday: 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-pink-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer'
+                };
+                const idleBtn = 'px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer';
+
+                pages.forEach((p) => {
+                    const panel = document.getElementById(`comms-page-${p}`);
+                    const btn = document.getElementById(`btn-comms-page-${p}`);
+                    if (panel) panel.classList.toggle('hidden', p !== target);
+                    if (btn) btn.className = p === target ? btnStyles[p] : idleBtn;
+                });
+
+                if (target === 'today' && (this.zaloAlbumPages || []).length === 0 && (this.rows || []).length > 0) {
+                    this.refreshAlbumImagesFromSelection('today');
+                } else if (target === 'yesterday') {
+                    this.refreshAlbumImagesFromSelection('yesterday');
+                } else if (target === 'zalo-text') {
+                    this.renderZaloMessage();
+                }
+                if (typeof feather !== 'undefined') feather.replace();
+            },
+
+            onCommsTabActivated() {
+                this.switchCommsPage(this.activeCommsPage || 'zalo-text');
+                if ((this.rows || []).length > 0) {
+                    this.refreshAlbumImagesFromSelection('today');
+                    this.refreshAlbumImagesFromSelection('yesterday');
+                }
+            },
+
+            onCommsMsgFilterChange() {
+                const msgSel = document.getElementById('zalo-msg-cat-select');
+                const mainSel = document.getElementById('deal-group-select');
+                if (msgSel && mainSel) mainSel.value = msgSel.value;
+                this.applyFiltersAndRender();
+            },
+
+            isRowCheaperThanPrev(r) {
+                if (!r) return false;
+                if (r.is_cheaper_than_prev) return true;
+                const cur = Number(r.current_price || 0);
+                const prev = r.prev_day_price !== null && r.prev_day_price !== undefined ? Number(r.prev_day_price) : null;
+                if (prev !== null && prev > 0 && cur > 0 && cur < prev) return true;
+                if (r.diff_vs_prev !== null && r.diff_vs_prev !== undefined && Number(r.diff_vs_prev) < 0) return true;
+                if (r.pct_vs_prev !== null && r.pct_vs_prev !== undefined && Number(r.pct_vs_prev) < 0) return true;
+                return false;
+            },
+
+            isRowCheaperThanAvg7(r) {
+                if (!r) return false;
+                if (r.is_cheaper_than_avg7d) return true;
+                const cur = Number(r.current_price || 0);
+                const avg7 = r.avg_7d_price !== null && r.avg_7d_price !== undefined ? Number(r.avg_7d_price) : null;
+                if (avg7 !== null && avg7 > 0 && cur > 0 && cur < avg7) return true;
+                if (r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined && Number(r.diff_vs_avg7d) < 0) return true;
+                if (r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined && Number(r.pct_vs_avg7d) < 0) return true;
+                return false;
+            },
+
+            matchesYesterdayCriteria(r, usePrev, useAvg7) {
+                if (!usePrev && !useAvg7) return false;
+                const prevOk = this.isRowCheaperThanPrev(r);
+                const avg7Ok = this.isRowCheaperThanAvg7(r);
+                if (usePrev && useAvg7) return prevOk || avg7Ok;
+                if (usePrev) return prevOk;
+                return avg7Ok;
+            },
+
+            updateYesterdayDataStatusUI() {
+                const rows = this.rows || [];
+                const prevChk = document.getElementById('yest-cond-prev');
+                const avg7Chk = document.getElementById('yest-cond-avg7');
+                const usePrev = prevChk ? Boolean(prevChk.checked) : Boolean(this.yestFilterPrev);
+                const useAvg7 = avg7Chk ? Boolean(avg7Chk.checked) : Boolean(this.yestFilterAvg7);
+                this.yestFilterPrev = usePrev;
+                this.yestFilterAvg7 = useAvg7;
+
+                const cheaperPrevCount = rows.filter((r) => this.isRowCheaperThanPrev(r)).length;
+                const cheaperAvg7Count = rows.filter((r) => this.isRowCheaperThanAvg7(r)).length;
+                const prevHasDataCount = rows.filter((r) => r.prev_day_price !== null && r.prev_day_price !== undefined && Number(r.prev_day_price) > 0).length;
+                const avg7HasDataCount = rows.filter((r) => r.avg_7d_price !== null && r.avg_7d_price !== undefined && Number(r.avg_7d_price) > 0).length;
+                const maxSamples = rows.reduce((mx, r) => Math.max(mx, Number(r.sample_days_7d || 0)), 0);
+
+                const prevCntEl = document.getElementById('yest-cond-prev-count');
+                const avg7CntEl = document.getElementById('yest-cond-avg7-count');
+                if (prevCntEl) prevCntEl.textContent = cheaperPrevCount.toLocaleString('vi-VN');
+                if (avg7CntEl) avg7CntEl.textContent = cheaperAvg7Count.toLocaleString('vi-VN');
+
+                const noticeEl = document.getElementById('yest-data-notice');
+                if (!noticeEl) return;
+
+                const msgs = [];
+                if (rows.length > 0 && this.usingFallbackCatalog) {
+                    msgs.push('Chưa có view lịch sử 7 ngày (v_price_analytics_today): thiếu dữ liệu so sánh hôm qua & TB 7 ngày.');
+                } else if (rows.length > 0 && prevHasDataCount === 0 && avg7HasDataCount === 0) {
+                    msgs.push('Chưa có dữ liệu so sánh hôm qua & TB 7 ngày (đang ở ngày đầu tiên ghi nhận giá).');
+                } else if (!usePrev && !useAvg7) {
+                    msgs.push('Vui lòng tích chọn ít nhất 1 tiêu chí ("Giá thấp hơn hôm qua" hoặc "Thấp hơn trung bình 7 ngày").');
+                } else if (rows.length > 0) {
+                    if (usePrev && prevHasDataCount === 0) {
+                        msgs.push('Chưa có dữ liệu giá ngày hôm qua trong danh mục hiện tại.');
+                    }
+                    if (useAvg7 && maxSamples > 0 && maxSamples < 7) {
+                        msgs.push(`Lịch sử 7 ngày mới tích lũy ${maxSamples}/7 ngày (đang lọc theo số ngày đã có mẫu).`);
+                    } else if (useAvg7 && avg7HasDataCount === 0) {
+                        msgs.push('Chưa có dữ liệu trung bình 7 ngày để đối chiếu.');
+                    }
+                }
+
+                if (msgs.length > 0) {
+                    noticeEl.textContent = msgs.join(' ');
+                    noticeEl.classList.remove('hidden');
+                } else {
+                    noticeEl.textContent = '';
+                    noticeEl.classList.add('hidden');
+                }
+            },
+
+            onYesterdayCriteriaChange() {
+                if (this._isExportingZip) return;
+                const prevChk = document.getElementById('yest-cond-prev');
+                const avg7Chk = document.getElementById('yest-cond-avg7');
+                if (prevChk) this.yestFilterPrev = Boolean(prevChk.checked);
+                if (avg7Chk) this.yestFilterAvg7 = Boolean(avg7Chk.checked);
+                this.yestAlbumPageIndex = 0;
+                this.refreshAlbumImagesFromSelection('yesterday');
+            },
+
             populateCategoryFilter() {
                 const sel = document.getElementById('deal-group-select');
+                const msgSel = document.getElementById('zalo-msg-cat-select');
                 const groups = Array.from(new Set(this.rows.map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
-                if (sel) {
-                    const currentVal = sel.value;
-                    sel.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
+                [sel, msgSel].forEach((dropdown) => {
+                    if (!dropdown) return;
+                    const currentVal = dropdown.value;
+                    dropdown.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
                     groups.forEach((g) => {
                         const opt = document.createElement('option');
                         opt.value = g;
                         opt.textContent = g;
                         if (g === currentVal) opt.selected = true;
-                        sel.appendChild(opt);
+                        dropdown.appendChild(opt);
                     });
-                }
+                });
 
+                const prevAll = this.zaloAllCategories || [];
                 this.zaloAllCategories = groups;
-                if (this.zaloSelectedCategories === null) {
-                    this.zaloSelectedCategories = new Set(groups);
-                } else {
-                    const valid = new Set(groups);
-                    this.zaloSelectedCategories = new Set(Array.from(this.zaloSelectedCategories).filter((g) => valid.has(g)));
-                }
-                this.renderZaloCategoryCheckboxes();
+                const valid = new Set(groups);
+                const syncCatSet = (curSet) => {
+                    if (curSet === null) return new Set(groups);
+                    if (prevAll.length > 0 && curSet.size === prevAll.length) return new Set(groups);
+                    return new Set(Array.from(curSet).filter((g) => valid.has(g)));
+                };
+                this.zaloSelectedCategories = syncCatSet(this.zaloSelectedCategories);
+                this.yestSelectedCategories = syncCatSet(this.yestSelectedCategories);
+                this.renderAlbumCategoryCheckboxes('today');
+                this.renderAlbumCategoryCheckboxes('yesterday');
             },
 
-            toggleZaloCategoryDropdown(evt) {
+            toggleAlbumCategoryDropdown(evt, scope = 'today') {
                 if (evt && evt.stopPropagation) evt.stopPropagation();
-                const menu = document.getElementById('zalo-cat-dropdown-menu');
+                const cfg = this.getAlbumScopeConfig(scope);
+                const menu = document.getElementById(`${cfg.prefix}-cat-dropdown-menu`);
                 if (menu) menu.classList.toggle('hidden');
             },
+            toggleZaloCategoryDropdown(evt) { return this.toggleAlbumCategoryDropdown(evt, 'today'); },
 
-            renderZaloCategoryCheckboxes() {
-                const listEl = document.getElementById('zalo-cat-checkbox-list');
+            renderAlbumCategoryCheckboxes(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const listEl = document.getElementById(`${cfg.prefix}-cat-checkbox-list`);
                 const groups = this.zaloAllCategories || [];
-                const selected = this.zaloSelectedCategories || new Set();
+                const selected = this[cfg.selectedKey] || new Set();
 
                 if (listEl) {
                     if (groups.length === 0) {
@@ -3719,21 +4156,23 @@
                             const checked = selected.has(g) ? 'checked' : '';
                             return `
                                 <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none">
-                                    <input type="checkbox" id="zalo-cat-cb-${i}" value="${Utils.escapeHTML(g)}" ${checked} onchange="AdminDealTracker.onZaloCategoryCheckboxChange()" class="w-3.5 h-3.5 rounded accent-ava-pink cursor-pointer shrink-0">
+                                    <input type="checkbox" id="${cfg.prefix}-cat-cb-${i}" value="${Utils.escapeHTML(g)}" ${checked} onchange="AdminDealTracker.onAlbumCategoryCheckboxChange('${cfg.scope}')" class="w-3.5 h-3.5 rounded accent-ava-pink cursor-pointer shrink-0">
                                     <span class="truncate font-medium text-slate-700">${Utils.escapeHTML(g)}</span>
                                 </label>
                             `;
                         }).join('');
                     }
                 }
-                this.updateZaloCategoryDropdownLabel();
+                this.updateAlbumCategoryDropdownLabel(scope);
             },
+            renderZaloCategoryCheckboxes() { return this.renderAlbumCategoryCheckboxes('today'); },
 
-            updateZaloCategoryDropdownLabel() {
-                const lbl = document.getElementById('zalo-cat-dropdown-label');
+            updateAlbumCategoryDropdownLabel(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const lbl = document.getElementById(`${cfg.prefix}-cat-dropdown-label`);
                 if (!lbl) return;
                 const total = (this.zaloAllCategories || []).length;
-                const selArr = Array.from(this.zaloSelectedCategories || []);
+                const selArr = Array.from(this[cfg.selectedKey] || []);
                 if (total === 0 || selArr.length === total) {
                     lbl.textContent = total > 0 ? `Ngành hàng ảnh: Tất cả (${total})` : 'Ngành hàng ảnh: Tất cả';
                 } else if (selArr.length === 0) {
@@ -3744,29 +4183,34 @@
                     lbl.textContent = `Ngành hàng ảnh: Đã chọn ${selArr.length}/${total}`;
                 }
             },
+            updateZaloCategoryDropdownLabel() { return this.updateAlbumCategoryDropdownLabel('today'); },
 
-            selectAllZaloCategories(selectAll) {
+            selectAllAlbumCategories(selectAll, scope = 'today') {
                 if (this._isExportingZip) return;
-                this.zaloSelectedCategories = selectAll ? new Set(this.zaloAllCategories || []) : new Set();
-                this.renderZaloCategoryCheckboxes();
-                this.zaloAlbumPageIndex = 0;
-                this.refreshZaloImagesFromSelection();
+                const cfg = this.getAlbumScopeConfig(scope);
+                this[cfg.selectedKey] = selectAll ? new Set(this.zaloAllCategories || []) : new Set();
+                this.renderAlbumCategoryCheckboxes(scope);
+                this[cfg.pageIndexKey] = 0;
+                this.refreshAlbumImagesFromSelection(scope);
             },
+            selectAllZaloCategories(selectAll) { return this.selectAllAlbumCategories(selectAll, 'today'); },
 
-            onZaloCategoryCheckboxChange() {
+            onAlbumCategoryCheckboxChange(scope = 'today') {
                 if (this._isExportingZip) return;
-                const listEl = document.getElementById('zalo-cat-checkbox-list');
+                const cfg = this.getAlbumScopeConfig(scope);
+                const listEl = document.getElementById(`${cfg.prefix}-cat-checkbox-list`);
                 const nextSet = new Set();
                 if (listEl) {
                     listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
                         if (cb.checked) nextSet.add(cb.value);
                     });
                 }
-                this.zaloSelectedCategories = nextSet;
-                this.updateZaloCategoryDropdownLabel();
-                this.zaloAlbumPageIndex = 0;
-                this.refreshZaloImagesFromSelection();
+                this[cfg.selectedKey] = nextSet;
+                this.updateAlbumCategoryDropdownLabel(scope);
+                this[cfg.pageIndexKey] = 0;
+                this.refreshAlbumImagesFromSelection(scope);
             },
+            onZaloCategoryCheckboxChange() { return this.onAlbumCategoryCheckboxChange('today'); },
 
             toCategoryFileSlug(catName) {
                 const ascii = this.stripDiacritics(catName || '')
@@ -3801,11 +4245,11 @@
                 const hasPromo = Boolean(g.cleanPromo && g.cleanPromo.trim());
                 const hasDiscount = (orig > cur && cur > 0) || Number(g.discount_pct || 0) > 0;
                 const isFlash = Boolean(g.is_flash_sale);
-                const isPriceDrop = Boolean(g.is_best_deal_today) || Number(g.pct_vs_avg7d || 0) < 0 || Number(g.pct_vs_prev || 0) < 0;
+                const isPriceDrop = Boolean(g.is_best_deal_today) || Boolean(g.is_cheaper_than_prev) || Boolean(g.is_cheaper_than_avg7d) || Number(g.pct_vs_avg7d || 0) < 0 || Number(g.pct_vs_prev || 0) < 0;
                 return hasPromo || isFlash || hasDiscount || isPriceDrop;
             },
 
-            scoreDealAttractiveness(g) {
+            scoreDealAttractiveness(g, scope = 'today') {
                 if (!g) return 0;
                 const cur = Number(g.current_price || 0);
                 const orig = Number(g.original_price || 0);
@@ -3815,6 +4259,19 @@
                     : Math.max(0, Number(g.discount_pct || 0));
                 const avg7DropPct = Number(g.pct_vs_avg7d || 0) < 0 ? Math.abs(Number(g.pct_vs_avg7d)) : 0;
                 const avg7DropAmt = Number(g.diff_vs_avg7d || 0) < 0 ? Math.abs(Number(g.diff_vs_avg7d)) : 0;
+                const prevDropPct = Number(g.pct_vs_prev || 0) < 0 ? Math.abs(Number(g.pct_vs_prev)) : 0;
+                const prevDropAmt = Number(g.diff_vs_prev || 0) < 0 ? Math.abs(Number(g.diff_vs_prev)) : 0;
+
+                if (scope === 'yesterday') {
+                    let yScore = prevDropPct * 2.5 + avg7DropPct * 2.5 + savePct * 1.2;
+                    if (g.is_cheaper_than_prev && g.is_cheaper_than_avg7d) yScore += 60;
+                    if (g.is_best_deal_today) yScore += 24;
+                    if (g.is_flash_sale) yScore += 18;
+                    if (g.cleanPromo) yScore += 16;
+                    yScore += Math.min(40, (prevDropAmt + avg7DropAmt) / 8000);
+                    if (g.image_url && /^https?:\/\//i.test(g.image_url)) yScore += 1.5;
+                    return yScore;
+                }
 
                 // Ưu tiên 1: Mức giảm giá (% giảm, Flash Sale, rẻ hơn TB7N)
                 let score = savePct * 2.0 + avg7DropPct * 1.4;
@@ -3841,13 +4298,22 @@
                 return score;
             },
 
-            buildCategoryDealAlbumPages() {
+            buildCategoryDealAlbumPages(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const isYesterday = cfg.scope === 'yesterday';
                 const allCats = this.zaloAllCategories || [];
-                const sel = this.zaloSelectedCategories;
-                // Lấy đúng danh sách ngành hàng được tick (không giới hạn số lượng ngành)
+                const sel = this[cfg.selectedKey];
                 const selectedCats = (sel === null)
                     ? [...allCats]
                     : allCats.filter((c) => sel.has(c));
+
+                let usePrev = false;
+                let useAvg7 = false;
+                if (isYesterday) {
+                    this.updateYesterdayDataStatusUI();
+                    usePrev = this.yestFilterPrev;
+                    useAvg7 = this.yestFilterAvg7;
+                }
 
                 const pages = [];
                 const summaries = [];
@@ -3855,14 +4321,19 @@
                 let fileCatOrder = 0;
 
                 selectedCats.forEach((catName) => {
-                    const catRows = (this.rows || []).filter((r) => r.category_group === catName);
+                    let catRows = (this.rows || []).filter((r) => r.category_group === catName);
+                    if (isYesterday) {
+                        catRows = catRows.filter((r) => this.matchesYesterdayCriteria(r, usePrev, useAvg7));
+                    }
                     const grouped = this.buildGroupedCustomerDeals(catRows);
 
-                    // Chỉ lấy các sản phẩm thực sự có chương trình khuyến mãi / giảm giá hợp lệ
-                    const eligible = grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+                    const eligible = isYesterday
+                        ? grouped
+                        : grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+
                     eligible.sort((a, b) => {
-                        const sb = this.scoreDealAttractiveness(b);
-                        const sa = this.scoreDealAttractiveness(a);
+                        const sb = this.scoreDealAttractiveness(b, cfg.scope);
+                        const sa = this.scoreDealAttractiveness(a, cfg.scope);
                         if (sb !== sa) return sb - sa;
                         const discB = b.original_price > b.current_price ? (b.original_price - b.current_price) : 0;
                         const discA = a.original_price > a.current_price ? (a.original_price - a.current_price) : 0;
@@ -3914,6 +4385,10 @@
                                 original_price: Number(g.original_price || 0),
                                 discount_pct: Number(g.discount_pct || 0),
                                 is_flash_sale: Boolean(g.is_flash_sale),
+                                is_cheaper_than_prev: Boolean(g.is_cheaper_than_prev),
+                                is_cheaper_than_avg7d: Boolean(g.is_cheaper_than_avg7d),
+                                pct_vs_prev: Number(g.pct_vs_prev || 0),
+                                diff_vs_prev: Number(g.diff_vs_prev || 0),
                                 pct_vs_avg7d: Number(g.pct_vs_avg7d || 0),
                                 diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
                                 cleanPromo: g.cleanPromo || '',
@@ -3925,11 +4400,14 @@
 
                         pages.push({
                             globalIndex: pages.length,
+                            variant: cfg.scope,
                             catOrder,
                             categoryName: catName,
                             pageInCat,
                             totalCatPages: pageCount,
-                            fileName: `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
+                            fileName: isYesterday
+                                ? `YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                : `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
                             items: sliceItems,
                             canvas: null,
                             pngBlob: null,
@@ -3938,8 +4416,8 @@
                     }
                 });
 
-                this.zaloAlbumPages = pages;
-                this.zaloCategorySummaries = summaries;
+                this[cfg.pagesKey] = pages;
+                this[cfg.summariesKey] = summaries;
                 return {
                     selectedCatCount: selectedCats.length,
                     totalCatCount: allCats.length,
@@ -3950,15 +4428,16 @@
                 };
             },
 
-            setZaloAlbumStatus(message, tone = 'info') {
-                const el = document.getElementById('zalo-album-status');
+            setAlbumStatus(message, tone = 'info', scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const el = document.getElementById(`${cfg.prefix}-album-status`);
                 if (!el) return;
                 if (!message) {
                     el.classList.add('hidden');
                     el.textContent = '';
                     return;
                 }
-                el.classList.remove('hidden', 'text-sky-700', 'bg-sky-50', 'border-sky-100', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200', 'text-amber-700', 'bg-amber-50', 'border-amber-200', 'text-rose-700', 'bg-rose-50', 'border-rose-200');
+                el.classList.remove('hidden', 'text-sky-700', 'bg-sky-50', 'border-sky-100', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200', 'text-amber-700', 'bg-amber-50', 'border-amber-200', 'text-rose-700', 'bg-rose-50', 'border-rose-200', 'text-pink-700', 'bg-pink-50');
                 if (tone === 'success') {
                     el.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
                 } else if (tone === 'warn') {
@@ -3970,6 +4449,7 @@
                 }
                 el.textContent = message;
             },
+            setZaloAlbumStatus(message, tone = 'info') { return this.setAlbumStatus(message, tone, 'today'); },
 
             formatCleanDealCardTitle(rawTitle) {
                 let t = String(rawTitle || '').trim();
@@ -3982,13 +4462,14 @@
                 return t || String(rawTitle || '').trim();
             },
 
-            parseZaloPageSelection(totalPages) {
+            parseAlbumPageSelection(totalPages, scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
                 const maxP = Math.max(0, Number(totalPages) || 0);
                 if (maxP === 0) {
                     return { valid: false, pageNumbers: [], error: 'Chưa có trang ảnh hợp lệ nào.' };
                 }
 
-                const mode = this.zaloDownloadMode || 'current';
+                const mode = this[cfg.modeKey] || 'current';
                 if (mode === 'all') {
                     return {
                         valid: true,
@@ -3998,7 +4479,7 @@
                 }
 
                 if (mode === 'current') {
-                    const curPage = Math.min(maxP, Math.max(1, (this.zaloAlbumPageIndex || 0) + 1));
+                    const curPage = Math.min(maxP, Math.max(1, (this[cfg.pageIndexKey] || 0) + 1));
                     return {
                         valid: true,
                         pageNumbers: [curPage],
@@ -4007,7 +4488,7 @@
                 }
 
                 if (mode === 'per_cat') {
-                    const rawLimit = document.getElementById('zalo-per-cat-pages-input')?.value ?? this.zaloPerCatPages;
+                    const rawLimit = document.getElementById(`${cfg.prefix}-per-cat-pages-input`)?.value ?? this[cfg.perCatKey];
                     const rawStr = String(rawLimit ?? '').trim();
                     if (!rawStr || !/^\d+$/.test(rawStr)) {
                         return {
@@ -4024,7 +4505,7 @@
                             error: 'Số trang mỗi ngành phải lớn hơn hoặc bằng 1.'
                         };
                     }
-                    const pagesArr = this.zaloAlbumPages || [];
+                    const pagesArr = this[cfg.pagesKey] || [];
                     const picked = [];
                     pagesArr.forEach((pg, idx) => {
                         if (Number(pg.pageInCat || 1) <= limitPerCat) {
@@ -4039,7 +4520,7 @@
                     };
                 }
 
-                const rawText = String(document.getElementById('zalo-page-range-input')?.value ?? this.zaloPageRangeText ?? '').trim();
+                const rawText = String(document.getElementById(`${cfg.prefix}-page-range-input`)?.value ?? this[cfg.rangeKey] ?? '').trim();
                 if (!rawText) {
                     return {
                         valid: false,
@@ -4117,68 +4598,89 @@
                 const sorted = Array.from(pickedSet).sort((a, b) => a - b);
                 return { valid: true, pageNumbers: sorted, error: '' };
             },
+            parseZaloPageSelection(totalPages) { return this.parseAlbumPageSelection(totalPages, 'today'); },
 
-            setZaloDownloadMode(mode) {
+            setAlbumDownloadMode(mode, scope = 'today') {
                 if (this._isExportingZip) return;
-                this.zaloDownloadMode = mode;
+                const cfg = this.getAlbumScopeConfig(scope);
+                this[cfg.modeKey] = mode;
                 const modes = ['current', 'per_cat', 'custom', 'all'];
                 modes.forEach((m) => {
-                    const btn = document.getElementById(`btn-zalo-dl-mode-${m}`);
+                    const btn = document.getElementById(`btn-${cfg.prefix}-dl-mode-${m}`);
                     if (!btn) return;
                     const active = m === mode;
                     btn.className = active
-                        ? 'py-1 px-1 rounded-md bg-white text-sky-700 shadow-sm transition cursor-pointer truncate'
+                        ? cfg.activeTabBtnCls
                         : 'py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate';
                 });
-                const perCatWrap = document.getElementById('zalo-per-cat-wrap');
+                const perCatWrap = document.getElementById(`${cfg.prefix}-per-cat-wrap`);
                 if (perCatWrap) perCatWrap.classList.toggle('hidden', mode !== 'per_cat');
-                const rangeWrap = document.getElementById('zalo-page-range-wrap');
+                const rangeWrap = document.getElementById(`${cfg.prefix}-page-range-wrap`);
                 if (rangeWrap) {
                     rangeWrap.classList.toggle('hidden', mode !== 'custom');
                 }
                 if (mode === 'custom') {
-                    const inp = document.getElementById('zalo-page-range-input');
-                    if (inp && !inp.value.trim() && (this.zaloAlbumPages || []).length > 0) {
-                        const cur = Math.min(this.zaloAlbumPages.length, Math.max(1, (this.zaloAlbumPageIndex || 0) + 1));
+                    const inp = document.getElementById(`${cfg.prefix}-page-range-input`);
+                    const pages = this[cfg.pagesKey] || [];
+                    if (inp && !inp.value.trim() && pages.length > 0) {
+                        const cur = Math.min(pages.length, Math.max(1, (this[cfg.pageIndexKey] || 0) + 1));
                         inp.value = String(cur);
-                        this.zaloPageRangeText = inp.value;
+                        this[cfg.rangeKey] = inp.value;
                     }
                 }
-                this.updateZaloPerCatPresetHighlights();
-                this.updateZaloDownloadSelectionUI();
+                this.updateAlbumPerCatPresetHighlights(scope);
+                this.updateAlbumDownloadSelectionUI(scope);
             },
+            setZaloDownloadMode(mode) { return this.setAlbumDownloadMode(mode, 'today'); },
 
-            updateZaloPerCatPresetHighlights() {
-                const curVal = parseInt(String(document.getElementById('zalo-per-cat-pages-input')?.value ?? this.zaloPerCatPages ?? ''), 10);
+            updateAlbumPerCatPresetHighlights(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const curVal = parseInt(String(document.getElementById(`${cfg.prefix}-per-cat-pages-input`)?.value ?? this[cfg.perCatKey] ?? ''), 10);
                 if (typeof document.querySelectorAll !== 'function') return;
-                document.querySelectorAll('[data-per-cat-preset]').forEach((btn) => {
-                    const preset = parseInt(btn.getAttribute('data-per-cat-preset') || '0', 10);
+                document.querySelectorAll(`[${cfg.presetAttr}]`).forEach((btn) => {
+                    const preset = parseInt(btn.getAttribute(cfg.presetAttr) || '0', 10);
                     const active = preset === curVal;
-                    btn.className = active
-                        ? 'px-2 py-0.5 rounded bg-ava-pink border border-ava-pink text-[10.5px] font-bold text-white transition cursor-pointer'
-                        : 'px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer';
+                    btn.className = active ? cfg.activePresetCls : cfg.idlePresetCls;
                 });
             },
+            updateZaloPerCatPresetHighlights() { return this.updateAlbumPerCatPresetHighlights('today'); },
 
-            setZaloPerCatPreset(num) {
+            setAlbumPerCatPreset(num, scope = 'today') {
                 if (this._isExportingZip) return;
-                this.zaloPerCatPages = num;
-                const inp = document.getElementById('zalo-per-cat-pages-input');
+                const cfg = this.getAlbumScopeConfig(scope);
+                this[cfg.perCatKey] = num;
+                const inp = document.getElementById(`${cfg.prefix}-per-cat-pages-input`);
                 if (inp) inp.value = String(num);
-                this.setZaloDownloadMode('per_cat');
+                this.setAlbumDownloadMode('per_cat', scope);
             },
+            setZaloPerCatPreset(num) { return this.setAlbumPerCatPreset(num, 'today'); },
 
-            onZaloPerCatInput() {
-                const inp = document.getElementById('zalo-per-cat-pages-input');
-                if (inp) this.zaloPerCatPages = inp.value;
-                this.updateZaloPerCatPresetHighlights();
-                this.updateZaloDownloadSelectionUI();
+            onAlbumPerCatInput(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const inp = document.getElementById(`${cfg.prefix}-per-cat-pages-input`);
+                if (inp) this[cfg.perCatKey] = inp.value;
+                this.updateAlbumPerCatPresetHighlights(scope);
+                this.updateAlbumDownloadSelectionUI(scope);
             },
+            onZaloPerCatInput() { return this.onAlbumPerCatInput('today'); },
 
-            onZaloPageRangeInput() {
-                const inp = document.getElementById('zalo-page-range-input');
-                if (inp) this.zaloPageRangeText = inp.value;
-                this.updateZaloDownloadSelectionUI();
+            onAlbumPageRangeInput(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const inp = document.getElementById(`${cfg.prefix}-page-range-input`);
+                if (inp) this[cfg.rangeKey] = inp.value;
+                this.updateAlbumDownloadSelectionUI(scope);
+            },
+            onZaloPageRangeInput() { return this.onAlbumPageRangeInput('today'); },
+
+            syncStoreInfoInputs() {
+                ['zalo', 'yest'].forEach((prefix) => {
+                    const el1 = document.getElementById(`${prefix}-store-line1`);
+                    const el2 = document.getElementById(`${prefix}-store-line2`);
+                    const prev = document.getElementById(`${prefix}-store-info-preview`);
+                    if (el1) el1.value = this.zaloStoreLine1;
+                    if (el2) el2.value = this.zaloStoreLine2;
+                    if (prev) prev.textContent = this.zaloStoreLine1;
+                });
             },
 
             loadSavedStoreInfo() {
@@ -4188,63 +4690,68 @@
                     if (s1 && s1.trim()) this.zaloStoreLine1 = s1.trim();
                     if (s2 && s2.trim()) this.zaloStoreLine2 = s2.trim();
                 } catch (_) {}
-                const el1 = document.getElementById('zalo-store-line1');
-                const el2 = document.getElementById('zalo-store-line2');
-                const prev = document.getElementById('zalo-store-info-preview');
-                if (el1) el1.value = this.zaloStoreLine1;
-                if (el2) el2.value = this.zaloStoreLine2;
-                if (prev) prev.textContent = this.zaloStoreLine1;
+                this.syncStoreInfoInputs();
             },
 
-            toggleStoreInfoEditor() {
-                const ed = document.getElementById('zalo-store-info-editor');
-                const btn = document.getElementById('btn-toggle-store-info');
+            toggleStoreInfoEditor(scope = 'today') {
+                const prefix = scope === 'yesterday' ? 'yest' : 'zalo';
+                const ed = document.getElementById(`${prefix}-store-info-editor`);
+                const btn = document.getElementById(scope === 'yesterday' ? 'btn-toggle-yest-store-info' : 'btn-toggle-store-info');
                 if (!ed) return;
                 const willOpen = ed.classList.contains('hidden');
                 ed.classList.toggle('hidden', !willOpen);
                 if (btn) btn.textContent = willOpen ? 'Thu gọn' : 'Sửa địa chỉ';
             },
 
-            getStoreFooterLines() {
-                const l1Raw = document.getElementById('zalo-store-line1')?.value ?? this.zaloStoreLine1;
-                const l2Raw = document.getElementById('zalo-store-line2')?.value ?? this.zaloStoreLine2;
+            getStoreFooterLines(sourceScope = null) {
+                let l1Raw = '';
+                let l2Raw = '';
+                if (sourceScope === 'yesterday') {
+                    l1Raw = document.getElementById('yest-store-line1')?.value ?? this.zaloStoreLine1;
+                    l2Raw = document.getElementById('yest-store-line2')?.value ?? this.zaloStoreLine2;
+                } else {
+                    l1Raw = document.getElementById('zalo-store-line1')?.value ?? document.getElementById('yest-store-line1')?.value ?? this.zaloStoreLine1;
+                    l2Raw = document.getElementById('zalo-store-line2')?.value ?? document.getElementById('yest-store-line2')?.value ?? this.zaloStoreLine2;
+                }
                 return {
                     line1: String(l1Raw || '').trim() || 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
                     line2: String(l2Raw || '').trim() || 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay'
                 };
             },
 
-            onStoreInfoChange() {
-                const { line1, line2 } = this.getStoreFooterLines();
+            onStoreInfoChange(sourceScope = 'today') {
+                const { line1, line2 } = this.getStoreFooterLines(sourceScope);
                 this.zaloStoreLine1 = line1;
                 this.zaloStoreLine2 = line2;
                 try {
                     localStorage.setItem('avakids_zalo_store_line1', line1);
                     localStorage.setItem('avakids_zalo_store_line2', line2);
                 } catch (_) {}
-                const prev = document.getElementById('zalo-store-info-preview');
-                if (prev) prev.textContent = line1;
+                this.syncStoreInfoInputs();
 
-                // Xóa cache canvas cũ để render lại ngay với địa chỉ cửa hàng mới
-                (this.zaloAlbumPages || []).forEach((pg) => {
+                // Xóa cache canvas cũ của cả Hôm Nay & Hôm Qua để render lại ngay với địa chỉ cửa hàng mới
+                [...(this.zaloAlbumPages || []), ...(this.yestAlbumPages || [])].forEach((pg) => {
                     pg.canvas = null;
                     pg.pngBlob = null;
                     pg.dataUrl = '';
                 });
                 clearTimeout(this._storeRedrawTimer);
                 this._storeRedrawTimer = setTimeout(() => {
-                    if ((this.zaloAlbumPages || []).length > 0) {
-                        this.renderZaloAlbumPreviewPage();
-                    }
+                    if ((this.zaloAlbumPages || []).length > 0) this.renderAlbumPreviewPage('today');
+                    if ((this.yestAlbumPages || []).length > 0) this.renderAlbumPreviewPage('yesterday');
                 }, 120);
             },
 
-            updateZaloDownloadSelectionUI() {
-                const total = (this.zaloAlbumPages || []).length;
-                const dlBtn = document.getElementById('btn-download-zalo-images');
-                const errEl = document.getElementById('zalo-page-range-error');
-                const hintEl = document.getElementById('zalo-page-total-hint');
-                const perCatSumEl = document.getElementById('zalo-per-cat-summary');
+            updateAlbumDownloadSelectionUI(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pages = this[cfg.pagesKey] || [];
+                const total = pages.length;
+                const mode = this[cfg.modeKey] || 'current';
+                const dlBtn = document.getElementById(`btn-download-${cfg.prefix}-images`);
+                const printBtn = document.getElementById(`btn-print-${cfg.prefix}-images`);
+                const errEl = document.getElementById(`${cfg.prefix}-page-range-error`);
+                const hintEl = document.getElementById(`${cfg.prefix}-page-total-hint`);
+                const perCatSumEl = document.getElementById(`${cfg.prefix}-per-cat-summary`);
 
                 if (hintEl) hintEl.textContent = `Tổng: ${total} trang`;
 
@@ -4258,12 +4765,15 @@
                         dlBtn.textContent = 'TẢI BỘ ẢNH (0 TRANG)';
                         dlBtn.disabled = true;
                     }
+                    if (printBtn && !this._isExportingZip) {
+                        printBtn.disabled = true;
+                    }
                     return;
                 }
 
-                const parsed = this.parseZaloPageSelection(total);
+                const parsed = this.parseAlbumPageSelection(total, scope);
                 if (errEl) {
-                    if ((this.zaloDownloadMode === 'custom' || this.zaloDownloadMode === 'per_cat') && !parsed.valid) {
+                    if ((mode === 'custom' || mode === 'per_cat') && !parsed.valid) {
                         errEl.textContent = parsed.error;
                         errEl.classList.remove('hidden');
                     } else {
@@ -4272,9 +4782,9 @@
                     }
                 }
 
-                if (perCatSumEl && this.zaloDownloadMode === 'per_cat') {
+                if (perCatSumEl && mode === 'per_cat') {
                     if (parsed.valid) {
-                        const catSet = new Set(parsed.pageNumbers.map((pNum) => this.zaloAlbumPages[pNum - 1]?.categoryName).filter(Boolean));
+                        const catSet = new Set(parsed.pageNumbers.map((pNum) => pages[pNum - 1]?.categoryName).filter(Boolean));
                         perCatSumEl.textContent = `Lấy tối đa ${parsed.limitPerCat} trang đầu/ngành → ${parsed.pageNumbers.length} ảnh (${catSet.size} ngành)`;
                     } else {
                         perCatSumEl.textContent = 'Nhập số trang đầu ≥ 1 cho mỗi ngành';
@@ -4284,8 +4794,8 @@
                 if (dlBtn && !this._isExportingZip) {
                     if (!parsed.valid) {
                         dlBtn.textContent = 'TẢI BỘ ẢNH (LỖI TRANG)';
-                        dlBtn.disabled = false; // Cho phép bấm để hiện cảnh báo lỗi rõ ràng
-                    } else if (this.zaloDownloadMode === 'all') {
+                        dlBtn.disabled = false;
+                    } else if (mode === 'all') {
                         dlBtn.textContent = `TẢI BỘ ẢNH (${total} TRANG)`;
                         dlBtn.disabled = false;
                     } else if (parsed.pageNumbers.length === 1) {
@@ -4296,13 +4806,18 @@
                         dlBtn.disabled = false;
                     }
                 }
+                if (printBtn && !this._isExportingZip) {
+                    printBtn.disabled = !parsed.valid || parsed.pageNumbers.length === 0;
+                }
             },
+            updateZaloDownloadSelectionUI() { return this.updateAlbumDownloadSelectionUI('today'); },
 
-            updateZaloAlbumSummaryUI(plan) {
-                const catsEl = document.getElementById('zalo-stat-cats');
-                const dealsEl = document.getElementById('zalo-stat-deals');
-                const pagesEl = document.getElementById('zalo-stat-pages');
-                const copyBtn = document.getElementById('btn-copy-zalo-images');
+            updateAlbumSummaryUI(plan, scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const catsEl = document.getElementById(`${cfg.prefix}-stat-cats`);
+                const dealsEl = document.getElementById(`${cfg.prefix}-stat-deals`);
+                const pagesEl = document.getElementById(`${cfg.prefix}-stat-pages`);
+                const copyBtn = document.getElementById(`btn-copy-${cfg.prefix}-images`);
 
                 if (catsEl) catsEl.textContent = `Đã chọn: ${plan.selectedCatCount}/${plan.totalCatCount} ngành hàng`;
                 if (dealsEl) dealsEl.textContent = `Deal hợp lệ: ${plan.totalEligibleDeals} SP`;
@@ -4311,35 +4826,41 @@
                 if (!this._isExportingZip) {
                     if (copyBtn) copyBtn.disabled = plan.totalPages === 0;
                 }
-                this.updateZaloDownloadSelectionUI();
+                this.updateAlbumDownloadSelectionUI(scope);
 
                 const emptyCats = (plan.summaries || []).filter((s) => s.eligibleCount === 0).map((s) => s.categoryName);
                 if (!this._isExportingZip) {
                     if (plan.selectedCatCount === 0) {
-                        this.setZaloAlbumStatus('Vui lòng tích chọn ít nhất 1 ngành hàng để tạo bộ ảnh Deal.', 'warn');
+                        this.setAlbumStatus('Vui lòng tích chọn ít nhất 1 ngành hàng để tạo bộ ảnh Deal.', 'warn', scope);
                     } else if (plan.totalPages === 0) {
-                        this.setZaloAlbumStatus('Không có sản phẩm có khuyến mãi/giảm giá phù hợp trong các ngành hàng đã chọn.', 'warn');
-                    } else if (emptyCats.length > 0) {
-                        this.setZaloAlbumStatus(`Lưu ý: Ngành "${emptyCats.join('", "')}" không có Deal hợp lệ nên không tạo trang.`, 'warn');
+                        const zeroMsg = cfg.scope === 'yesterday'
+                            ? 'Không có sản phẩm nào thỏa tiêu chí giá thấp hơn hôm qua / TB 7 ngày trong ngành đã chọn.'
+                            : 'Không có sản phẩm có khuyến mãi/giảm giá phù hợp trong các ngành hàng đã chọn.';
+                        this.setAlbumStatus(zeroMsg, 'warn', scope);
+                    } else if (emptyCats.length > 0 && cfg.scope === 'today') {
+                        this.setAlbumStatus(`Lưu ý: Ngành "${emptyCats.join('", "')}" không có Deal hợp lệ nên không tạo trang.`, 'warn', scope);
                     } else {
-                        this.setZaloAlbumStatus('');
+                        this.setAlbumStatus('', 'info', scope);
                     }
                 }
             },
+            updateZaloAlbumSummaryUI(plan) { return this.updateAlbumSummaryUI(plan, 'today'); },
 
-            refreshZaloImagesFromSelection() {
-                const plan = this.buildCategoryDealAlbumPages();
-                if (this.zaloAlbumPageIndex >= plan.totalPages) {
-                    this.zaloAlbumPageIndex = Math.max(0, plan.totalPages - 1);
+            refreshAlbumImagesFromSelection(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const plan = this.buildCategoryDealAlbumPages(scope);
+                if (this[cfg.pageIndexKey] >= plan.totalPages) {
+                    this[cfg.pageIndexKey] = Math.max(0, plan.totalPages - 1);
                 }
-                this.updateZaloAlbumSummaryUI(plan);
-                this.renderZaloAlbumPreviewPage();
+                this.updateAlbumSummaryUI(plan, scope);
+                this.renderAlbumPreviewPage(scope);
             },
+            refreshZaloImagesFromSelection() { return this.refreshAlbumImagesFromSelection('today'); },
 
             updateKPIsAndMeta() {
                 const total = this.rows.length;
-                const cheaperPrev = this.rows.filter((r) => r.is_cheaper_than_prev).length;
-                const cheaperAvg7 = this.rows.filter((r) => r.is_cheaper_than_avg7d).length;
+                const cheaperPrev = this.rows.filter((r) => this.isRowCheaperThanPrev(r)).length;
+                const cheaperAvg7 = this.rows.filter((r) => this.isRowCheaperThanAvg7(r)).length;
                 const bestDeals = this.rows.filter((r) => r.is_best_deal_today).length;
                 const maxSamples = this.rows.reduce((mx, r) => Math.max(mx, Number(r.sample_days_7d || 0)), 0);
                 const latestUpd = this.rows.find((r) => r.updated_at)?.updated_at || '--';
@@ -4353,6 +4874,13 @@
                 setEl('kpi-val-avg7', cheaperAvg7.toLocaleString('vi-VN'));
                 setEl('kpi-val-best', bestDeals.toLocaleString('vi-VN'));
                 setEl('deal-latest-updated', latestUpd);
+
+                const commsPill = document.getElementById('comms-data-status-pill');
+                if (commsPill) {
+                    commsPill.textContent = total > 0
+                        ? `${total.toLocaleString('vi-VN')} SP • Hôm qua: ${cheaperPrev} • TB 7N: ${cheaperAvg7}`
+                        : 'Chưa có dữ liệu giá';
+                }
 
                 const sampleBadge = document.getElementById('deal-sample-days-info');
                 if (sampleBadge) {
@@ -4407,6 +4935,8 @@
                 const kw = this.stripDiacritics(document.getElementById('deal-search-input')?.value || '');
                 const tokens = kw.split(/\s+/).filter(Boolean);
                 const groupVal = document.getElementById('deal-group-select')?.value || '';
+                const msgCatSel = document.getElementById('zalo-msg-cat-select');
+                if (msgCatSel && msgCatSel.value !== groupVal) msgCatSel.value = groupVal;
                 const filterMode = document.getElementById('deal-filter-select')?.value || 'all';
                 const sortMode = document.getElementById('deal-sort-select')?.value || 'pct_avg7_desc';
 
@@ -4909,13 +5439,43 @@
                 return groups;
             },
 
+            formatZaloPromoFromPrintLogic(itemOrRaw) {
+                const rawPromo = typeof itemOrRaw === 'string'
+                    ? itemOrRaw
+                    : (itemOrRaw?.rawPromoText ?? itemOrRaw?.promo_text ?? '');
+                const rawClean = String(rawPromo || '').trim();
+                if (!rawClean || /^không có$/i.test(rawClean)) return '';
+
+                // Tái sử dụng trực tiếp logic rút gọn KM của phần In (in-sieu-toc.js -> window.AvakidsPromoHelper)
+                const helper = (typeof window !== 'undefined' && window.AvakidsPromoHelper)
+                    ? window.AvakidsPromoHelper
+                    : (typeof AvakidsPromoHelper !== 'undefined' ? AvakidsPromoHelper : null);
+
+                let compacted = '';
+                if (helper && typeof helper.compactPromoText === 'function') {
+                    compacted = helper.compactPromoText(rawClean);
+                } else {
+                    compacted = this.cleanCustomerPromoText(rawClean);
+                }
+
+                return String(compacted || '')
+                    .split(/\r?\n+/)
+                    .map((line) => line.replace(/\.\.\.|…/g, '').trim())
+                    .filter(Boolean)
+                    .join(' • ');
+            },
+
             buildGroupedCustomerDeals(pool) {
                 const groupsMap = new Map();
                 for (const r of pool) {
                     const { baseName, sizeLabel, pieceCount } = this.cleanCustomerProductName(r.product_name || '');
                     const cleanPromo = this.cleanCustomerPromoText(r.promo_text || '');
+                    const printCompactPromo = this.formatZaloPromoFromPrintLogic(r);
                     const priceKey = Math.round(Number(r.current_price || 0));
                     const key = `${this.stripDiacritics(baseName)}||${priceKey}||${this.stripDiacritics(cleanPromo)}`;
+
+                    const rowPrevCheaper = this.isRowCheaperThanPrev(r);
+                    const rowAvg7Cheaper = this.isRowCheaperThanAvg7(r);
 
                     if (!groupsMap.has(key)) {
                         groupsMap.set(key, {
@@ -4928,11 +5488,15 @@
                             discount_pct: Number(r.discount_pct || 0),
                             is_flash_sale: Boolean(r.is_flash_sale),
                             is_best_deal_today: Boolean(r.is_best_deal_today),
+                            is_cheaper_than_prev: rowPrevCheaper,
+                            is_cheaper_than_avg7d: rowAvg7Cheaper,
                             pct_vs_prev: r.pct_vs_prev !== null && r.pct_vs_prev !== undefined ? Number(r.pct_vs_prev) : 0,
                             diff_vs_prev: r.diff_vs_prev !== null && r.diff_vs_prev !== undefined ? Number(r.diff_vs_prev) : 0,
                             pct_vs_avg7d: r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined ? Number(r.pct_vs_avg7d) : 0,
                             diff_vs_avg7d: r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined ? Number(r.diff_vs_avg7d) : 0,
                             cleanPromo,
+                            printCompactPromo,
+                            rawPromoText: String(r.promo_text || ''),
                             image_url: r.image_url || '',
                             sku: r.sku || '',
                             product_url: r.product_url || '',
@@ -4946,13 +5510,21 @@
                     if (r.product_name) g.rawNames.push(r.product_name);
                     if (r.is_flash_sale) g.is_flash_sale = true;
                     if (r.is_best_deal_today) g.is_best_deal_today = true;
+                    if (rowPrevCheaper) g.is_cheaper_than_prev = true;
+                    if (rowAvg7Cheaper) g.is_cheaper_than_avg7d = true;
                     if (Number(r.discount_pct || 0) > g.discount_pct) g.discount_pct = Number(r.discount_pct || 0);
                     if (!g.image_url && r.image_url) g.image_url = r.image_url;
                     if (Number(r.original_price || 0) > g.original_price) g.original_price = Number(r.original_price || 0);
-                    if (r.pct_vs_avg7d !== null && Number(r.pct_vs_avg7d) < g.pct_vs_avg7d) {
+                    if (r.pct_vs_prev !== null && r.pct_vs_prev !== undefined && Number(r.pct_vs_prev) < g.pct_vs_prev) {
+                        g.pct_vs_prev = Number(r.pct_vs_prev);
+                    }
+                    if (r.diff_vs_prev !== null && r.diff_vs_prev !== undefined && Number(r.diff_vs_prev) < g.diff_vs_prev) {
+                        g.diff_vs_prev = Number(r.diff_vs_prev);
+                    }
+                    if (r.pct_vs_avg7d !== null && r.pct_vs_avg7d !== undefined && Number(r.pct_vs_avg7d) < g.pct_vs_avg7d) {
                         g.pct_vs_avg7d = Number(r.pct_vs_avg7d);
                     }
-                    if (r.diff_vs_avg7d !== null && Number(r.diff_vs_avg7d) < g.diff_vs_avg7d) {
+                    if (r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined && Number(r.diff_vs_avg7d) < g.diff_vs_avg7d) {
                         g.diff_vs_avg7d = Number(r.diff_vs_avg7d);
                     }
                 }
@@ -4978,8 +5550,9 @@
                 } else {
                     itemLines.push(`• Giá chỉ: ${saleStr}`);
                 }
-                if (g.cleanPromo) {
-                    itemLines.push(`• 🎁 ${g.cleanPromo}`);
+                const promoSummary = g.printCompactPromo || this.formatZaloPromoFromPrintLogic(g);
+                if (promoSummary) {
+                    itemLines.push(`• 🎁 ${promoSummary}`);
                 }
                 return itemLines.join('\n');
             },
@@ -5062,10 +5635,14 @@
                 }
                 const todayStr = new Date().toLocaleDateString('vi-VN');
 
+                const msgCountEl = document.getElementById('zalo-msg-deal-count');
+
                 if (pool.length === 0) {
                     this._lastCustomerGroupedDeals = [];
                     box.value = `Chưa có dữ liệu deal phù hợp trong ngày ${todayStr}.`;
-                    this.refreshZaloImagesFromSelection();
+                    if (msgCountEl) msgCountEl.textContent = '0 deal';
+                    this.refreshAlbumImagesFromSelection('today');
+                    this.refreshAlbumImagesFromSelection('yesterday');
                     return;
                 }
 
@@ -5115,7 +5692,9 @@
                 pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
 
                 box.value = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-                this.refreshZaloImagesFromSelection();
+                if (msgCountEl) msgCountEl.textContent = `${groupedAll.length} deal (${groupedFull.length} nhóm)`;
+                this.refreshAlbumImagesFromSelection('today');
+                this.refreshAlbumImagesFromSelection('yesterday');
             },
 
             drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -5375,6 +5954,7 @@
                 const saveNum = origPrice > curPrice ? (origPrice - curPrice) : 0;
                 const savePct = origPrice > curPrice ? Math.round((saveNum / origPrice) * 100) : 0;
                 const pct7 = Number(deal.pct_vs_avg7d || 0);
+                const pctPrev = Number(deal.pct_vs_prev || 0);
 
                 const leftLabel = 'AVAKIDS • DEAL HOT HÔM NAY';
                 let badgeLabel = 'GIÁ TỐT HÔM NAY';
@@ -5879,6 +6459,7 @@
                     ? Math.round((saveNum / origPrice) * 100)
                     : Math.max(0, Math.round(Number(deal.discount_pct || 0)));
                 const pct7 = Number(deal.pct_vs_avg7d || 0);
+                const pctPrev = Number(deal.pct_vs_prev || 0);
 
                 // 1. TÊN SẢN PHẨM ĐẬM RÕ NÉT + SIZE GỌN (Vùng trên cùng của ô)
                 let curY = cellY + 18;
@@ -5992,6 +6573,7 @@
                 let tagText = 'DEAL HOT';
                 if (savePct > 0) tagText = `GIẢM ${savePct}%`;
                 else if (pct7 <= -3) tagText = `GIẢM ${Math.abs(Math.round(pct7))}%`;
+                else if (pctPrev <= -3) tagText = `GIẢM ${Math.abs(Math.round(pctPrev))}%`;
 
                 ctx.font = `900 19px ${FONT_FAMILY}`;
                 const tagW = Math.max(92, Math.min(126, Math.ceil(ctx.measureText(tagText).width) + 22));
@@ -6083,8 +6665,10 @@
                 canvas.height = H;
                 const ctx = canvas.getContext('2d');
 
+                const isYesterday = pageObj.variant === 'yesterday';
+
                 // Nền tổng thể hồng phấn nhẹ đồng bộ tờ rơi
-                ctx.fillStyle = '#FFF5F8';
+                ctx.fillStyle = isYesterday ? '#FFF0F6' : '#FFF5F8';
                 ctx.fillRect(0, 0, W, H);
 
                 // === 1. HEADER NỀN HỒNG ĐẬM AVAKIDS + LINH VẬT VOI + TIÊU ĐỀ LỚN NỔI BẬT ===
@@ -6139,9 +6723,13 @@
                 for (const it of pageObj.items) {
                     const curP = Number(it.current_price || 0);
                     const origP = Number(it.original_price || 0);
-                    const pct = (origP > curP && curP > 0)
+                    let pct = (origP > curP && curP > 0)
                         ? Math.round(((origP - curP) / origP) * 100)
                         : Math.max(0, Math.round(Number(it.discount_pct || 0)));
+                    if (pct === 0 && isYesterday) {
+                        const dropPct = Math.min(Number(it.pct_vs_prev || 0), Number(it.pct_vs_avg7d || 0));
+                        if (dropPct < 0) pct = Math.abs(Math.round(dropPct));
+                    }
                     if (pct > maxDiscPct) maxDiscPct = pct;
                 }
 
@@ -6184,15 +6772,26 @@
                 ctx.textAlign = 'left';
 
                 // Tiêu đề chính LỚN & NỔI BẬT hơn (chữ trắng + vàng rực đổ bóng sâu, luôn tách bạch hai dòng)
+                const mainHeadline = isYesterday
+                    ? 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY'
+                    : 'DEAL HOT HÔM NAY';
+                let mainHeadlineSize = isYesterday ? 44 : 58;
+                ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
+                while (ctx.measureText(mainHeadline).width > hAvailW && mainHeadlineSize > 26) {
+                    mainHeadlineSize -= 2;
+                    ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
+                }
+                const mainHeadlineY = isYesterday ? (hdrY + 88) : (hdrY + 80);
+
                 ctx.textBaseline = 'top';
                 ctx.save();
                 ctx.shadowColor = 'rgba(131, 24, 67, 0.42)';
                 ctx.shadowBlur = 10;
                 ctx.shadowOffsetY = 4;
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = `900 58px ${FONT_FAMILY}`;
+                ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
                 ctx.textBaseline = 'top';
-                ctx.fillText('DEAL HOT HÔM NAY', hTextX, hdrY + 80, hAvailW);
+                ctx.fillText(mainHeadline, hTextX, mainHeadlineY, hAvailW);
                 ctx.restore();
 
                 const subHeadline = maxDiscPct > 0 ? `GIẢM ĐẾN ${maxDiscPct}%` : 'ƯU ĐÃI QUÀ TẶNG HẤP DẪN';
@@ -6222,8 +6821,8 @@
                 ctx.fill();
                 ctx.restore();
 
-                ctx.strokeStyle = '#FBCFE8';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = isYesterday ? '#DB1467' : '#FBCFE8';
+                ctx.lineWidth = isYesterday ? 4 : 2;
                 this.drawRoundedRectPath(ctx, OUTER_PAD, gridStartY, INNER_W, GRID_H, 26);
                 ctx.stroke();
 
@@ -6344,6 +6943,21 @@
                 ctx.fillText(storeInfo.line2, W / 2, footerY + 96, maxStoreW);
                 ctx.textAlign = 'left';
 
+                // Viền xung quanh MÀU HỒNG ĐẬM nổi bật riêng cho bản "DEAL HOT HÔM QUA"
+                if (isYesterday) {
+                    ctx.save();
+                    ctx.strokeStyle = '#BE185D';
+                    ctx.lineWidth = 14;
+                    this.drawRoundedRectPath(ctx, 7, 7, W - 14, H - 14, 30);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#F472B6';
+                    ctx.lineWidth = 2.5;
+                    this.drawRoundedRectPath(ctx, 18, 18, W - 36, H - 36, 26);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
                 return canvas;
             },
 
@@ -6430,13 +7044,14 @@
                 return pageObj;
             },
 
-            updateZaloImagesNavigation() {
-                const pages = this.zaloAlbumPages || [];
+            updateAlbumImagesNavigation(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pages = this[cfg.pagesKey] || [];
                 const total = pages.length;
-                const idx = Math.min(Math.max(0, this.zaloAlbumPageIndex || 0), Math.max(0, total - 1));
-                this.zaloAlbumPageIndex = idx;
+                const idx = Math.min(Math.max(0, this[cfg.pageIndexKey] || 0), Math.max(0, total - 1));
+                this[cfg.pageIndexKey] = idx;
 
-                const ind = document.getElementById('zalo-images-indicator');
+                const ind = document.getElementById(`${cfg.prefix}-images-indicator`);
                 if (ind) {
                     if (total === 0) {
                         ind.textContent = 'Chưa có trang ảnh';
@@ -6446,82 +7061,105 @@
                     }
                 }
 
-                const prevBtn = document.getElementById('btn-zalo-img-prev');
-                const nextBtn = document.getElementById('btn-zalo-img-next');
+                const prevBtn = document.getElementById(`btn-${cfg.prefix}-img-prev`);
+                const nextBtn = document.getElementById(`btn-${cfg.prefix}-img-next`);
                 if (prevBtn) prevBtn.disabled = total <= 1 || idx <= 0;
                 if (nextBtn) nextBtn.disabled = total <= 1 || idx >= total - 1;
             },
+            updateZaloImagesNavigation() { return this.updateAlbumImagesNavigation('today'); },
 
-            navigateZaloImages(delta) {
-                const total = (this.zaloAlbumPages || []).length;
+            navigateAlbumImages(delta, scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const total = (this[cfg.pagesKey] || []).length;
                 if (total <= 1) return;
-                const nextIdx = Math.min(total - 1, Math.max(0, (this.zaloAlbumPageIndex || 0) + delta));
-                if (nextIdx === this.zaloAlbumPageIndex) return;
-                this.zaloAlbumPageIndex = nextIdx;
-                this.updateZaloDownloadSelectionUI();
-                this.renderZaloAlbumPreviewPage();
+                const nextIdx = Math.min(total - 1, Math.max(0, (this[cfg.pageIndexKey] || 0) + delta));
+                if (nextIdx === this[cfg.pageIndexKey]) return;
+                this[cfg.pageIndexKey] = nextIdx;
+                this.updateAlbumDownloadSelectionUI(scope);
+                this.renderAlbumPreviewPage(scope);
             },
+            navigateZaloImages(delta) { return this.navigateAlbumImages(delta, 'today'); },
 
-            async renderZaloAlbumPreviewPage() {
-                const grid = document.getElementById('zalo-images-grid');
+            async renderAlbumPreviewPage(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const isYesterday = cfg.scope === 'yesterday';
+                const grid = document.getElementById(`${cfg.prefix}-images-grid`);
                 if (!grid) return;
 
-                const seq = (this._zaloImgRenderSeq || 0) + 1;
-                this._zaloImgRenderSeq = seq;
+                const seqKey = `_renderSeq_${cfg.prefix}`;
+                const seq = (this[seqKey] || 0) + 1;
+                this[seqKey] = seq;
 
-                const pages = this.zaloAlbumPages || [];
-                this.updateZaloImagesNavigation();
+                const pages = this[cfg.pagesKey] || [];
+                this.updateAlbumImagesNavigation(scope);
 
                 if (pages.length === 0) {
-                    grid.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 px-3">Chưa có sản phẩm Deal đủ điều kiện trong ngành hàng đã chọn.</div>';
+                    const emptyTxt = isYesterday
+                        ? 'Chưa có sản phẩm phù hợp với tiêu chí Giá thấp hơn hôm qua / TB 7 ngày trong các ngành hàng đã chọn.'
+                        : 'Chưa có sản phẩm Deal đủ điều kiện trong ngành hàng đã chọn.';
+                    grid.innerHTML = `<div class="text-xs text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed ${isYesterday ? 'border-pink-300' : 'border-slate-200'} px-4">${emptyTxt}</div>`;
                     return;
                 }
 
-                const pageObj = pages[this.zaloAlbumPageIndex];
+                const pageObj = pages[this[cfg.pageIndexKey]];
                 if (!pageObj) return;
 
+                const previewBoxId = `${cfg.prefix}-page-preview-box`;
+                const outerWrapCls = isYesterday
+                    ? 'border-2 border-pink-600 rounded-2xl p-3 bg-pink-50/40 space-y-2.5 shadow-sm'
+                    : 'border border-slate-200 rounded-2xl p-3 bg-slate-50 space-y-2.5 shadow-sm';
+                const layoutLabel = isYesterday
+                    ? `Deal Hot Hôm Qua (4×3 viền hồng đậm) • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}`
+                    : `Bố cục tờ rơi 4×3 AVAKids • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}`;
+
                 grid.innerHTML = `
-                    <div class="border border-slate-200 rounded-xl p-2 bg-slate-50 space-y-2">
-                        <div class="flex items-center justify-between gap-2 text-[10.5px]">
-                            <span class="font-bold text-slate-700 truncate">${Utils.escapeHTML(pageObj.categoryName)} (${pageObj.items.length} SP)</span>
-                            <span class="font-mono text-[10px] text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">${Utils.escapeHTML(pageObj.fileName)}</span>
+                    <div class="${outerWrapCls}">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-extrabold ${isYesterday ? 'text-pink-900' : 'text-slate-800'} truncate">${Utils.escapeHTML(pageObj.categoryName)} (${pageObj.items.length} SP)</span>
+                            <span class="font-mono text-[10.5px] text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded">${Utils.escapeHTML(pageObj.fileName)}</span>
                         </div>
-                        <div id="zalo-page-preview-box" class="w-full min-h-[210px] bg-white rounded-lg border border-slate-100 flex items-center justify-center overflow-hidden">
-                            <span class="text-[11px] text-slate-400 font-semibold px-3 text-center">Đang tạo trang ảnh ${pageObj.categoryName} (${pageObj.pageInCat}/${pageObj.totalCatPages})...</span>
+                        <div id="${previewBoxId}" class="w-full min-h-[320px] bg-white rounded-xl border ${isYesterday ? 'border-pink-400' : 'border-slate-200'} flex items-center justify-center overflow-hidden">
+                            <span class="text-xs text-slate-400 font-semibold px-4 text-center">Đang tạo trang ảnh ${pageObj.categoryName} (${pageObj.pageInCat}/${pageObj.totalCatPages})...</span>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] text-slate-500">Bố cục tờ rơi 4×3 AVAKids • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}</span>
-                            <button type="button" onclick="AdminDealTracker.downloadSingleZaloPageImage(${pageObj.globalIndex})" class="text-[10.5px] font-bold text-sky-700 hover:text-sky-900 bg-white border border-slate-200 px-2 py-1 rounded-lg transition cursor-pointer shrink-0">↓ Tải trang này</button>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold ${isYesterday ? 'text-pink-700' : 'text-slate-500'}">${layoutLabel}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="AdminDealTracker.printSingleAlbumPageImage(${pageObj.globalIndex}, '${cfg.scope}')" class="text-[11px] font-bold text-slate-700 hover:text-slate-950 bg-white border border-slate-200 px-2.5 py-1 rounded-lg transition cursor-pointer">🖨️ In trang này</button>
+                                <button type="button" onclick="AdminDealTracker.downloadSingleAlbumPageImage(${pageObj.globalIndex}, '${cfg.scope}')" class="text-[11px] font-bold ${isYesterday ? 'text-pink-700 hover:text-pink-900 border-pink-300' : 'text-sky-700 hover:text-sky-900 border-slate-200'} bg-white border px-2.5 py-1 rounded-lg transition cursor-pointer">↓ Tải trang này</button>
+                            </div>
                         </div>
                     </div>
                 `;
 
                 try {
                     await this.ensureAlbumPageCanvasAndBlob(pageObj);
-                    if (this._zaloImgRenderSeq !== seq) return;
-                    const box = document.getElementById('zalo-page-preview-box');
+                    if (this[seqKey] !== seq) return;
+                    const box = document.getElementById(previewBoxId);
                     if (box && pageObj.dataUrl) {
-                        box.classList.remove('min-h-[210px]');
+                        box.classList.remove('min-h-[320px]');
                         box.innerHTML = `<img src="${pageObj.dataUrl}" alt="${Utils.escapeHTML(pageObj.fileName)}" class="w-full h-auto block">`;
                     }
                 } catch (err) {
-                    if (this._zaloImgRenderSeq !== seq) return;
-                    const box = document.getElementById('zalo-page-preview-box');
+                    if (this[seqKey] !== seq) return;
+                    const box = document.getElementById(previewBoxId);
                     if (box) {
-                        box.innerHTML = `<span class="text-[11px] text-rose-600 font-semibold px-3 text-center">Lỗi tạo ảnh trang ${pageObj.pageInCat} (${Utils.escapeHTML(pageObj.categoryName)}): ${Utils.escapeHTML(err.message || String(err))}</span>`;
+                        box.innerHTML = `<span class="text-xs text-rose-600 font-semibold px-3 text-center">Lỗi tạo ảnh trang ${pageObj.pageInCat} (${Utils.escapeHTML(pageObj.categoryName)}): ${Utils.escapeHTML(err.message || String(err))}</span>`;
                     }
                 }
             },
+            async renderZaloAlbumPreviewPage() { return this.renderAlbumPreviewPage('today'); },
 
             async renderZaloImages() {
-                this.refreshZaloImagesFromSelection();
+                this.refreshAlbumImagesFromSelection('today');
+                this.refreshAlbumImagesFromSelection('yesterday');
             },
 
-            async copyCurrentZaloPageImage() {
-                const pages = this.zaloAlbumPages || [];
-                const pageObj = pages[this.zaloAlbumPageIndex || 0];
+            async copyCurrentAlbumPageImage(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pages = this[cfg.pagesKey] || [];
+                const pageObj = pages[this[cfg.pageIndexKey] || 0];
                 if (!pageObj) return;
-                const copyBtn = document.getElementById('btn-copy-zalo-images');
+                const copyBtn = document.getElementById(`btn-copy-${cfg.prefix}-images`);
                 if (copyBtn) {
                     copyBtn.disabled = true;
                     copyBtn.textContent = 'Đang tạo ảnh...';
@@ -6535,7 +7173,7 @@
                     Utils.showToast(`Đã copy ${pageObj.fileName}! Dán (Ctrl+V) thẳng vào Zalo.`);
                 } catch (err) {
                     alert('Không copy trực tiếp được ảnh trên trình duyệt này (' + (err.message || err) + '). Hệ thống sẽ tải trang ảnh PNG về máy.');
-                    await this.downloadSingleZaloPageImage(pageObj.globalIndex);
+                    await this.downloadSingleAlbumPageImage(pageObj.globalIndex, scope);
                 } finally {
                     if (copyBtn) {
                         copyBtn.textContent = 'Copy trang này';
@@ -6543,9 +7181,11 @@
                     }
                 }
             },
+            async copyCurrentZaloPageImage() { return this.copyCurrentAlbumPageImage('today'); },
 
-            async downloadSingleZaloPageImage(idx) {
-                const pageObj = (this.zaloAlbumPages || [])[idx];
+            async downloadSingleAlbumPageImage(idx, scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pageObj = (this[cfg.pagesKey] || [])[idx];
                 if (!pageObj) return;
                 try {
                     await this.ensureAlbumPageCanvasAndBlob(pageObj);
@@ -6561,31 +7201,115 @@
                     Utils.showToast(`Lỗi tải trang ${pageObj.fileName}: ${err.message || err}`);
                 }
             },
+            async downloadSingleZaloPageImage(idx) { return this.downloadSingleAlbumPageImage(idx, 'today'); },
 
-            setZaloExportControlsDisabled(disabled) {
-                const copyBtn = document.getElementById('btn-copy-zalo-images');
-                const dlBtn = document.getElementById('btn-download-zalo-images');
-                const dropBtn = document.getElementById('zalo-cat-dropdown-btn');
-                const rangeInp = document.getElementById('zalo-page-range-input');
-                const perCatInp = document.getElementById('zalo-per-cat-pages-input');
-                ['current', 'per_cat', 'custom', 'all'].forEach((m) => {
-                    const b = document.getElementById(`btn-zalo-dl-mode-${m}`);
-                    if (b) b.disabled = disabled;
-                });
-                if (typeof document.querySelectorAll === 'function') {
-                    document.querySelectorAll('[data-per-cat-preset]').forEach((b) => { b.disabled = disabled; });
+            async printAlbumPageObjects(targetPages) {
+                if (!Array.isArray(targetPages) || targetPages.length === 0) return;
+                const readyImgs = [];
+                for (let i = 0; i < targetPages.length; i++) {
+                    const pg = targetPages[i];
+                    await this.ensureAlbumPageCanvasAndBlob(pg);
+                    const imgSrc = pg.dataUrl || (pg.pngBlob ? URL.createObjectURL(pg.pngBlob) : '');
+                    if (imgSrc) readyImgs.push({ src: imgSrc, title: pg.fileName });
                 }
-                if (copyBtn) copyBtn.disabled = disabled || (this.zaloAlbumPages || []).length === 0;
-                if (dlBtn) dlBtn.disabled = disabled || (this.zaloAlbumPages || []).length === 0;
-                if (dropBtn) dropBtn.disabled = disabled;
-                if (rangeInp) rangeInp.disabled = disabled;
-                if (perCatInp) perCatInp.disabled = disabled;
+                if (readyImgs.length === 0) {
+                    throw new Error('Không tạo được dữ liệu ảnh để in.');
+                }
+                const win = typeof window !== 'undefined' && window.open ? window.open('', '_blank', 'width=980,height=900') : null;
+                if (!win) {
+                    alert('Trình duyệt đang chặn cửa sổ bật lên (Pop-up). Vui lòng cho phép pop-up hoặc dùng nút Tải PNG về máy.');
+                    return;
+                }
+                const imgTags = readyImgs.map((it) => `
+                    <div class="print-page">
+                        <img src="${it.src}" alt="${Utils.escapeHTML(it.title)}" />
+                    </div>
+                `).join('');
+                win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>In ảnh Deal AVAKids</title><style>
+                    @page { size: A4 portrait; margin: 6mm; }
+                    html, body { margin: 0; padding: 0; background: #fff; }
+                    .print-page { width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; page-break-after: always; }
+                    .print-page:last-child { page-break-after: auto; }
+                    .print-page img { max-width: 100%; max-height: 282mm; width: auto; height: auto; object-fit: contain; display: block; }
+                </style></head><body>${imgTags}<script>window.onload = function () { setTimeout(function () { window.print(); }, 180); };<\/script></body></html>`);
+                win.document.close();
             },
 
-            async downloadAllCategoryDealsZip() {
-                if (this._isExportingZip) return;
+            async printSingleAlbumPageImage(idx, scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pageObj = (this[cfg.pagesKey] || [])[idx];
+                if (!pageObj) return;
+                try {
+                    this.setAlbumStatus(`Đang chuẩn bị in trang ${pageObj.fileName}...`, 'info', scope);
+                    await this.printAlbumPageObjects([pageObj]);
+                    this.setAlbumStatus('', 'info', scope);
+                } catch (err) {
+                    this.setAlbumStatus(`Lỗi in ảnh: ${err.message || err}`, 'error', scope);
+                }
+            },
 
-                const pages = this.zaloAlbumPages || [];
+            async printSelectedAlbumPages(scope = 'today') {
+                if (this._isExportingZip) return;
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pages = this[cfg.pagesKey] || [];
+                if (pages.length === 0) {
+                    Utils.showToast('Chưa có trang ảnh Deal nào để in.');
+                    return;
+                }
+                const selCheck = this.parseAlbumPageSelection(pages.length, scope);
+                if (!selCheck.valid || selCheck.pageNumbers.length === 0) {
+                    const errMsg = selCheck.error || 'Vui lòng chọn trang hợp lệ trước khi in.';
+                    this.setAlbumStatus(errMsg, 'error', scope);
+                    alert(errMsg);
+                    return;
+                }
+                const targetPages = selCheck.pageNumbers.map((num) => pages[num - 1]).filter(Boolean);
+                this._isExportingZip = true;
+                this.setAlbumExportControlsDisabled(true);
+                try {
+                    this.setAlbumStatus(`Đang chuẩn bị in ${targetPages.length} trang đã chọn...`, 'info', scope);
+                    await this.printAlbumPageObjects(targetPages);
+                    this.setAlbumStatus(`Đã gửi lệnh in ${targetPages.length} trang ảnh.`, 'success', scope);
+                } catch (err) {
+                    this.setAlbumStatus(`Lỗi in ảnh: ${err.message || err}`, 'error', scope);
+                } finally {
+                    this._isExportingZip = false;
+                    this.setAlbumExportControlsDisabled(false);
+                    this.updateAlbumDownloadSelectionUI(scope);
+                }
+            },
+
+            setAlbumExportControlsDisabled(disabled) {
+                ['today', 'yesterday'].forEach((sc) => {
+                    const cfg = this.getAlbumScopeConfig(sc);
+                    const totalPages = (this[cfg.pagesKey] || []).length;
+                    const copyBtn = document.getElementById(`btn-copy-${cfg.prefix}-images`);
+                    const dlBtn = document.getElementById(`btn-download-${cfg.prefix}-images`);
+                    const printBtn = document.getElementById(`btn-print-${cfg.prefix}-images`);
+                    const dropBtn = document.getElementById(`${cfg.prefix}-cat-dropdown-btn`);
+                    const rangeInp = document.getElementById(`${cfg.prefix}-page-range-input`);
+                    const perCatInp = document.getElementById(`${cfg.prefix}-per-cat-pages-input`);
+                    ['current', 'per_cat', 'custom', 'all'].forEach((m) => {
+                        const b = document.getElementById(`btn-${cfg.prefix}-dl-mode-${m}`);
+                        if (b) b.disabled = disabled;
+                    });
+                    if (typeof document.querySelectorAll === 'function') {
+                        document.querySelectorAll(`[${cfg.presetAttr}]`).forEach((b) => { b.disabled = disabled; });
+                    }
+                    if (copyBtn) copyBtn.disabled = disabled || totalPages === 0;
+                    if (dlBtn) dlBtn.disabled = disabled || totalPages === 0;
+                    if (printBtn) printBtn.disabled = disabled || totalPages === 0;
+                    if (dropBtn) dropBtn.disabled = disabled;
+                    if (rangeInp) rangeInp.disabled = disabled;
+                    if (perCatInp) perCatInp.disabled = disabled;
+                });
+            },
+            setZaloExportControlsDisabled(disabled) { return this.setAlbumExportControlsDisabled(disabled); },
+
+            async downloadAlbumPagesZip(scope = 'today') {
+                if (this._isExportingZip) return;
+                const cfg = this.getAlbumScopeConfig(scope);
+                const pages = this[cfg.pagesKey] || [];
                 const totalAll = pages.length;
                 if (totalAll === 0) {
                     Utils.showToast('Chưa có trang ảnh Deal nào để tải.');
@@ -6593,15 +7317,15 @@
                 }
 
                 // Kiểm tra & đọc danh sách trang do người dùng chọn (KHÔNG tự tải toàn bộ nếu chưa chọn Tất cả)
-                const selCheck = this.parseZaloPageSelection(totalAll);
+                const selCheck = this.parseAlbumPageSelection(totalAll, scope);
                 if (!selCheck.valid || selCheck.pageNumbers.length === 0) {
                     const errMsg = selCheck.error || 'Vui lòng chọn trang hợp lệ trước khi tải.';
-                    const errEl = document.getElementById('zalo-page-range-error');
+                    const errEl = document.getElementById(`${cfg.prefix}-page-range-error`);
                     if (errEl) {
                         errEl.textContent = errMsg;
                         errEl.classList.remove('hidden');
                     }
-                    this.setZaloAlbumStatus(errMsg, 'error');
+                    this.setAlbumStatus(errMsg, 'error', scope);
                     alert(errMsg);
                     return;
                 }
@@ -6610,26 +7334,26 @@
                 const targetCount = targetPages.length;
                 if (targetCount === 0) {
                     const errMsg = 'Không tìm thấy trang hợp lệ trong danh sách đã chọn.';
-                    this.setZaloAlbumStatus(errMsg, 'error');
+                    this.setAlbumStatus(errMsg, 'error', scope);
                     return;
                 }
 
                 if (targetCount >= 2 && typeof JSZip === 'undefined') {
                     const errMsg = 'Chưa tải được thư viện JSZip để đóng gói file ZIP. Vui lòng tải lại trang và thử lại.';
-                    this.setZaloAlbumStatus(errMsg, 'error');
+                    this.setAlbumStatus(errMsg, 'error', scope);
                     alert(errMsg);
                     return;
                 }
 
                 this._isExportingZip = true;
-                this.setZaloExportControlsDisabled(true);
-                const dlBtn = document.getElementById('btn-download-zalo-images');
+                this.setAlbumExportControlsDisabled(true);
+                const dlBtn = document.getElementById(`btn-download-${cfg.prefix}-images`);
 
                 try {
                     // Nếu chỉ chọn 1 trang -> render & tải trực tiếp 1 file PNG sạch (không cần nén ZIP)
                     if (targetCount === 1) {
                         const onlyPage = targetPages[0];
-                        this.setZaloAlbumStatus(`Đang tạo ảnh trang ${selCheck.pageNumbers[0]} (${onlyPage.categoryName})...`, 'info');
+                        this.setAlbumStatus(`Đang tạo ảnh trang ${selCheck.pageNumbers[0]} (${onlyPage.categoryName})...`, 'info', scope);
                         if (dlBtn) dlBtn.textContent = 'Đang tạo ảnh...';
                         await new Promise((r) => setTimeout(r, 15));
 
@@ -6646,7 +7370,7 @@
                         document.body.removeChild(a);
                         URL.revokeObjectURL(a.href);
 
-                        this.setZaloAlbumStatus(`Hoàn tất: đã tải 1 ảnh (${onlyPage.fileName})`, 'success');
+                        this.setAlbumStatus(`Hoàn tất: đã tải 1 ảnh (${onlyPage.fileName})`, 'success', scope);
                         Utils.showToast(`Đã tải trang ${selCheck.pageNumbers[0]}: ${onlyPage.fileName}`);
                         return;
                     }
@@ -6657,7 +7381,7 @@
                         const pageObj = targetPages[i];
                         const globalPageNum = selCheck.pageNumbers[i];
                         const progressText = `Đang tạo ảnh ${i + 1}/${targetCount} (Trang ${globalPageNum} • ${pageObj.categoryName})`;
-                        this.setZaloAlbumStatus(progressText, 'info');
+                        this.setAlbumStatus(progressText, 'info', scope);
                         if (dlBtn) dlBtn.textContent = `Đang tạo ${i + 1}/${targetCount}...`;
 
                         await new Promise((r) => setTimeout(r, 15));
@@ -6673,7 +7397,7 @@
                         }
                     }
 
-                    this.setZaloAlbumStatus(`Đang đóng gói ${targetCount} ảnh đã chọn vào file ZIP...`, 'info');
+                    this.setAlbumStatus(`Đang đóng gói ${targetCount} ảnh đã chọn vào file ZIP...`, 'info', scope);
                     if (dlBtn) dlBtn.textContent = 'Đang nén ZIP...';
                     await new Promise((r) => setTimeout(r, 20));
 
@@ -6687,7 +7411,7 @@
                     const dd = String(now.getDate()).padStart(2, '0');
                     const mm = String(now.getMonth() + 1).padStart(2, '0');
                     const yyyy = now.getFullYear();
-                    const zipName = `AVAKIDS_DEAL_HOT_${dd}-${mm}-${yyyy}.zip`;
+                    const zipName = `${cfg.zipPrefix}_${dd}-${mm}-${yyyy}.zip`;
 
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(zipBlob);
@@ -6697,21 +7421,22 @@
                     document.body.removeChild(a);
                     URL.revokeObjectURL(a.href);
 
-                    this.setZaloAlbumStatus(`Hoàn tất: ${zipName} (${targetCount} ảnh đã chọn)`, 'success');
+                    this.setAlbumStatus(`Hoàn tất: ${zipName} (${targetCount} ảnh đã chọn)`, 'success', scope);
                     Utils.showToast(`Đã tải bộ ảnh gồm ${targetCount} trang đã chọn (${zipName})!`);
                 } catch (err) {
                     const msg = `Lỗi xuất bộ ảnh: ${err.message || err}`;
-                    this.setZaloAlbumStatus(msg, 'error');
+                    this.setAlbumStatus(msg, 'error', scope);
                     alert(msg);
                 } finally {
                     this._isExportingZip = false;
-                    this.setZaloExportControlsDisabled(false);
-                    this.updateZaloDownloadSelectionUI();
+                    this.setAlbumExportControlsDisabled(false);
+                    this.updateAlbumDownloadSelectionUI(scope);
                 }
             },
+            async downloadAllCategoryDealsZip() { return this.downloadAlbumPagesZip('today'); },
 
             async downloadTopDealImages() {
-                return this.downloadAllCategoryDealsZip();
+                return this.downloadAlbumPagesZip('today');
             },
 
             async copyZaloMessage() {
