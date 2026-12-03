@@ -8872,6 +8872,10 @@
                 lotus: ['hat', 'sen'],
                 milk: ['sua'],
                 wipes: ['khan', 'uot'],
+                wipe: ['khan', 'uot'],
+                perfume: ['huong', 'mui'],
+                nonperfume: ['khong', 'mui'],
+                fragrance: ['huong', 'mui'],
                 diaper: ['ta'],
                 diapers: ['ta'],
                 pants: ['quan'],
@@ -9989,8 +9993,12 @@
                         qItem.ocrAttempted = true;
                         qItem.ocrText = ocrOutcome.text || '';
                         qItem.ocrBrandTags = ocrOutcome.tags || [];
-                        if (qItem.ocrBrandTags.length > 0 && !String(qItem.searchQuery || '').trim()) {
-                            qItem.searchQuery = qItem.ocrBrandTags[0].query;
+                        const topTag = qItem.ocrBrandTags[0];
+                        if (topTag && !String(qItem.searchQuery || '').trim()) {
+                            const topVisHay = visualScored.slice(0, 5).map((v) => this.stripDiacritics(`${v.item?.brand || ''} ${v.item?.product_name || ''}`)).join(' ');
+                            if (topTag.isBrand || visTop1 < 0.56 || topVisHay.includes(topTag.query)) {
+                                qItem.searchQuery = topTag.query;
+                            }
                         }
                         ocrMeta = ocrOutcome.catalogResult;
 
@@ -10024,7 +10032,9 @@
                             let combined = v;
                             if (t >= 0.28) {
                                 const baseFuse = v > 0 ? (0.42 * v + 0.58 * t) : t;
-                                combined = t >= 0.62 ? Math.max(baseFuse, (v > 0 ? 0.28 * v + 0.72 * t : t)) : baseFuse;
+                                const strongOcrBoost = t >= 0.62 ? (v > 0 ? 0.28 * v + 0.72 * t : t) : 0;
+                                const synergyBoost = (v >= 0.58 && t >= 0.30) ? Math.min(0.95, 0.72 * v + 0.34 * t) : 0;
+                                combined = Math.max(baseFuse, strongOcrBoost, synergyBoost);
                             } else if (bestOcrOverall >= 0.52) {
                                 combined = v * 0.85;
                             }
@@ -10083,23 +10093,34 @@
                     if (!T) return null;
                     let worker = null;
                     try {
-                        worker = await T.createWorker('vie+eng', 1, {});
+                        // Dùng bộ 'eng' làm mặc định: tải nhanh hơn ~4x, đọc sắc nét chữ in/logo (Mamamy, Gerber, Yan Nest) mà không tự suy diễn dấu tiếng Việt sai lệch trên nếp gấp bao bì
+                        worker = await T.createWorker('eng', 1, {});
                     } catch (_) {
                         try {
-                            worker = await T.createWorker('eng', 1, {});
+                            worker = await T.createWorker('vie+eng', 1, {});
                         } catch (_) {
                             this.ocrWorkerPromise = null;
                             return null;
                         }
                     }
-                    try {
-                        if (T.PSM && T.PSM.SPARSE_TEXT) {
-                            await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SPARSE_TEXT });
-                        }
-                    } catch (_) {}
+                    this.ocrCurrentPsm = null;
+                    await this.setOcrPsm(worker, 'sparse');
                     return worker;
                 })();
                 return this.ocrWorkerPromise;
+            },
+
+            async setOcrPsm(worker, mode = 'sparse') {
+                if (!worker || typeof worker.setParameters !== 'function') return;
+                const T = (typeof window !== 'undefined' && window.Tesseract) ? window.Tesseract : null;
+                const targetPsm = mode === 'block'
+                    ? (T?.PSM?.SINGLE_BLOCK ?? 6)
+                    : (T?.PSM?.SPARSE_TEXT ?? 11);
+                if (this.ocrCurrentPsm === targetPsm) return;
+                try {
+                    await worker.setParameters({ tessedit_pageseg_mode: targetPsm });
+                    this.ocrCurrentPsm = targetPsm;
+                } catch (_) {}
             },
 
             async terminateOcrWorker() {
@@ -10109,18 +10130,26 @@
                     if (w && typeof w.terminate === 'function') await w.terminate();
                 } catch (_) {}
                 this.ocrWorkerPromise = null;
+                this.ocrCurrentPsm = null;
             },
 
-            preprocessCanvasForOcr(img, fgBox = null, angleDeg = 0, mode = 'gray', targetPx = 1440) {
+            preprocessCanvasForOcr(img, fgBox = null, angleDeg = 0, mode = 'gray', targetPx = 1440, subRect = null) {
                 const iw = img.naturalWidth || img.width || 300;
                 const ih = img.naturalHeight || img.height || 300;
-                const sx = fgBox ? fgBox.sx : 0;
-                const sy = fgBox ? fgBox.sy : 0;
-                const sw = fgBox ? fgBox.sw : iw;
-                const sh = fgBox ? fgBox.sh : ih;
+                const baseSx = fgBox ? fgBox.sx : 0;
+                const baseSy = fgBox ? fgBox.sy : 0;
+                const baseSw = fgBox ? fgBox.sw : iw;
+                const baseSh = fgBox ? fgBox.sh : ih;
+
+                const sx = subRect ? Math.max(0, baseSx + Math.round(baseSw * subRect.rx)) : baseSx;
+                const sy = subRect ? Math.max(0, baseSy + Math.round(baseSh * subRect.ry)) : baseSy;
+                const sw = subRect ? Math.max(24, Math.round(baseSw * subRect.rw)) : baseSw;
+                const sh = subRect ? Math.max(24, Math.round(baseSh * subRect.rh)) : baseSh;
 
                 const longSide = Math.max(sw, sh);
-                const desiredTarget = Math.max(1100, targetPx || 1440);
+                const desiredTarget = mode === 'adapt_white'
+                    ? Math.min(1320, Math.max(960, targetPx || 1280))
+                    : Math.max(1100, targetPx || 1440);
                 const scale = Math.max(1, Math.min(3.5, desiredTarget / Math.max(1, longSide)));
                 const baseW = Math.max(32, Math.round(sw * scale));
                 const baseH = Math.max(32, Math.round(sh * scale));
@@ -10148,11 +10177,51 @@
                 try {
                     const imgData = ctx.getImageData(0, 0, cw, ch);
                     const d = imgData.data;
+                    const totalPx = cw * ch;
+
+                    if (mode === 'adapt_white') {
+                        // Tách chữ sáng trên nền màu cục bộ bằng tích phân 2D: giữ nền kem/trắng xung quanh luôn sạch #FFFFFF
+                        const lum = new Uint8Array(totalPx);
+                        const integ = new Int32Array((cw + 1) * (ch + 1));
+                        for (let y = 0; y < ch; y++) {
+                            let rowAcc = 0;
+                            const rowOff = y * cw;
+                            const curOff = (y + 1) * (cw + 1);
+                            const prevOff = y * (cw + 1);
+                            for (let x = 0; x < cw; x++) {
+                                const p = (rowOff + x) * 4;
+                                const l = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]);
+                                lum[rowOff + x] = l;
+                                rowAcc += l;
+                                integ[curOff + x + 1] = integ[prevOff + x + 1] + rowAcc;
+                            }
+                        }
+                        const rad = Math.max(12, Math.min(36, Math.round(Math.min(cw, ch) * 0.04)));
+                        const delta = 13;
+                        for (let y = 0; y < ch; y++) {
+                            const y0 = Math.max(0, y - rad);
+                            const y1 = Math.min(ch - 1, y + rad);
+                            const i0 = y0 * (cw + 1);
+                            const i1 = (y1 + 1) * (cw + 1);
+                            for (let x = 0; x < cw; x++) {
+                                const x0 = Math.max(0, x - rad);
+                                const x1 = Math.min(cw - 1, x + rad);
+                                const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+                                const mean = (integ[i1 + x1 + 1] - integ[i0 + x1 + 1] - integ[i1 + x0] + integ[i0 + x0]) / area;
+                                const idxPx = y * cw + x;
+                                const diff = lum[idxPx] - mean;
+                                const v = diff > delta ? Math.max(0, Math.min(255, Math.round(255 - (diff - delta) * 6.0))) : 255;
+                                d[idxPx * 4] = d[idxPx * 4 + 1] = d[idxPx * 4 + 2] = v;
+                            }
+                        }
+                        ctx.putImageData(imgData, 0, 0);
+                        return canvas;
+                    }
+
                     const hist = new Uint32Array(256);
-                    const vals = new Uint8Array(cw * ch);
+                    const vals = new Uint8Array(totalPx);
                     if (mode === 'white') {
-                        // Tách chữ màu trắng in trên nền màu (vd: ORGANIC, teethers, blueberry apple beet) thành mực đen trên nền trắng
-                        for (let i = 0; i < vals.length; i++) {
+                        for (let i = 0; i < totalPx; i++) {
                             const r = d[i * 4];
                             const g = d[i * 4 + 1];
                             const b = d[i * 4 + 2];
@@ -10164,13 +10233,12 @@
                             hist[inv]++;
                         }
                     } else {
-                        for (let i = 0; i < vals.length; i++) {
+                        for (let i = 0; i < totalPx; i++) {
                             const l = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
                             vals[i] = l;
                             hist[l]++;
                         }
                     }
-                    const totalPx = vals.length;
                     const lowTarget = Math.floor(totalPx * 0.02);
                     const highTarget = Math.ceil(totalPx * (mode === 'white' ? 0.78 : 0.98));
                     let acc = 0, pLow = 0, pHigh = 255;
@@ -10184,7 +10252,7 @@
                         if (acc >= highTarget) { pHigh = b; break; }
                     }
                     const range = Math.max(16, pHigh - pLow);
-                    for (let i = 0; i < vals.length; i++) {
+                    for (let i = 0; i < totalPx; i++) {
                         const v = Math.min(255, Math.max(0, Math.round(((vals[i] - pLow) / range) * 255)));
                         d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
                     }
@@ -10223,7 +10291,11 @@
                     'khong', 'ngau', 'nhien', 'thang', 'tuoi', 'huong', 'duong', 'chong', 'khuan',
                     'trang', 'combo', 'chinh', 'organic', 'vitamin', 'baby', 'kids', 'gold', 'extra',
                     'soft', 'fresh', 'super', 'ultra', 'clean', 'natural', 'junior', 'classic', 'small',
-                    'large', 'medium', 'family', 'pack', 'multi', 'mieng', 'thung', 'tui', 'giay', 'uot'
+                    'large', 'medium', 'family', 'pack', 'multi', 'mieng', 'thung', 'tui', 'giay', 'uot',
+                    'trong', 'thong', 'nhong', 'choang', 'phong', 'cuong', 'nhung', 'thoang', 'luong',
+                    'nguoi', 'cung', 'dung', 'duoc', 'sach', 'nhe', 'mong', 'sieu', 'tuyet', 'chuan',
+                    'nuoc', 'chat', 'lieu', 'loai', 'phan', 'tinh', 'thien', 'nhien', 'muot', 'tham',
+                    'dang', 'tinh', 'chat', 'hang', 'cong', 'dung', 'kich', 'thuoc', 'mau', 'sac'
                 ]);
                 const entryMap = new Map();
                 const addEntry = (rawLabel, query, isBrand) => {
@@ -10258,7 +10330,7 @@
                     }
                 }
 
-                // Giữ từ khóa dòng sản phẩm đặc trưng (loại bỏ từ quá chung > 18% kho)
+                // Giữ tên hãng & từ khóa dòng sản phẩm đặc trưng (loại bỏ từ quá chung > 18% kho)
                 const maxLineFreq = Math.max(30, Math.floor(catalog.length * 0.18));
                 const list = Array.from(entryMap.values()).filter((e) => e.isBrand || e.count <= maxLineFreq);
                 this.ocrBrandDict = list;
@@ -10288,19 +10360,24 @@
                             bestScore = Math.max(bestScore, 1.0);
                             break;
                         }
-                        if (tok.length >= 5 && entry.norm.length >= 5 && (entry.norm.includes(tok) || tok.includes(entry.norm))) {
+                        if (tok.length >= 6 && entry.norm.length >= 6 && (entry.norm.includes(tok) || tok.includes(entry.norm))) {
                             bestScore = Math.max(bestScore, 0.90);
-                        } else if (tok.length >= 5 && entry.norm.length >= 5) {
-                            const maxD = Math.max(tok.length, entry.norm.length) >= 7 ? 2 : 1;
+                        } else if (entry.isBrand && tok.length >= 5 && entry.norm.length >= 5) {
+                            // Cho phép sai số 1-2 ký tự (vd: MaMaWy / mamawny -> Mamamy) CHỈ cho tên hãng sản phẩm
+                            const maxD = Math.min(tok.length, entry.norm.length) >= 6 ? 2 : 1;
                             const dist = this.levenshteinDist(tok, entry.norm, maxD);
                             if (dist <= maxD) {
-                                bestScore = Math.max(bestScore, 0.84 - dist * 0.08);
+                                bestScore = Math.max(bestScore, 0.86 - dist * 0.08);
+                            }
+                        } else if (!entry.isBrand && tok.length >= 7 && entry.norm.length >= 7) {
+                            const dist = this.levenshteinDist(tok, entry.norm, 1);
+                            if (dist <= 1) {
+                                bestScore = Math.max(bestScore, 0.78);
                             }
                         }
                     }
                     if (bestScore > 0) {
-                        // Tinh chỉnh độ ưu tiên: tên hãng khớp chuẩn lên đầu, sau đó tới tên dòng sản phẩm nổi bật
-                        const rank = bestScore * 10 + (entry.isBrand ? 1.5 : 0) + Math.min(1.5, Math.log10(entry.count + 1));
+                        const rank = bestScore * 10 + (entry.isBrand ? 2.5 : 0) + Math.min(1.5, Math.log10(entry.count + 1));
                         hits.push({
                             label: entry.label,
                             query: entry.query,
@@ -10433,23 +10510,24 @@
                     if (synList) {
                         synList.forEach((s) => addQueryTok(s, 0.88));
                     }
-                    // Fuzzy sửa lỗi nhận diện chữ 1-2 ký tự cho từ >= 5 chữ cái
+                    // Fuzzy sửa lỗi nhận diện chữ 1-2 ký tự cho từ >= 5 chữ cái (ưu tiên sửa logo hãng 2 ký tự vd: MaMaWy/mamawny -> mamamy)
                     if (w.length >= 5 && !index.idfMap.has(w) && !/^\d+$/.test(w)) {
-                        const maxD = w.length >= 8 ? 2 : 1;
                         let bestVocab = null;
-                        let bestDist = maxD + 1;
+                        let bestDist = 99;
                         for (let vi = 0; vi < index.vocab.length; vi++) {
                             const cand = index.vocab[vi];
+                            const isBrandCand = index.brandSet.has(cand);
+                            const maxD = (isBrandCand && Math.min(w.length, cand.length) >= 6) || w.length >= 8 ? 2 : 1;
                             if (Math.abs(cand.length - w.length) > maxD) continue;
                             const dist = this.levenshteinDist(w, cand, maxD);
-                            if (dist < bestDist) {
+                            if (dist <= maxD && dist < bestDist) {
                                 bestDist = dist;
                                 bestVocab = cand;
-                                if (dist === 1) break;
+                                if (dist === 1 && isBrandCand) break;
                             }
                         }
                         if (bestVocab) {
-                            addQueryTok(bestVocab, bestDist === 1 ? 0.86 : 0.72);
+                            addQueryTok(bestVocab, bestDist === 1 ? 0.88 : 0.74);
                         }
                     }
                 }
@@ -10524,8 +10602,9 @@
                     if (!anglesToTry.includes(a)) anglesToTry.push(a);
                 });
 
-                const recognizePass = async (angle, mode) => {
-                    const prep = this.preprocessCanvasForOcr(img, fgBox, angle, mode, targetPx);
+                const recognizePass = async (angle, mode, subRect = null, psm = 'sparse') => {
+                    await this.setOcrPsm(worker, psm);
+                    const prep = this.preprocessCanvasForOcr(img, fgBox, angle, mode, targetPx, subRect);
                     try {
                         const res = await worker.recognize(prep);
                         return String(res?.data?.text || '').trim();
@@ -10541,7 +10620,7 @@
                     const top1 = catalogResult.topMatches[0]?.ocrScore || 0;
                     const top2 = catalogResult.topMatches[1]?.ocrScore || 0;
                     const gap = catalogResult.topMatches.length > 1 ? (top1 - top2) : top1;
-                    const quality = (catalogResult.bestOcrScore * 10) + gap * 4 + catalogResult.matchedBrandCount * 2 + catalogResult.matchedWordCount * 0.5 + tags.length;
+                    const quality = (catalogResult.bestOcrScore * 10) + gap * 4 + catalogResult.matchedBrandCount * 2.5 + catalogResult.matchedWordCount * 0.5 + tags.filter((t) => t.isBrand).length * 2 + tags.length;
                     return { text, tags, catalogResult, gap, quality };
                 };
 
@@ -10551,7 +10630,7 @@
                 for (let ai = 0; ai < anglesToTry.length; ai++) {
                     if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
                     const angle = anglesToTry[ai];
-                    const grayText = await recognizePass(angle, 'gray');
+                    const grayText = await recognizePass(angle, 'gray', null, 'sparse');
                     const ev = evalCombinedText(grayText);
                     if (ev.quality > bestOutcome.quality) {
                         bestOutcome = { ...ev, angle };
@@ -10561,12 +10640,13 @@
                     if (ev.catalogResult.bestOcrScore >= 0.72 && ev.gap >= 0.10 && ev.catalogResult.matchedWordCount >= 3) {
                         return bestOutcome;
                     }
-                    // Nếu hướng này đã bắt được thương hiệu hoặc >= 2 từ khóa (vd: Gerber + 48g), lập tức đọc thêm lớp chữ trắng trên nền màu ngay tại góc này!
+                    // Nếu hướng này đã bắt được thương hiệu hoặc >= 2 từ khóa, đọc thêm lớp chữ trắng cục bộ + lớp chữ trắng toàn khung
                     if (ev.catalogResult.matchedBrandCount >= 1 || ev.catalogResult.matchedWordCount >= 2 || forceUpscale) {
                         if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
-                        const whiteText = await recognizePass(angle, 'white');
-                        if (whiteText) {
-                            const merged = `${grayText}\n${whiteText}`.trim();
+                        const awText = await recognizePass(angle, 'adapt_white', null, 'block');
+                        const wText = (!awText || awText.length < 12) ? await recognizePass(angle, 'white', null, 'sparse') : '';
+                        const merged = [grayText, awText, wText].filter(Boolean).join('\n').trim();
+                        if (merged && merged !== grayText) {
                             const mergedEv = evalCombinedText(merged);
                             if (mergedEv.quality > bestOutcome.quality) {
                                 bestOutcome = { ...mergedEv, angle };
@@ -10578,22 +10658,40 @@
                     }
                 }
 
-                // Fallback: nếu toàn bộ góc đều chưa thử lớp chữ trắng ở góc tiềm năng nhất (hộp tối / chữ trắng 100%)
-                if ((bestOutcome.catalogResult?.bestOcrScore || 0) < 0.66) {
-                    const whiteTryAngles = [bestGrayAngle, 0, 270, 90].filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 3);
-                    for (let wi = 0; wi < whiteTryAngles.length; wi++) {
+                // Giai đoạn 2: Zoom sâu vào vùng trung tâm bao bì (nơi đặt logo hãng lớn như Mamamy, Huggies, Gerber...) bằng chế độ BLOCK & tách chữ sáng cục bộ
+                if ((bestOutcome.catalogResult?.bestOcrScore || 0) < 0.66 || (bestOutcome.catalogResult?.matchedBrandCount || 0) === 0) {
+                    const centerRect = { rx: 0.12, ry: 0.14, rw: 0.76, rh: 0.72 };
+                    const focusAngles = [bestGrayAngle, 0, 270].filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 2);
+                    for (let fi = 0; fi < focusAngles.length; fi++) {
                         if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
-                        const ang = whiteTryAngles[wi];
-                        const whiteText = await recognizePass(ang, 'white');
-                        if (!whiteText) continue;
-                        const merged = bestOutcome.angle === ang && bestOutcome.text
-                            ? `${bestOutcome.text}\n${whiteText}`.trim()
-                            : whiteText;
+                        const ang = focusAngles[fi];
+                        const cGray = await recognizePass(ang, 'gray', centerRect, 'block');
+                        const cAdapt = await recognizePass(ang, 'adapt_white', centerRect, 'sparse');
+                        const cAdaptBlk = (!cAdapt || cAdapt.length < 10) ? await recognizePass(ang, 'adapt_white', centerRect, 'block') : '';
+                        const baseText = bestOutcome.angle === ang && bestOutcome.text ? bestOutcome.text : '';
+                        const merged = [baseText, cGray, cAdapt, cAdaptBlk].filter(Boolean).join('\n').trim();
+                        if (!merged) continue;
                         const ev = evalCombinedText(merged);
                         if (ev.quality > bestOutcome.quality) {
                             bestOutcome = { ...ev, angle: ang };
                         }
-                        if (ev.catalogResult.bestOcrScore >= 0.70 && ev.gap >= 0.08) break;
+                        if (ev.catalogResult.bestOcrScore >= 0.70 && (ev.gap >= 0.08 || ev.catalogResult.matchedBrandCount >= 1)) break;
+                    }
+                }
+
+                // Fallback lớp white toàn khung nếu vẫn yếu (vd: chữ trắng trên nền màu nhạt)
+                if ((bestOutcome.catalogResult?.bestOcrScore || 0) < 0.55) {
+                    const whiteTryAngles = [bestGrayAngle, 0, 270].filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 2);
+                    for (let wi = 0; wi < whiteTryAngles.length; wi++) {
+                        if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
+                        const ang = whiteTryAngles[wi];
+                        const whiteText = await recognizePass(ang, 'white', null, 'sparse');
+                        if (!whiteText) continue;
+                        const merged = bestOutcome.text ? `${bestOutcome.text}\n${whiteText}`.trim() : whiteText;
+                        const ev = evalCombinedText(merged);
+                        if (ev.quality > bestOutcome.quality) {
+                            bestOutcome = { ...ev, angle: ang };
+                        }
                     }
                 }
                 return bestOutcome;
@@ -10628,7 +10726,11 @@
                     const tags = outcome.tags || [];
                     qItem.ocrBrandTags = tags;
                     if (tags.length > 0 && !String(qItem.searchQuery || '').trim()) {
-                        qItem.searchQuery = tags[0].query;
+                        const existingSuggestions = Array.isArray(qItem.suggestions) ? qItem.suggestions : [];
+                        const sugHay = existingSuggestions.slice(0, 5).map((s) => this.stripDiacritics(`${s.item?.brand || ''} ${s.item?.product_name || ''}`)).join(' ');
+                        if (tags[0].isBrand || existingSuggestions.length === 0 || sugHay.includes(tags[0].query)) {
+                            qItem.searchQuery = tags[0].query;
+                        }
                     }
                     if (outcome.catalogResult && Array.isArray(outcome.catalogResult.topMatches) && outcome.catalogResult.topMatches.length > 0) {
                         const existingSuggestions = Array.isArray(qItem.suggestions) ? qItem.suggestions : [];
