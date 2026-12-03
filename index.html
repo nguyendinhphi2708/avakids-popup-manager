@@ -1322,16 +1322,81 @@
                                     <div id="zalo-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
                                 </div>
 
+                                <!-- BẢNG MÀU TEMPLATE (HÔM NAY) -->
+                                <div class="space-y-2 pb-2.5 border-b border-slate-100">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                        <span id="zalo-theme-name-label" class="text-[10.5px] font-bold text-ava-pink">Hồng AVAKids</span>
+                                    </div>
+                                    <div id="zalo-theme-presets" class="grid grid-cols-5 gap-1.5">
+                                        <button type="button" data-zalo-theme="pink" onclick="AdminDealTracker.selectAlbumTheme('today', 'pink')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-ava-pink bg-pink-50/70 transition cursor-pointer" title="Hồng AVAKids">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F02E82,#BE0E58);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Hồng</span>
+                                        </button>
+                                        <button type="button" data-zalo-theme="red" onclick="AdminDealTracker.selectAlbumTheme('today', 'red')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Đỏ Flash Sale">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#EF4444,#B91C1C);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Đỏ</span>
+                                        </button>
+                                        <button type="button" data-zalo-theme="blue" onclick="AdminDealTracker.selectAlbumTheme('today', 'blue')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Xanh Dương Tươi Mát">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Xanh</span>
+                                        </button>
+                                        <button type="button" data-zalo-theme="purple" onclick="AdminDealTracker.selectAlbumTheme('today', 'purple')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Tím Lễ Hội">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#9333EA,#6B21A8);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Tím</span>
+                                        </button>
+                                        <button type="button" data-zalo-theme="orange" onclick="AdminDealTracker.selectAlbumTheme('today', 'orange')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Cam Năng Động">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F97316,#C2410C);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Cam</span>
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 cursor-pointer">
+                                            <span>Màu Header</span>
+                                            <input type="color" id="zalo-color-header" value="#DC1467" oninput="AdminDealTracker.onAlbumCustomColorChange('today')" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                                        </label>
+                                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 cursor-pointer">
+                                            <span>Màu Chân trang</span>
+                                            <input type="color" id="zalo-color-footer" value="#FACC15" oninput="AdminDealTracker.onAlbumCustomColorChange('today')" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- NỘI DUNG HEADER TỜ RƠI (HÔM NAY) -->
+                                <div class="space-y-2 pb-2.5 border-b border-slate-100">
+                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung Header tờ rơi</span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn góc trái</label>
+                                            <input type="text" id="zalo-badge-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
+                                            <input type="text" id="zalo-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="VD: Từ 03/12 - 08/12" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Tiêu đề chính</label>
+                                        <input type="text" id="zalo-title-input" value="DEAL HOT HÔM NAY" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="VD: DEAL HOT HÔM NAY" class="ava-input !py-1.5 !px-2.5 text-xs font-extrabold uppercase">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Dòng phụ nổi bật <span class="font-normal text-slate-400">(để trống = tự tính GIẢM ĐẾN X%)</span></label>
+                                        <input type="text" id="zalo-subtitle-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="VD: GIÁ TỐT MỖI NGÀY" class="ava-input !py-1.5 !px-2.5 text-xs font-bold">
+                                    </div>
+                                </div>
+
                                 <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG CHÂN ẢNH TỜ RƠI -->
                                 <div id="zalo-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10.5px] font-bold text-amber-900">🏪 Thông tin cửa hàng (Chân tờ rơi)</span>
-                                        <button type="button" onclick="AdminDealTracker.toggleStoreInfoEditor('today')" id="btn-toggle-store-info" class="text-[10px] font-bold text-sky-700 hover:text-sky-900 underline cursor-pointer">Sửa địa chỉ</button>
-                                    </div>
-                                    <div id="zalo-store-info-preview" class="text-[10px] text-red-600 font-bold leading-snug truncate">AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM</div>
-                                    <div id="zalo-store-info-editor" class="hidden space-y-1.5 pt-1">
-                                        <input type="text" id="zalo-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('today')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
-                                        <input type="text" id="zalo-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('today')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                    <span class="text-[10.5px] font-bold text-amber-900 block">🏪 Địa chỉ &amp; Giờ mở cửa (Chân tờ rơi)</span>
+                                    <div id="zalo-store-info-editor" class="space-y-1.5">
+                                        <div>
+                                            <label class="text-[10px] font-semibold text-amber-900/80 block mb-0.5">Địa chỉ cửa hàng</label>
+                                            <input type="text" id="zalo-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('today')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-semibold text-amber-900/80 block mb-0.5">Thời gian mở cửa / Ghi chú</label>
+                                            <input type="text" id="zalo-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('today')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                        </div>
                                     </div>
                                 </div>
 
@@ -1466,16 +1531,81 @@
                                     <div id="yest-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
                                 </div>
 
+                                <!-- BẢNG MÀU TEMPLATE (HÔM QUA) -->
+                                <div class="space-y-2 pb-2.5 border-b border-pink-100">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                        <span id="yest-theme-name-label" class="text-[10.5px] font-bold text-pink-700">Hồng AVAKids</span>
+                                    </div>
+                                    <div id="yest-theme-presets" class="grid grid-cols-5 gap-1.5">
+                                        <button type="button" data-yest-theme="pink" onclick="AdminDealTracker.selectAlbumTheme('yesterday', 'pink')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-ava-pink bg-pink-50/70 transition cursor-pointer" title="Hồng AVAKids">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F02E82,#BE0E58);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Hồng</span>
+                                        </button>
+                                        <button type="button" data-yest-theme="red" onclick="AdminDealTracker.selectAlbumTheme('yesterday', 'red')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Đỏ Flash Sale">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#EF4444,#B91C1C);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Đỏ</span>
+                                        </button>
+                                        <button type="button" data-yest-theme="blue" onclick="AdminDealTracker.selectAlbumTheme('yesterday', 'blue')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Xanh Dương Tươi Mát">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Xanh</span>
+                                        </button>
+                                        <button type="button" data-yest-theme="purple" onclick="AdminDealTracker.selectAlbumTheme('yesterday', 'purple')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Tím Lễ Hội">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#9333EA,#6B21A8);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Tím</span>
+                                        </button>
+                                        <button type="button" data-yest-theme="orange" onclick="AdminDealTracker.selectAlbumTheme('yesterday', 'orange')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Cam Năng Động">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F97316,#C2410C);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Cam</span>
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 cursor-pointer">
+                                            <span>Màu Header</span>
+                                            <input type="color" id="yest-color-header" value="#DC1467" oninput="AdminDealTracker.onAlbumCustomColorChange('yesterday')" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                                        </label>
+                                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 cursor-pointer">
+                                            <span>Màu Chân trang</span>
+                                            <input type="color" id="yest-color-footer" value="#FACC15" oninput="AdminDealTracker.onAlbumCustomColorChange('yesterday')" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- NỘI DUNG HEADER TỜ RƠI (HÔM QUA) -->
+                                <div class="space-y-2 pb-2.5 border-b border-pink-100">
+                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung Header tờ rơi</span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn góc trái</label>
+                                            <input type="text" id="yest-badge-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
+                                            <input type="text" id="yest-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="VD: Từ 03/12 - 08/12" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Tiêu đề chính</label>
+                                        <input type="text" id="yest-title-input" value="TOP SẢN PHẨM RẺ HƠN HÔM QUA &amp; TỐT NHẤT 7 NGÀY" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="VD: TOP SẢN PHẨM RẺ HƠN HÔM QUA..." class="ava-input !py-1.5 !px-2.5 text-xs font-extrabold uppercase">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Dòng phụ nổi bật <span class="font-normal text-slate-400">(để trống = tự tính GIẢM ĐẾN X%)</span></label>
+                                        <input type="text" id="yest-subtitle-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="VD: GIÁ TỐT MỖI NGÀY" class="ava-input !py-1.5 !px-2.5 text-xs font-bold">
+                                    </div>
+                                </div>
+
                                 <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG (ĐỒNG BỘ VỚI TRANG HÔM NAY) -->
                                 <div id="yest-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10.5px] font-bold text-amber-900">🏪 Thông tin cửa hàng (Chân tờ rơi)</span>
-                                        <button type="button" onclick="AdminDealTracker.toggleStoreInfoEditor('yesterday')" id="btn-toggle-yest-store-info" class="text-[10px] font-bold text-pink-700 hover:text-pink-900 underline cursor-pointer">Sửa địa chỉ</button>
-                                    </div>
-                                    <div id="yest-store-info-preview" class="text-[10px] text-red-600 font-bold leading-snug truncate">AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM</div>
-                                    <div id="yest-store-info-editor" class="hidden space-y-1.5 pt-1">
-                                        <input type="text" id="yest-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('yesterday')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
-                                        <input type="text" id="yest-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('yesterday')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                    <span class="text-[10.5px] font-bold text-amber-900 block">🏪 Địa chỉ &amp; Giờ mở cửa (Chân tờ rơi)</span>
+                                    <div id="yest-store-info-editor" class="space-y-1.5">
+                                        <div>
+                                            <label class="text-[10px] font-semibold text-amber-900/80 block mb-0.5">Địa chỉ cửa hàng</label>
+                                            <input type="text" id="yest-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('yesterday')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-semibold text-amber-900/80 block mb-0.5">Thời gian mở cửa / Ghi chú</label>
+                                            <input type="text" id="yest-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('yesterday')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                        </div>
                                     </div>
                                 </div>
 
@@ -3913,6 +4043,202 @@
             }
         };
 
+        const FlyerThemeUtils = {
+            THEMES: {
+                pink: {
+                    name: 'Hồng AVAKids',
+                    pageBg: '#FFF5F8',
+                    headerStops: ['#F02E82', '#DC1467', '#BE0E58'],
+                    headerColor: '#DC1467',
+                    headerShadow: 'rgba(219, 20, 103, 0.24)',
+                    accentDark: '#DB1467',
+                    accentText: '#BE185D',
+                    subTitleColor: '#FDE047',
+                    gridBorder: '#FBCFE8',
+                    plusColor: '#F472B6',
+                    priceColor: '#E11D48',
+                    placeholderBg: '#FFF1F6',
+                    footerStops: ['#FDE047', '#FACC15'],
+                    footerColor: '#FACC15',
+                    footerBorder: '#EAB308',
+                    footerShadow: 'rgba(234, 179, 8, 0.24)',
+                    footerLine1Color: '#DC2626',
+                    footerLine2Color: '#0F172A',
+                    textShadow: 'rgba(131, 24, 67, 0.42)',
+                    textShadowStrong: 'rgba(131, 24, 67, 0.58)',
+                    textStroke: 'rgba(131, 24, 67, 0.45)'
+                },
+                red: {
+                    name: 'Đỏ Flash Sale',
+                    pageBg: '#FEF2F2',
+                    headerStops: ['#EF4444', '#DC2626', '#991B1B'],
+                    headerColor: '#DC2626',
+                    headerShadow: 'rgba(220, 38, 38, 0.24)',
+                    accentDark: '#B91C1C',
+                    accentText: '#991B1B',
+                    subTitleColor: '#FDE047',
+                    gridBorder: '#FECACA',
+                    plusColor: '#F87171',
+                    priceColor: '#DC2626',
+                    placeholderBg: '#FEF2F2',
+                    footerStops: ['#FDE047', '#FACC15'],
+                    footerColor: '#FACC15',
+                    footerBorder: '#EAB308',
+                    footerShadow: 'rgba(234, 179, 8, 0.24)',
+                    footerLine1Color: '#B91C1C',
+                    footerLine2Color: '#0F172A',
+                    textShadow: 'rgba(127, 29, 29, 0.45)',
+                    textShadowStrong: 'rgba(127, 29, 29, 0.6)',
+                    textStroke: 'rgba(127, 29, 29, 0.45)'
+                },
+                blue: {
+                    name: 'Xanh Dương',
+                    pageBg: '#F0F9FF',
+                    headerStops: ['#38BDF8', '#0284C7', '#0369A1'],
+                    headerColor: '#0284C7',
+                    headerShadow: 'rgba(2, 132, 199, 0.24)',
+                    accentDark: '#0369A1',
+                    accentText: '#075985',
+                    subTitleColor: '#FDE047',
+                    gridBorder: '#BAE6FD',
+                    plusColor: '#38BDF8',
+                    priceColor: '#E11D48',
+                    placeholderBg: '#EFF6FF',
+                    footerStops: ['#FDE047', '#FACC15'],
+                    footerColor: '#FACC15',
+                    footerBorder: '#EAB308',
+                    footerShadow: 'rgba(234, 179, 8, 0.24)',
+                    footerLine1Color: '#0C4A6E',
+                    footerLine2Color: '#0F172A',
+                    textShadow: 'rgba(12, 74, 110, 0.45)',
+                    textShadowStrong: 'rgba(12, 74, 110, 0.6)',
+                    textStroke: 'rgba(12, 74, 110, 0.45)'
+                },
+                purple: {
+                    name: 'Tím Lễ Hội',
+                    pageBg: '#FAF5FF',
+                    headerStops: ['#A855F7', '#7E22CE', '#581C87'],
+                    headerColor: '#7E22CE',
+                    headerShadow: 'rgba(126, 34, 206, 0.24)',
+                    accentDark: '#6B21A8',
+                    accentText: '#581C87',
+                    subTitleColor: '#FDE047',
+                    gridBorder: '#E9D5FF',
+                    plusColor: '#C084FC',
+                    priceColor: '#BE185D',
+                    placeholderBg: '#FAF5FF',
+                    footerStops: ['#FDE047', '#FACC15'],
+                    footerColor: '#FACC15',
+                    footerBorder: '#EAB308',
+                    footerShadow: 'rgba(234, 179, 8, 0.24)',
+                    footerLine1Color: '#581C87',
+                    footerLine2Color: '#0F172A',
+                    textShadow: 'rgba(59, 7, 100, 0.45)',
+                    textShadowStrong: 'rgba(59, 7, 100, 0.6)',
+                    textStroke: 'rgba(59, 7, 100, 0.45)'
+                },
+                orange: {
+                    name: 'Cam Năng Động',
+                    pageBg: '#FFF7ED',
+                    headerStops: ['#FB923C', '#EA580C', '#C2410C'],
+                    headerColor: '#EA580C',
+                    headerShadow: 'rgba(234, 88, 12, 0.24)',
+                    accentDark: '#C2410C',
+                    accentText: '#9A3412',
+                    subTitleColor: '#FEF08A',
+                    gridBorder: '#FED7AA',
+                    plusColor: '#FB923C',
+                    priceColor: '#DC2626',
+                    placeholderBg: '#FFF7ED',
+                    footerStops: ['#FEF08A', '#FACC15'],
+                    footerColor: '#FACC15',
+                    footerBorder: '#EAB308',
+                    footerShadow: 'rgba(234, 179, 8, 0.24)',
+                    footerLine1Color: '#9A3412',
+                    footerLine2Color: '#0F172A',
+                    textShadow: 'rgba(124, 45, 18, 0.45)',
+                    textShadowStrong: 'rgba(124, 45, 18, 0.6)',
+                    textStroke: 'rgba(124, 45, 18, 0.45)'
+                }
+            },
+
+            adjustHexColor(hex, delta) {
+                const clean = String(hex || '').replace('#', '');
+                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+                const clamp = (v) => Math.max(0, Math.min(255, v));
+                const r = clamp(parseInt(clean.slice(0, 2), 16) + delta);
+                const g = clamp(parseInt(clean.slice(2, 4), 16) + delta);
+                const b = clamp(parseInt(clean.slice(4, 6), 16) + delta);
+                return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+            },
+
+            mixHexWithWhite(hex, ratio = 0.94) {
+                const clean = String(hex || '').replace('#', '');
+                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#FFF5F8';
+                const r = Math.round(parseInt(clean.slice(0, 2), 16) * (1 - ratio) + 255 * ratio);
+                const g = Math.round(parseInt(clean.slice(2, 4), 16) * (1 - ratio) + 255 * ratio);
+                const b = Math.round(parseInt(clean.slice(4, 6), 16) * (1 - ratio) + 255 * ratio);
+                return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+            },
+
+            isDarkHex(hex) {
+                const clean = String(hex || '').replace('#', '');
+                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+                const r = parseInt(clean.slice(0, 2), 16);
+                const g = parseInt(clean.slice(2, 4), 16);
+                const b = parseInt(clean.slice(4, 6), 16);
+                return (0.299 * r + 0.587 * g + 0.114 * b) < 138;
+            },
+
+            resolveTheme(settings) {
+                const base = this.THEMES[settings?.themeKey] || this.THEMES.pink;
+                const theme = {
+                    ...base,
+                    headerStops: [...base.headerStops],
+                    footerStops: [...base.footerStops]
+                };
+                if (settings?.useCustomHeader && /^#[0-9a-fA-F]{6}$/.test(settings.customHeaderColor)) {
+                    const hc = settings.customHeaderColor;
+                    theme.headerStops = [this.adjustHexColor(hc, 24), hc, this.adjustHexColor(hc, -32)];
+                    theme.pageBg = this.mixHexWithWhite(hc, 0.94);
+                    theme.accentDark = hc;
+                    theme.accentText = this.adjustHexColor(hc, -24);
+                    theme.gridBorder = this.mixHexWithWhite(hc, 0.72);
+                    theme.plusColor = this.mixHexWithWhite(hc, 0.42);
+                    theme.placeholderBg = this.mixHexWithWhite(hc, 0.90);
+                    theme.headerShadow = 'rgba(15, 23, 42, 0.22)';
+                }
+                if (settings?.useCustomFooter && /^#[0-9a-fA-F]{6}$/.test(settings.customFooterColor)) {
+                    const fc = settings.customFooterColor;
+                    theme.footerStops = [this.adjustHexColor(fc, 16), fc];
+                    theme.footerBorder = this.adjustHexColor(fc, -28);
+                    theme.footerShadow = 'rgba(15, 23, 42, 0.16)';
+                    if (this.isDarkHex(fc)) {
+                        theme.footerLine1Color = '#FFFFFF';
+                        theme.footerLine2Color = '#FDE047';
+                    } else {
+                        theme.footerLine1Color = '#DC2626';
+                        theme.footerLine2Color = '#0F172A';
+                    }
+                }
+                return theme;
+            },
+
+            updatePresetButtonsUI(prefix, settings) {
+                const isCustom = Boolean(settings?.useCustomHeader || settings?.useCustomFooter);
+                const baseTheme = this.THEMES[settings?.themeKey] || this.THEMES.pink;
+                const lbl = document.getElementById(`${prefix}-theme-name-label`);
+                if (lbl) lbl.textContent = isCustom ? `${baseTheme.name} (Tùy chỉnh)` : baseTheme.name;
+                document.querySelectorAll(`[data-${prefix}-theme]`).forEach((btn) => {
+                    const k = btn.getAttribute(`data-${prefix}-theme`);
+                    const active = k === settings?.themeKey;
+                    btn.className = active
+                        ? 'flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-ava-pink bg-pink-50/70 transition cursor-pointer'
+                        : 'flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer';
+                });
+            }
+        };
+
         const AdminDealTracker = {
             rows: [],
             filteredRows: [],
@@ -3938,6 +4264,30 @@
             yestFilterAvg7: true,
             zaloStoreLine1: 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
             zaloStoreLine2: 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay',
+            albumCustomSettings: {
+                today: {
+                    themeKey: 'pink',
+                    customHeaderColor: '#DC1467',
+                    customFooterColor: '#FACC15',
+                    useCustomHeader: false,
+                    useCustomFooter: false,
+                    badgeText: '',
+                    applyTime: '',
+                    titleText: 'DEAL HOT HÔM NAY',
+                    subTitleText: ''
+                },
+                yesterday: {
+                    themeKey: 'pink',
+                    customHeaderColor: '#DC1467',
+                    customFooterColor: '#FACC15',
+                    useCustomHeader: false,
+                    useCustomFooter: false,
+                    badgeText: '',
+                    applyTime: '',
+                    titleText: 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY',
+                    subTitleText: ''
+                }
+            },
             zaloImagePage: 0,
             zaloImagesPerPage: 2,
             _isExportingZip: false,
@@ -3950,6 +4300,7 @@
 
             init() {
                 this.loadSavedStoreInfo();
+                this.loadSavedAlbumCustomSettings();
                 if (!this._zaloOutsideListenerBound && typeof document !== 'undefined' && document.addEventListener) {
                     this._zaloOutsideListenerBound = true;
                     document.addEventListener('click', (evt) => {
@@ -4786,6 +5137,7 @@
 
                 this[cfg.pagesKey] = pages;
                 this[cfg.summariesKey] = summaries;
+                this.applyAlbumCustomSettingsToPages(scope, pages);
                 return {
                     selectedCatCount: selectedCats.length,
                     totalCatCount: allCats.length,
@@ -5103,11 +5455,154 @@
                     pg.pngBlob = null;
                     pg.dataUrl = '';
                 });
+                if (typeof HomeCommsManager !== 'undefined') {
+                    HomeCommsManager.settings.storeLine1 = line1;
+                    HomeCommsManager.settings.storeLine2 = line2;
+                    if (typeof HomeCommsManager.syncInputsFromState === 'function') {
+                        HomeCommsManager.syncInputsFromState();
+                    }
+                }
                 clearTimeout(this._storeRedrawTimer);
                 this._storeRedrawTimer = setTimeout(() => {
                     if ((this.zaloAlbumPages || []).length > 0) this.renderAlbumPreviewPage('today');
                     if ((this.yestAlbumPages || []).length > 0) this.renderAlbumPreviewPage('yesterday');
                 }, 120);
+            },
+
+            getAlbumCustomStorageKey(scope = 'today') {
+                return scope === 'yesterday'
+                    ? 'avakids_admin_comms_yesterday_v1'
+                    : 'avakids_admin_comms_today_v1';
+            },
+
+            loadSavedAlbumCustomSettings() {
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                ['today', 'yesterday'].forEach((sc) => {
+                    const s = this.albumCustomSettings[sc];
+                    s.applyTime = `Áp dụng: ${todayStr}`;
+                    try {
+                        const raw = localStorage.getItem(this.getAlbumCustomStorageKey(sc));
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            if (parsed && typeof parsed === 'object') Object.assign(s, parsed);
+                        }
+                    } catch (_) {}
+                    this.syncAlbumCustomInputs(sc);
+                });
+            },
+
+            saveAlbumCustomSettings(scope = 'today') {
+                const s = this.albumCustomSettings[scope];
+                if (!s) return;
+                try {
+                    localStorage.setItem(this.getAlbumCustomStorageKey(scope), JSON.stringify(s));
+                } catch (_) {}
+            },
+
+            syncAlbumCustomInputs(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                if (!s) return;
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val;
+                };
+                setVal(`${cfg.prefix}-badge-input`, s.badgeText);
+                setVal(`${cfg.prefix}-apply-time-input`, s.applyTime);
+                setVal(`${cfg.prefix}-title-input`, s.titleText);
+                setVal(`${cfg.prefix}-subtitle-input`, s.subTitleText);
+                const baseTheme = FlyerThemeUtils.THEMES[s.themeKey] || FlyerThemeUtils.THEMES.pink;
+                setVal(`${cfg.prefix}-color-header`, s.useCustomHeader ? s.customHeaderColor : baseTheme.headerColor);
+                setVal(`${cfg.prefix}-color-footer`, s.useCustomFooter ? s.customFooterColor : baseTheme.footerColor);
+                FlyerThemeUtils.updatePresetButtonsUI(cfg.prefix, s);
+            },
+
+            selectAlbumTheme(scope = 'today', key = 'pink') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                const t = FlyerThemeUtils.THEMES[key];
+                if (!s || !t) return;
+                s.themeKey = key;
+                s.useCustomHeader = false;
+                s.useCustomFooter = false;
+                s.customHeaderColor = t.headerColor;
+                s.customFooterColor = t.footerColor;
+                const hInp = document.getElementById(`${cfg.prefix}-color-header`);
+                const fInp = document.getElementById(`${cfg.prefix}-color-footer`);
+                if (hInp) hInp.value = t.headerColor;
+                if (fInp) fInp.value = t.footerColor;
+                FlyerThemeUtils.updatePresetButtonsUI(cfg.prefix, s);
+                this.saveAlbumCustomSettings(cfg.scope);
+                this.scheduleAlbumCustomRedraw(cfg.scope);
+            },
+
+            onAlbumCustomColorChange(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                if (!s) return;
+                const base = FlyerThemeUtils.THEMES[s.themeKey] || FlyerThemeUtils.THEMES.pink;
+                const hInp = document.getElementById(`${cfg.prefix}-color-header`);
+                const fInp = document.getElementById(`${cfg.prefix}-color-footer`);
+                if (hInp && hInp.value) {
+                    s.customHeaderColor = hInp.value;
+                    s.useCustomHeader = hInp.value.toLowerCase() !== base.headerColor.toLowerCase();
+                }
+                if (fInp && fInp.value) {
+                    s.customFooterColor = fInp.value;
+                    s.useCustomFooter = fInp.value.toLowerCase() !== base.footerColor.toLowerCase();
+                }
+                FlyerThemeUtils.updatePresetButtonsUI(cfg.prefix, s);
+                this.saveAlbumCustomSettings(cfg.scope);
+                this.scheduleAlbumCustomRedraw(cfg.scope);
+            },
+
+            onAlbumCustomSettingInput(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                if (!s) return;
+                s.badgeText = document.getElementById(`${cfg.prefix}-badge-input`)?.value ?? '';
+                s.applyTime = document.getElementById(`${cfg.prefix}-apply-time-input`)?.value ?? '';
+                s.titleText = document.getElementById(`${cfg.prefix}-title-input`)?.value ?? '';
+                s.subTitleText = document.getElementById(`${cfg.prefix}-subtitle-input`)?.value ?? '';
+                this.saveAlbumCustomSettings(cfg.scope);
+                this.scheduleAlbumCustomRedraw(cfg.scope);
+            },
+
+            applyAlbumCustomSettingsToPages(scope = 'today', pagesList = null) {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                const pages = pagesList || this[cfg.pagesKey] || [];
+                if (!s || !Array.isArray(pages)) return;
+                const theme = FlyerThemeUtils.resolveTheme(s);
+                const badge = String(s.badgeText || '').trim();
+                const applyTime = String(s.applyTime || '').trim();
+                const defaultTitle = cfg.scope === 'yesterday'
+                    ? 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY'
+                    : 'DEAL HOT HÔM NAY';
+                const title = String(s.titleText || '').trim() || defaultTitle;
+                const subTitle = String(s.subTitleText || '').trim();
+                pages.forEach((pg) => {
+                    pg.theme = theme;
+                    if (badge) pg.customCategoryPill = badge;
+                    else delete pg.customCategoryPill;
+                    pg.customApplyTime = applyTime;
+                    pg.customTitle = title;
+                    pg.customSubTitle = subTitle;
+                    pg.canvas = null;
+                    pg.pngBlob = null;
+                    pg.dataUrl = '';
+                });
+            },
+
+            scheduleAlbumCustomRedraw(scope = 'today') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const timerKey = `_customRedrawTimer_${cfg.prefix}`;
+                clearTimeout(this[timerKey]);
+                this[timerKey] = setTimeout(() => {
+                    const pages = this[cfg.pagesKey] || [];
+                    this.applyAlbumCustomSettingsToPages(cfg.scope, pages);
+                    if (pages.length > 0) this.renderAlbumPreviewPage(cfg.scope);
+                }, 110);
             },
 
             updateAlbumDownloadSelectionUI(scope = 'today') {
@@ -7324,7 +7819,7 @@
                 this.drawRoundedRectPath(ctx, OUTER_PAD, footerY, INNER_W, FOOTER_H, 24);
                 ctx.stroke();
 
-                const storeInfo = pageObj.customStoreInfo || this.getStoreFooterLines();
+                const storeInfo = pageObj.customStoreInfo || this.getStoreFooterLines(pageObj.variant || null);
                 const maxStoreW = INNER_W - 72;
 
                 let l1Size = 34;
@@ -7348,15 +7843,15 @@
                 ctx.fillText(storeInfo.line2, W / 2, footerY + 96, maxStoreW);
                 ctx.textAlign = 'left';
 
-                // Viền xung quanh MÀU HỒNG ĐẬM nổi bật riêng cho bản "DEAL HOT HÔM QUA"
+                // Viền xung quanh nổi bật riêng cho bản "DEAL HOT HÔM QUA"
                 if (isYesterday) {
                     ctx.save();
-                    ctx.strokeStyle = '#BE185D';
+                    ctx.strokeStyle = (theme && theme.accentDark) ? theme.accentDark : '#BE185D';
                     ctx.lineWidth = 14;
                     this.drawRoundedRectPath(ctx, 7, 7, W - 14, H - 14, 30);
                     ctx.stroke();
 
-                    ctx.strokeStyle = '#F472B6';
+                    ctx.strokeStyle = (theme && theme.plusColor) ? theme.plusColor : '#F472B6';
                     ctx.lineWidth = 2.5;
                     this.drawRoundedRectPath(ctx, 18, 18, W - 36, H - 36, 26);
                     ctx.stroke();
@@ -10381,124 +10876,6 @@
             renderSeq: 0,
             redrawTimer: null,
 
-            THEMES: {
-                pink: {
-                    name: 'Hồng AVAKids',
-                    pageBg: '#FFF5F8',
-                    headerStops: ['#F02E82', '#DC1467', '#BE0E58'],
-                    headerColor: '#DC1467',
-                    headerShadow: 'rgba(219, 20, 103, 0.24)',
-                    accentDark: '#DB1467',
-                    accentText: '#BE185D',
-                    subTitleColor: '#FDE047',
-                    gridBorder: '#FBCFE8',
-                    plusColor: '#F472B6',
-                    priceColor: '#E11D48',
-                    placeholderBg: '#FFF1F6',
-                    footerStops: ['#FDE047', '#FACC15'],
-                    footerColor: '#FACC15',
-                    footerBorder: '#EAB308',
-                    footerShadow: 'rgba(234, 179, 8, 0.24)',
-                    footerLine1Color: '#DC2626',
-                    footerLine2Color: '#0F172A',
-                    textShadow: 'rgba(131, 24, 67, 0.42)',
-                    textShadowStrong: 'rgba(131, 24, 67, 0.58)',
-                    textStroke: 'rgba(131, 24, 67, 0.45)'
-                },
-                red: {
-                    name: 'Đỏ Flash Sale',
-                    pageBg: '#FEF2F2',
-                    headerStops: ['#EF4444', '#DC2626', '#991B1B'],
-                    headerColor: '#DC2626',
-                    headerShadow: 'rgba(220, 38, 38, 0.24)',
-                    accentDark: '#B91C1C',
-                    accentText: '#991B1B',
-                    subTitleColor: '#FDE047',
-                    gridBorder: '#FECACA',
-                    plusColor: '#F87171',
-                    priceColor: '#DC2626',
-                    placeholderBg: '#FEF2F2',
-                    footerStops: ['#FDE047', '#FACC15'],
-                    footerColor: '#FACC15',
-                    footerBorder: '#EAB308',
-                    footerShadow: 'rgba(234, 179, 8, 0.24)',
-                    footerLine1Color: '#B91C1C',
-                    footerLine2Color: '#0F172A',
-                    textShadow: 'rgba(127, 29, 29, 0.45)',
-                    textShadowStrong: 'rgba(127, 29, 29, 0.6)',
-                    textStroke: 'rgba(127, 29, 29, 0.45)'
-                },
-                blue: {
-                    name: 'Xanh Dương',
-                    pageBg: '#F0F9FF',
-                    headerStops: ['#38BDF8', '#0284C7', '#0369A1'],
-                    headerColor: '#0284C7',
-                    headerShadow: 'rgba(2, 132, 199, 0.24)',
-                    accentDark: '#0369A1',
-                    accentText: '#075985',
-                    subTitleColor: '#FDE047',
-                    gridBorder: '#BAE6FD',
-                    plusColor: '#38BDF8',
-                    priceColor: '#E11D48',
-                    placeholderBg: '#EFF6FF',
-                    footerStops: ['#FDE047', '#FACC15'],
-                    footerColor: '#FACC15',
-                    footerBorder: '#EAB308',
-                    footerShadow: 'rgba(234, 179, 8, 0.24)',
-                    footerLine1Color: '#0C4A6E',
-                    footerLine2Color: '#0F172A',
-                    textShadow: 'rgba(12, 74, 110, 0.45)',
-                    textShadowStrong: 'rgba(12, 74, 110, 0.6)',
-                    textStroke: 'rgba(12, 74, 110, 0.45)'
-                },
-                purple: {
-                    name: 'Tím Lễ Hội',
-                    pageBg: '#FAF5FF',
-                    headerStops: ['#A855F7', '#7E22CE', '#581C87'],
-                    headerColor: '#7E22CE',
-                    headerShadow: 'rgba(126, 34, 206, 0.24)',
-                    accentDark: '#6B21A8',
-                    accentText: '#581C87',
-                    subTitleColor: '#FDE047',
-                    gridBorder: '#E9D5FF',
-                    plusColor: '#C084FC',
-                    priceColor: '#BE185D',
-                    placeholderBg: '#FAF5FF',
-                    footerStops: ['#FDE047', '#FACC15'],
-                    footerColor: '#FACC15',
-                    footerBorder: '#EAB308',
-                    footerShadow: 'rgba(234, 179, 8, 0.24)',
-                    footerLine1Color: '#581C87',
-                    footerLine2Color: '#0F172A',
-                    textShadow: 'rgba(59, 7, 100, 0.45)',
-                    textShadowStrong: 'rgba(59, 7, 100, 0.6)',
-                    textStroke: 'rgba(59, 7, 100, 0.45)'
-                },
-                orange: {
-                    name: 'Cam Năng Động',
-                    pageBg: '#FFF7ED',
-                    headerStops: ['#FB923C', '#EA580C', '#C2410C'],
-                    headerColor: '#EA580C',
-                    headerShadow: 'rgba(234, 88, 12, 0.24)',
-                    accentDark: '#C2410C',
-                    accentText: '#9A3412',
-                    subTitleColor: '#FEF08A',
-                    gridBorder: '#FED7AA',
-                    plusColor: '#FB923C',
-                    priceColor: '#DC2626',
-                    placeholderBg: '#FFF7ED',
-                    footerStops: ['#FEF08A', '#FACC15'],
-                    footerColor: '#FACC15',
-                    footerBorder: '#EAB308',
-                    footerShadow: 'rgba(234, 179, 8, 0.24)',
-                    footerLine1Color: '#9A3412',
-                    footerLine2Color: '#0F172A',
-                    textShadow: 'rgba(124, 45, 18, 0.45)',
-                    textShadowStrong: 'rgba(124, 45, 18, 0.6)',
-                    textStroke: 'rgba(124, 45, 18, 0.45)'
-                }
-            },
-
             settings: {
                 themeKey: 'pink',
                 customHeaderColor: '#DC1467',
@@ -10522,34 +10899,6 @@
                 if (typeof window !== 'undefined') {
                     window.HomeCommsManager = this;
                 }
-            },
-
-            adjustHexColor(hex, delta) {
-                const clean = String(hex || '').replace('#', '');
-                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
-                const clamp = (v) => Math.max(0, Math.min(255, v));
-                const r = clamp(parseInt(clean.slice(0, 2), 16) + delta);
-                const g = clamp(parseInt(clean.slice(2, 4), 16) + delta);
-                const b = clamp(parseInt(clean.slice(4, 6), 16) + delta);
-                return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
-            },
-
-            mixHexWithWhite(hex, ratio = 0.94) {
-                const clean = String(hex || '').replace('#', '');
-                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#FFF5F8';
-                const r = Math.round(parseInt(clean.slice(0, 2), 16) * (1 - ratio) + 255 * ratio);
-                const g = Math.round(parseInt(clean.slice(2, 4), 16) * (1 - ratio) + 255 * ratio);
-                const b = Math.round(parseInt(clean.slice(4, 6), 16) * (1 - ratio) + 255 * ratio);
-                return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
-            },
-
-            isDarkHex(hex) {
-                const clean = String(hex || '').replace('#', '');
-                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
-                const r = parseInt(clean.slice(0, 2), 16);
-                const g = parseInt(clean.slice(2, 4), 16);
-                const b = parseInt(clean.slice(4, 6), 16);
-                return (0.299 * r + 0.587 * g + 0.114 * b) < 138;
             },
 
             loadSavedSettings() {
@@ -10597,66 +10946,26 @@
                 setVal('hcm-subtitle-input', this.settings.subTitleText);
                 setVal('hcm-store-line1', this.settings.storeLine1);
                 setVal('hcm-store-line2', this.settings.storeLine2);
-                const baseTheme = this.THEMES[this.settings.themeKey] || this.THEMES.pink;
+                const baseTheme = FlyerThemeUtils.THEMES[this.settings.themeKey] || FlyerThemeUtils.THEMES.pink;
                 setVal('hcm-color-header', this.settings.useCustomHeader ? this.settings.customHeaderColor : baseTheme.headerColor);
                 setVal('hcm-color-footer', this.settings.useCustomFooter ? this.settings.customFooterColor : baseTheme.footerColor);
                 this.updateThemePresetUI();
             },
 
             updateThemePresetUI() {
-                const isCustom = this.settings.useCustomHeader || this.settings.useCustomFooter;
-                const baseTheme = this.THEMES[this.settings.themeKey] || this.THEMES.pink;
-                const lbl = document.getElementById('hcm-theme-name-label');
-                if (lbl) lbl.textContent = isCustom ? `${baseTheme.name} (Tùy chỉnh)` : baseTheme.name;
-                document.querySelectorAll('[data-hcm-theme]').forEach((btn) => {
-                    const k = btn.getAttribute('data-hcm-theme');
-                    const active = k === this.settings.themeKey;
-                    btn.className = active
-                        ? 'hcm-theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-ava-pink bg-pink-50/70 transition cursor-pointer'
-                        : 'hcm-theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer';
-                });
+                FlyerThemeUtils.updatePresetButtonsUI('hcm', this.settings);
             },
 
             getActiveTheme() {
-                const base = this.THEMES[this.settings.themeKey] || this.THEMES.pink;
-                const theme = {
-                    ...base,
-                    headerStops: [...base.headerStops],
-                    footerStops: [...base.footerStops]
-                };
-                if (this.settings.useCustomHeader && /^#[0-9a-fA-F]{6}$/.test(this.settings.customHeaderColor)) {
-                    const hc = this.settings.customHeaderColor;
-                    theme.headerStops = [this.adjustHexColor(hc, 24), hc, this.adjustHexColor(hc, -32)];
-                    theme.pageBg = this.mixHexWithWhite(hc, 0.94);
-                    theme.accentDark = hc;
-                    theme.accentText = this.adjustHexColor(hc, -24);
-                    theme.gridBorder = this.mixHexWithWhite(hc, 0.72);
-                    theme.plusColor = this.mixHexWithWhite(hc, 0.42);
-                    theme.placeholderBg = this.mixHexWithWhite(hc, 0.90);
-                    theme.headerShadow = 'rgba(15, 23, 42, 0.22)';
-                }
-                if (this.settings.useCustomFooter && /^#[0-9a-fA-F]{6}$/.test(this.settings.customFooterColor)) {
-                    const fc = this.settings.customFooterColor;
-                    theme.footerStops = [this.adjustHexColor(fc, 16), fc];
-                    theme.footerBorder = this.adjustHexColor(fc, -28);
-                    theme.footerShadow = 'rgba(15, 23, 42, 0.16)';
-                    if (this.isDarkHex(fc)) {
-                        theme.footerLine1Color = '#FFFFFF';
-                        theme.footerLine2Color = '#FDE047';
-                    } else {
-                        theme.footerLine1Color = '#DC2626';
-                        theme.footerLine2Color = '#0F172A';
-                    }
-                }
-                return theme;
+                return FlyerThemeUtils.resolveTheme(this.settings);
             },
 
             selectTheme(key) {
-                if (!this.THEMES[key]) return;
+                const t = FlyerThemeUtils.THEMES[key];
+                if (!t) return;
                 this.settings.themeKey = key;
                 this.settings.useCustomHeader = false;
                 this.settings.useCustomFooter = false;
-                const t = this.THEMES[key];
                 this.settings.customHeaderColor = t.headerColor;
                 this.settings.customFooterColor = t.footerColor;
                 const hInp = document.getElementById('hcm-color-header');
@@ -10671,7 +10980,7 @@
             onCustomColorChange() {
                 const hInp = document.getElementById('hcm-color-header');
                 const fInp = document.getElementById('hcm-color-footer');
-                const base = this.THEMES[this.settings.themeKey] || this.THEMES.pink;
+                const base = FlyerThemeUtils.THEMES[this.settings.themeKey] || FlyerThemeUtils.THEMES.pink;
                 if (hInp && hInp.value) {
                     this.settings.customHeaderColor = hInp.value;
                     this.settings.useCustomHeader = hInp.value.toLowerCase() !== base.headerColor.toLowerCase();
