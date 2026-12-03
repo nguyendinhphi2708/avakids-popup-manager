@@ -1372,7 +1372,6 @@
     panel.innerHTML = `
       <div class="ist-header-bar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:14px;color:#0f172a;">⚡ Kho giá AVAKids (In siêu tốc)</strong>
           <span id="ist-status" class="ist-status-pill">Đang tải danh mục...</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
