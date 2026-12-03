@@ -671,7 +671,16 @@
                             </div>
                         </div>
 
-                        <!-- 4. CHỌN TRANG & TRẠNG THÁI -->
+                        <!-- 4. CÁCH XẾP SẢN PHẨM LÊN TRANG (LẤP ĐẦY / TÁCH NGÀNH) -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                            <label for="hcm-pack-mode-select" class="text-[10.5px] font-bold text-slate-700 block">📐 Cách xếp sản phẩm (12 SP/trang)</label>
+                            <select id="hcm-pack-mode-select" onchange="HomeCommsManager.onPackModeChange(this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
+                                <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
+                            </select>
+                        </div>
+
+                        <!-- 5. CHỌN TRANG & TRẠNG THÁI -->
                         <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
@@ -779,7 +788,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:18</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:47</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -816,7 +825,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:18</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:47</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1339,6 +1348,15 @@
                                     </div>
                                 </div>
 
+                                <!-- CÁCH XẾP SẢN PHẨM (LẤP ĐẦY / TÁCH NGÀNH) -->
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                                    <label for="zalo-pack-mode-select" class="text-[10.5px] font-bold text-slate-700 block">📐 Cách xếp sản phẩm (12 SP/trang)</label>
+                                    <select id="zalo-pack-mode-select" onchange="AdminDealTracker.onAlbumPackModeChange('today', this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                        <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
+                                        <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
+                                    </select>
+                                </div>
+
                                 <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
                                 <div id="zalo-album-stats" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-1 text-[10.5px]">
                                     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-slate-600">
@@ -1546,6 +1564,15 @@
                                             <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
                                         </div>
                                     </div>
+                                </div>
+
+                                <!-- CÁCH XẾP SẢN PHẨM (LẤP ĐẦY / TÁCH NGÀNH) -->
+                                <div class="bg-pink-50/50 border border-pink-200 rounded-xl p-2.5 space-y-1.5">
+                                    <label for="yest-pack-mode-select" class="text-[10.5px] font-bold text-pink-900 block">📐 Cách xếp sản phẩm (12 SP/trang)</label>
+                                    <select id="yest-pack-mode-select" onchange="AdminDealTracker.onAlbumPackModeChange('yesterday', this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                        <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
+                                        <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
+                                    </select>
                                 </div>
 
                                 <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
@@ -2117,9 +2144,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '03/12/2026 22:18',
-            version: '2026.12.03-2218',
-            note: 'Bản tin Zalo checkbox chia đều Top N + tách 2 phần Hôm nay/Hôm qua & Telegram 07:40/07:45 ảnh 4x3 (tối đa 3 trang/nhóm)'
+            updatedAt: '03/12/2026 22:47',
+            version: '2026.12.03-2247',
+            note: 'Thêm tùy chọn Lấp đầy 12 ô/trang vs Tách riêng từng ngành hàng cho Trang chủ Truyền Thông & Quản Trị Deal Hot'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -4381,7 +4408,8 @@
                     badgeText: '',
                     applyTime: '',
                     titleText: 'DEAL HOT HÔM NAY',
-                    subTitleText: ''
+                    subTitleText: '',
+                    packMode: 'fill'
                 },
                 yesterday: {
                     themeKey: 'pink',
@@ -4392,7 +4420,8 @@
                     badgeText: '',
                     applyTime: '',
                     titleText: 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY',
-                    subTitleText: ''
+                    subTitleText: '',
+                    packMode: 'fill'
                 }
             },
             zaloImagePage: 0,
@@ -5178,6 +5207,39 @@
                 return score;
             },
 
+            mapDealItemToFlyerCard(g, fallbackCatName = '') {
+                const sizes = this.sortSizesNatural(g.sizes || []);
+                return {
+                    url: String(g.image_url || '').trim(),
+                    image_url: String(g.image_url || '').trim(),
+                    title: g.baseName || g.product_name || g.sku || 'Deal AVAKids',
+                    baseName: g.baseName || g.product_name || '',
+                    sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
+                    current_price: Number(g.current_price || 0),
+                    original_price: Number(g.original_price || 0),
+                    discount_pct: Number(g.discount_pct || 0),
+                    is_flash_sale: Boolean(g.is_flash_sale),
+                    is_cheaper_than_prev: Boolean(g.is_cheaper_than_prev),
+                    is_cheaper_than_avg7d: Boolean(g.is_cheaper_than_avg7d),
+                    pct_vs_prev: Number(g.pct_vs_prev || 0),
+                    diff_vs_prev: Number(g.diff_vs_prev || 0),
+                    pct_vs_avg7d: Number(g.pct_vs_avg7d || 0),
+                    diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
+                    cleanPromo: g.cleanPromo || '',
+                    sku: g.sku || '',
+                    category_group: g.category_group || fallbackCatName,
+                    sub_category: g.sub_category || ''
+                };
+            },
+
+            formatMixedPageCategoryLabel(catsArr) {
+                const uniq = Array.from(new Set((catsArr || []).filter(Boolean)));
+                if (uniq.length === 0) return 'TỔNG HỢP';
+                if (uniq.length === 1) return uniq[0];
+                if (uniq.length === 2) return `${uniq[0]} + ${uniq[1]}`;
+                return `Tổng hợp ${uniq.length} ngành (${uniq[0]}...)`;
+            },
+
             buildCategoryDealAlbumPages(scope = 'today') {
                 const cfg = this.getAlbumScopeConfig(scope);
                 const isYesterday = cfg.scope === 'yesterday';
@@ -5187,6 +5249,10 @@
                     ? [...allCats]
                     : allCats.filter((c) => sel.has(c));
 
+                const packSelectEl = document.getElementById(`${cfg.prefix}-pack-mode-select`);
+                const rawMode = packSelectEl?.value || this.albumCustomSettings[cfg.scope]?.packMode || 'fill';
+                const packMode = rawMode === 'split' ? 'split' : 'fill';
+
                 let usePrev = false;
                 let useAvg7 = false;
                 if (isYesterday) {
@@ -5195,11 +5261,12 @@
                     useAvg7 = this.yestFilterAvg7;
                 }
 
+                const pageSize = 12;
                 const pages = [];
                 const summaries = [];
                 let totalEligibleDeals = 0;
-                let fileCatOrder = 0;
 
+                const catBuckets = [];
                 selectedCats.forEach((catName) => {
                     let catRows = (this.rows || []).filter((r) => r.category_group === catName);
                     if (isYesterday) {
@@ -5220,7 +5287,7 @@
                         return discB - discA;
                     });
 
-                    // Bảo đảm không lặp lại sản phẩm giữa các trang trong cùng 1 ngành hàng
+                    // Bảo đảm không lặp lại sản phẩm trong cùng 1 ngành hàng
                     const seenSku = new Set();
                     const seenBase = new Set();
                     const dedupedEligible = [];
@@ -5234,67 +5301,86 @@
                         dedupedEligible.push(g);
                     }
 
-                    const pageSize = 12;
-                    const pageCount = Math.ceil(dedupedEligible.length / pageSize);
                     summaries.push({
                         categoryName: catName,
                         eligibleCount: dedupedEligible.length,
-                        pageCount
+                        pageCount: packMode === 'split' ? Math.ceil(dedupedEligible.length / pageSize) : 0
                     });
                     totalEligibleDeals += dedupedEligible.length;
+                    if (dedupedEligible.length > 0) {
+                        catBuckets.push({ catName, deals: dedupedEligible });
+                    }
+                });
 
-                    if (pageCount === 0) return;
+                if (packMode === 'split') {
+                    let fileCatOrder = 0;
+                    catBuckets.forEach(({ catName, deals }) => {
+                        const pageCount = Math.ceil(deals.length / pageSize);
+                        if (pageCount === 0) return;
+                        fileCatOrder += 1;
+                        const catOrderStr = String(fileCatOrder).padStart(2, '0');
+                        const catSlug = this.toCategoryFileSlug(catName);
 
-                    fileCatOrder += 1;
-                    const catOrder = fileCatOrder;
-                    const catOrderStr = String(catOrder).padStart(2, '0');
-                    const catSlug = this.toCategoryFileSlug(catName);
-
-                    for (let p = 0; p < pageCount; p++) {
-                        const pageInCat = p + 1;
-                        const pageStr = String(pageInCat).padStart(2, '0');
-                        const sliceItems = dedupedEligible.slice(p * pageSize, (p + 1) * pageSize).map((g) => {
-                            const sizes = this.sortSizesNatural(g.sizes || []);
-                            return {
-                                url: String(g.image_url || '').trim(),
-                                image_url: String(g.image_url || '').trim(),
-                                title: g.baseName || g.product_name || g.sku || 'Deal AVAKids',
-                                baseName: g.baseName || g.product_name || '',
-                                sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
-                                current_price: Number(g.current_price || 0),
-                                original_price: Number(g.original_price || 0),
-                                discount_pct: Number(g.discount_pct || 0),
-                                is_flash_sale: Boolean(g.is_flash_sale),
-                                is_cheaper_than_prev: Boolean(g.is_cheaper_than_prev),
-                                is_cheaper_than_avg7d: Boolean(g.is_cheaper_than_avg7d),
-                                pct_vs_prev: Number(g.pct_vs_prev || 0),
-                                diff_vs_prev: Number(g.diff_vs_prev || 0),
-                                pct_vs_avg7d: Number(g.pct_vs_avg7d || 0),
-                                diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
-                                cleanPromo: g.cleanPromo || '',
-                                sku: g.sku || '',
-                                category_group: g.category_group || catName,
-                                sub_category: g.sub_category || ''
-                            };
+                        for (let p = 0; p < pageCount; p++) {
+                            const pageInCat = p + 1;
+                            const pageStr = String(pageInCat).padStart(2, '0');
+                            const sliceItems = deals.slice(p * pageSize, (p + 1) * pageSize).map((g) => this.mapDealItemToFlyerCard(g, catName));
+                            pages.push({
+                                globalIndex: pages.length,
+                                variant: cfg.scope,
+                                catOrder: fileCatOrder,
+                                categoryName: catName,
+                                pageInCat,
+                                totalCatPages: pageCount,
+                                fileName: isYesterday
+                                    ? `YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                    : `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
+                                items: sliceItems,
+                                canvas: null,
+                                pngBlob: null,
+                                dataUrl: ''
+                            });
+                        }
+                    });
+                } else {
+                    // Chế độ Lấp đầy: gom liên tục sản phẩm qua các ngành hàng đang chọn để mỗi trang luôn đầy 12 SP (trừ trang cuối)
+                    const combinedCards = [];
+                    const globalSeenSku = new Set();
+                    const globalSeenBase = new Set();
+                    catBuckets.forEach(({ catName, deals }) => {
+                        deals.forEach((g) => {
+                            const skuKey = String(g.sku || '').trim();
+                            const baseKey = this.stripDiacritics(`${g.baseName || ''}||${Math.round(Number(g.current_price || 0))}`);
+                            if (skuKey && globalSeenSku.has(skuKey)) return;
+                            if (baseKey && globalSeenBase.has(baseKey)) return;
+                            if (skuKey) globalSeenSku.add(skuKey);
+                            if (baseKey) globalSeenBase.add(baseKey);
+                            combinedCards.push(this.mapDealItemToFlyerCard(g, catName));
                         });
+                    });
 
+                    const totalFillPages = Math.ceil(combinedCards.length / pageSize);
+                    for (let p = 0; p < totalFillPages; p++) {
+                        const pageItems = combinedCards.slice(p * pageSize, (p + 1) * pageSize);
+                        const pageStr = String(p + 1).padStart(2, '0');
+                        const catLabel = this.formatMixedPageCategoryLabel(pageItems.map((it) => it.category_group));
                         pages.push({
                             globalIndex: pages.length,
                             variant: cfg.scope,
-                            catOrder,
-                            categoryName: catName,
-                            pageInCat,
-                            totalCatPages: pageCount,
+                            catOrder: 1,
+                            categoryName: catLabel,
+                            pageInCat: p + 1,
+                            totalCatPages: totalFillPages,
                             fileName: isYesterday
-                                ? `YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
-                                : `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
-                            items: sliceItems,
+                                ? `YEST_GOP_TRANG_${pageStr}.png`
+                                : `GOP_TRANG_${pageStr}.png`,
+                            items: pageItems,
                             canvas: null,
                             pngBlob: null,
                             dataUrl: ''
                         });
                     }
-                });
+                }
 
                 this[cfg.pagesKey] = pages;
                 this[cfg.summariesKey] = summaries;
@@ -5304,6 +5390,7 @@
                     totalCatCount: allCats.length,
                     totalEligibleDeals,
                     totalPages: pages.length,
+                    packMode,
                     summaries,
                     pages
                 };
@@ -5672,10 +5759,22 @@
                 setVal(`${cfg.prefix}-apply-time-input`, s.applyTime);
                 setVal(`${cfg.prefix}-title-input`, s.titleText);
                 setVal(`${cfg.prefix}-subtitle-input`, s.subTitleText);
+                setVal(`${cfg.prefix}-pack-mode-select`, s.packMode === 'split' ? 'split' : 'fill');
                 const baseTheme = FlyerThemeUtils.THEMES[s.themeKey] || FlyerThemeUtils.THEMES.pink;
                 setVal(`${cfg.prefix}-color-header`, s.useCustomHeader ? s.customHeaderColor : baseTheme.headerColor);
                 setVal(`${cfg.prefix}-color-footer`, s.useCustomFooter ? s.customFooterColor : baseTheme.footerColor);
                 FlyerThemeUtils.updatePresetButtonsUI(cfg.prefix, s);
+            },
+
+            onAlbumPackModeChange(scope = 'today', val = 'fill') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                if (s) {
+                    s.packMode = val === 'split' ? 'split' : 'fill';
+                    this.saveAlbumCustomSettings(cfg.scope);
+                }
+                this[cfg.pageIndexKey] = 0;
+                this.refreshAlbumImagesFromSelection(cfg.scope);
             },
 
             selectAlbumTheme(scope = 'today', key = 'pink') {
@@ -12578,6 +12677,7 @@
                 applyTime: '',
                 titleText: 'DEAL HOT HÔM NAY',
                 subTitleText: '',
+                packMode: 'fill',
                 storeLine1: 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
                 storeLine2: 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay'
             },
@@ -12622,7 +12722,8 @@
                         badgeText: this.settings.badgeText,
                         applyTime: this.settings.applyTime,
                         titleText: this.settings.titleText,
-                        subTitleText: this.settings.subTitleText
+                        subTitleText: this.settings.subTitleText,
+                        packMode: this.settings.packMode === 'split' ? 'split' : 'fill'
                     }));
                 } catch (_) {}
             },
@@ -12636,6 +12737,7 @@
                 setVal('hcm-apply-time-input', this.settings.applyTime);
                 setVal('hcm-title-input', this.settings.titleText);
                 setVal('hcm-subtitle-input', this.settings.subTitleText);
+                setVal('hcm-pack-mode-select', this.settings.packMode === 'split' ? 'split' : 'fill');
                 setVal('hcm-store-line1', this.settings.storeLine1);
                 setVal('hcm-store-line2', this.settings.storeLine2);
                 const baseTheme = FlyerThemeUtils.THEMES[this.settings.themeKey] || FlyerThemeUtils.THEMES.pink;
@@ -12735,9 +12837,9 @@
                     line2: String(this.settings.storeLine2 || '').trim() || 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay'
                 };
                 this.pages.forEach((pg) => {
-                    pg.categoryName = badge || 'TRUYỀN THÔNG';
+                    pg.categoryName = pg.splitCategoryName || badge || 'TRUYỀN THÔNG';
                     pg.theme = theme;
-                    pg.customCategoryPill = badge;
+                    pg.customCategoryPill = pg.splitCategoryName ? `NGÀNH: ${pg.splitCategoryName.toUpperCase()}` : badge;
                     pg.customApplyTime = applyTime;
                     pg.customTitle = title;
                     pg.customSubTitle = subTitle;
@@ -12746,6 +12848,13 @@
                     pg.pngBlob = null;
                     pg.dataUrl = '';
                 });
+            },
+
+            onPackModeChange(val) {
+                this.settings.packMode = val === 'split' ? 'split' : 'fill';
+                this.saveSettings();
+                this.pageIndex = 0;
+                this.refreshFromQueue(false);
             },
 
             open() {
@@ -12792,6 +12901,32 @@
                 return 0;
             },
 
+            resolveCategoryForQueueProduct(p) {
+                if (!p) return 'Sản phẩm khác';
+                const direct = String(p.category_group || p.categoryGroup || '').trim();
+                if (direct) return direct;
+                const sku = String(p.product_code || p.sku || '').trim();
+                const normName = AdminDealTracker.stripDiacritics(p.name || p.product_name || '');
+
+                if (typeof window !== 'undefined' && window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function') {
+                    const catList = window.AvakidsCatalog.getItems() || [];
+                    let hit = sku ? catList.find((it) => String(it.product_code || it.sku || '').trim() === sku && it.category_group) : null;
+                    if (!hit && normName) {
+                        hit = catList.find((it) => AdminDealTracker.stripDiacritics(it.product_name || '') === normName && it.category_group);
+                    }
+                    if (hit && hit.category_group) return String(hit.category_group).trim();
+                }
+
+                if (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.rows) && AdminDealTracker.rows.length > 0) {
+                    let hit = sku ? AdminDealTracker.rows.find((r) => String(r.sku || '').trim() === sku && r.category_group) : null;
+                    if (!hit && normName) {
+                        hit = AdminDealTracker.rows.find((r) => AdminDealTracker.stripDiacritics(r.product_name || '') === normName && r.category_group);
+                    }
+                    if (hit && hit.category_group) return String(hit.category_group).trim();
+                }
+                return 'Sản phẩm khác';
+            },
+
             buildItemsFromQueue() {
                 const list = Array.isArray(ProductController.products) ? ProductController.products : [];
                 return list.map((p) => {
@@ -12811,6 +12946,7 @@
                         discount_pct: discountPct,
                         cleanPromo: String(p.promo || '').trim(),
                         allowRawPromoFallback: true,
+                        category_group: this.resolveCategoryForQueueProduct(p),
                         image_url: ProductController.resolveProductImage(p)
                     };
                 });
@@ -12819,22 +12955,63 @@
             refreshFromQueue(showNotify = false) {
                 const items = this.buildItemsFromQueue();
                 const chunkSize = 12;
-                const totalPages = items.length > 0 ? Math.ceil(items.length / chunkSize) : 0;
+                const packSel = document.getElementById('hcm-pack-mode-select');
+                const packMode = (packSel?.value || this.settings.packMode) === 'split' ? 'split' : 'fill';
+                this.settings.packMode = packMode;
+
                 const pages = [];
-                for (let i = 0; i < totalPages; i++) {
-                    const chunk = items.slice(i * chunkSize, (i + 1) * chunkSize);
-                    pages.push({
-                        globalIndex: i,
-                        pageInCat: i + 1,
-                        totalCatPages: totalPages,
-                        categoryName: 'TRUYỀN THÔNG',
-                        fileName: `AVAKids_TruyenThong_Trang_${i + 1}.png`,
-                        items: chunk,
-                        canvas: null,
-                        pngBlob: null,
-                        dataUrl: ''
+                if (packMode === 'split' && items.length > 0) {
+                    const catOrder = [];
+                    const byCat = new Map();
+                    items.forEach((it) => {
+                        const cat = it.category_group || 'Sản phẩm khác';
+                        if (!byCat.has(cat)) {
+                            byCat.set(cat, []);
+                            catOrder.push(cat);
+                        }
+                        byCat.get(cat).push(it);
                     });
+
+                    catOrder.forEach((catName) => {
+                        const catItems = byCat.get(catName) || [];
+                        const catPages = Math.ceil(catItems.length / chunkSize);
+                        const slug = AdminDealTracker.toCategoryFileSlug(catName);
+                        for (let p = 0; p < catPages; p++) {
+                            const chunk = catItems.slice(p * chunkSize, (p + 1) * chunkSize);
+                            pages.push({
+                                globalIndex: pages.length,
+                                pageInCat: p + 1,
+                                totalCatPages: catPages,
+                                splitCategoryName: catName,
+                                categoryName: catName,
+                                fileName: `AVAKids_TruyenThong_${slug}_Trang_${p + 1}.png`,
+                                items: chunk,
+                                canvas: null,
+                                pngBlob: null,
+                                dataUrl: ''
+                            });
+                        }
+                    });
+                } else {
+                    const totalFillPages = items.length > 0 ? Math.ceil(items.length / chunkSize) : 0;
+                    for (let i = 0; i < totalFillPages; i++) {
+                        const chunk = items.slice(i * chunkSize, (i + 1) * chunkSize);
+                        pages.push({
+                            globalIndex: i,
+                            pageInCat: i + 1,
+                            totalCatPages: totalFillPages,
+                            splitCategoryName: '',
+                            categoryName: 'TRUYỀN THÔNG',
+                            fileName: `AVAKids_TruyenThong_Trang_${i + 1}.png`,
+                            items: chunk,
+                            canvas: null,
+                            pngBlob: null,
+                            dataUrl: ''
+                        });
+                    }
                 }
+
+                const totalPages = pages.length;
                 this.pages = pages;
                 if (this.pageIndex >= pages.length) {
                     this.pageIndex = Math.max(0, pages.length - 1);
