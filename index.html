@@ -1867,28 +1867,53 @@
         </div>
     </div>
 
-    <!-- MODAL KHOANH VÙNG NHIỀU SẢN PHẨM TRÊN 1 ẢNH -->
+    <!-- MODAL KHOANH VÙNG, XOAY & PHÓNG TO SẢN PHẨM -->
     <div id="imgm-crop-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] hidden flex items-center justify-center p-3 md:p-6">
         <div class="bg-white max-w-4xl w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
             <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
                 <div>
                     <h3 class="font-extrabold text-sm md:text-base text-slate-900 flex items-center gap-2">
-                        <span>✂ Khoanh nhiều sản phẩm trên cùng 1 tấm ảnh</span>
+                        <span>✂ Khoanh vùng, Xoay dọc &amp; Phóng to sản phẩm</span>
                         <span id="imgm-crop-count-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-ava-light text-ava-pink">0 vùng</span>
                     </h3>
-                    <p class="text-[11.5px] text-slate-500">Kéo chuột hoặc ngón tay khoanh từng hộp/chai trên ảnh bên dưới; mỗi vùng sẽ tách thành 1 mục đối chiếu riêng.</p>
+                    <p class="text-[11.5px] text-slate-500">Xoay ảnh cho chữ dựng thẳng (nếu bị ngang), kéo chuột/ngón tay khoanh sát hộp sản phẩm rồi bấm Quét lại.</p>
                 </div>
                 <button type="button" onclick="ImageBatchMatcher.closeCropModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded cursor-pointer text-lg font-bold">✕</button>
             </div>
 
             <div class="p-4 overflow-y-auto flex-1 bg-slate-50 space-y-3 custom-scrollbar">
-                <div class="bg-slate-900/5 border border-slate-200 rounded-xl p-2 flex items-center justify-center overflow-hidden">
-                    <canvas id="imgm-crop-canvas" class="max-w-full max-h-[56vh] rounded-lg shadow-sm cursor-crosshair select-none" style="touch-action: none;"></canvas>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-600 mr-1">Xoay ảnh:</span>
+                        <button type="button" onclick="ImageBatchMatcher.rotateCropPreview(-90)" class="ava-btn-secondary px-2.5 py-1 text-[11px]">↶ Xoay trái 90°</button>
+                        <button type="button" onclick="ImageBatchMatcher.rotateCropPreview(90)" class="ava-btn-secondary px-2.5 py-1 text-[11px]">↷ Xoay phải 90°</button>
+                        <button type="button" onclick="ImageBatchMatcher.rotateCropPreview(180)" class="ava-btn-secondary px-2.5 py-1 text-[11px]">⟳ 180°</button>
+                        <span id="imgm-crop-rot-badge" class="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">0°</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+                            <span>🔍 Scale ảnh:</span>
+                            <select id="imgm-crop-scale-select" onchange="ImageBatchMatcher.setCropScaleBoost(this.value)" class="ava-input !py-1 !px-2 text-[11px] bg-slate-50 w-auto">
+                                <option value="auto">Tự động phóng (1200–1440px)</option>
+                                <option value="1.5">Phóng to 1.5x (tăng nét chữ)</option>
+                                <option value="2">Phóng to 2x (chữ nhỏ / mờ)</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
+
+                <div class="bg-slate-900/5 border border-slate-200 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                    <canvas id="imgm-crop-canvas" class="max-w-full max-h-[52vh] rounded-lg shadow-sm cursor-crosshair select-none" style="touch-action: none;"></canvas>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="ImageBatchMatcher.undoCropRegion()" class="ava-btn-secondary px-3 py-1.5 text-xs">↶ Xóa khung cuối</button>
                         <button type="button" onclick="ImageBatchMatcher.clearCropRegions()" class="ava-btn-secondary px-3 py-1.5 text-xs text-rose-600 border-rose-200 hover:bg-rose-50">🗑 Xóa hết khung</button>
+                        <label id="imgm-crop-replace-wrap" class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-700 cursor-pointer ml-1">
+                            <input type="checkbox" id="imgm-crop-replace-check" checked class="rounded border-slate-300 text-ava-pink focus:ring-ava-pink">
+                            <span>Thay trực tiếp mục này &amp; quét lại (khi cắt 1 vùng)</span>
+                        </label>
                     </div>
                     <div id="imgm-crop-regions-list" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
                 </div>
@@ -1896,7 +1921,7 @@
 
             <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-end gap-2.5">
                 <button type="button" onclick="ImageBatchMatcher.closeCropModal()" class="ava-btn-secondary px-4 py-2 text-xs">Đóng</button>
-                <button type="button" id="imgm-crop-commit-btn" onclick="ImageBatchMatcher.commitCropRegions()" disabled class="ava-btn-primary px-5 py-2 text-xs disabled:opacity-50">✨ Cắt &amp; Đối chiếu (0 vùng)</button>
+                <button type="button" id="imgm-crop-commit-btn" onclick="ImageBatchMatcher.commitCropRegions()" disabled class="ava-btn-primary px-5 py-2 text-xs disabled:opacity-50">✨ Cắt &amp; Quét đối chiếu (0 vùng)</button>
             </div>
         </div>
     </div>
@@ -8837,8 +8862,9 @@
                 oats: ['yen', 'mach'],
                 teether: ['banh', 'an', 'dam'],
                 teethers: ['banh', 'an', 'dam'],
-                wafer: ['banh'],
-                wafers: ['banh'],
+                teething: ['banh', 'an', 'dam'],
+                wafer: ['banh', 'an', 'dam'],
+                wafers: ['banh', 'an', 'dam'],
                 biscuit: ['banh', 'quy'],
                 biscuits: ['banh', 'quy'],
                 snack: ['banh', 'an', 'dam'],
@@ -8850,6 +8876,7 @@
                 diapers: ['ta'],
                 pants: ['quan'],
                 months: ['thang'],
+                month: ['thang'],
                 vanilla: ['vani'],
                 chocolate: ['socola'],
                 orange: ['cam'],
@@ -8857,7 +8884,8 @@
                 honey: ['mat', 'ong'],
                 corn: ['bap', 'ngo'],
                 pumpkin: ['bi', 'do'],
-                cheese: ['pho', 'mai']
+                cheese: ['pho', 'mai'],
+                gentle: ['an', 'dam']
             },
             STATUS_LABELS: {
                 queued: 'Đang chờ',
@@ -8885,6 +8913,8 @@
             cropState: {
                 parentId: null,
                 img: null,
+                rotation: 0,
+                scaleBoost: 'auto',
                 regions: [],
                 dragStart: null,
                 dragCurr: null,
@@ -9591,11 +9621,13 @@
             },
 
             /** Trích xuất đặc trưng đa vùng & đa hướng (0/90/180/270°) cho ảnh người dùng (isQuery=true) hoặc ảnh tham chiếu studio */
-            computeFeaturesFromImage(img, isQuery = false) {
+            computeFeaturesFromImage(img, isQuery = false, skipBgCrop = false) {
                 const iw = img.naturalWidth || img.width || 64;
                 const ih = img.naturalHeight || img.height || 64;
                 if (isQuery) {
-                    const fgBox = this.detectCameraSubjectBox(img);
+                    const fgBox = skipBgCrop
+                        ? { sx: 0, sy: 0, sw: iw, sh: ih, isCropped: true }
+                        : this.detectCameraSubjectBox(img);
                     const fgCanvas = document.createElement('canvas');
                     const fgSize = 96;
                     fgCanvas.width = fgSize;
@@ -9603,6 +9635,8 @@
                     const fCtx = fgCanvas.getContext('2d', { willReadFrequently: true });
                     fCtx.fillStyle = '#FFFFFF';
                     fCtx.fillRect(0, 0, fgSize, fgSize);
+                    fCtx.imageSmoothingEnabled = true;
+                    fCtx.imageSmoothingQuality = 'high';
                     fCtx.drawImage(img, fgBox.sx, fgBox.sy, fgBox.sw, fgBox.sh, 0, 0, fgSize, fgSize);
 
                     const queries = [];
@@ -9614,12 +9648,12 @@
                     fgCanvas.width = 0;
                     fgCanvas.height = 0;
 
-                    if (fgBox.isCropped) {
+                    if (fgBox.isCropped && !skipBgCrop) {
                         const qFull = this.extractCropDescriptor(img, 0, 0, iw, ih, 0);
                         qFull.angle = 0;
                         queries.push(qFull);
                     } else {
-                        const qCenter = this.extractCropDescriptor(img, Math.round(iw * 0.08), Math.round(ih * 0.08), Math.max(8, Math.round(iw * 0.84)), Math.max(8, Math.round(ih * 0.84)), 0);
+                        const qCenter = this.extractCropDescriptor(img, Math.round(iw * 0.06), Math.round(ih * 0.06), Math.max(8, Math.round(iw * 0.88)), Math.max(8, Math.round(ih * 0.88)), 0);
                         qCenter.angle = 0;
                         queries.push(qCenter);
                     }
@@ -9901,7 +9935,7 @@
                 try {
                     img = await this.loadImageElement(qItem.previewUrl, false);
                     if (this.isCancelled || runToken !== this.runToken) return;
-                    queryFeat = this.computeFeaturesFromImage(img, true);
+                    queryFeat = this.computeFeaturesFromImage(img, true, Boolean(qItem.skipBgCrop));
                 } catch (err) {
                     if (this.isCancelled || runToken !== this.runToken) return;
                     qItem.status = 'error';
@@ -9942,9 +9976,9 @@
                         return;
                     }
 
-                    // Nếu hình ảnh chưa đủ tách bạch (lệch góc xoay, lóa đèn, nền gạch) hoặc không có ref ảnh -> chạy OCR đa hướng và hợp nhất điểm
+                    // Nếu hình ảnh chưa đủ tách bạch (lệch góc xoay, lóa đèn, nền gạch) hoặc không có ref ảnh -> chạy OCR đa hướng + phóng to + tách chữ trắng và hợp nhất điểm
                     qItem.ocrPending = true;
-                    const ocrOutcome = await this.enqueueSmartOcrRecognition(img, queryFeat.fgBox || null, bestAngleHint, runToken);
+                    const ocrOutcome = await this.enqueueSmartOcrRecognition(img, queryFeat.fgBox || null, bestAngleHint, runToken, Boolean(qItem.forceUpscale));
                     qItem.ocrPending = false;
                     if (this.isCancelled || runToken !== this.runToken) return;
 
@@ -10077,7 +10111,7 @@
                 this.ocrWorkerPromise = null;
             },
 
-            preprocessCanvasForOcr(img, fgBox = null, angleDeg = 0) {
+            preprocessCanvasForOcr(img, fgBox = null, angleDeg = 0, mode = 'gray', targetPx = 1440) {
                 const iw = img.naturalWidth || img.width || 300;
                 const ih = img.naturalHeight || img.height || 300;
                 const sx = fgBox ? fgBox.sx : 0;
@@ -10085,7 +10119,9 @@
                 const sw = fgBox ? fgBox.sw : iw;
                 const sh = fgBox ? fgBox.sh : ih;
 
-                const scale = Math.max(1, Math.min(2.6, 1080 / Math.max(sw, sh)));
+                const longSide = Math.max(sw, sh);
+                const desiredTarget = Math.max(1100, targetPx || 1440);
+                const scale = Math.max(1, Math.min(3.5, desiredTarget / Math.max(1, longSide)));
                 const baseW = Math.max(32, Math.round(sw * scale));
                 const baseH = Math.max(32, Math.round(sh * scale));
                 const rotatedSideways = (angleDeg === 90 || angleDeg === 270);
@@ -10098,6 +10134,8 @@
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, cw, ch);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
                 if (angleDeg) {
                     ctx.save();
                     ctx.translate(cw / 2, ch / 2);
@@ -10111,16 +10149,30 @@
                     const imgData = ctx.getImageData(0, 0, cw, ch);
                     const d = imgData.data;
                     const hist = new Uint32Array(256);
-                    const lums = new Uint8Array(cw * ch);
-                    for (let i = 0; i < lums.length; i++) {
-                        const l = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
-                        lums[i] = l;
-                        hist[l]++;
+                    const vals = new Uint8Array(cw * ch);
+                    if (mode === 'white') {
+                        // Tách chữ màu trắng in trên nền màu (vd: ORGANIC, teethers, blueberry apple beet) thành mực đen trên nền trắng
+                        for (let i = 0; i < vals.length; i++) {
+                            const r = d[i * 4];
+                            const g = d[i * 4 + 1];
+                            const b = d[i * 4 + 2];
+                            const mn = Math.min(r, g, b);
+                            const mx = Math.max(r, g, b);
+                            const whiteness = Math.max(0, Math.min(255, Math.round(mn - 0.35 * (mx - mn))));
+                            const inv = 255 - whiteness;
+                            vals[i] = inv;
+                            hist[inv]++;
+                        }
+                    } else {
+                        for (let i = 0; i < vals.length; i++) {
+                            const l = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
+                            vals[i] = l;
+                            hist[l]++;
+                        }
                     }
-                    // Kéo dãn tương phản theo phân vị 2%-98% để chống chói lóa hologram & đường ron tối
-                    const totalPx = lums.length;
+                    const totalPx = vals.length;
                     const lowTarget = Math.floor(totalPx * 0.02);
-                    const highTarget = Math.ceil(totalPx * 0.98);
+                    const highTarget = Math.ceil(totalPx * (mode === 'white' ? 0.78 : 0.98));
                     let acc = 0, pLow = 0, pHigh = 255;
                     for (let b = 0; b < 256; b++) {
                         acc += hist[b];
@@ -10132,8 +10184,8 @@
                         if (acc >= highTarget) { pHigh = b; break; }
                     }
                     const range = Math.max(16, pHigh - pLow);
-                    for (let i = 0; i < lums.length; i++) {
-                        const v = Math.min(255, Math.max(0, Math.round(((lums[i] - pLow) / range) * 255)));
+                    for (let i = 0; i < vals.length; i++) {
+                        const v = Math.min(255, Math.max(0, Math.round(((vals[i] - pLow) / range) * 255)));
                         d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
                     }
                     ctx.putImageData(imgData, 0, 0);
@@ -10461,48 +10513,94 @@
                 };
             },
 
-            async runSmartOcrOnImage(img, fgBox = null, preferredAngle = 0, runToken = null) {
+            async runSmartOcrOnImage(img, fgBox = null, preferredAngle = 0, runToken = null, forceUpscale = false) {
                 const worker = await this.getOcrWorker();
                 if (!worker) return null;
 
-                const anglesToTry = [0];
-                if (preferredAngle && preferredAngle !== 0) anglesToTry.push(preferredAngle);
-                [90, 270, 180].forEach((a) => {
+                const targetPx = forceUpscale ? 1800 : 1440;
+                const anglesToTry = [];
+                if (preferredAngle && [0, 90, 180, 270].includes(preferredAngle)) anglesToTry.push(preferredAngle);
+                [0, 270, 90, 180].forEach((a) => {
                     if (!anglesToTry.includes(a)) anglesToTry.push(a);
                 });
 
-                let bestOutcome = { text: '', tags: [], catalogResult: null, quality: -1 };
-                for (let ai = 0; ai < anglesToTry.length; ai++) {
-                    if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
-                    const angle = anglesToTry[ai];
-                    const prep = this.preprocessCanvasForOcr(img, fgBox, angle);
-                    let text = '';
+                const recognizePass = async (angle, mode) => {
+                    const prep = this.preprocessCanvasForOcr(img, fgBox, angle, mode, targetPx);
                     try {
                         const res = await worker.recognize(prep);
-                        text = String(res?.data?.text || '').trim();
+                        return String(res?.data?.text || '').trim();
                     } finally {
                         prep.width = 0;
                         prep.height = 0;
                     }
+                };
+
+                const evalCombinedText = (text) => {
                     const catalogResult = this.scoreOcrAgainstCatalog(text);
                     const tags = this.extractBrandAndKeywordsFromOcr(text);
-                    const quality = (catalogResult.bestOcrScore * 10) + catalogResult.matchedBrandCount * 2 + catalogResult.matchedWordCount * 0.5 + tags.length;
-                    if (quality > bestOutcome.quality) {
-                        bestOutcome = { text, tags, catalogResult, quality };
+                    const top1 = catalogResult.topMatches[0]?.ocrScore || 0;
+                    const top2 = catalogResult.topMatches[1]?.ocrScore || 0;
+                    const gap = catalogResult.topMatches.length > 1 ? (top1 - top2) : top1;
+                    const quality = (catalogResult.bestOcrScore * 10) + gap * 4 + catalogResult.matchedBrandCount * 2 + catalogResult.matchedWordCount * 0.5 + tags.length;
+                    return { text, tags, catalogResult, gap, quality };
+                };
+
+                let bestOutcome = { text: '', tags: [], catalogResult: null, gap: 0, quality: -1, angle: 0 };
+                let bestGrayAngle = anglesToTry[0];
+
+                for (let ai = 0; ai < anglesToTry.length; ai++) {
+                    if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
+                    const angle = anglesToTry[ai];
+                    const grayText = await recognizePass(angle, 'gray');
+                    const ev = evalCombinedText(grayText);
+                    if (ev.quality > bestOutcome.quality) {
+                        bestOutcome = { ...ev, angle };
+                        bestGrayAngle = angle;
                     }
-                    // Nếu hướng 0° (hoặc hướng gợi ý) đã đọc rõ hãng + >= 2 từ khóa khớp kho thì dừng sớm tiết kiệm thời gian
-                    if (catalogResult.bestOcrScore >= 0.52 && catalogResult.matchedWordCount >= 3) {
-                        break;
+                    // Nếu hướng này đọc rõ hoàn toàn (vượt ngưỡng và bỏ xa ứng viên #2 >= 0.10) -> dừng sớm
+                    if (ev.catalogResult.bestOcrScore >= 0.72 && ev.gap >= 0.10 && ev.catalogResult.matchedWordCount >= 3) {
+                        return bestOutcome;
                     }
-                    if (ai === 0 && catalogResult.matchedBrandCount >= 1 && catalogResult.matchedWordCount >= 2 && catalogResult.bestOcrScore >= 0.45) {
-                        break;
+                    // Nếu hướng này đã bắt được thương hiệu hoặc >= 2 từ khóa (vd: Gerber + 48g), lập tức đọc thêm lớp chữ trắng trên nền màu ngay tại góc này!
+                    if (ev.catalogResult.matchedBrandCount >= 1 || ev.catalogResult.matchedWordCount >= 2 || forceUpscale) {
+                        if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
+                        const whiteText = await recognizePass(angle, 'white');
+                        if (whiteText) {
+                            const merged = `${grayText}\n${whiteText}`.trim();
+                            const mergedEv = evalCombinedText(merged);
+                            if (mergedEv.quality > bestOutcome.quality) {
+                                bestOutcome = { ...mergedEv, angle };
+                            }
+                            if (mergedEv.catalogResult.bestOcrScore >= 0.68 && (mergedEv.gap >= 0.08 || mergedEv.catalogResult.matchedWordCount >= 4)) {
+                                return bestOutcome;
+                            }
+                        }
+                    }
+                }
+
+                // Fallback: nếu toàn bộ góc đều chưa thử lớp chữ trắng ở góc tiềm năng nhất (hộp tối / chữ trắng 100%)
+                if ((bestOutcome.catalogResult?.bestOcrScore || 0) < 0.66) {
+                    const whiteTryAngles = [bestGrayAngle, 0, 270, 90].filter((v, idx, arr) => arr.indexOf(v) === idx).slice(0, 3);
+                    for (let wi = 0; wi < whiteTryAngles.length; wi++) {
+                        if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
+                        const ang = whiteTryAngles[wi];
+                        const whiteText = await recognizePass(ang, 'white');
+                        if (!whiteText) continue;
+                        const merged = bestOutcome.angle === ang && bestOutcome.text
+                            ? `${bestOutcome.text}\n${whiteText}`.trim()
+                            : whiteText;
+                        const ev = evalCombinedText(merged);
+                        if (ev.quality > bestOutcome.quality) {
+                            bestOutcome = { ...ev, angle: ang };
+                        }
+                        if (ev.catalogResult.bestOcrScore >= 0.70 && ev.gap >= 0.08) break;
                     }
                 }
                 return bestOutcome;
             },
 
-            enqueueSmartOcrRecognition(img, fgBox = null, preferredAngle = 0, runToken = null) {
-                const task = () => this.runSmartOcrOnImage(img, fgBox, preferredAngle, runToken).catch(() => null);
+            enqueueSmartOcrRecognition(img, fgBox = null, preferredAngle = 0, runToken = null, forceUpscale = false) {
+                const task = () => this.runSmartOcrOnImage(img, fgBox, preferredAngle, runToken, forceUpscale).catch(() => null);
                 const p = this.ocrQueueChain.then(task, task);
                 this.ocrQueueChain = p.catch(() => {});
                 return p;
@@ -10521,8 +10619,10 @@
                 try {
                     if (opts.runToken !== undefined && (this.isCancelled || myToken !== this.runToken)) return [];
                     const img = await this.loadImageElement(qItem.previewUrl, false);
-                    const fgBox = this.detectCameraSubjectBox(img);
-                    const outcome = await this.enqueueSmartOcrRecognition(img, fgBox, 0, opts.runToken !== undefined ? myToken : null);
+                    const fgBox = qItem.skipBgCrop
+                        ? { sx: 0, sy: 0, sw: img.naturalWidth || img.width, sh: img.naturalHeight || img.height, isCropped: true }
+                        : this.detectCameraSubjectBox(img);
+                    const outcome = await this.enqueueSmartOcrRecognition(img, fgBox, 0, opts.runToken !== undefined ? myToken : null, true);
                     if (!outcome || !this.queue.includes(qItem)) return [];
                     qItem.ocrText = outcome.text || '';
                     const tags = outcome.tags || [];
@@ -10611,22 +10711,26 @@
                     this.corsBlockedNotice = '';
                 }
 
-                let cursor = 0;
-                const totalToRun = pending.length;
                 let completedInRun = 0;
-                const workerCount = Math.min(this.concurrency, totalToRun);
+                const workerCount = Math.min(this.concurrency, Math.max(1, pending.length));
+
+                const claimNextQueued = () => {
+                    const next = this.queue.find((q) => q.status === 'queued');
+                    if (!next) return null;
+                    next.status = 'processing';
+                    return next;
+                };
 
                 const workers = [];
                 for (let w = 0; w < workerCount; w++) {
                     workers.push((async () => {
                         while (!this.isCancelled && myToken === this.runToken) {
-                            const idx = cursor++;
-                            if (idx >= pending.length) break;
-                            const target = pending[idx];
-                            if (!this.queue.includes(target) || target.status !== 'queued') continue;
+                            const target = claimNextQueued();
+                            if (!target) break;
 
-                            target.status = 'processing';
-                            this.statusMessage = `Đang xử lý ảnh ${Math.min(completedInRun + 1, totalToRun)}/${totalToRun}...`;
+                            const remaining = this.queue.filter((q) => q.status === 'queued' || q.status === 'processing').length;
+                            const totalDynamic = completedInRun + remaining;
+                            this.statusMessage = `Đang xử lý ảnh ${Math.min(completedInRun + 1, Math.max(1, totalDynamic))}/${Math.max(1, totalDynamic)}...`;
                             this.render();
                             await new Promise((r) => setTimeout(r, 0));
 
@@ -10650,9 +10754,12 @@
                         this.queue.forEach((q) => { if (q.status === 'processing') q.status = 'queued'; });
                         this.statusMessage = 'Đã hủy lô đang chạy.';
                     } else {
-                        this.statusMessage = `Hoàn tất đối chiếu ${completedInRun}/${totalToRun} ảnh.`;
+                        this.statusMessage = `Hoàn tất đối chiếu ${completedInRun} ảnh.`;
                     }
                     this.render();
+                    if (!this.isCancelled && this.queue.some((q) => q.status === 'queued')) {
+                        this.startBatch();
+                    }
                 }
             },
 
@@ -10685,19 +10792,138 @@
                 }
             },
 
-            rescanItem(id) {
-                const item = this.queue.find((q) => q.id === id);
+            resetItemForRescan(item) {
                 if (!item) return;
                 item.status = 'queued';
                 item.errorType = '';
                 item.errorMessage = '';
                 item.reviewReason = '';
+                item.confidenceLabel = '';
+                item.matchMetrics = null;
+                item.suggestions = [];
+                item.selectedProduct = null;
                 item.ocrPending = false;
                 item.ocrAttempted = false;
                 item.ocrText = '';
                 item.ocrBrandTags = [];
+            },
+
+            rescanItem(id) {
+                const item = this.queue.find((q) => q.id === id);
+                if (!item) return;
+                this.resetItemForRescan(item);
                 this.render();
                 if (!this.isRunning) this.startBatch();
+            },
+
+            async renderTransformedRegionBlob(img, rotDeg = 0, normRect = null, scaleBoost = 'auto') {
+                const iw = img.naturalWidth || img.width || 64;
+                const ih = img.naturalHeight || img.height || 64;
+                const angle = ((rotDeg % 360) + 360) % 360;
+                const rotatedSideways = (angle === 90 || angle === 270);
+                const fullW = rotatedSideways ? ih : iw;
+                const fullH = rotatedSideways ? iw : ih;
+
+                const [nx, ny, nw, nh] = Array.isArray(normRect) ? normRect : [0, 0, 1, 1];
+                const sx = Math.max(0, Math.round(nx * fullW));
+                const sy = Math.max(0, Math.round(ny * fullH));
+                const sw = Math.max(16, Math.min(fullW - sx, Math.round(nw * fullW)));
+                const sh = Math.max(16, Math.min(fullH - sy, Math.round(nh * fullH)));
+
+                // Bước 1: dựng canvas xoay đúng góc chuẩn trước khi cắt vùng
+                const rotCanvas = document.createElement('canvas');
+                rotCanvas.width = fullW;
+                rotCanvas.height = fullH;
+                const rCtx = rotCanvas.getContext('2d');
+                rCtx.fillStyle = '#FFFFFF';
+                rCtx.fillRect(0, 0, fullW, fullH);
+                if (angle !== 0) {
+                    rCtx.save();
+                    rCtx.translate(fullW / 2, fullH / 2);
+                    rCtx.rotate((angle * Math.PI) / 180);
+                    rCtx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+                    rCtx.restore();
+                } else {
+                    rCtx.drawImage(img, 0, 0, iw, ih);
+                }
+
+                // Bước 2: scale vùng cắt theo tỷ lệ chọn (tự động phóng to vùng nhỏ lên 1280-1440px để nét chữ OCR)
+                const longSide = Math.max(sw, sh);
+                let sc = 1;
+                if (scaleBoost === '2') {
+                    sc = Math.min(2.6, Math.max(2.0, 1440 / longSide), 1800 / longSide);
+                } else if (scaleBoost === '1.5') {
+                    sc = Math.min(2.2, Math.max(1.5, 1320 / longSide), 1800 / longSide);
+                } else {
+                    sc = longSide < 1200
+                        ? Math.min(2.5, Math.max(1, 1280 / longSide))
+                        : Math.min(1, 1440 / longSide);
+                }
+
+                const outW = Math.max(16, Math.round(sw * sc));
+                const outH = Math.max(16, Math.round(sh * sc));
+                const outCanvas = document.createElement('canvas');
+                outCanvas.width = outW;
+                outCanvas.height = outH;
+                const oCtx = outCanvas.getContext('2d');
+                oCtx.fillStyle = '#FFFFFF';
+                oCtx.fillRect(0, 0, outW, outH);
+                oCtx.imageSmoothingEnabled = true;
+                oCtx.imageSmoothingQuality = 'high';
+                oCtx.drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+
+                rotCanvas.width = 0;
+                rotCanvas.height = 0;
+
+                const blob = await new Promise((res) => outCanvas.toBlob((b) => res(b), 'image/jpeg', 0.94));
+                outCanvas.width = 0;
+                outCanvas.height = 0;
+                return blob;
+            },
+
+            async rotateQueueItem(id, deltaDeg = 90) {
+                const item = this.queue.find((q) => q.id === id);
+                if (!item || !item.previewUrl) return;
+                try {
+                    const img = await this.loadImageElement(item.previewUrl, false);
+                    const blob = await this.renderTransformedRegionBlob(img, deltaDeg, null, item.forceUpscale ? '1.5' : 'auto');
+                    if (!blob) return;
+                    const newUrl = URL.createObjectURL(blob);
+                    this.cleanupItemUrl(item);
+                    item.file = blob;
+                    item.fileSize = blob.size || item.fileSize;
+                    item.previewUrl = newUrl;
+                    item.ocrPreferredAngle = 0;
+                    this.resetItemForRescan(item);
+                    this.statusMessage = `Đã xoay ${deltaDeg}° và đang quét lại ${item.fileName}...`;
+                    this.render();
+                    if (!this.isRunning) this.startBatch();
+                } catch (_) {
+                    Utils.showToast('Không thể xoay ảnh này.');
+                }
+            },
+
+            async upscaleAndRescanItem(id) {
+                const item = this.queue.find((q) => q.id === id);
+                if (!item || !item.previewUrl) return;
+                try {
+                    const img = await this.loadImageElement(item.previewUrl, false);
+                    const blob = await this.renderTransformedRegionBlob(img, 0, null, '2');
+                    if (blob) {
+                        const newUrl = URL.createObjectURL(blob);
+                        this.cleanupItemUrl(item);
+                        item.file = blob;
+                        item.fileSize = blob.size || item.fileSize;
+                        item.previewUrl = newUrl;
+                    }
+                    item.forceUpscale = true;
+                    this.resetItemForRescan(item);
+                    this.statusMessage = `Đã phóng to (Scale 2x) và đang quét lại ${item.fileName}...`;
+                    this.render();
+                    if (!this.isRunning) this.startBatch();
+                } catch (_) {
+                    this.rescanItem(id);
+                }
             },
 
             removeItem(id) {
@@ -10834,6 +11060,22 @@
                     + `<div class="flex flex-wrap gap-1">${list.map((a) => `<span class="inline-flex items-center gap-1 bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full text-[10.5px] font-semibold">${Utils.escapeHTML(a.name)}${a.qty > 1 ? ` ×${a.qty}` : ''}</span>`).join('')}</div>`;
             },
 
+            sizeCropCanvas() {
+                const canvas = document.getElementById('imgm-crop-canvas');
+                const img = this.cropState.img;
+                if (!canvas || !img) return;
+                const iw = img.naturalWidth || img.width || 300;
+                const ih = img.naturalHeight || img.height || 300;
+                const rot = ((this.cropState.rotation || 0) % 360 + 360) % 360;
+                const sideways = (rot === 90 || rot === 270);
+                const rw = sideways ? ih : iw;
+                const rh = sideways ? iw : ih;
+                const maxW = 860, maxH = 500;
+                const scale = Math.min(1.6, maxW / rw, maxH / rh);
+                canvas.width = Math.max(120, Math.round(rw * scale));
+                canvas.height = Math.max(120, Math.round(rh * scale));
+            },
+
             async openCropModal(id) {
                 const qItem = this.queue.find((q) => q.id === id);
                 if (!qItem || !qItem.previewUrl) {
@@ -10847,15 +11089,21 @@
                     const img = await this.loadImageElement(qItem.previewUrl, false);
                     this.cropState.parentId = id;
                     this.cropState.img = img;
+                    this.cropState.rotation = 0;
+                    this.cropState.scaleBoost = 'auto';
                     this.cropState.regions = [];
                     this.cropState.dragStart = null;
                     this.cropState.dragCurr = null;
 
-                    const maxW = 860, maxH = 560;
-                    const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
-                    canvas.width = Math.max(120, Math.round(img.naturalWidth * scale));
-                    canvas.height = Math.max(120, Math.round(img.naturalHeight * scale));
+                    const scaleSel = document.getElementById('imgm-crop-scale-select');
+                    if (scaleSel) scaleSel.value = 'auto';
+                    const replaceChk = document.getElementById('imgm-crop-replace-check');
+                    if (replaceChk) {
+                        const canReplace = (qItem.status === 'needs_review' || qItem.status === 'error') && (!qItem.addedItems || qItem.addedItems.length === 0);
+                        replaceChk.checked = canReplace;
+                    }
 
+                    this.sizeCropCanvas();
                     this.bindCropCanvasEvents(canvas);
                     modal.classList.remove('hidden');
                     this.redrawCropCanvas();
@@ -10869,9 +11117,32 @@
                 if (modal) modal.classList.add('hidden');
                 this.cropState.parentId = null;
                 this.cropState.img = null;
+                this.cropState.rotation = 0;
+                this.cropState.scaleBoost = 'auto';
                 this.cropState.regions = [];
                 this.cropState.dragStart = null;
                 this.cropState.dragCurr = null;
+            },
+
+            rotateCropPreview(deltaDeg = 90) {
+                if (!this.cropState.img) return;
+                const d = ((deltaDeg % 360) + 360) % 360;
+                this.cropState.rotation = (this.cropState.rotation + d) % 360;
+                this.cropState.regions = this.cropState.regions.map((reg) => {
+                    const [nx, ny, nw, nh] = reg.rect;
+                    let rect = [nx, ny, nw, nh];
+                    if (d === 90) rect = [Math.max(0, 1 - ny - nh), nx, nh, nw];
+                    else if (d === 180) rect = [Math.max(0, 1 - nx - nw), Math.max(0, 1 - ny - nh), nw, nh];
+                    else if (d === 270) rect = [ny, Math.max(0, 1 - nx - nw), nh, nw];
+                    return { ...reg, rect };
+                });
+                this.sizeCropCanvas();
+                this.redrawCropCanvas();
+            },
+
+            setCropScaleBoost(val) {
+                this.cropState.scaleBoost = (val === '1.5' || val === '2') ? val : 'auto';
+                this.redrawCropCanvas();
             },
 
             bindCropCanvasEvents(canvas) {
@@ -10958,7 +11229,19 @@
                 if (!canvas || !img) return;
                 const ctx = canvas.getContext('2d');
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const rot = ((this.cropState.rotation || 0) % 360 + 360) % 360;
+                if (rot !== 0) {
+                    const drawW = (rot === 90 || rot === 270) ? canvas.height : canvas.width;
+                    const drawH = (rot === 90 || rot === 270) ? canvas.width : canvas.height;
+                    ctx.save();
+                    ctx.translate(canvas.width / 2, canvas.height / 2);
+                    ctx.rotate((rot * Math.PI) / 180);
+                    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                }
 
                 this.cropState.regions.forEach((reg, idx) => {
                     const [nx, ny, nw, nh] = reg.rect;
@@ -11003,12 +11286,23 @@
 
                 const n = this.cropState.regions.length;
                 const badge = document.getElementById('imgm-crop-count-badge');
+                const rotBadge = document.getElementById('imgm-crop-rot-badge');
                 const btn = document.getElementById('imgm-crop-commit-btn');
+                const replaceWrap = document.getElementById('imgm-crop-replace-wrap');
                 const listEl = document.getElementById('imgm-crop-regions-list');
                 if (badge) badge.textContent = `${n} vùng`;
+                if (rotBadge) rotBadge.textContent = `${rot}°`;
+                if (replaceWrap) replaceWrap.classList.toggle('hidden', n > 1);
                 if (btn) {
-                    btn.disabled = n === 0;
-                    btn.textContent = `✨ Cắt & Đối chiếu (${n} vùng)`;
+                    const hasTransform = (rot !== 0 || this.cropState.scaleBoost !== 'auto');
+                    btn.disabled = (n === 0 && !hasTransform);
+                    if (n > 0) {
+                        btn.textContent = `✨ Cắt & Quét đối chiếu (${n} vùng)`;
+                    } else if (hasTransform) {
+                        btn.textContent = '🔄 Áp dụng Xoay/Scale & Quét lại';
+                    } else {
+                        btn.textContent = '✨ Cắt & Quét đối chiếu (0 vùng)';
+                    }
                 }
                 if (listEl) {
                     listEl.innerHTML = this.cropState.regions.map((r, i) => `
@@ -11025,34 +11319,39 @@
                 const parent = parentIdx >= 0 ? this.queue[parentIdx] : null;
                 const img = this.cropState.img;
                 const regions = this.cropState.regions.slice();
-                if (!parent || !img || regions.length === 0) return;
+                const rot = ((this.cropState.rotation || 0) % 360 + 360) % 360;
+                const scaleBoost = this.cropState.scaleBoost || 'auto';
+                const replaceChk = document.getElementById('imgm-crop-replace-check');
+                const wantReplaceSingle = Boolean(replaceChk && replaceChk.checked);
+                if (!parent || !img) return;
+                if (regions.length === 0 && rot === 0 && scaleBoost === 'auto') return;
 
-                const iw = img.naturalWidth || img.width;
-                const ih = img.naturalHeight || img.height;
+                const effectiveRegions = regions.length > 0 ? regions : [{ rect: [0, 0, 1, 1], wholeRotated: true }];
                 const created = [];
 
-                for (let i = 0; i < regions.length; i++) {
-                    const [nx, ny, nw, nh] = regions[i].rect;
-                    const sx = Math.max(0, Math.round(nx * iw));
-                    const sy = Math.max(0, Math.round(ny * ih));
-                    const sw = Math.max(12, Math.min(iw - sx, Math.round(nw * iw)));
-                    const sh = Math.max(12, Math.min(ih - sy, Math.round(nh * ih)));
-
-                    const scale = Math.min(1, 900 / Math.max(sw, sh));
-                    const c = document.createElement('canvas');
-                    c.width = Math.max(12, Math.round(sw * scale));
-                    c.height = Math.max(12, Math.round(sh * scale));
-                    const ctx = c.getContext('2d');
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, c.width, c.height);
-                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-
-                    const blob = await new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', 0.92));
-                    c.width = 0;
-                    c.height = 0;
+                for (let i = 0; i < effectiveRegions.length; i++) {
+                    const reg = effectiveRegions[i];
+                    const blob = await this.renderTransformedRegionBlob(img, rot, reg.rect, scaleBoost);
                     if (!blob) continue;
 
                     const previewUrl = URL.createObjectURL(blob);
+                    const isRealCrop = !reg.wholeRotated;
+
+                    if (effectiveRegions.length === 1 && (reg.wholeRotated || wantReplaceSingle)) {
+                        this.cleanupItemUrl(parent);
+                        parent.file = blob;
+                        parent.fileSize = blob.size || parent.fileSize;
+                        parent.previewUrl = previewUrl;
+                        parent.skipBgCrop = isRealCrop;
+                        parent.forceUpscale = (scaleBoost !== 'auto' || isRealCrop);
+                        this.resetItemForRescan(parent);
+                        this.closeCropModal();
+                        this.statusMessage = `Đã cập nhật vùng cắt${rot ? ` (xoay ${rot}°)` : ''} cho ${parent.fileName}. Đang quét lại...`;
+                        this.render();
+                        if (!this.isRunning) this.startBatch();
+                        return;
+                    }
+
                     const id = `img_${Date.now()}_${++this.seq}`;
                     created.push({
                         id,
@@ -11062,6 +11361,8 @@
                         fileSize: blob.size || 0,
                         fingerprint: `${parent.fingerprint}__crop_${i + 1}_${id}`,
                         previewUrl,
+                        skipBgCrop: isRealCrop,
+                        forceUpscale: true,
                         status: 'queued',
                         errorType: '',
                         errorMessage: '',
@@ -11358,7 +11659,9 @@
                             </div>
 
                             <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                                ${safePrev ? `<button type="button" onclick="ImageBatchMatcher.openCropModal('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px] border-pink-200 text-ava-pink hover:bg-ava-light/40" title="Khoanh từng sản phẩm nếu ảnh chụp nhiều món cùng lúc">✂ Khoanh nhiều SP</button>` : ''}
+                                ${safePrev ? `<button type="button" onclick="ImageBatchMatcher.rotateQueueItem('${qItem.id}', 90)" class="ava-btn-secondary px-2.5 py-1 text-[11px]" title="Xoay ảnh 90° theo chiều kim đồng hồ rồi quét lại">↻ Xoay 90°</button>` : ''}
+                                ${safePrev ? `<button type="button" onclick="ImageBatchMatcher.upscaleAndRescanItem('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px]" title="Phóng to ảnh 2x để đọc chữ nét hơn rồi quét lại">🔍 Phóng to</button>` : ''}
+                                ${safePrev ? `<button type="button" onclick="ImageBatchMatcher.openCropModal('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px] border-pink-200 text-ava-pink hover:bg-ava-light/40" title="Khoanh từng sản phẩm, xoay hoặc scale ảnh rồi quét lại">✂ Khoanh / Xoay</button>` : ''}
                                 ${prod ? `
                                     <input type="number" min="1" max="99" value="${qItem.qty || 1}" onchange="ImageBatchMatcher.updateItemQty('${qItem.id}', this.value)" title="Số lượng bản in" class="w-12 text-center font-bold text-xs border border-slate-200 rounded-lg py-1 bg-slate-50">
                                     <button type="button" onclick="ImageBatchMatcher.toggleManualPicker('${qItem.id}')" class="ava-btn-secondary px-2.5 py-1 text-[11px]">${qItem.editingManual ? 'Đóng chọn' : 'Đổi / Thêm SP'}</button>
