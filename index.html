@@ -8813,9 +8813,52 @@
             MAX_FILE_BYTES: 15 * 1024 * 1024,
             ALLOWED_EXT_RX: /\.(jpe?g|png|webp)$/i,
             ALLOWED_MIME_SET: new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
-            CLEAR_SCORE_THRESHOLD: 0.68,
+            CLEAR_SCORE_THRESHOLD: 0.66,
             CLEAR_MARGIN_THRESHOLD: 0.025,
-            PROBABLE_SCORE_THRESHOLD: 0.60,
+            PROBABLE_SCORE_THRESHOLD: 0.56,
+            OCR_SYNONYM_MAP: {
+                blueberry: ['viet', 'quat'],
+                blueberries: ['viet', 'quat'],
+                apple: ['tao'],
+                apples: ['tao'],
+                beet: ['cu', 'den'],
+                beetroot: ['cu', 'den'],
+                strawberry: ['dau'],
+                strawberries: ['dau'],
+                banana: ['chuoi'],
+                peach: ['dao'],
+                spinach: ['cai', 'bo', 'xoi', 'chan', 'vit'],
+                sweet: ['khoai'],
+                potato: ['lang'],
+                carrot: ['ca', 'rot'],
+                mango: ['xoai'],
+                pear: ['le'],
+                oat: ['yen', 'mach'],
+                oats: ['yen', 'mach'],
+                teether: ['banh', 'an', 'dam'],
+                teethers: ['banh', 'an', 'dam'],
+                wafer: ['banh'],
+                wafers: ['banh'],
+                biscuit: ['banh', 'quy'],
+                biscuits: ['banh', 'quy'],
+                snack: ['banh', 'an', 'dam'],
+                nest: ['yen', 'to'],
+                lotus: ['hat', 'sen'],
+                milk: ['sua'],
+                wipes: ['khan', 'uot'],
+                diaper: ['ta'],
+                diapers: ['ta'],
+                pants: ['quan'],
+                months: ['thang'],
+                vanilla: ['vani'],
+                chocolate: ['socola'],
+                orange: ['cam'],
+                grape: ['nho'],
+                honey: ['mat', 'ong'],
+                corn: ['bap', 'ngo'],
+                pumpkin: ['bi', 'do'],
+                cheese: ['pho', 'mai']
+            },
             STATUS_LABELS: {
                 queued: 'Đang chờ',
                 processing: 'Đang quét',
@@ -8852,6 +8895,8 @@
             ocrQueueChain: Promise.resolve(),
             ocrBrandDict: null,
             ocrBrandDictSize: 0,
+            catalogTextIndex: null,
+            catalogTextIndexSize: 0,
 
             /** Khởi tạo sự kiện kéo thả và lắng nghe cập nhật danh mục */
             init() {
@@ -9269,8 +9314,140 @@
                 };
             },
 
-            /** Trích xuất vector đặc trưng cho một vùng crop vẽ căng vừa khung 48x48 */
-            extractCropDescriptor(img, sx, sy, sw, sh) {
+            /** Tách vật thể sản phẩm chính khỏi nền bàn/gạch men (loại bỏ đường ron gạch mỏng bằng lọc mật độ 7x7) */
+            detectCameraSubjectBox(img) {
+                const iw = img.naturalWidth || img.width || 64;
+                const ih = img.naturalHeight || img.height || 64;
+                const fallback = { sx: 0, sy: 0, sw: iw, sh: ih, isCropped: false };
+                const maxS = 120;
+                const sc = Math.min(1, maxS / Math.max(iw, ih));
+                const w = Math.max(24, Math.round(iw * sc));
+                const h = Math.max(24, Math.round(ih * sc));
+                const tmp = document.createElement('canvas');
+                tmp.width = w;
+                tmp.height = h;
+                const ctx = tmp.getContext('2d', { willReadFrequently: true });
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                let d;
+                try {
+                    d = ctx.getImageData(0, 0, w, h).data;
+                } catch (_) {
+                    tmp.width = 0;
+                    tmp.height = 0;
+                    return fallback;
+                }
+                tmp.width = 0;
+                tmp.height = 0;
+
+                const ring = Math.max(2, Math.floor(Math.min(w, h) * 0.04));
+                const bR = [], bG = [], bB = [];
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        if (y < ring || y >= h - ring || x < ring || x >= w - ring) {
+                            const p = (y * w + x) * 4;
+                            bR.push(d[p]);
+                            bG.push(d[p + 1]);
+                            bB.push(d[p + 2]);
+                        }
+                    }
+                }
+                if (bR.length === 0) return fallback;
+                const med = (arr) => {
+                    const s = arr.slice().sort((a, b) => a - b);
+                    return s[Math.floor(s.length / 2)];
+                };
+                const bgR = med(bR), bgG = med(bG), bgB = med(bB);
+                let spreadSum = 0;
+                for (let i = 0; i < bR.length; i++) {
+                    spreadSum += Math.abs(bR[i] - bgR) + Math.abs(bG[i] - bgG) + Math.abs(bB[i] - bgB);
+                }
+                const borderSpread = spreadSum / bR.length;
+                if (borderSpread > 95) return fallback;
+
+                const fgThresh = Math.max(36, Math.min(68, borderSpread * 2.1 + 32));
+                const fg = new Uint8Array(w * h);
+                for (let i = 0; i < w * h; i++) {
+                    const p = i * 4;
+                    const r = d[p], g = d[p + 1], b = d[p + 2];
+                    const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+                    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                    if (dist > fgThresh || (dist > Math.max(24, fgThresh * 0.65) && sat > 24)) {
+                        fg[i] = 1;
+                    }
+                }
+
+                // Tích phân 2D để lọc nhiễu & đường ron gạch mỏng bằng cửa sổ 7x7
+                const integ = new Int32Array((w + 1) * (h + 1));
+                for (let y = 1; y <= h; y++) {
+                    let rowAcc = 0;
+                    for (let x = 1; x <= w; x++) {
+                        rowAcc += fg[(y - 1) * w + (x - 1)];
+                        integ[y * (w + 1) + x] = integ[(y - 1) * (w + 1) + x] + rowAcc;
+                    }
+                }
+
+                const rad = 3;
+                const rowCnt = new Uint16Array(h);
+                const colCnt = new Uint16Array(w);
+                let solidTotal = 0;
+                for (let y = 0; y < h; y++) {
+                    const y0 = Math.max(0, y - rad);
+                    const y1 = Math.min(h - 1, y + rad);
+                    for (let x = 0; x < w; x++) {
+                        const x0 = Math.max(0, x - rad);
+                        const x1 = Math.min(w - 1, x + rad);
+                        const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+                        const sum = integ[(y1 + 1) * (w + 1) + (x1 + 1)]
+                            - integ[y0 * (w + 1) + (x1 + 1)]
+                            - integ[(y1 + 1) * (w + 1) + x0]
+                            + integ[y0 * (w + 1) + x0];
+                        if (sum >= Math.ceil(area * 0.45)) {
+                            rowCnt[y]++;
+                            colCnt[x]++;
+                            solidTotal++;
+                        }
+                    }
+                }
+
+                if (solidTotal < Math.round(w * h * 0.06)) return fallback;
+
+                const minColHit = Math.max(3, Math.round(h * 0.06));
+                const minRowHit = Math.max(3, Math.round(w * 0.06));
+                let minX = w, maxX = -1, minY = h, maxY = -1;
+                for (let x = 0; x < w; x++) {
+                    if (colCnt[x] >= minColHit) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                    }
+                }
+                for (let y = 0; y < h; y++) {
+                    if (rowCnt[y] >= minRowHit) {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+                if (maxX <= minX || maxY <= minY) return fallback;
+
+                const padX = Math.max(1, Math.round((maxX - minX + 1) * 0.03));
+                const padY = Math.max(1, Math.round((maxY - minY + 1) * 0.03));
+                minX = Math.max(0, minX - padX);
+                maxX = Math.min(w - 1, maxX + padX);
+                minY = Math.max(0, minY - padY);
+                maxY = Math.min(h - 1, maxY + padY);
+
+                const sx = Math.floor((minX / w) * iw);
+                const sy = Math.floor((minY / h) * ih);
+                const sw = Math.min(iw - sx, Math.max(16, Math.ceil(((maxX - minX + 1) / w) * iw)));
+                const sh = Math.min(ih - sy, Math.max(16, Math.ceil(((maxY - minY + 1) / h) * ih)));
+                const areaRatio = (sw * sh) / (iw * ih);
+                if (areaRatio < 0.07 || areaRatio > 0.94) return fallback;
+                return { sx, sy, sw, sh, isCropped: true };
+            },
+
+            /** Trích xuất vector đặc trưng cho một vùng crop vẽ căng vừa khung 48x48 (hỗ trợ xoay 0/90/180/270 độ) */
+            extractCropDescriptor(img, sx, sy, sw, sh, angleDeg = 0) {
                 const size = 48;
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
@@ -9278,7 +9455,15 @@
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, size, size);
-                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+                if (angleDeg) {
+                    ctx.save();
+                    ctx.translate(size / 2, size / 2);
+                    ctx.rotate((angleDeg * Math.PI) / 180);
+                    ctx.drawImage(img, sx, sy, sw, sh, -size / 2, -size / 2, size, size);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+                }
                 let data;
                 try {
                     data = ctx.getImageData(0, 0, size, size).data;
@@ -9405,20 +9590,45 @@
                 return { h, v, g: gOut, s: sOut, u: uOut, tu: tuOut };
             },
 
-            /** Trích xuất đặc trưng đa vùng cho ảnh người dùng (isQuery=true) hoặc ảnh tham chiếu studio */
+            /** Trích xuất đặc trưng đa vùng & đa hướng (0/90/180/270°) cho ảnh người dùng (isQuery=true) hoặc ảnh tham chiếu studio */
             computeFeaturesFromImage(img, isQuery = false) {
                 const iw = img.naturalWidth || img.width || 64;
                 const ih = img.naturalHeight || img.height || 64;
                 if (isQuery) {
-                    const qFull = this.extractCropDescriptor(img, 0, 0, iw, ih);
-                    const qCenter = this.extractCropDescriptor(img, Math.round(iw * 0.06), Math.round(ih * 0.04), Math.max(8, Math.round(iw * 0.88)), Math.max(8, Math.round(ih * 0.90)));
-                    const qNoTop = this.extractCropDescriptor(img, 0, Math.round(ih * 0.06), iw, Math.max(8, Math.round(ih * 0.92)));
-                    return { queries: [qFull, qCenter, qNoTop] };
+                    const fgBox = this.detectCameraSubjectBox(img);
+                    const fgCanvas = document.createElement('canvas');
+                    const fgSize = 96;
+                    fgCanvas.width = fgSize;
+                    fgCanvas.height = fgSize;
+                    const fCtx = fgCanvas.getContext('2d', { willReadFrequently: true });
+                    fCtx.fillStyle = '#FFFFFF';
+                    fCtx.fillRect(0, 0, fgSize, fgSize);
+                    fCtx.drawImage(img, fgBox.sx, fgBox.sy, fgBox.sw, fgBox.sh, 0, 0, fgSize, fgSize);
+
+                    const queries = [];
+                    [0, 90, 270, 180].forEach((angle) => {
+                        const d = this.extractCropDescriptor(fgCanvas, 0, 0, fgSize, fgSize, angle);
+                        d.angle = angle;
+                        queries.push(d);
+                    });
+                    fgCanvas.width = 0;
+                    fgCanvas.height = 0;
+
+                    if (fgBox.isCropped) {
+                        const qFull = this.extractCropDescriptor(img, 0, 0, iw, ih, 0);
+                        qFull.angle = 0;
+                        queries.push(qFull);
+                    } else {
+                        const qCenter = this.extractCropDescriptor(img, Math.round(iw * 0.08), Math.round(ih * 0.08), Math.max(8, Math.round(iw * 0.84)), Math.max(8, Math.round(ih * 0.84)), 0);
+                        qCenter.angle = 0;
+                        queries.push(qCenter);
+                    }
+                    return { queries, fgBox };
                 }
                 const box = this.getForegroundBox(img);
-                const full = this.extractCropDescriptor(img, box.sx, box.sy, box.sw, box.sh);
-                const left = this.extractCropDescriptor(img, box.sx, box.sy, Math.max(8, Math.round(box.sw * 0.68)), box.sh);
-                const top = this.extractCropDescriptor(img, box.sx, box.sy, box.sw, Math.max(8, Math.round(box.sh * 0.72)));
+                const full = this.extractCropDescriptor(img, box.sx, box.sy, box.sw, box.sh, 0);
+                const left = this.extractCropDescriptor(img, box.sx, box.sy, Math.max(8, Math.round(box.sw * 0.68)), box.sh, 0);
+                const top = this.extractCropDescriptor(img, box.sx, box.sy, box.sw, Math.max(8, Math.round(box.sh * 0.72)), 0);
                 return { full, left, top };
             },
 
@@ -9495,18 +9705,26 @@
                 return Math.max(0, Math.min(1, 0.22 * dHashSim + 0.25 * nccSim + 0.23 * gridCos + 0.20 * hueSim + 0.10 * topHueSim));
             },
 
-            compareFeatures(qFeat, rFeat) {
+            compareFeaturesDetailed(qFeat, rFeat) {
                 const queries = Array.isArray(qFeat?.queries) ? qFeat.queries : [qFeat];
                 const variants = rFeat?.full ? [rFeat.full, rFeat.left, rFeat.top].filter(Boolean) : [rFeat];
                 let best = 0;
+                let bestAngle = 0;
                 for (let qi = 0; qi < queries.length; qi++) {
                     for (let vi = 0; vi < variants.length; vi++) {
                         const weight = vi === 0 ? 1.0 : 0.985;
                         const sc = weight * this.compareSinglePair(queries[qi], variants[vi]);
-                        if (sc > best) best = sc;
+                        if (sc > best) {
+                            best = sc;
+                            bestAngle = queries[qi]?.angle || 0;
+                        }
                     }
                 }
-                return best;
+                return { score: best, angle: bestAngle };
+            },
+
+            compareFeatures(qFeat, rFeat) {
+                return this.compareFeaturesDetailed(qFeat, rFeat).score;
             },
 
             /** Chuẩn bị chỉ mục đặc trưng ảnh tham chiếu theo URL (cache IndexedDB vĩnh viễn không giới hạn 2500 SP) */
@@ -9614,8 +9832,9 @@
                 };
             },
 
-            classifyTopCandidates(ranked, refInfo) {
-                if (!refInfo || refInfo.readyPool.length === 0) {
+            classifyTopCandidates(ranked, refInfo, ocrMeta = null) {
+                const hasAnyCandidates = Array.isArray(ranked) && ranked.length > 0;
+                if (!hasAnyCandidates) {
                     return {
                         status: 'needs_review',
                         reviewReason: refInfo && refInfo.corsFailed > 0 ? 'cors_blocked' : 'no_reference',
@@ -9633,21 +9852,31 @@
                     top1Score: Number(top1.score.toFixed(3)),
                     top2Score: top2 ? Number(top2.score.toFixed(3)) : null,
                     margin: Number(gap.toFixed(3)),
-                    validRefCount: refInfo.readyPool.length
+                    visScore: top1.visScore !== undefined ? Number(top1.visScore.toFixed(3)) : null,
+                    ocrScore: top1.ocrScore !== undefined ? Number(top1.ocrScore.toFixed(3)) : null,
+                    validRefCount: refInfo ? refInfo.readyPool.length : 0
                 };
 
-                const suggestions = ranked.slice(0, 5).map((entry) => ({
+                const suggestions = ranked.slice(0, 6).map((entry) => ({
                     item: entry.item,
-                    url: entry.url,
-                    score: Number(entry.score.toFixed(3))
+                    url: entry.url || this.resolveCatalogImage(entry.item),
+                    score: Number(entry.score.toFixed(3)),
+                    visScore: entry.visScore !== undefined ? Number(entry.visScore.toFixed(3)) : 0,
+                    ocrScore: entry.ocrScore !== undefined ? Number(entry.ocrScore.toFixed(3)) : 0
                 }));
 
-                const isClear = top1.score >= this.CLEAR_SCORE_THRESHOLD && (!top2 || gap >= this.CLEAR_MARGIN_THRESHOLD);
-                if (isClear) {
+                const ocrGap = top2 ? ((top1.ocrScore || 0) - (top2.ocrScore || 0)) : 1;
+                const isClearVisualOrHybrid = top1.score >= this.CLEAR_SCORE_THRESHOLD && (!top2 || gap >= this.CLEAR_MARGIN_THRESHOLD);
+                const isClearByStrongOcr = (top1.ocrScore || 0) >= 0.62 && (!top2 || (ocrGap >= 0.06 && gap >= 0.015));
+
+                if (isClearVisualOrHybrid || isClearByStrongOcr) {
+                    const viaOcr = (top1.ocrScore || 0) >= 0.40;
                     return {
                         status: 'matched',
                         reviewReason: '',
-                        confidenceLabel: 'Khớp rõ ràng',
+                        confidenceLabel: viaOcr && (top1.visScore || 0) < this.CLEAR_SCORE_THRESHOLD
+                            ? 'Khớp hình + chữ bao bì'
+                            : 'Khớp rõ ràng',
                         selectedProduct: top1.item,
                         suggestions,
                         matchMetrics: metrics
@@ -9667,9 +9896,10 @@
             },
 
             async processSingleQueueItem(qItem, refInfo, runToken) {
+                let img;
                 let queryFeat;
                 try {
-                    const img = await this.loadImageElement(qItem.previewUrl, false);
+                    img = await this.loadImageElement(qItem.previewUrl, false);
                     if (this.isCancelled || runToken !== this.runToken) return;
                     queryFeat = this.computeFeaturesFromImage(img, true);
                 } catch (err) {
@@ -9681,29 +9911,99 @@
                 }
 
                 try {
-                    if (refInfo.readyPool.length === 0) {
-                        const res = this.classifyTopCandidates([], refInfo);
-                        Object.assign(qItem, res);
-                        this.scheduleAutoOcr(qItem, runToken);
+                    const visualMap = new Map();
+                    const visualScored = [];
+                    let bestAngleHint = 0;
+
+                    if (refInfo.readyPool.length > 0) {
+                        for (let i = 0; i < refInfo.readyPool.length; i++) {
+                            const ref = refInfo.readyPool[i];
+                            const res = this.compareFeaturesDetailed(queryFeat, ref.feat);
+                            const key = String(ref.item.product_code || '') || this.stripDiacritics(ref.item.product_name || '') || ref.url;
+                            const entry = { item: ref.item, url: ref.url, visScore: res.score, ocrScore: 0, score: res.score, angle: res.angle };
+                            visualScored.push(entry);
+                            if (!visualMap.has(key) || res.score > visualMap.get(key).visScore) {
+                                visualMap.set(key, entry);
+                            }
+                        }
+                        visualScored.sort((a, b) => b.visScore - a.visScore);
+                        bestAngleHint = visualScored[0]?.angle || 0;
+                    }
+
+                    const visTop1 = visualScored[0]?.visScore || 0;
+                    const visTop2 = visualScored[1]?.visScore || 0;
+                    const visGap = visualScored.length > 1 ? (visTop1 - visTop2) : 1;
+                    const ultraClearVisual = refInfo.readyPool.length > 0 && visTop1 >= 0.80 && visGap >= 0.06;
+
+                    if (ultraClearVisual) {
+                        const classified = this.classifyTopCandidates(visualScored, refInfo);
+                        if (this.isCancelled || runToken !== this.runToken) return;
+                        Object.assign(qItem, classified);
                         return;
                     }
-                    const scored = [];
-                    for (let i = 0; i < refInfo.readyPool.length; i++) {
-                        const ref = refInfo.readyPool[i];
-                        scored.push({
-                            item: ref.item,
-                            url: ref.url,
-                            score: this.compareFeatures(queryFeat, ref.feat)
+
+                    // Nếu hình ảnh chưa đủ tách bạch (lệch góc xoay, lóa đèn, nền gạch) hoặc không có ref ảnh -> chạy OCR đa hướng và hợp nhất điểm
+                    qItem.ocrPending = true;
+                    const ocrOutcome = await this.enqueueSmartOcrRecognition(img, queryFeat.fgBox || null, bestAngleHint, runToken);
+                    qItem.ocrPending = false;
+                    if (this.isCancelled || runToken !== this.runToken) return;
+
+                    let finalCandidates = visualScored;
+                    let ocrMeta = null;
+
+                    if (ocrOutcome) {
+                        qItem.ocrAttempted = true;
+                        qItem.ocrText = ocrOutcome.text || '';
+                        qItem.ocrBrandTags = ocrOutcome.tags || [];
+                        if (qItem.ocrBrandTags.length > 0 && !String(qItem.searchQuery || '').trim()) {
+                            qItem.searchQuery = qItem.ocrBrandTags[0].query;
+                        }
+                        ocrMeta = ocrOutcome.catalogResult;
+
+                        const mergedMap = new Map();
+                        visualMap.forEach((vEntry, key) => {
+                            mergedMap.set(key, { ...vEntry });
                         });
+
+                        if (ocrMeta && Array.isArray(ocrMeta.topMatches)) {
+                            ocrMeta.topMatches.forEach((m) => {
+                                const key = String(m.item.product_code || '') || this.stripDiacritics(m.item.product_name || '');
+                                const existing = mergedMap.get(key);
+                                if (existing) {
+                                    existing.ocrScore = m.ocrScore;
+                                } else {
+                                    mergedMap.set(key, {
+                                        item: m.item,
+                                        url: this.resolveCatalogImage(m.item),
+                                        visScore: 0,
+                                        ocrScore: m.ocrScore,
+                                        score: m.ocrScore
+                                    });
+                                }
+                            });
+                        }
+
+                        const bestOcrOverall = ocrMeta?.bestOcrScore || 0;
+                        finalCandidates = Array.from(mergedMap.values()).map((c) => {
+                            const v = c.visScore || 0;
+                            const t = c.ocrScore || 0;
+                            let combined = v;
+                            if (t >= 0.28) {
+                                const baseFuse = v > 0 ? (0.42 * v + 0.58 * t) : t;
+                                combined = t >= 0.62 ? Math.max(baseFuse, (v > 0 ? 0.28 * v + 0.72 * t : t)) : baseFuse;
+                            } else if (bestOcrOverall >= 0.52) {
+                                combined = v * 0.85;
+                            }
+                            return { ...c, score: Math.max(0, Math.min(1, combined)) };
+                        });
+                        finalCandidates.sort((a, b) => b.score - a.score);
                     }
-                    scored.sort((a, b) => b.score - a.score);
-                    const classified = this.classifyTopCandidates(scored, refInfo);
+
+                    const classified = this.classifyTopCandidates(finalCandidates, refInfo, ocrMeta);
                     if (this.isCancelled || runToken !== this.runToken) return;
                     Object.assign(qItem, classified);
-                    if (qItem.status === 'needs_review') {
-                        this.scheduleAutoOcr(qItem, runToken);
-                    }
                 } catch (err) {
+                    qItem.ocrPending = false;
                     if (this.isCancelled || runToken !== this.runToken) return;
                     qItem.status = 'error';
                     qItem.errorType = 'compare';
@@ -9747,16 +10047,23 @@
                 this.ocrWorkerPromise = (async () => {
                     const T = await this.ensureTesseractLoaded();
                     if (!T) return null;
+                    let worker = null;
                     try {
-                        const worker = await T.createWorker('eng', 1, {});
+                        worker = await T.createWorker('vie+eng', 1, {});
+                    } catch (_) {
+                        try {
+                            worker = await T.createWorker('eng', 1, {});
+                        } catch (_) {
+                            this.ocrWorkerPromise = null;
+                            return null;
+                        }
+                    }
+                    try {
                         if (T.PSM && T.PSM.SPARSE_TEXT) {
                             await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SPARSE_TEXT });
                         }
-                        return worker;
-                    } catch (_) {
-                        this.ocrWorkerPromise = null;
-                        return null;
-                    }
+                    } catch (_) {}
+                    return worker;
                 })();
                 return this.ocrWorkerPromise;
             },
@@ -9770,33 +10077,63 @@
                 this.ocrWorkerPromise = null;
             },
 
-            preprocessCanvasForOcr(img) {
+            preprocessCanvasForOcr(img, fgBox = null, angleDeg = 0) {
                 const iw = img.naturalWidth || img.width || 300;
                 const ih = img.naturalHeight || img.height || 300;
-                const scale = Math.max(1, Math.min(2.4, 720 / Math.max(iw, ih)));
-                const cw = Math.max(32, Math.round(iw * scale));
-                const ch = Math.max(32, Math.round(ih * scale));
+                const sx = fgBox ? fgBox.sx : 0;
+                const sy = fgBox ? fgBox.sy : 0;
+                const sw = fgBox ? fgBox.sw : iw;
+                const sh = fgBox ? fgBox.sh : ih;
+
+                const scale = Math.max(1, Math.min(2.6, 1080 / Math.max(sw, sh)));
+                const baseW = Math.max(32, Math.round(sw * scale));
+                const baseH = Math.max(32, Math.round(sh * scale));
+                const rotatedSideways = (angleDeg === 90 || angleDeg === 270);
+                const cw = rotatedSideways ? baseH : baseW;
+                const ch = rotatedSideways ? baseW : baseH;
+
                 const canvas = document.createElement('canvas');
                 canvas.width = cw;
                 canvas.height = ch;
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, cw, ch);
-                ctx.drawImage(img, 0, 0, cw, ch);
+                if (angleDeg) {
+                    ctx.save();
+                    ctx.translate(cw / 2, ch / 2);
+                    ctx.rotate((angleDeg * Math.PI) / 180);
+                    ctx.drawImage(img, sx, sy, sw, sh, -baseW / 2, -baseH / 2, baseW, baseH);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+                }
                 try {
                     const imgData = ctx.getImageData(0, 0, cw, ch);
                     const d = imgData.data;
-                    let minL = 255, maxL = 0;
+                    const hist = new Uint32Array(256);
                     const lums = new Uint8Array(cw * ch);
                     for (let i = 0; i < lums.length; i++) {
                         const l = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
                         lums[i] = l;
-                        if (l < minL) minL = l;
-                        if (l > maxL) maxL = l;
+                        hist[l]++;
                     }
-                    const range = Math.max(1, maxL - minL);
+                    // Kéo dãn tương phản theo phân vị 2%-98% để chống chói lóa hologram & đường ron tối
+                    const totalPx = lums.length;
+                    const lowTarget = Math.floor(totalPx * 0.02);
+                    const highTarget = Math.ceil(totalPx * 0.98);
+                    let acc = 0, pLow = 0, pHigh = 255;
+                    for (let b = 0; b < 256; b++) {
+                        acc += hist[b];
+                        if (acc >= lowTarget) { pLow = b; break; }
+                    }
+                    acc = 0;
+                    for (let b = 0; b < 256; b++) {
+                        acc += hist[b];
+                        if (acc >= highTarget) { pHigh = b; break; }
+                    }
+                    const range = Math.max(16, pHigh - pLow);
                     for (let i = 0; i < lums.length; i++) {
-                        const v = Math.min(255, Math.max(0, Math.round(((lums[i] - minL) / range) * 255)));
+                        const v = Math.min(255, Math.max(0, Math.round(((lums[i] - pLow) / range) * 255)));
                         d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
                     }
                     ctx.putImageData(imgData, 0, 0);
@@ -9935,6 +10272,242 @@
                 return dedup;
             },
 
+            tokenizeForCatalogText(raw) {
+                const norm = this.stripDiacritics(raw || '').replace(/['’]/g, '');
+                if (!norm) return [];
+                const stop = new Set([
+                    'va', 'cho', 'cua', 'tai', 'tu', 'voi', 'hop', 'goi', 'tui', 'lon', 'chai', 'lo',
+                    'vi', 'be', 'tre', 'em', 'chinh', 'hang', 'giao', 'ngau', 'nhien', 'moi', 'cac', 'co', 'khong'
+                ]);
+                const rawWords = norm.split(/[^a-z0-9]+/).filter(Boolean);
+                const out = [];
+                for (const w of rawWords) {
+                    if (w.length < 2 || stop.has(w)) continue;
+                    out.push(w);
+                    const mUnit = w.match(/^(\d+)(g|kg|ml|l)$/);
+                    if (mUnit) {
+                        out.push(mUnit[1]);
+                    }
+                }
+                return out;
+            },
+
+            getCatalogTextIndex() {
+                const catalog = this.getCatalogItems();
+                if (this.catalogTextIndex && this.catalogTextIndexSize === catalog.length) {
+                    return this.catalogTextIndex;
+                }
+                const docs = [];
+                const dfMap = new Map();
+                const inverted = new Map();
+                const brandSet = new Set();
+
+                for (let idx = 0; idx < catalog.length; idx++) {
+                    const it = catalog[idx];
+                    const brandTokens = new Set(this.tokenizeForCatalogText(it.brand || ''));
+                    brandTokens.forEach((bt) => {
+                        if (bt.length >= 3) brandSet.add(bt);
+                    });
+                    const nameTokens = this.tokenizeForCatalogText(`${it.brand || ''} ${it.product_name || ''} ${it.sub_category || ''}`);
+                    const uniqTokens = new Set(nameTokens);
+                    // Thêm từ ghép liền (vd: yannest, toyen) cho tên brand/sản phẩm 2 từ
+                    const wordsArr = Array.from(uniqTokens);
+                    for (let j = 0; j < nameTokens.length - 1; j++) {
+                        if (nameTokens[j].length >= 2 && nameTokens[j + 1].length >= 2) {
+                            uniqTokens.add(nameTokens[j] + nameTokens[j + 1]);
+                        }
+                    }
+                    uniqTokens.forEach((tok) => {
+                        dfMap.set(tok, (dfMap.get(tok) || 0) + 1);
+                        if (!inverted.has(tok)) inverted.set(tok, []);
+                        inverted.get(tok).push(idx);
+                    });
+                    docs.push({
+                        idx,
+                        item: it,
+                        tokens: uniqTokens,
+                        wordSet: new Set(wordsArr),
+                        brandTokens,
+                        wordsArr
+                    });
+                }
+
+                const N = Math.max(1, catalog.length);
+                const idfMap = new Map();
+                const vocab = [];
+                dfMap.forEach((df, tok) => {
+                    const idf = Math.log(1 + N / (1 + df));
+                    idfMap.set(tok, idf);
+                    if (tok.length >= 4) vocab.push(tok);
+                });
+
+                docs.forEach((doc) => {
+                    let totalW = 0;
+                    doc.wordsArr.forEach((tok) => {
+                        if (tok.length <= 18) {
+                            const w = idfMap.get(tok) || 1;
+                            totalW += /^\d+$/.test(tok) ? w * 0.5 : w;
+                        }
+                    });
+                    doc.normDenominator = Math.max(5.0, totalW * 0.92);
+                });
+
+                this.catalogTextIndex = { docs, idfMap, inverted, vocab, brandSet };
+                this.catalogTextIndexSize = catalog.length;
+                return this.catalogTextIndex;
+            },
+
+            scoreOcrAgainstCatalog(ocrText) {
+                const index = this.getCatalogTextIndex();
+                const words = this.tokenizeForCatalogText(ocrText || '');
+                if (words.length === 0 || index.docs.length === 0) {
+                    return { topMatches: [], bestOcrScore: 0, matchedWordCount: 0, matchedBrandCount: 0 };
+                }
+
+                const queryWeights = new Map();
+                const addQueryTok = (tok, weight) => {
+                    if (!tok || tok.length < 2) return;
+                    const prev = queryWeights.get(tok) || 0;
+                    if (weight > prev) queryWeights.set(tok, weight);
+                };
+
+                for (let i = 0; i < words.length; i++) {
+                    const w = words[i];
+                    addQueryTok(w, 1.0);
+                    if (i < words.length - 1) {
+                        addQueryTok(w + words[i + 1], 0.95);
+                    }
+                    const synList = this.OCR_SYNONYM_MAP[w];
+                    if (synList) {
+                        synList.forEach((s) => addQueryTok(s, 0.88));
+                    }
+                    // Fuzzy sửa lỗi nhận diện chữ 1-2 ký tự cho từ >= 5 chữ cái
+                    if (w.length >= 5 && !index.idfMap.has(w) && !/^\d+$/.test(w)) {
+                        const maxD = w.length >= 8 ? 2 : 1;
+                        let bestVocab = null;
+                        let bestDist = maxD + 1;
+                        for (let vi = 0; vi < index.vocab.length; vi++) {
+                            const cand = index.vocab[vi];
+                            if (Math.abs(cand.length - w.length) > maxD) continue;
+                            const dist = this.levenshteinDist(w, cand, maxD);
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                bestVocab = cand;
+                                if (dist === 1) break;
+                            }
+                        }
+                        if (bestVocab) {
+                            addQueryTok(bestVocab, bestDist === 1 ? 0.86 : 0.72);
+                        }
+                    }
+                }
+
+                const docScores = new Map();
+                const docHitCount = new Map();
+                const docBrandHits = new Map();
+                let matchedWordCount = 0;
+                let matchedBrandCount = 0;
+
+                queryWeights.forEach((qWeight, tok) => {
+                    const posting = index.inverted.get(tok);
+                    if (!posting) return;
+                    matchedWordCount++;
+                    if (index.brandSet.has(tok)) matchedBrandCount++;
+                    const idf = index.idfMap.get(tok) || 1;
+                    const contrib = idf * qWeight;
+                    for (let i = 0; i < posting.length; i++) {
+                        const docIdx = posting[i];
+                        const isUnigram = index.docs[docIdx].wordSet.has(tok);
+                        docScores.set(docIdx, (docScores.get(docIdx) || 0) + contrib * (isUnigram ? 1 : 0.22));
+                        docHitCount.set(docIdx, (docHitCount.get(docIdx) || 0) + 1);
+                        if (index.docs[docIdx].brandTokens.has(tok)) {
+                            docBrandHits.set(docIdx, (docBrandHits.get(docIdx) || 0) + 1);
+                        }
+                    }
+                });
+
+                let maxRawSum = 0;
+                docScores.forEach((rawSum, docIdx) => {
+                    const hits = docHitCount.get(docIdx) || 0;
+                    const brandHits = docBrandHits.get(docIdx) || 0;
+                    if (hits < 2 && brandHits === 0 && rawSum < 4.2) return;
+                    if (rawSum > maxRawSum) maxRawSum = rawSum;
+                });
+
+                const ranked = [];
+                docScores.forEach((rawSum, docIdx) => {
+                    const doc = index.docs[docIdx];
+                    const hits = docHitCount.get(docIdx) || 0;
+                    const brandHits = docBrandHits.get(docIdx) || 0;
+                    if (hits < 2 && brandHits === 0 && rawSum < 4.2) return;
+                    let docCov = rawSum / doc.normDenominator;
+                    if (brandHits > 0) docCov += 0.05;
+                    if (hits >= 4) docCov += 0.04;
+                    else if (hits >= 3) docCov += 0.02;
+                    const cappedCov = docCov <= 0.90
+                        ? Math.max(0, docCov)
+                        : Math.min(0.99, 0.90 + 0.09 * (1 - Math.exp(-(docCov - 0.90) * 2.5)));
+                    const relRecall = maxRawSum > 0 ? (rawSum / maxRawSum) : 1;
+                    const ocrScore = Math.max(0, Math.min(0.99, cappedCov * (0.72 + 0.28 * relRecall)));
+                    ranked.push({ item: doc.item, ocrScore, hits, brandHits });
+                });
+
+                ranked.sort((a, b) => b.ocrScore - a.ocrScore);
+                return {
+                    topMatches: ranked.slice(0, 30),
+                    bestOcrScore: ranked[0]?.ocrScore || 0,
+                    matchedWordCount,
+                    matchedBrandCount
+                };
+            },
+
+            async runSmartOcrOnImage(img, fgBox = null, preferredAngle = 0, runToken = null) {
+                const worker = await this.getOcrWorker();
+                if (!worker) return null;
+
+                const anglesToTry = [0];
+                if (preferredAngle && preferredAngle !== 0) anglesToTry.push(preferredAngle);
+                [90, 270, 180].forEach((a) => {
+                    if (!anglesToTry.includes(a)) anglesToTry.push(a);
+                });
+
+                let bestOutcome = { text: '', tags: [], catalogResult: null, quality: -1 };
+                for (let ai = 0; ai < anglesToTry.length; ai++) {
+                    if (runToken !== null && (this.isCancelled || runToken !== this.runToken)) break;
+                    const angle = anglesToTry[ai];
+                    const prep = this.preprocessCanvasForOcr(img, fgBox, angle);
+                    let text = '';
+                    try {
+                        const res = await worker.recognize(prep);
+                        text = String(res?.data?.text || '').trim();
+                    } finally {
+                        prep.width = 0;
+                        prep.height = 0;
+                    }
+                    const catalogResult = this.scoreOcrAgainstCatalog(text);
+                    const tags = this.extractBrandAndKeywordsFromOcr(text);
+                    const quality = (catalogResult.bestOcrScore * 10) + catalogResult.matchedBrandCount * 2 + catalogResult.matchedWordCount * 0.5 + tags.length;
+                    if (quality > bestOutcome.quality) {
+                        bestOutcome = { text, tags, catalogResult, quality };
+                    }
+                    // Nếu hướng 0° (hoặc hướng gợi ý) đã đọc rõ hãng + >= 2 từ khóa khớp kho thì dừng sớm tiết kiệm thời gian
+                    if (catalogResult.bestOcrScore >= 0.52 && catalogResult.matchedWordCount >= 3) {
+                        break;
+                    }
+                    if (ai === 0 && catalogResult.matchedBrandCount >= 1 && catalogResult.matchedWordCount >= 2 && catalogResult.bestOcrScore >= 0.45) {
+                        break;
+                    }
+                }
+                return bestOutcome;
+            },
+
+            enqueueSmartOcrRecognition(img, fgBox = null, preferredAngle = 0, runToken = null) {
+                const task = () => this.runSmartOcrOnImage(img, fgBox, preferredAngle, runToken).catch(() => null);
+                const p = this.ocrQueueChain.then(task, task);
+                this.ocrQueueChain = p.catch(() => {});
+                return p;
+            },
+
             async runOcrForItem(id, opts = {}) {
                 const qItem = this.queue.find((q) => q.id === id);
                 if (!qItem || !qItem.previewUrl) return [];
@@ -9945,47 +10518,57 @@
                 qItem.ocrAttempted = true;
                 if (!opts.silent) this.render();
 
-                const task = async () => {
-                    try {
-                        if (opts.runToken !== undefined && (this.isCancelled || myToken !== this.runToken)) return [];
-                        const img = await this.loadImageElement(qItem.previewUrl, false);
-                        const worker = await this.getOcrWorker();
-                        if (!worker) return [];
-                        const prep = this.preprocessCanvasForOcr(img);
-                        let text = '';
-                        try {
-                            const res = await worker.recognize(prep);
-                            text = String(res?.data?.text || '').trim();
-                        } finally {
-                            prep.width = 0;
-                            prep.height = 0;
-                        }
-                        if (!this.queue.includes(qItem)) return [];
-                        qItem.ocrText = text;
-                        const tags = this.extractBrandAndKeywordsFromOcr(text);
-                        qItem.ocrBrandTags = tags;
-                        if (tags.length > 0 && !String(qItem.searchQuery || '').trim()) {
-                            qItem.searchQuery = tags[0].query;
-                        }
-                        if (!opts.silent && tags.length === 0) {
-                            Utils.showToast('Chưa đọc rõ chữ thương hiệu trên ảnh — anh gõ từ khóa vào ô tìm kiếm nhé.');
-                        } else if (!opts.silent && tags.length > 0) {
-                            Utils.showToast(`Đã nhận diện chữ: ${tags.map((t) => t.label).slice(0, 3).join(', ')}`);
-                        }
-                        return tags;
-                    } catch (_) {
-                        return [];
-                    } finally {
-                        qItem.ocrPending = false;
-                        if (this.queue.includes(qItem)) {
-                            this.render();
-                        }
+                try {
+                    if (opts.runToken !== undefined && (this.isCancelled || myToken !== this.runToken)) return [];
+                    const img = await this.loadImageElement(qItem.previewUrl, false);
+                    const fgBox = this.detectCameraSubjectBox(img);
+                    const outcome = await this.enqueueSmartOcrRecognition(img, fgBox, 0, opts.runToken !== undefined ? myToken : null);
+                    if (!outcome || !this.queue.includes(qItem)) return [];
+                    qItem.ocrText = outcome.text || '';
+                    const tags = outcome.tags || [];
+                    qItem.ocrBrandTags = tags;
+                    if (tags.length > 0 && !String(qItem.searchQuery || '').trim()) {
+                        qItem.searchQuery = tags[0].query;
                     }
-                };
-
-                const p = this.ocrQueueChain.then(task, task);
-                this.ocrQueueChain = p.catch(() => {});
-                return p;
+                    if (outcome.catalogResult && Array.isArray(outcome.catalogResult.topMatches) && outcome.catalogResult.topMatches.length > 0) {
+                        const existingSuggestions = Array.isArray(qItem.suggestions) ? qItem.suggestions : [];
+                        const sugMap = new Map();
+                        existingSuggestions.forEach((s) => {
+                            const key = String(s.item?.product_code || '') || this.stripDiacritics(s.item?.product_name || '');
+                            sugMap.set(key, { ...s });
+                        });
+                        outcome.catalogResult.topMatches.slice(0, 10).forEach((m) => {
+                            const key = String(m.item.product_code || '') || this.stripDiacritics(m.item.product_name || '');
+                            const prev = sugMap.get(key);
+                            if (prev) {
+                                prev.ocrScore = m.ocrScore;
+                                prev.score = Number(Math.max(prev.score || 0, 0.35 * (prev.visScore || prev.score || 0) + 0.65 * m.ocrScore).toFixed(3));
+                            } else {
+                                sugMap.set(key, {
+                                    item: m.item,
+                                    url: this.resolveCatalogImage(m.item),
+                                    score: Number(m.ocrScore.toFixed(3)),
+                                    visScore: 0,
+                                    ocrScore: Number(m.ocrScore.toFixed(3))
+                                });
+                            }
+                        });
+                        qItem.suggestions = Array.from(sugMap.values()).sort((a, b) => b.score - a.score).slice(0, 6);
+                    }
+                    if (!opts.silent && tags.length === 0) {
+                        Utils.showToast('Chưa đọc rõ chữ thương hiệu trên ảnh — anh gõ từ khóa vào ô tìm kiếm nhé.');
+                    } else if (!opts.silent && tags.length > 0) {
+                        Utils.showToast(`Đã nhận diện chữ: ${tags.map((t) => t.label).slice(0, 3).join(', ')}`);
+                    }
+                    return tags;
+                } catch (_) {
+                    return [];
+                } finally {
+                    qItem.ocrPending = false;
+                    if (this.queue.includes(qItem)) {
+                        this.render();
+                    }
+                }
             },
 
             applyOcrTagFilter(id, queryVal) {
@@ -10109,6 +10692,10 @@
                 item.errorType = '';
                 item.errorMessage = '';
                 item.reviewReason = '';
+                item.ocrPending = false;
+                item.ocrAttempted = false;
+                item.ocrText = '';
+                item.ocrBrandTags = [];
                 this.render();
                 if (!this.isRunning) this.startBatch();
             },
@@ -10527,27 +11114,44 @@
                     return `<div class="text-[11px] text-slate-400 py-2">Kho danh mục chưa nạp xong...</div>`;
                 }
                 const tokens = this.stripDiacritics(qItem.searchQuery || '').replace(/['’]/g, '').split(/\s+/).filter(Boolean);
-                let matches;
+                let entries = [];
+                const seenKeys = new Set();
+                const pushEntry = (prod, score = null) => {
+                    if (!prod) return;
+                    const key = `${prod.product_code || ''}::${prod.product_name || ''}`;
+                    if (seenKeys.has(key)) return;
+                    seenKeys.add(key);
+                    entries.push({ prod, score });
+                };
+
                 if (tokens.length === 0) {
-                    matches = catalog.slice(0, 8);
+                    const sugList = Array.isArray(qItem.suggestions) ? qItem.suggestions : [];
+                    for (let i = 0; i < sugList.length && entries.length < 8; i++) {
+                        if (sugList[i]?.item) pushEntry(sugList[i].item, sugList[i].score);
+                    }
+                    for (let i = 0; i < catalog.length && entries.length < 8; i++) {
+                        pushEntry(catalog[i], null);
+                    }
                 } else {
-                    matches = [];
-                    for (let i = 0; i < catalog.length && matches.length < 20; i++) {
+                    for (let i = 0; i < catalog.length && entries.length < 20; i++) {
                         const c = catalog[i];
                         const hay = this.stripDiacritics(`${c.product_code || ''} ${c.product_name || ''} ${c.brand || ''}`).replace(/['’]/g, '');
-                        if (tokens.every((t) => hay.includes(t))) matches.push(c);
+                        if (tokens.every((t) => hay.includes(t))) pushEntry(c, null);
                     }
                 }
-                if (matches.length === 0) {
+                if (entries.length === 0) {
                     return `<div class="text-[11px] text-slate-400 py-2">Không thấy sản phẩm phù hợp từ khóa.</div>`;
                 }
-                return matches.map((c) => {
+                return entries.map(({ prod: c, score }) => {
                     const img = this.resolveCatalogImage(c);
                     const sale = this.formatMoney(c.sale_price || c.original_price);
                     const safeCode = Utils.escapeHTML(c.product_code || '');
                     const safeName = Utils.escapeHTML(c.product_name || '');
                     const safeImg = Utils.escapeHTML(img);
                     const addedCnt = this.countAddedForProduct(qItem, c);
+                    const pctBadge = (typeof score === 'number' && Number.isFinite(score))
+                        ? `<span class="px-1.5 py-0.2 rounded bg-ava-light text-ava-pink font-extrabold text-[9.5px] tabular-nums">${Math.round(score * 100)}%</span>`
+                        : '';
                     return `
                         <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg border border-slate-100 hover:border-ava-pink hover:bg-ava-light/20 transition">
                             <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -10559,6 +11163,7 @@
                                     <div class="text-[10.5px] text-slate-500 flex items-center gap-2">
                                         <span class="font-mono">#${safeCode || '-'}</span>
                                         ${sale ? `<span class="font-extrabold text-ava-pink">${sale}</span>` : ''}
+                                        ${pctBadge}
                                     </div>
                                 </div>
                             </div>
@@ -10748,7 +11353,7 @@
                                         ${qItem.confidenceLabel ? `<span class="text-[10.5px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">${Utils.escapeHTML(qItem.confidenceLabel)}</span>` : ''}
                                         <span class="text-[10px] text-slate-400 font-mono">${sizeKb} KB</span>
                                     </div>
-                                    ${qItem.matchMetrics ? `<div class="text-[10.5px] text-slate-400 mt-0.5 tabular-nums">Điểm tương đồng hình ảnh: ${qItem.matchMetrics.top1Score}${qItem.matchMetrics.top2Score !== null ? ` • Chênh Top 2: +${qItem.matchMetrics.margin}` : ''}</div>` : ''}
+                                    ${qItem.matchMetrics ? `<div class="text-[10.5px] text-slate-400 mt-0.5 tabular-nums">Độ khớp: ${qItem.matchMetrics.top1Score}${qItem.matchMetrics.visScore !== undefined && qItem.matchMetrics.ocrScore !== undefined ? ` (Ảnh: ${qItem.matchMetrics.visScore} • Chữ: ${qItem.matchMetrics.ocrScore})` : ''}${qItem.matchMetrics.top2Score !== null ? ` • Chênh Top 2: +${qItem.matchMetrics.margin}` : ''}</div>` : ''}
                                 </div>
                             </div>
 
