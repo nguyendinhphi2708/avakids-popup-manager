@@ -1,0 +1,80 @@
+name: AVAKids Telegram Daily Deals (4x3 Collages)
+
+on:
+  schedule:
+    # 07:40 Asia/Ho_Chi_Minh (00:40 UTC) -> Deal Hot Hom Qua (giam hon hom qua & < TB 7 ngay, toi da 3 trang/nhom)
+    - cron: '40 0 * * *'
+    # 07:45 Asia/Ho_Chi_Minh (00:45 UTC) -> Deal Hot Hom Nay (3 tam anh/nhom gia giam nhieu & KM tot nhat)
+    - cron: '45 0 * * *'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Che do gui'
+        required: true
+        default: 'today'
+        type: choice
+        options:
+          - yesterday
+          - today
+          - both
+      max_pages:
+        description: 'Toi da so trang anh 4x3 moi nganh hang'
+        required: false
+        default: '3'
+      text_top_n:
+        description: 'So san pham Top N cho Tin 1'
+        required: false
+        default: '20'
+  repository_dispatch:
+    types: [send-telegram-deals]
+
+jobs:
+  send-telegram-deals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+
+      - name: Resolve report scope (07:40 yesterday vs 07:45 today)
+        id: resolve_scope
+        run: |
+          SCOPE="today"
+          MAX_PAGES="3"
+          TEXT_TOP_N="20"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SCOPE="${{ inputs.scope }}"
+            MAX_PAGES="${{ inputs.max_pages || '3' }}"
+            TEXT_TOP_N="${{ inputs.text_top_n || '20' }}"
+          elif [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            SCOPE="${{ github.event.client_payload.scope || 'today' }}"
+            MAX_PAGES="${{ github.event.client_payload.max_pages || '3' }}"
+            TEXT_TOP_N="${{ github.event.client_payload.text_top_n || '20' }}"
+          elif [ "${{ github.event.schedule }}" = "40 0 * * *" ]; then
+            SCOPE="yesterday"
+          elif [ "${{ github.event.schedule }}" = "45 0 * * *" ]; then
+            SCOPE="today"
+          fi
+          echo "scope=$SCOPE" >> "$GITHUB_OUTPUT"
+          echo "max_pages=$MAX_PAGES" >> "$GITHUB_OUTPUT"
+          echo "text_top_n=$TEXT_TOP_N" >> "$GITHUB_OUTPUT"
+          echo "Selected scope: $SCOPE (max_pages=$MAX_PAGES, text_top_n=$TEXT_TOP_N)"
+
+      - name: Render 4x3 Deal Flyers & Send to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPORT_SCOPE: ${{ steps.resolve_scope.outputs.scope }}
+          MAX_PAGES_PER_CAT: ${{ steps.resolve_scope.outputs.max_pages }}
+          TEXT_TOP_N: ${{ steps.resolve_scope.outputs.text_top_n }}
+        run: node scripts/send-telegram-daily.mjs

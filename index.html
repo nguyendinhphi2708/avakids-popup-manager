@@ -777,9 +777,9 @@
                 </div>
                 <h2 class="text-xl font-black text-slate-900 mb-1 uppercase tracking-tight">Khu vực Quản trị</h2>
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 21:43</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:18</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -816,7 +816,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 21:43</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:18</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1115,17 +1115,30 @@
                                 <div class="flex items-start justify-between gap-2">
                                     <div>
                                         <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
-                                            <i data-feather="send" class="w-4 h-4 text-emerald-600"></i> Telegram Bot tự động
+                                            <i data-feather="send" class="w-4 h-4 text-emerald-600"></i> Telegram Bot (AVAKID_POPUP_BOT)
                                         </h3>
-                                        <p class="text-[11px] text-slate-400">Chạy từ Google Apps Script sau mỗi lần cập nhật giá</p>
+                                        <p class="text-[11px] text-slate-400">Lịch sáng: <strong>07:40</strong> Deal Hôm Qua &amp; <strong>07:45</strong> Deal Hôm Nay (ảnh ghép 4×3, tối đa 3 trang/nhóm)</p>
                                     </div>
                                     <span id="tg-config-status" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Đang kiểm tra...</span>
                                 </div>
 
                                 <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-                                    <span class="text-xs font-bold text-slate-700">Tự động gửi sau khi cập nhật giá</span>
+                                    <span class="text-xs font-bold text-slate-700">Bật tự động gửi 07:40 &amp; 07:45</span>
                                     <input type="checkbox" id="tg-auto-enabled" class="w-4 h-4 accent-emerald-600 cursor-pointer">
                                 </label>
+
+                                <div class="space-y-2 bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-2.5">
+                                    <div class="text-[10.5px] font-extrabold text-emerald-900 flex items-center justify-between gap-1">
+                                        <span>🔑 Kết nối Bot &amp; Chat ID (lưu bảo mật trình duyệt / Apps Script)</span>
+                                    </div>
+                                    <div>
+                                        <input type="password" id="tg-bot-token" autocomplete="off" onchange="AdminTelegramManager.saveLocalCredentials()" placeholder="Dán Bot Token AVAKID_POPUP_BOT..." class="ava-input !py-1.5 !px-2.5 text-[11px] font-mono bg-white">
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="text" id="tg-chat-id" autocomplete="off" onchange="AdminTelegramManager.saveLocalCredentials()" placeholder="Chat ID / ID Nhóm (vd: 123456789)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-mono bg-white flex-1 min-w-0">
+                                        <button type="button" onclick="AdminTelegramManager.detectChatId()" id="btn-detect-tg-chatid" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold shrink-0 cursor-pointer transition" title="Nhắn /start vào @AVAKID_POPUP_BOT rồi bấm nút này để tự điền Chat ID">🔍 Lấy Chat ID</button>
+                                    </div>
+                                </div>
 
                                 <div class="grid grid-cols-3 gap-2">
                                     <div>
@@ -1137,17 +1150,26 @@
                                         <input type="number" id="tg-min-vnd" value="10000" min="0" step="5000" class="ava-input !px-2 text-center font-bold bg-white">
                                     </div>
                                     <div>
-                                        <label class="ava-label !text-[11px]">Top N mã</label>
+                                        <label class="ava-label !text-[11px]">Top N/Tin 1</label>
                                         <input type="number" id="tg-top-n" value="20" min="1" max="100" class="ava-input !px-2 text-center font-bold bg-white">
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-2 gap-2 pt-1">
-                                    <button type="button" onclick="AdminTelegramManager.saveConfig()" id="btn-save-tg" class="ava-btn-secondary py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+                                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                    <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('yesterday')" id="btn-send-tg-yest" class="bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold py-2 px-2.5 rounded-lg text-[11px] flex items-center justify-center gap-1 shadow-sm transition cursor-pointer">
+                                        <span>📤 Hôm Qua (07:40)</span>
+                                    </button>
+                                    <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('today')" id="btn-send-tg-today" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2 px-2.5 rounded-lg text-[11px] flex items-center justify-center gap-1 shadow-sm transition cursor-pointer">
+                                        <span>📤 Hôm Nay (07:45)</span>
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" onclick="AdminTelegramManager.saveConfig()" id="btn-save-tg" class="ava-btn-secondary py-1.5 px-3 text-xs flex items-center justify-center gap-1.5">
                                         <i data-feather="save" class="w-3.5 h-3.5"></i> Lưu cấu hình
                                     </button>
-                                    <button type="button" onclick="AdminTelegramManager.sendNow()" id="btn-send-tg-now" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
-                                        <i data-feather="send" class="w-3.5 h-3.5"></i> Gửi Telegram ngay
+                                    <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('both')" id="btn-send-tg-now" class="ava-btn-secondary py-1.5 px-3 text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50 flex items-center justify-center gap-1">
+                                        <i data-feather="send" class="w-3.5 h-3.5"></i> Gửi cả 2 ngay
                                     </button>
                                 </div>
 
@@ -1155,7 +1177,7 @@
                                     Chưa gửi báo cáo Telegram nào.
                                 </div>
                                 <p class="text-[10.5px] text-slate-400 leading-relaxed">
-                                    Bảo mật: Điền <code class="font-mono text-slate-600">TELEGRAM_BOT_TOKEN</code> và <code class="font-mono text-slate-600">TELEGRAM_CHAT_ID</code> trong <strong>Apps Script → Project Settings → Script Properties</strong> (không lưu trên web).
+                                    Bảo mật: Không đưa Token vào mã nguồn công khai GitHub. Điền tại đây để gửi trực tiếp/đẩy vào Apps Script Properties hoặc nạp GitHub Secrets cho lịch tự động 07:40 &amp; 07:45.
                                 </p>
                             </div>
                         </div>
@@ -1193,7 +1215,7 @@
                         </div>
                     </div>
 
-                    <!-- TRANG 1: BẢNG TIN ZALO (RỘNG RÃI, ĐỒNG BỘ RÚT GỌN KM TỪ PHẦN IN) -->
+                    <!-- TRANG 1: BẢNG TIN ZALO (RỘNG RÃI, CHECKBOX CHIA ĐỀU TOP N & TÁCH 2 PHẦN HÔM NAY / HÔM QUA) -->
                     <div id="comms-page-zalo-text" class="space-y-4">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                             <!-- Cột trái điều khiển Bảng tin Zalo -->
@@ -1202,52 +1224,80 @@
                                     <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
                                         <i data-feather="message-circle" class="w-4 h-4 text-sky-600"></i> Bản tin chuẩn Zalo
                                     </h3>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Bản tin chuẩn gửi khách hàng — gom size gọn đẹp &amp; rút gọn khuyến mãi đồng nhất với phần In tem.</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Chọn nhiều ngành hàng bằng checkbox, hệ thống tự chia đều Top N ưu tiên sản phẩm giảm giá sâu nhất và tách sẵn 2 phần Hôm nay &amp; Hôm qua.</p>
                                 </div>
 
-                                <div class="space-y-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                                <div class="space-y-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                                     <div class="flex items-center justify-between gap-2">
-                                        <label class="text-xs font-bold text-slate-700">Lọc nhóm ngành:</label>
-                                        <select id="zalo-msg-cat-select" onchange="AdminDealTracker.onCommsMsgFilterChange()" class="ava-input !w-44 !py-1.5 !px-2.5 text-xs bg-white">
-                                            <option value="">-- Tất cả nhóm ngành --</option>
-                                        </select>
+                                        <label class="text-xs font-bold text-slate-700">Lọc nhóm ngành (Checkbox):</label>
+                                        <span id="zalo-msg-cat-count-pill" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Tất cả</span>
                                     </div>
-                                    <div class="flex items-center justify-between gap-2">
-                                        <label class="text-xs font-bold text-slate-700">Số lượng deal/nhóm:</label>
-                                        <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-44 !py-1.5 !px-2.5 text-xs bg-white">
+                                    <div class="flex items-center justify-between gap-2 pb-1">
+                                        <button type="button" onclick="AdminDealTracker.selectAllZaloMsgCategories(true)" class="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">✓ Chọn tất cả</button>
+                                        <button type="button" onclick="AdminDealTracker.selectAllZaloMsgCategories(false)" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 hover:underline cursor-pointer">✕ Bỏ chọn</button>
+                                    </div>
+                                    <div id="zalo-msg-cat-checkbox-list" class="max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl p-2 space-y-1 custom-scrollbar text-xs">
+                                        <div class="text-slate-400 text-[11px] py-2 text-center">Chưa có danh sách ngành hàng.</div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80">
+                                        <label class="text-xs font-bold text-slate-700">Tổng số deal (Top N):</label>
+                                        <select id="zalo-top-limit" onchange="AdminDealTracker.renderZaloMessage()" class="ava-input !w-36 !py-1.5 !px-2.5 text-xs bg-white font-bold">
                                             <option value="5">Top 5</option>
-                                            <option value="8" selected>Top 8</option>
+                                            <option value="8">Top 8</option>
+                                            <option value="10">Top 10</option>
                                             <option value="12">Top 12</option>
-                                            <option value="20">Top 20</option>
+                                            <option value="16">Top 16</option>
+                                            <option value="20" selected>Top 20</option>
+                                            <option value="24">Top 24</option>
+                                            <option value="30">Top 30</option>
+                                            <option value="40">Top 40</option>
                                         </select>
                                     </div>
-                                </div>
-
-                                <div class="bg-sky-50 border border-sky-200/80 rounded-xl p-3 text-[11px] text-sky-900 leading-relaxed space-y-1">
-                                    <div class="font-bold flex items-center gap-1.5">
-                                        <i data-feather="check-circle" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
-                                        <span>Chuẩn rút gọn KM đồng bộ Phần In</span>
+                                    <div id="zalo-msg-quota-hint" class="text-[10.5px] font-semibold text-sky-800 bg-sky-50 border border-sky-200/80 rounded-lg px-2.5 py-1.5">
+                                        Chia đều Top N cho các ngành đã chọn (lấy giá giảm nhiều nhất).
                                     </div>
-                                    <p class="text-sky-800/90">Tái sử dụng trực tiếp bộ lọc rút gọn khuyến mãi (<code class="font-mono font-semibold">compactPromoText</code>) của In Siêu Tốc để loại bỏ mã nội bộ, lặp quà và câu dài rườm rà.</p>
                                 </div>
 
                                 <div id="zalo-msg-summary-badge" class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between">
-                                    <span>Trạng thái bản tin:</span>
+                                    <span>Tổng kết bản tin:</span>
                                     <span id="zalo-msg-deal-count" class="font-bold text-sky-700">0 deal</span>
                                 </div>
 
-                                <button type="button" onclick="AdminDealTracker.copyZaloMessage()" id="btn-copy-zalo" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl text-xs md:text-sm flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
-                                    <i data-feather="copy" class="w-4 h-4"></i> Copy tin nhắn Zalo
+                                <button type="button" onclick="AdminDealTracker.copyZaloMessage('all')" id="btn-copy-zalo" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-xl text-xs md:text-sm flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition cursor-pointer">
+                                    <i data-feather="copy" class="w-4 h-4"></i> Copy cả 2 phần (Zalo)
                                 </button>
                             </div>
 
-                            <!-- Cột phải rộng: Khung xem & chỉnh sửa trực tiếp Bản tin Zalo -->
-                            <div class="lg:col-span-8 ava-card p-5 space-y-3 border-t-4 border-t-sky-500">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="text-sm font-extrabold text-slate-900">Nội dung bản tin gửi khách hàng Zalo</span>
-                                    <span class="text-[11px] text-slate-400">Có thể chỉnh sửa nhẹ trước khi bấm Copy tin nhắn Zalo</span>
+                            <!-- Cột phải rộng: Tách 2 phần Deal Hot Hôm Nay & Deal Hot Hôm Qua -->
+                            <div class="lg:col-span-8 space-y-4">
+                                <div class="ava-card p-5 space-y-2.5 border-t-4 border-t-sky-500">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-extrabold">PHẦN 1</span>
+                                            <span class="text-sm font-extrabold text-slate-900">Deal HOT Hôm Nay</span>
+                                            <span id="zalo-msg-today-count" class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">0 deal</span>
+                                        </div>
+                                        <button type="button" onclick="AdminDealTracker.copyZaloMessage('today')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                                            <i data-feather="copy" class="w-3.5 h-3.5"></i> Copy Phần 1
+                                        </button>
+                                    </div>
+                                    <textarea id="zalo-preview-today" rows="13" class="ava-input font-sans text-xs md:text-[13px] leading-relaxed bg-slate-50 resize-y min-h-[260px]"></textarea>
                                 </div>
-                                <textarea id="zalo-preview-text" rows="20" class="ava-input font-sans text-xs md:text-[13px] leading-relaxed bg-slate-50 resize-y min-h-[460px]"></textarea>
+
+                                <div class="ava-card p-5 space-y-2.5 border-t-4 border-t-pink-600">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-[11px] font-extrabold">PHẦN 2</span>
+                                            <span class="text-sm font-extrabold text-slate-900">Deal HOT Hôm Qua (Giảm hơn hôm qua &amp; &lt; TB 7 ngày)</span>
+                                            <span id="zalo-msg-yesterday-count" class="text-[11px] font-bold text-pink-700 bg-pink-50 px-2 py-0.5 rounded-md border border-pink-200">0 deal</span>
+                                        </div>
+                                        <button type="button" onclick="AdminDealTracker.copyZaloMessage('yesterday')" class="px-3 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                                            <i data-feather="copy" class="w-3.5 h-3.5"></i> Copy Phần 2
+                                        </button>
+                                    </div>
+                                    <textarea id="zalo-preview-yesterday" rows="13" class="ava-input font-sans text-xs md:text-[13px] leading-relaxed bg-pink-50/30 resize-y min-h-[260px]"></textarea>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2067,9 +2117,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '03/12/2026 21:44',
-            version: '2026.12.03-2144',
-            note: 'Hiển thị thời gian Update trong Quản Trị + nâng cấp nhận diện chữ & logo sản phẩm'
+            updatedAt: '03/12/2026 22:18',
+            version: '2026.12.03-2218',
+            note: 'Bản tin Zalo checkbox chia đều Top N + tách 2 phần Hôm nay/Hôm qua & Telegram 07:40/07:45 ảnh 4x3 (tối đa 3 trang/nhóm)'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -4302,6 +4352,7 @@
             activeCommsPage: 'zalo-text',
             zaloDealImages: [],
             zaloAllCategories: [],
+            zaloMsgSelectedCategories: null,
             zaloSelectedCategories: null,
             zaloAlbumPages: [],
             zaloAlbumPageIndex: 0,
@@ -4880,20 +4931,18 @@
 
             populateCategoryFilter() {
                 const sel = document.getElementById('deal-group-select');
-                const msgSel = document.getElementById('zalo-msg-cat-select');
                 const groups = Array.from(new Set(this.rows.map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
-                [sel, msgSel].forEach((dropdown) => {
-                    if (!dropdown) return;
-                    const currentVal = dropdown.value;
-                    dropdown.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
+                if (sel) {
+                    const currentVal = sel.value;
+                    sel.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
                     groups.forEach((g) => {
                         const opt = document.createElement('option');
                         opt.value = g;
                         opt.textContent = g;
                         if (g === currentVal) opt.selected = true;
-                        dropdown.appendChild(opt);
+                        sel.appendChild(opt);
                     });
-                });
+                }
 
                 const prevAll = this.zaloAllCategories || [];
                 this.zaloAllCategories = groups;
@@ -4903,10 +4952,66 @@
                     if (prevAll.length > 0 && curSet.size === prevAll.length) return new Set(groups);
                     return new Set(Array.from(curSet).filter((g) => valid.has(g)));
                 };
+                this.zaloMsgSelectedCategories = syncCatSet(this.zaloMsgSelectedCategories);
                 this.zaloSelectedCategories = syncCatSet(this.zaloSelectedCategories);
                 this.yestSelectedCategories = syncCatSet(this.yestSelectedCategories);
+                this.renderZaloMsgCategoryCheckboxes();
                 this.renderAlbumCategoryCheckboxes('today');
                 this.renderAlbumCategoryCheckboxes('yesterday');
+            },
+
+            renderZaloMsgCategoryCheckboxes() {
+                const listEl = document.getElementById('zalo-msg-cat-checkbox-list');
+                const pillEl = document.getElementById('zalo-msg-cat-count-pill');
+                const groups = this.zaloAllCategories || [];
+                const selected = this.zaloMsgSelectedCategories || new Set();
+
+                if (listEl) {
+                    if (groups.length === 0) {
+                        listEl.innerHTML = '<div class="text-slate-400 text-[11px] py-2 text-center">Chưa có danh sách ngành hàng.</div>';
+                    } else {
+                        listEl.innerHTML = groups.map((g, i) => {
+                            const checked = selected.has(g) ? 'checked' : '';
+                            return `
+                                <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-sky-50/70 cursor-pointer select-none">
+                                    <input type="checkbox" id="zalo-msg-cat-cb-${i}" value="${Utils.escapeHTML(g)}" ${checked} onchange="AdminDealTracker.onZaloMsgCategoryCheckboxChange()" class="w-3.5 h-3.5 rounded accent-sky-600 cursor-pointer shrink-0">
+                                    <span class="truncate font-medium text-slate-700">${Utils.escapeHTML(g)}</span>
+                                </label>
+                            `;
+                        }).join('');
+                    }
+                }
+                if (pillEl) {
+                    const selCount = selected.size;
+                    pillEl.textContent = (groups.length > 0 && selCount === groups.length)
+                        ? `Tất cả (${groups.length})`
+                        : `Đã chọn ${selCount}/${groups.length}`;
+                }
+            },
+
+            selectAllZaloMsgCategories(selectAll) {
+                this.zaloMsgSelectedCategories = selectAll ? new Set(this.zaloAllCategories || []) : new Set();
+                this.renderZaloMsgCategoryCheckboxes();
+                this.renderZaloMessage();
+            },
+
+            onZaloMsgCategoryCheckboxChange() {
+                const listEl = document.getElementById('zalo-msg-cat-checkbox-list');
+                const nextSet = new Set();
+                if (listEl) {
+                    listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                        if (cb.checked) nextSet.add(cb.value);
+                    });
+                }
+                this.zaloMsgSelectedCategories = nextSet;
+                const pillEl = document.getElementById('zalo-msg-cat-count-pill');
+                const total = (this.zaloAllCategories || []).length;
+                if (pillEl) {
+                    pillEl.textContent = (total > 0 && nextSet.size === total)
+                        ? `Tất cả (${total})`
+                        : `Đã chọn ${nextSet.size}/${total}`;
+                }
+                this.renderZaloMessage();
             },
 
             toggleAlbumCategoryDropdown(evt, scope = 'today') {
@@ -5854,8 +5959,6 @@
                 const kw = this.stripDiacritics(document.getElementById('deal-search-input')?.value || '');
                 const tokens = kw.split(/\s+/).filter(Boolean);
                 const groupVal = document.getElementById('deal-group-select')?.value || '';
-                const msgCatSel = document.getElementById('zalo-msg-cat-select');
-                if (msgCatSel && msgCatSel.value !== groupVal) msgCatSel.value = groupVal;
                 const filterMode = document.getElementById('deal-filter-select')?.value || 'all';
                 const sortMode = document.getElementById('deal-sort-select')?.value || 'pct_avg7_desc';
 
@@ -6542,39 +6645,128 @@
                 return DEFAULT_CTA;
             },
 
-            renderZaloMessage() {
-                const box = document.getElementById('zalo-preview-text');
-                if (!box) return;
-                const limit = parseInt(document.getElementById('zalo-top-limit')?.value || '8', 10) || 8;
+            scoreDealForBiggestDrop(g, scope = 'today') {
+                if (!g) return 0;
+                const cur = Number(g.current_price || 0);
+                const orig = Number(g.original_price || 0);
+                const saveAmt = (orig > cur && cur > 0) ? (orig - cur) : 0;
+                const savePct = (orig > cur && cur > 0)
+                    ? ((orig - cur) / orig) * 100
+                    : Math.max(0, Number(g.discount_pct || 0));
+                const avg7DropPct = Number(g.pct_vs_avg7d || 0) < 0 ? Math.abs(Number(g.pct_vs_avg7d)) : 0;
+                const avg7DropAmt = Number(g.diff_vs_avg7d || 0) < 0 ? Math.abs(Number(g.diff_vs_avg7d)) : 0;
+                const prevDropPct = Number(g.pct_vs_prev || 0) < 0 ? Math.abs(Number(g.pct_vs_prev)) : 0;
+                const prevDropAmt = Number(g.diff_vs_prev || 0) < 0 ? Math.abs(Number(g.diff_vs_prev)) : 0;
 
-                // Nếu đang xem toàn bộ danh mục thì ưu tiên lấy các mã best deal (hoặc rẻ hơn TB7N) trước
-                let pool = this.filteredRows;
-                const filterVal = document.getElementById('deal-filter-select')?.value || 'all';
-                if (filterVal === 'all') {
-                    const best = this.filteredRows.filter((r) => r.is_best_deal_today);
-                    if (best.length > 0) pool = best;
-                }
-                const todayStr = new Date().toLocaleDateString('vi-VN');
-
-                const msgCountEl = document.getElementById('zalo-msg-deal-count');
-
-                if (pool.length === 0) {
-                    this._lastCustomerGroupedDeals = [];
-                    box.value = `Chưa có dữ liệu deal phù hợp trong ngày ${todayStr}.`;
-                    if (msgCountEl) msgCountEl.textContent = '0 deal';
-                    this.refreshAlbumImagesFromSelection('today');
-                    this.refreshAlbumImagesFromSelection('yesterday');
-                    return;
+                if (scope === 'yesterday') {
+                    let yScore = prevDropPct * 3.0 + avg7DropPct * 3.0 + savePct * 1.5 + Math.min(50, (prevDropAmt + avg7DropAmt) / 5000);
+                    if (g.is_cheaper_than_prev && g.is_cheaper_than_avg7d) yScore += 60;
+                    if (g.is_flash_sale) yScore += 14;
+                    if (g.cleanPromo) yScore += 12;
+                    return yScore;
                 }
 
-                const groupedFull = this.buildGroupedCustomerDeals(pool);
-                this._lastCustomerGroupedDeals = groupedFull;
-                const groupedAll = groupedFull.slice(0, limit);
+                let score = savePct * 2.6 + avg7DropPct * 1.8 + prevDropPct * 1.2 + Math.min(60, saveAmt / 5000) + Math.min(24, avg7DropAmt / 6000);
+                if (g.is_flash_sale) score += 20;
+                if (g.is_best_deal_today) score += 12;
+                if (g.cleanPromo) score += 18 + Math.min(18, this.extractPromoCashValue(g.cleanPromo) / 10000);
+                return score;
+            },
+
+            selectBalancedTopDealsByCategory(sourceRows, selectedCats, limit, scope = 'today') {
+                const cats = Array.isArray(selectedCats) ? selectedCats.filter(Boolean) : [];
+                if (cats.length === 0 || limit <= 0) {
+                    return { items: [], perCatQuota: 0, byCatPicked: new Map() };
+                }
+
+                // Gom nhóm theo từng ngành và sắp xếp theo mức giảm giá sâu nhất (ưu tiên deal giảm nhiều nhất)
+                const catBuckets = [];
+                for (const catName of cats) {
+                    const catRows = (sourceRows || []).filter((r) => r.category_group === catName);
+                    if (catRows.length === 0) continue;
+                    const grouped = this.buildGroupedCustomerDeals(catRows);
+                    const filtered = scope === 'yesterday'
+                        ? grouped
+                        : (() => {
+                            const elig = grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+                            return elig.length > 0 ? elig : grouped;
+                        })();
+                    filtered.sort((a, b) => this.scoreDealForBiggestDrop(b, scope) - this.scoreDealForBiggestDrop(a, scope));
+                    if (filtered.length > 0) {
+                        catBuckets.push({
+                            catName,
+                            deals: filtered,
+                            cursor: 0,
+                            topScore: this.scoreDealForBiggestDrop(filtered[0], scope)
+                        });
+                    }
+                }
+
+                if (catBuckets.length === 0) {
+                    return { items: [], perCatQuota: 0, byCatPicked: new Map() };
+                }
+
+                // Chia đều định mức cho số ngành thực tế đang chọn (vd 2 ngành Top 20 => 10/ngành; 4 ngành Top 20 => 5/ngành)
+                catBuckets.sort((a, b) => b.topScore - a.topScore);
+                const k = catBuckets.length;
+                const baseQuota = Math.floor(limit / k);
+                const rem = limit % k;
+
+                const picked = [];
+                const seenKeys = new Set();
+                const byCatPicked = new Map();
+
+                const takeFromBucket = (bucket, maxTake) => {
+                    let took = 0;
+                    while (bucket.cursor < bucket.deals.length && took < maxTake) {
+                        const d = bucket.deals[bucket.cursor++];
+                        const uniq = `${d.sku || ''}||${this.stripDiacritics(d.baseName || '')}||${Math.round(d.current_price || 0)}`;
+                        if (seenKeys.has(uniq)) continue;
+                        seenKeys.add(uniq);
+                        picked.push(d);
+                        byCatPicked.set(bucket.catName, (byCatPicked.get(bucket.catName) || 0) + 1);
+                        took++;
+                    }
+                };
+
+                catBuckets.forEach((b, idx) => {
+                    const targetQuota = baseQuota + (idx < rem ? 1 : 0);
+                    if (targetQuota > 0) takeFromBucket(b, targetQuota);
+                });
+
+                // Nếu 1 ngành ít SP hơn định mức, bù vòng tròn từ các ngành còn lại để đủ tổng Top N
+                let progressed = true;
+                while (picked.length < limit && progressed) {
+                    progressed = false;
+                    for (const b of catBuckets) {
+                        if (picked.length >= limit) break;
+                        const before = picked.length;
+                        takeFromBucket(b, 1);
+                        if (picked.length > before) progressed = true;
+                    }
+                }
+
+                picked.sort((a, b) => this.scoreDealForBiggestDrop(b, scope) - this.scoreDealForBiggestDrop(a, scope));
+                return {
+                    items: picked,
+                    perCatQuota: baseQuota,
+                    byCatPicked
+                };
+            },
+
+            buildZaloSectionText(deals, dateStr, scope = 'today', selectedCats = []) {
+                const isYesterday = scope === 'yesterday';
+                if (!deals || deals.length === 0) {
+                    return isYesterday
+                        ? `Chưa có sản phẩm nào giảm giá sâu hơn hôm qua & thấp hơn TB 7 ngày trong các ngành đang chọn (${dateStr}).`
+                        : `Chưa có dữ liệu Deal HOT Hôm Nay phù hợp trong các ngành đang chọn (${dateStr}).`;
+                }
+
                 const tierFlash = [];
                 const tierGood = [];
                 const tierGift = [];
 
-                for (const g of groupedAll) {
+                for (const g of deals) {
                     const savePct = g.original_price > g.current_price
                         ? Math.round(((g.original_price - g.current_price) / g.original_price) * 100)
                         : 0;
@@ -6588,7 +6780,6 @@
                     }
                 }
 
-                // Nếu deal có quà phong phú ít vào nhóm 3, nhường tối đa 2 deal quà nổi bật từ tierGood nếu tierGift đang trống
                 if (tierGift.length === 0 && tierGood.length > 2) {
                     for (let i = tierGood.length - 1; i >= 0 && tierGift.length < 2; i--) {
                         if (tierGood[i].cleanPromo) {
@@ -6597,23 +6788,94 @@
                     }
                 }
 
-                const lines = [`🌸 AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${todayStr}) 🌸`, ''];
+                const heading = isYesterday
+                    ? `📉 PHẦN 2: DEAL HOT HÔM QUA — GIẢM SÂU HƠN HÔM QUA & TB 7 NGÀY (${dateStr}) 📉`
+                    : `🌸 PHẦN 1: AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${dateStr}) 🌸`;
+
+                const lines = [heading, ''];
                 let seq = 1;
-                const pushTier = (heading, arr) => {
+                const pushTier = (tierTitle, arr) => {
                     if (!arr || arr.length === 0) return;
-                    lines.push(heading);
+                    lines.push(tierTitle);
                     arr.forEach((g) => {
-                        lines.push(this.formatCustomerDealLineBlock(g, seq++));
+                        let block = this.formatCustomerDealLineBlock(g, seq++);
+                        if (isYesterday && (Number(g.diff_vs_prev || 0) < 0 || Number(g.diff_vs_avg7d || 0) < 0)) {
+                            const cmpParts = [];
+                            if (Number(g.diff_vs_prev || 0) < 0) {
+                                cmpParts.push(`rẻ hơn hôm qua ${this.formatVnd(Math.abs(g.diff_vs_prev))} (-${Math.abs(Number(g.pct_vs_prev || 0)).toFixed(1)}%)`);
+                            }
+                            if (Number(g.diff_vs_avg7d || 0) < 0) {
+                                cmpParts.push(`thấp hơn TB 7N ${this.formatVnd(Math.abs(g.diff_vs_avg7d))} (-${Math.abs(Number(g.pct_vs_avg7d || 0)).toFixed(1)}%)`);
+                            }
+                            if (cmpParts.length > 0) block += `\n• 📉 Đang ${cmpParts.join(' • ')}`;
+                        }
+                        lines.push(block);
                         lines.push('');
                     });
                 };
 
-                pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
-                pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
-                pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
+                if (isYesterday) {
+                    pushTier('📉 GIẢM SỐC HÔM QUA & ĐÁY 7 NGÀY', tierFlash);
+                    pushTier('💛 DEAL RẺ HƠN HÔM QUA & TB 7 NGÀY', tierGood);
+                    pushTier('🎁 GIẢM GIÁ HÔM QUA KÈM QUÀ TẶNG', tierGift);
+                } else {
+                    pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
+                    pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
+                    pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
+                }
 
-                box.value = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-                if (msgCountEl) msgCountEl.textContent = `${groupedAll.length} deal (${groupedFull.length} nhóm)`;
+                const ctaCat = selectedCats.length === 1 ? selectedCats[0] : '';
+                lines.push(this.resolveCustomerClosingLine(deals, ctaCat));
+                return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+            },
+
+            renderZaloMessage() {
+                const todayBox = document.getElementById('zalo-preview-today');
+                const yestBox = document.getElementById('zalo-preview-yesterday');
+                if (!todayBox && !yestBox) return;
+
+                const limit = parseInt(document.getElementById('zalo-top-limit')?.value || '20', 10) || 20;
+                const allCats = this.zaloAllCategories || [];
+                const selSet = this.zaloMsgSelectedCategories;
+                const selectedCats = (selSet === null)
+                    ? [...allCats]
+                    : allCats.filter((c) => selSet.has(c));
+
+                const quotaHint = document.getElementById('zalo-msg-quota-hint');
+                const msgCountEl = document.getElementById('zalo-msg-deal-count');
+                const todayCountEl = document.getElementById('zalo-msg-today-count');
+                const yestCountEl = document.getElementById('zalo-msg-yesterday-count');
+
+                if (quotaHint) {
+                    if (selectedCats.length === 0) {
+                        quotaHint.textContent = 'Chưa chọn nhóm ngành nào — hãy tick ít nhất 1 ngành ở danh sách trên.';
+                    } else {
+                        const basePerCat = Math.floor(limit / selectedCats.length);
+                        const rem = limit % selectedCats.length;
+                        quotaHint.textContent = rem === 0
+                            ? `Đang chọn ${selectedCats.length} ngành • Top ${limit} → ${basePerCat} SP / ngành (giảm nhiều nhất).`
+                            : `Đang chọn ${selectedCats.length} ngành • Top ${limit} → ~${basePerCat}-${basePerCat + 1} SP / ngành (giảm nhiều nhất).`;
+                    }
+                }
+
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                const allRows = this.rows || [];
+                const todayPool = allRows.filter((r) => !selectedCats.length || selectedCats.includes(r.category_group));
+                const yestPool = todayPool.filter((r) => this.isRowCheaperThanPrev(r) && this.isRowCheaperThanAvg7(r));
+
+                const todayPick = this.selectBalancedTopDealsByCategory(todayPool, selectedCats, limit, 'today');
+                const yestPick = this.selectBalancedTopDealsByCategory(yestPool, selectedCats, limit, 'yesterday');
+
+                this._lastCustomerGroupedDeals = todayPick.items;
+                this._lastYesterdayGroupedDeals = yestPick.items;
+
+                if (todayBox) todayBox.value = this.buildZaloSectionText(todayPick.items, todayStr, 'today', selectedCats);
+                if (yestBox) yestBox.value = this.buildZaloSectionText(yestPick.items, todayStr, 'yesterday', selectedCats);
+
+                if (todayCountEl) todayCountEl.textContent = `${todayPick.items.length} deal`;
+                if (yestCountEl) yestCountEl.textContent = `${yestPick.items.length} deal`;
+                if (msgCountEl) msgCountEl.textContent = `Hôm nay: ${todayPick.items.length} • Hôm qua: ${yestPick.items.length}`;
+
                 this.refreshAlbumImagesFromSelection('today');
                 this.refreshAlbumImagesFromSelection('yesterday');
             },
@@ -8395,16 +8657,176 @@
                 return this.downloadAlbumPagesZip('today');
             },
 
-            async copyZaloMessage() {
-                const box = document.getElementById('zalo-preview-text');
-                if (!box || !box.value.trim()) return;
-                try {
-                    await navigator.clipboard.writeText(box.value);
-                } catch (_) {
-                    box.select();
-                    document.execCommand('copy');
+            async copyZaloMessage(part = 'all') {
+                const todayBox = document.getElementById('zalo-preview-today');
+                const yestBox = document.getElementById('zalo-preview-yesterday');
+                let text = '';
+                if (part === 'today') {
+                    text = String(todayBox?.value || '').trim();
+                } else if (part === 'yesterday') {
+                    text = String(yestBox?.value || '').trim();
+                } else {
+                    const p1 = String(todayBox?.value || '').trim();
+                    const p2 = String(yestBox?.value || '').trim();
+                    text = [p1, p2].filter(Boolean).join('\n\n────────────────────────\n\n');
                 }
-                Utils.showToast('Đã copy! Mở Zalo và nhấn Dán (Ctrl+V)');
+                if (!text) {
+                    Utils.showToast('Chưa có nội dung để copy.');
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch (_) {
+                    const fallbackEl = part === 'yesterday' ? yestBox : todayBox;
+                    if (fallbackEl) {
+                        fallbackEl.select();
+                        document.execCommand('copy');
+                    }
+                }
+                const partLabel = part === 'today' ? 'Phần 1 (Hôm nay)' : (part === 'yesterday' ? 'Phần 2 (Hôm qua)' : 'cả 2 phần bản tin');
+                Utils.showToast(`Đã copy ${partLabel}! Mở Zalo và nhấn Dán (Ctrl+V).`);
+            },
+
+            splitTelegramChunks(text, maxLen = 3800) {
+                const raw = String(text || '').trim();
+                if (!raw) return [];
+                if (raw.length <= maxLen) return [raw];
+                const blocks = raw.split(/\n{2,}/);
+                const chunks = [];
+                let cur = '';
+                for (const b of blocks) {
+                    if (!cur) {
+                        cur = b;
+                    } else if ((cur.length + b.length + 2) <= maxLen) {
+                        cur += '\n\n' + b;
+                    } else {
+                        chunks.push(cur);
+                        cur = b;
+                    }
+                }
+                if (cur) chunks.push(cur);
+                return chunks;
+            },
+
+            buildTelegramReportPayload(scope = 'today', maxPagesPerCategory = 3, textTopN = 20) {
+                const isYesterday = scope === 'yesterday';
+                const allCats = this.zaloAllCategories && this.zaloAllCategories.length > 0
+                    ? this.zaloAllCategories
+                    : Array.from(new Set((this.rows || []).map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+                this.zaloAllCategories = allCats;
+
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                const sourceRows = isYesterday
+                    ? (this.rows || []).filter((r) => this.isRowCheaperThanPrev(r) && this.isRowCheaperThanAvg7(r))
+                    : (this.rows || []);
+
+                const textPick = this.selectBalancedTopDealsByCategory(sourceRows, allCats, Math.max(1, Number(textTopN) || 20), scope);
+                const tin1Text = this.buildZaloSectionText(textPick.items, todayStr, scope, allCats);
+                const textMessages = this.splitTelegramChunks(tin1Text, 3800);
+
+                // Tạo ảnh 4x3 (12 SP/trang) cho từng nhóm ngành hàng, lấy TỐI ĐA 3 trang/nhóm
+                const pagesByCategory = [];
+                let fileCatOrder = 0;
+                const limitPages = Math.max(1, Number(maxPagesPerCategory) || 3);
+
+                allCats.forEach((catName) => {
+                    const catRows = sourceRows.filter((r) => r.category_group === catName);
+                    if (catRows.length === 0) return;
+
+                    const grouped = this.buildGroupedCustomerDeals(catRows);
+                    const eligible = isYesterday
+                        ? grouped
+                        : grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+
+                    eligible.sort((a, b) => this.scoreDealForBiggestDrop(b, scope) - this.scoreDealForBiggestDrop(a, scope));
+
+                    const seenSku = new Set();
+                    const seenBase = new Set();
+                    const deduped = [];
+                    for (const g of eligible) {
+                        const skuKey = String(g.sku || '').trim();
+                        const baseKey = this.stripDiacritics(`${g.baseName || ''}||${Math.round(Number(g.current_price || 0))}`);
+                        if (skuKey && seenSku.has(skuKey)) continue;
+                        if (baseKey && seenBase.has(baseKey)) continue;
+                        if (skuKey) seenSku.add(skuKey);
+                        if (baseKey) seenBase.add(baseKey);
+                        deduped.push(g);
+                    }
+                    if (deduped.length === 0) return;
+
+                    const pageSize = 12;
+                    const rawPageCount = Math.ceil(deduped.length / pageSize);
+                    const takePages = Math.min(limitPages, rawPageCount);
+
+                    fileCatOrder += 1;
+                    const catOrderStr = String(fileCatOrder).padStart(2, '0');
+                    const catSlug = this.toCategoryFileSlug(catName);
+                    const catPages = [];
+
+                    for (let p = 0; p < takePages; p++) {
+                        const pageInCat = p + 1;
+                        const pageStr = String(pageInCat).padStart(2, '0');
+                        const sliceItems = deduped.slice(p * pageSize, (p + 1) * pageSize).map((g) => {
+                            const sizes = this.sortSizesNatural(g.sizes || []);
+                            return {
+                                url: String(g.image_url || '').trim(),
+                                image_url: String(g.image_url || '').trim(),
+                                title: g.baseName || g.product_name || g.sku || 'Deal AVAKids',
+                                baseName: g.baseName || g.product_name || '',
+                                sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
+                                current_price: Number(g.current_price || 0),
+                                original_price: Number(g.original_price || 0),
+                                discount_pct: Number(g.discount_pct || 0),
+                                is_flash_sale: Boolean(g.is_flash_sale),
+                                is_cheaper_than_prev: Boolean(g.is_cheaper_than_prev),
+                                is_cheaper_than_avg7d: Boolean(g.is_cheaper_than_avg7d),
+                                pct_vs_prev: Number(g.pct_vs_prev || 0),
+                                diff_vs_prev: Number(g.diff_vs_prev || 0),
+                                pct_vs_avg7d: Number(g.pct_vs_avg7d || 0),
+                                diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
+                                cleanPromo: g.cleanPromo || '',
+                                sku: g.sku || '',
+                                category_group: g.category_group || catName,
+                                sub_category: g.sub_category || ''
+                            };
+                        });
+
+                        catPages.push({
+                            globalIndex: p,
+                            variant: scope,
+                            catOrder: fileCatOrder,
+                            categoryName: catName,
+                            pageInCat,
+                            totalCatPages: takePages,
+                            rawTotalCatPages: rawPageCount,
+                            fileName: isYesterday
+                                ? `TG_YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                : `TG_TODAY_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
+                            items: sliceItems,
+                            canvas: null,
+                            pngBlob: null,
+                            dataUrl: ''
+                        });
+                    }
+
+                    this.applyAlbumCustomSettingsToPages(scope, catPages);
+                    pagesByCategory.push({
+                        categoryName: catName,
+                        totalEligible: deduped.length,
+                        rawTotalPages: rawPageCount,
+                        pages: catPages
+                    });
+                });
+
+                const totalPages = pagesByCategory.reduce((acc, c) => acc + c.pages.length, 0);
+                return {
+                    scope,
+                    dateStr: todayStr,
+                    textMessages,
+                    textDealsCount: textPick.items.length,
+                    pagesByCategory,
+                    totalPages
+                };
             },
 
             handleCustomTemplate(event) {
@@ -8566,18 +8988,126 @@
         };
 
         const AdminTelegramManager = {
+            LOCAL_CREDS_KEY: 'avakids_tg_local_creds_v1',
             loadedOnce: false,
+            isSending: false,
 
             init() {
+                this.loadLocalCredentials();
                 if (!this.loadedOnce) {
                     this.loadedOnce = true;
                     this.loadConfig(true);
                 }
             },
 
+            getLocalCredentials() {
+                try {
+                    const raw = localStorage.getItem(this.LOCAL_CREDS_KEY);
+                    const parsed = raw ? JSON.parse(raw) : {};
+                    const tokenInput = document.getElementById('tg-bot-token');
+                    const chatInput = document.getElementById('tg-chat-id');
+                    return {
+                        botToken: String(tokenInput?.value || parsed.botToken || '').trim(),
+                        chatId: String(chatInput?.value || parsed.chatId || '').trim()
+                    };
+                } catch (_) {
+                    return { botToken: '', chatId: '' };
+                }
+            },
+
+            loadLocalCredentials() {
+                try {
+                    const raw = localStorage.getItem(this.LOCAL_CREDS_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    const tokenInput = document.getElementById('tg-bot-token');
+                    const chatInput = document.getElementById('tg-chat-id');
+                    if (tokenInput && parsed.botToken && !tokenInput.value) tokenInput.value = parsed.botToken;
+                    if (chatInput && parsed.chatId && !chatInput.value) chatInput.value = parsed.chatId;
+                    this.refreshStatusBadge();
+                } catch (_) {}
+            },
+
+            saveLocalCredentials() {
+                try {
+                    const tokenInput = document.getElementById('tg-bot-token');
+                    const chatInput = document.getElementById('tg-chat-id');
+                    const botToken = String(tokenInput?.value || '').trim();
+                    const chatId = String(chatInput?.value || '').trim();
+                    localStorage.setItem(this.LOCAL_CREDS_KEY, JSON.stringify({ botToken, chatId }));
+                    this.refreshStatusBadge();
+                } catch (_) {}
+            },
+
+            refreshStatusBadge(serverTg = null) {
+                const statusEl = document.getElementById('tg-config-status');
+                if (!statusEl) return;
+                const local = this.getLocalCredentials();
+                const hasLocal = Boolean(local.botToken && local.chatId);
+                const hasServer = Boolean(serverTg && serverTg.hasBotToken && serverTg.hasChatId);
+                if (hasLocal) {
+                    const preview = local.chatId.length > 4 ? '***' + local.chatId.slice(-4) : local.chatId;
+                    statusEl.textContent = `Sẵn sàng 4×3 (${preview})`;
+                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+                } else if (hasServer) {
+                    statusEl.textContent = `Apps Script (${serverTg.chatIdPreview || 'Chat OK'})`;
+                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+                } else if (local.botToken && !local.chatId) {
+                    statusEl.textContent = 'Thiếu Chat ID';
+                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+                } else {
+                    statusEl.textContent = 'Chưa đủ Token/ChatID';
+                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+                }
+            },
+
+            async detectChatId() {
+                const { botToken } = this.getLocalCredentials();
+                if (!botToken) {
+                    alert('Vui lòng dán Bot Token của @AVAKID_POPUP_BOT vào ô Token trước nhé.');
+                    return;
+                }
+                const btn = document.getElementById('btn-detect-tg-chatid');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = 'Đang tìm...';
+                }
+                try {
+                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/getUpdates?limit=20&t=${Date.now()}`);
+                    const data = await res.json();
+                    if (!data || !data.ok) throw new Error(data?.description || 'Token Bot không hợp lệ');
+                    const updates = Array.isArray(data.result) ? data.result : [];
+                    let foundChat = null;
+                    for (let i = updates.length - 1; i >= 0; i--) {
+                        const u = updates[i];
+                        const c = u?.message?.chat || u?.channel_post?.chat || u?.my_chat_member?.chat || u?.callback_query?.message?.chat;
+                        if (c && c.id !== undefined) {
+                            foundChat = c;
+                            break;
+                        }
+                    }
+                    if (!foundChat) {
+                        alert('Chưa thấy tin nhắn mới nào tới bot.\n\nHãy mở Telegram, tìm @AVAKID_POPUP_BOT (hoặc thêm bot vào nhóm), nhắn "/start" rồi bấm lại "🔍 Lấy Chat ID".');
+                        return;
+                    }
+                    const chatInput = document.getElementById('tg-chat-id');
+                    if (chatInput) chatInput.value = String(foundChat.id);
+                    this.saveLocalCredentials();
+                    const chatName = foundChat.title || foundChat.username || foundChat.first_name || foundChat.id;
+                    Utils.showToast(`Đã lấy Chat ID: ${foundChat.id} (${chatName})`);
+                } catch (err) {
+                    alert('Không lấy được Chat ID: ' + (err.message || err));
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = '🔍 Lấy Chat ID';
+                    }
+                }
+            },
+
             applyConfigUI(tg) {
                 if (!tg) return;
-                const statusEl = document.getElementById('tg-config-status');
+                this._lastServerTg = tg;
                 const enabledEl = document.getElementById('tg-auto-enabled');
                 const pctEl = document.getElementById('tg-min-pct');
                 const vndEl = document.getElementById('tg-min-vnd');
@@ -8589,23 +9119,15 @@
                 if (vndEl) vndEl.value = tg.minDropVnd ?? 10000;
                 if (topEl) topEl.value = tg.topN ?? 20;
 
-                if (statusEl) {
-                    if (tg.hasBotToken && tg.hasChatId) {
-                        statusEl.textContent = `Sẵn sàng (${tg.chatIdPreview || 'Chat OK'})`;
-                        statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
-                    } else {
-                        statusEl.textContent = 'Chưa đủ Token/ChatID';
-                        statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
-                    }
-                }
+                this.refreshStatusBadge(tg);
 
-                if (lastEl) {
+                if (lastEl && !this.isSending) {
                     if (tg.lastError) {
                         lastEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi gửi gần nhất:</span> ${Utils.escapeHTML(tg.lastError)}`;
                     } else if (tg.lastSentAt) {
                         lastEl.innerHTML = `Lần gửi gần nhất: <strong>${Utils.escapeHTML(tg.lastSentAt)}</strong> (${tg.lastSentCount || 0} deal)`;
                     } else {
-                        lastEl.textContent = 'Chưa có lịch sử gửi Telegram.';
+                        lastEl.textContent = 'Lịch tự động: 07:40 (Hôm qua) & 07:45 (Hôm nay). Bấm nút trên để test gửi ngay.';
                     }
                 }
             },
@@ -8626,6 +9148,7 @@
             },
 
             async saveConfig() {
+                this.saveLocalCredentials();
                 const webAppUrl = AdminSyncManager.getWebAppUrl();
                 if (!webAppUrl || !supabaseClient) return;
                 const { data: sessionData } = await supabaseClient.auth.getSession();
@@ -8635,27 +9158,32 @@
                     return;
                 }
 
+                const local = this.getLocalCredentials();
                 const btn = document.getElementById('btn-save-tg');
                 if (btn) btn.disabled = true;
                 try {
+                    const cfgPayload = {
+                        enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
+                        minDropPct: Number(document.getElementById('tg-min-pct')?.value || 5),
+                        minDropVnd: Number(document.getElementById('tg-min-vnd')?.value || 10000),
+                        topN: parseInt(document.getElementById('tg-top-n')?.value || '20', 10)
+                    };
+                    if (local.botToken) cfgPayload.botToken = local.botToken;
+                    if (local.chatId) cfgPayload.chatId = local.chatId;
+
                     const res = await fetch(webAppUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             action: 'save_telegram_config',
                             accessToken,
-                            config: {
-                                enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
-                                minDropPct: Number(document.getElementById('tg-min-pct')?.value || 5),
-                                minDropVnd: Number(document.getElementById('tg-min-vnd')?.value || 10000),
-                                topN: parseInt(document.getElementById('tg-top-n')?.value || '20', 10)
-                            }
+                            config: cfgPayload
                         })
                     });
                     const data = await res.json();
                     if (!data || !data.ok) throw new Error(data?.error || 'Lưu cấu hình thất bại');
                     this.applyConfigUI(data.telegram);
-                    Utils.showToast('Đã lưu cấu hình Telegram trên Apps Script!');
+                    Utils.showToast('Đã lưu cấu hình Telegram & đồng bộ sang Apps Script!');
                 } catch (err) {
                     alert('Lỗi lưu cấu hình Telegram: ' + err.message);
                 } finally {
@@ -8663,9 +9191,134 @@
                 }
             },
 
-            async sendNow() {
+            async postTelegramTextDirect(botToken, chatId, text) {
+                const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text,
+                        disable_web_page_preview: true
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) throw new Error(data?.description || `HTTP ${res.status}`);
+            },
+
+            async postTelegramCategoryPagesDirect(botToken, chatId, catBundle, scope) {
+                const pages = catBundle.pages || [];
+                if (pages.length === 0) return 0;
+                const labelPrefix = scope === 'yesterday' ? '📉 DEAL HOT HÔM QUA' : '🔥 DEAL HOT HÔM NAY';
+
+                if (pages.length === 1) {
+                    const pg = pages[0];
+                    await AdminDealTracker.ensureAlbumPageCanvasAndBlob(pg);
+                    const fd = new FormData();
+                    fd.append('chat_id', chatId);
+                    fd.append('caption', `${labelPrefix} — ${catBundle.categoryName} (${pg.items.length} SP | Trang 1/${pg.totalCatPages})`);
+                    fd.append('photo', pg.pngBlob, pg.fileName);
+                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendPhoto`, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (!data || !data.ok) throw new Error(data?.description || `sendPhoto HTTP ${res.status}`);
+                    return 1;
+                }
+
+                const fd = new FormData();
+                const media = [];
+                for (let i = 0; i < pages.length; i++) {
+                    const pg = pages[i];
+                    await AdminDealTracker.ensureAlbumPageCanvasAndBlob(pg);
+                    const fieldName = `page_${i}`;
+                    fd.append(fieldName, pg.pngBlob, pg.fileName);
+                    media.push({
+                        type: 'photo',
+                        media: `attach://${fieldName}`,
+                        caption: i === 0
+                            ? `${labelPrefix} — ${catBundle.categoryName} (${pages.length} trang ảnh 4×3, tổng ${catBundle.totalEligible} deal)`
+                            : ''
+                    });
+                }
+                fd.append('chat_id', chatId);
+                fd.append('media', JSON.stringify(media));
+                const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMediaGroup`, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!data || !data.ok) throw new Error(data?.description || `sendMediaGroup HTTP ${res.status}`);
+                return pages.length;
+            },
+
+            async send4x3ReportNow(mode = 'today') {
+                if (this.isSending) return;
+                this.saveLocalCredentials();
+                const local = this.getLocalCredentials();
+                const lastEl = document.getElementById('tg-last-sent-info');
+
+                // Nếu chưa nhập Token/ChatID trực tiếp tại Web Admin -> gọi fallback Apps Script
+                if (!local.botToken || !local.chatId) {
+                    return this.sendViaAppsScriptFallback(mode);
+                }
+
+                if (!AdminDealTracker.rows || AdminDealTracker.rows.length === 0) {
+                    Utils.showToast('Đang tải dữ liệu giá từ Supabase trước khi tạo ảnh...');
+                    await AdminDealTracker.loadData(false);
+                }
+
+                this.isSending = true;
+                const btns = ['btn-send-tg-yest', 'btn-send-tg-today', 'btn-send-tg-now'].map((id) => document.getElementById(id)).filter(Boolean);
+                btns.forEach((b) => { b.disabled = true; });
+
+                try {
+                    const topN = parseInt(document.getElementById('tg-top-n')?.value || '20', 10) || 20;
+                    const scopes = mode === 'both' ? ['yesterday', 'today'] : [mode];
+                    let totalMsgs = 0;
+                    let totalPhotos = 0;
+
+                    for (const sc of scopes) {
+                        const titleLabel = sc === 'yesterday' ? '07:40 Deal Hot Hôm Qua' : '07:45 Deal Hot Hôm Nay';
+                        if (lastEl) lastEl.textContent = `⏳ Đang dựng Tin 1 & ảnh 4×3 cho ${titleLabel}...`;
+                        const payload = AdminDealTracker.buildTelegramReportPayload(sc, 3, topN);
+
+                        // TIN 1: Nội dung text
+                        for (const msg of payload.textMessages) {
+                            await this.postTelegramTextDirect(local.botToken, local.chatId, msg);
+                            totalMsgs++;
+                            await new Promise((r) => setTimeout(r, 350));
+                        }
+
+                        // TIN 2: Tối đa 3 trang ảnh 4×3 mỗi nhóm ngành
+                        for (let ci = 0; ci < payload.pagesByCategory.length; ci++) {
+                            const catBundle = payload.pagesByCategory[ci];
+                            if (lastEl) {
+                                lastEl.textContent = `⏳ [${titleLabel}] Đang vẽ & gửi ảnh nhóm ${ci + 1}/${payload.pagesByCategory.length}: ${catBundle.categoryName} (${catBundle.pages.length} trang)...`;
+                            }
+                            const sentImgs = await this.postTelegramCategoryPagesDirect(local.botToken, local.chatId, catBundle, sc);
+                            totalPhotos += sentImgs;
+                            await new Promise((r) => setTimeout(r, 650));
+                        }
+                    }
+
+                    const nowStr = new Date().toLocaleString('vi-VN');
+                    if (lastEl) {
+                        lastEl.innerHTML = `✅ Đã gửi trực tiếp lúc <strong>${nowStr}</strong>: ${totalMsgs} tin text + <strong>${totalPhotos} trang ảnh 4×3</strong>.`;
+                    }
+                    Utils.showToast(`Đã gửi Telegram thành công (${totalPhotos} ảnh 4×3)!`);
+                } catch (err) {
+                    if (lastEl) {
+                        lastEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi gửi Telegram:</span> ${Utils.escapeHTML(err.message || String(err))}`;
+                    }
+                    alert('Lỗi gửi Telegram: ' + (err.message || String(err)));
+                } finally {
+                    this.isSending = false;
+                    btns.forEach((b) => { b.disabled = false; });
+                    this.refreshStatusBadge(this._lastServerTg);
+                }
+            },
+
+            async sendViaAppsScriptFallback(mode = 'today') {
                 const webAppUrl = AdminSyncManager.getWebAppUrl();
-                if (!webAppUrl || !supabaseClient) return;
+                if (!webAppUrl || !supabaseClient) {
+                    alert('Chưa có Bot Token/Chat ID và chưa cấu hình Apps Script Web App.');
+                    return;
+                }
                 const { data: sessionData } = await supabaseClient.auth.getSession();
                 const accessToken = sessionData?.session?.access_token || '';
                 if (!accessToken) {
@@ -8673,33 +9326,31 @@
                     return;
                 }
 
-                const btn = document.getElementById('btn-send-tg-now');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.innerText = 'Đang gửi...';
-                }
+                const btns = ['btn-send-tg-yest', 'btn-send-tg-today', 'btn-send-tg-now'].map((id) => document.getElementById(id)).filter(Boolean);
+                btns.forEach((b) => { b.disabled = true; });
                 try {
                     const res = await fetch(webAppUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             action: 'send_telegram_now',
+                            scope: mode,
                             accessToken
                         })
                     });
                     const data = await res.json();
                     if (data && data.telegram) this.applyConfigUI(data.telegram);
                     if (!data || !data.ok) throw new Error(data?.error || 'Gửi Telegram thất bại');
-                    Utils.showToast(`Đã gửi báo cáo Telegram (${data.result?.sentCount || 0} deal)!`);
+                    Utils.showToast(`Đã gửi báo cáo Telegram qua Apps Script (${data.result?.sentCount || 0} deal)!`);
                 } catch (err) {
                     alert('Lỗi gửi Telegram: ' + err.message);
                 } finally {
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.innerHTML = '<i data-feather="send" class="w-3.5 h-3.5"></i> Gửi Telegram ngay';
-                        feather.replace();
-                    }
+                    btns.forEach((b) => { b.disabled = false; });
                 }
+            },
+
+            async sendNow() {
+                return this.send4x3ReportNow('today');
             }
         };
 
