@@ -2176,7 +2176,7 @@
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-policy" onchange="OrderReceiptDesigner.updateField('showPolicyNote', this.checked)" class="accent-emerald-600"> Chính sách DL</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-hotlines" onchange="OrderReceiptDesigner.updateField('showHotlines', this.checked)" class="accent-emerald-600"> Tổng đài</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-return-note" onchange="OrderReceiptDesigner.updateField('showReturnNote', this.checked)" class="accent-emerald-600"> Lưu ý đổi trả</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-order-meta" onchange="OrderReceiptDesigner.updateField('showOrderMeta', this.checked)" class="accent-emerald-600"> Mã đơn / Lần in</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-order-meta" onchange="OrderReceiptDesigner.updateField('showOrderMeta', this.checked)" class="accent-emerald-600"> Nhân viên / SĐT NV</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-footer-note" onchange="OrderReceiptDesigner.updateField('showFooterNote', this.checked)" class="accent-emerald-600"> Ghi chú cuối bill</label>
                                 </div>
                                 <div>
@@ -2270,22 +2270,22 @@
                                     <label class="ava-label">Lưu ý đổi trả</label>
                                     <input type="text" id="od-return-note" class="ava-input" oninput="OrderReceiptDesigner.updateField('returnNote', this.value)">
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div>
-                                        <label class="ava-label">Nhãn Mã đơn</label>
-                                        <input type="text" id="od-order-code-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('orderCodeLabel', this.value)">
+                                        <label class="ava-label">Nhãn dòng Nhân viên</label>
+                                        <input type="text" id="od-staff-name-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('staffNameLabel', this.value)">
                                     </div>
                                     <div>
-                                        <label class="ava-label">Tiền tố Mã đơn</label>
-                                        <input type="text" id="od-order-prefix" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('orderCodePrefix', this.value); if(typeof OrderManager!=='undefined'){OrderManager.generateNewCodes();OrderManager.renderReceiptPreview();}">
+                                        <label class="ava-label">Nhãn dòng SĐT NV</label>
+                                        <input type="text" id="od-staff-phone-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('staffPhoneLabel', this.value)">
                                     </div>
                                     <div>
-                                        <label class="ava-label">Mã đơn cố định</label>
-                                        <input type="text" id="od-order-custom" placeholder="Để trống = tự sinh" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('orderCodeCustom', this.value)">
+                                        <label class="ava-label">Tên NV mặc định (nếu không nhập)</label>
+                                        <input type="text" id="od-default-staff-name" placeholder="Để trống nếu nhập theo đơn" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('defaultStaffName', this.value)">
                                     </div>
                                     <div>
-                                        <label class="ava-label">Nhãn Lần in</label>
-                                        <input type="text" id="od-print-info-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('printInfoLabel', this.value)">
+                                        <label class="ava-label">SĐT NV mặc định (nếu không nhập)</label>
+                                        <input type="text" id="od-default-staff-phone" placeholder="Để trống nếu nhập theo đơn" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('defaultStaffPhone', this.value)">
                                     </div>
                                 </div>
                                 <div>
@@ -2350,7 +2350,6 @@
                     <div class="ava-card p-4 space-y-3">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                             <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">1. Thông tin khách hàng &amp; giao hàng</span>
-                            <span id="order-code-pill" class="text-[11px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">#TEMP</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -2368,6 +2367,14 @@
                             <div>
                                 <label class="ava-label">Giờ giao / Lập đơn</label>
                                 <input type="text" id="order-delivery-time" oninput="OrderManager.onCustomerFieldChange()" class="ava-input font-mono">
+                            </div>
+                            <div>
+                                <label class="ava-label">Nhân viên bán hàng</label>
+                                <input type="text" id="order-staff-name" oninput="OrderManager.onCustomerFieldChange()" placeholder="Nhập tên nhân viên bán hàng" class="ava-input font-semibold">
+                            </div>
+                            <div>
+                                <label class="ava-label">SĐT NV</label>
+                                <input type="tel" id="order-staff-phone" oninput="OrderManager.onCustomerFieldChange()" placeholder="Nhập SĐT nhân viên" class="ava-input font-semibold tabular-nums">
                             </div>
                         </div>
                     </div>
@@ -14115,6 +14122,10 @@
                 showReturnNote: true,
                 returnNote: 'Sản phẩm KHÔNG áp dụng đổi trả, vui lòng kiểm tra trước khi thanh toán.',
                 showOrderMeta: true,
+                staffNameLabel: 'Nhân viên bán hàng:',
+                staffPhoneLabel: 'SĐT NV:',
+                defaultStaffName: '',
+                defaultStaffPhone: '',
                 showFooterNote: true,
                 footerNote: 'Hệ thống QR tích điểm đang tạm gián đoạn, đơn hàng này sẽ được tích điểm tự động vào số điện thoại {PHONE}. Vui lòng liên hệ 1900866894 nếu quý khách không yêu cầu tích điểm.'
             },
@@ -14208,10 +14219,10 @@
                 setVal('od-hotline-banhang-label', c.hotlineBanHangLabel);
                 setVal('od-hotline-banhang', c.hotlineBanHang);
                 setVal('od-return-note', c.returnNote);
-                setVal('od-order-code-label', c.orderCodeLabel);
-                setVal('od-order-prefix', c.orderCodePrefix);
-                setVal('od-order-custom', c.orderCodeCustom);
-                setVal('od-print-info-label', c.printInfoLabel);
+                setVal('od-staff-name-label', c.staffNameLabel);
+                setVal('od-staff-phone-label', c.staffPhoneLabel);
+                setVal('od-default-staff-name', c.defaultStaffName);
+                setVal('od-default-staff-phone', c.defaultStaffPhone);
                 setVal('od-footer-note', c.footerNote);
 
                 setChk('od-show-logo', c.showLogo);
@@ -14418,8 +14429,6 @@
                 this.voucherCode = `${(cfg.voucherCodePrefix || '28415OV').trim()}${stamp.slice(0, 6)}${rand}`;
                 this.lookupCode = Math.random().toString(36).substring(2, 12).toUpperCase();
                 this.printCount = 1;
-                const pill = document.getElementById('order-code-pill');
-                if (pill) pill.textContent = `#${(cfg.orderCodeCustom || '').trim() || this.orderCode}`;
             },
 
             formatNum(num) {
@@ -14918,7 +14927,7 @@
 
             getSampleOrderData() {
                 const cfg = (typeof OrderReceiptDesigner !== 'undefined') ? OrderReceiptDesigner.getConfig() : {};
-                const sampleOrderCode = (cfg.orderCodeCustom || '').trim() || `${(cfg.orderCodePrefix || '28313SO').trim()}26121307309`;
+                const sampleOrderCode = `${(cfg.orderCodePrefix || '28313SO').trim()}26121307309`;
                 const sampleVoucherCode = (cfg.voucherCodeCustom || '').trim() || `${(cfg.voucherCodePrefix || '28415OV').trim()}26120035589`;
                 const sampleLookupCode = (cfg.lookupCodeCustom || '').trim() || '34D0C0DBAE';
                 return {
@@ -14926,6 +14935,8 @@
                     custPhone: '0931234505',
                     address: '',
                     deliveryTime: this.formatDateTimeNow(),
+                    staffName: (cfg.defaultStaffName || '').trim() || 'Nguyễn Văn A',
+                    staffPhone: (cfg.defaultStaffPhone || '').trim() || '0901234567',
                     orderCode: sampleOrderCode,
                     voucherCode: sampleVoucherCode,
                     lookupCode: sampleLookupCode,
@@ -14964,6 +14975,8 @@
                 const custName = (document.getElementById('order-cust-name')?.value || '').trim();
                 const address = (document.getElementById('order-cust-address')?.value || '').trim();
                 const deliveryTime = (document.getElementById('order-delivery-time')?.value || '').trim() || this.formatDateTimeNow();
+                const staffName = (document.getElementById('order-staff-name')?.value || '').trim() || (cfg.defaultStaffName || '').trim();
+                const staffPhone = (document.getElementById('order-staff-phone')?.value || '').trim() || (cfg.defaultStaffPhone || '').trim();
                 const total = this.getTotalAmount();
                 const paid = Math.max(0, Number(document.getElementById('order-paid-amount')?.value) || 0);
                 const voucher = Math.max(0, Number(document.getElementById('order-voucher-amount')?.value) || 0);
@@ -14975,7 +14988,9 @@
                     rawPhone: custPhone,
                     address,
                     deliveryTime,
-                    orderCode: (cfg.orderCodeCustom || '').trim() || this.orderCode,
+                    staffName,
+                    staffPhone,
+                    orderCode: this.orderCode,
                     voucherCode: (cfg.voucherCodeCustom || '').trim() || this.voucherCode,
                     lookupCode: (cfg.lookupCodeCustom || '').trim() || this.lookupCode,
                     printCount: this.printCount,
@@ -15169,8 +15184,8 @@
 
                         ${cfg.showOrderMeta !== false ? `
                             <div style="margin-top:6px;font-size:${smFs}px;line-height:1.35;">
-                                <div>${Utils.escapeHTML(cfg.orderCodeLabel || 'Mã đơn hàng:')} ${Utils.escapeHTML(order.orderCode)}</div>
-                                <div>${Utils.escapeHTML(cfg.printInfoLabel || 'Lần in:')} ${order.printCount || 1} - Ngày in: ${Utils.escapeHTML(order.printedAt)}</div>
+                                <div>${Utils.escapeHTML(cfg.staffNameLabel || 'Nhân viên bán hàng:')} ${Utils.escapeHTML(order.staffName || '')}</div>
+                                <div>${Utils.escapeHTML(cfg.staffPhoneLabel || 'SĐT NV:')} ${Utils.escapeHTML(order.staffPhone || '')}</div>
                             </div>
                         ` : ''}
 
@@ -15590,7 +15605,7 @@
                     }
                     if (cfg.showOrderMeta !== false) {
                         targetCtx.font = `500 ${smFs}px ${fontFam}`;
-                        drawTextLines([`${cfg.orderCodeLabel || 'Mã đơn hàng:'} ${order.orderCode}`, `${cfg.printInfoLabel || 'Lần in:'} ${order.printCount || 1} - Ngày in: ${order.printedAt}`], padX, Math.round(smFs * lhScale));
+                        drawTextLines([`${cfg.staffNameLabel || 'Nhân viên bán hàng:'} ${order.staffName || ''}`, `${cfg.staffPhoneLabel || 'SĐT NV:'} ${order.staffPhone || ''}`], padX, Math.round(smFs * lhScale));
                     }
                     if (cfg.showFooterNote && cfg.footerNote) {
                         y += 4;
