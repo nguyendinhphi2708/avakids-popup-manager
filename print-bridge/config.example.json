@@ -1,0 +1,9 @@
+{
+  "supabaseUrl": "https://anknaltyafulhkoaupyc.supabase.co",
+  "supabaseKey": "sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz",
+  "shopId": "AVK_HCM_PTB",
+  "pollIntervalMs": 1200,
+  "threshold": 175,
+  "feedLinesAfterCut": 4,
+  "timeoutMs": 7000
+}

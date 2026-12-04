@@ -1,0 +1,333 @@
+#!/usr/bin/env node
+/**
+ * AVAKids EPSON TM-T81III Print Bridge (Zero dependencies)
+ * Nhận lệnh in từ điện thoại Android / iOS / Laptop qua Supabase print_jobs
+ * và in trực tiếp tới máy in nhiệt LAN TCP/IP (cổng 9100) + tự cắt giấy.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const net = require('net');
+const zlib = require('zlib');
+
+const DEFAULT_SUPABASE_URL = 'https://anknaltyafulhkoaupyc.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
+
+function loadConfig() {
+    const cfgPath = path.join(__dirname, 'config.json');
+    const examplePath = path.join(__dirname, 'config.example.json');
+    let raw = {};
+    if (fs.existsSync(cfgPath)) {
+        raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    } else if (fs.existsSync(examplePath)) {
+        raw = JSON.parse(fs.readFileSync(examplePath, 'utf8'));
+        try {
+            fs.writeFileSync(cfgPath, JSON.stringify(raw, null, 2), 'utf8');
+            console.log('[PrintBridge] Da tao config.json tu config.example.json');
+        } catch (_) {}
+    }
+    return {
+        supabaseUrl: (process.env.SUPABASE_URL || raw.supabaseUrl || DEFAULT_SUPABASE_URL).replace(/\/+$/, ''),
+        supabaseKey: process.env.SUPABASE_KEY || raw.supabaseKey || DEFAULT_SUPABASE_KEY,
+        shopId: process.env.SHOP_ID || raw.shopId || 'AVK_HCM_PTB',
+        pollIntervalMs: Math.max(700, Number(raw.pollIntervalMs) || 1200),
+        threshold: Math.min(240, Math.max(80, Number(raw.threshold) || 175)),
+        feedLinesAfterCut: Math.min(8, Math.max(2, Number(raw.feedLinesAfterCut) || 4)),
+        timeoutMs: Math.max(3000, Number(raw.timeoutMs) || 7000)
+    };
+}
+
+/** Giải mã PNG (8-bit RGBA hoặc RGB từ HTML5 Canvas) hoàn toàn bằng zlib built-in */
+function decodePng(pngBuffer) {
+    if (!Buffer.isBuffer(pngBuffer) || pngBuffer.length < 33) {
+        throw new Error('Du lieu PNG khong hop le');
+    }
+    const sig = pngBuffer.subarray(0, 8);
+    const expected = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    if (!sig.equals(expected)) {
+        throw new Error('Header khong phai file PNG');
+    }
+
+    let offset = 8;
+    let width = 0;
+    let height = 0;
+    let bitDepth = 8;
+    let colorType = 6;
+    const idatChunks = [];
+
+    while (offset + 8 <= pngBuffer.length) {
+        const len = pngBuffer.readUInt32BE(offset);
+        const type = pngBuffer.toString('ascii', offset + 4, offset + 8);
+        const dataStart = offset + 8;
+        const dataEnd = dataStart + len;
+        if (dataEnd > pngBuffer.length) break;
+
+        if (type === 'IHDR') {
+            width = pngBuffer.readUInt32BE(dataStart);
+            height = pngBuffer.readUInt32BE(dataStart + 4);
+            bitDepth = pngBuffer.readUInt8(dataStart + 8);
+            colorType = pngBuffer.readUInt8(dataStart + 9);
+            const interlace = pngBuffer.readUInt8(dataStart + 12);
+            if (bitDepth !== 8) throw new Error(`Chi ho tro PNG 8-bit (hien tai ${bitDepth}-bit)`);
+            if (interlace !== 0) throw new Error('Khong ho tro PNG interlaced');
+            if (![0, 2, 4, 6].includes(colorType)) {
+                throw new Error(`ColorType ${colorType} khong duoc ho tro`);
+            }
+        } else if (type === 'IDAT') {
+            idatChunks.push(pngBuffer.subarray(dataStart, dataEnd));
+        } else if (type === 'IEND') {
+            break;
+        }
+        offset = dataEnd + 4; // skip CRC
+    }
+
+    if (width <= 0 || height <= 0 || idatChunks.length === 0) {
+        throw new Error('PNG thieu IHDR hoac IDAT');
+    }
+
+    const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 4 ? 2 : 1;
+    const stride = width * channels;
+    const raw = zlib.inflateSync(Buffer.concat(idatChunks));
+    const pixels = Buffer.alloc(width * height * 4);
+
+    const paeth = (a, b, c) => {
+        const p = a + b - c;
+        const pa = Math.abs(p - a);
+        const pb = Math.abs(p - b);
+        const pc = Math.abs(p - c);
+        if (pa <= pb && pa <= pc) return a;
+        if (pb <= pc) return b;
+        return c;
+    };
+
+    const prevLine = Buffer.alloc(stride);
+    const curLine = Buffer.alloc(stride);
+
+    let inPos = 0;
+    for (let y = 0; y < height; y++) {
+        const filterType = raw[inPos++];
+        for (let x = 0; x < stride; x++) {
+            const val = raw[inPos++];
+            const a = x >= channels ? curLine[x - channels] : 0;
+            const b = prevLine[x];
+            const c = x >= channels ? prevLine[x - channels] : 0;
+            let decoded = val;
+            if (filterType === 1) decoded = (val + a) & 0xff;
+            else if (filterType === 2) decoded = (val + b) & 0xff;
+            else if (filterType === 3) decoded = (val + ((a + b) >> 1)) & 0xff;
+            else if (filterType === 4) decoded = (val + paeth(a, b, c)) & 0xff;
+            curLine[x] = decoded;
+        }
+        curLine.copy(prevLine);
+
+        for (let px = 0; px < width; px++) {
+            const src = px * channels;
+            const dst = (y * width + px) * 4;
+            if (channels === 4) {
+                pixels[dst] = curLine[src];
+                pixels[dst + 1] = curLine[src + 1];
+                pixels[dst + 2] = curLine[src + 2];
+                pixels[dst + 3] = curLine[src + 3];
+            } else if (channels === 3) {
+                pixels[dst] = curLine[src];
+                pixels[dst + 1] = curLine[src + 1];
+                pixels[dst + 2] = curLine[src + 2];
+                pixels[dst + 3] = 255;
+            } else if (channels === 2) {
+                pixels[dst] = pixels[dst + 1] = pixels[dst + 2] = curLine[src];
+                pixels[dst + 3] = curLine[src + 1];
+            } else {
+                pixels[dst] = pixels[dst + 1] = pixels[dst + 2] = curLine[src];
+                pixels[dst + 3] = 255;
+            }
+        }
+    }
+
+    return { width, height, pixels };
+}
+
+/** Chuyển PNG Base64 thành lệnh ESC/POS (GS v 0 raster bitmap + tự cắt giấy) */
+function pngBase64ToEscPos(imageBase64, options = {}) {
+    const cleanB64 = String(imageBase64 || '').replace(/^data:image\/\w+;base64,/i, '').trim();
+    const pngBuf = Buffer.from(cleanB64, 'base64');
+    const { width, height, pixels } = decodePng(pngBuf);
+
+    const paperWidthMm = Number(options.paperWidthMm) || 80;
+    const maxPrintWidth = paperWidthMm >= 70 ? 576 : 384;
+    const outWidth = Math.min(width, maxPrintWidth);
+    const widthBytes = Math.ceil(outWidth / 8);
+    const threshold = Number(options.threshold) || 175;
+    const feedLines = Number(options.feedLinesAfterCut) || 4;
+
+    const parts = [];
+    // ESC @ (Reset may in)
+    parts.push(Buffer.from([0x1b, 0x40]));
+
+    // Chia anh thanh tung dai cao toi da 240 dong de may in nhiet EPSON khong tran buffer
+    const stripMaxH = 240;
+    const xL = widthBytes & 0xff;
+    const xH = (widthBytes >> 8) & 0xff;
+
+    for (let yStart = 0; yStart < height; yStart += stripMaxH) {
+        const yEnd = Math.min(height, yStart + stripMaxH);
+        const stripH = yEnd - yStart;
+        const yL = stripH & 0xff;
+        const yH = (stripH >> 8) & 0xff;
+
+        // GS v 0 m xL xH yL yH
+        const header = Buffer.from([0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH]);
+        const bitmap = Buffer.alloc(widthBytes * stripH);
+
+        for (let sy = 0; sy < stripH; sy++) {
+            const srcY = yStart + sy;
+            const rowOff = sy * widthBytes;
+            for (let x = 0; x < outWidth; x++) {
+                const idx = (srcY * width + x) * 4;
+                const a = pixels[idx + 3] / 255;
+                // Tron voi nen trang (#FFFFFF) neu co alpha
+                const r = pixels[idx] * a + 255 * (1 - a);
+                const g = pixels[idx + 1] * a + 255 * (1 - a);
+                const b = pixels[idx + 2] * a + 255 * (1 - a);
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (lum < threshold) {
+                    bitmap[rowOff + (x >> 3)] |= (0x80 >> (x & 7));
+                }
+            }
+        }
+        parts.push(header, bitmap);
+    }
+
+    // Feed giay vua du + lenh GS V 66 20 tu dong cat giay EPSON TM-T81III
+    const feedBuf = Buffer.alloc(feedLines, 0x0a);
+    const cutBuf = Buffer.from([0x1d, 0x56, 0x42, 0x14]);
+    parts.push(feedBuf, cutBuf);
+
+    return Buffer.concat(parts);
+}
+
+function sendTcp9100(ip, port, escPosBuffer, timeoutMs = 7000) {
+    return new Promise((resolve, reject) => {
+        const socket = new net.Socket();
+        let finished = false;
+        const done = (err) => {
+            if (finished) return;
+            finished = true;
+            try { socket.destroy(); } catch (_) {}
+            if (err) reject(err);
+            else resolve();
+        };
+
+        socket.setTimeout(timeoutMs);
+        socket.once('timeout', () => done(new Error(`Qua thoi gian ket noi may in ${ip}:${port}`)));
+        socket.once('error', (err) => done(new Error(`Loi ket noi may in ${ip}:${port} - ${err.message}`)));
+
+        socket.connect(port, ip, () => {
+            socket.write(escPosBuffer, (writeErr) => {
+                if (writeErr) return done(writeErr);
+                // Doi nhe 180ms de may in nhan tron goi truoc khi dong TCP
+                setTimeout(() => {
+                    socket.end();
+                    done(null);
+                }, 180);
+            });
+        });
+    });
+}
+
+async function sbFetch(cfg, relPath, options = {}) {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${relPath}`, {
+        method: options.method || 'GET',
+        headers: {
+            apikey: cfg.supabaseKey,
+            Authorization: `Bearer ${cfg.supabaseKey}`,
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+        },
+        body: options.body ? JSON.stringify(options.body) : undefined
+    });
+    const txt = await res.text();
+    let json = null;
+    try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
+    if (!res.ok) {
+        throw new Error((json && json.message) || txt || `HTTP ${res.status}`);
+    }
+    return json;
+}
+
+async function updateJobStatus(cfg, id, patch) {
+    await sbFetch(cfg, `print_jobs?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: { ...patch, updated_at: new Date().toISOString() }
+    });
+}
+
+async function processPendingJobs(cfg) {
+    const query = `print_jobs?shop_id=eq.${encodeURIComponent(cfg.shopId)}&status=eq.pending&order=created_at.asc&limit=5`;
+    const jobs = await sbFetch(cfg, query);
+    if (!Array.isArray(jobs) || jobs.length === 0) return;
+
+    for (const job of jobs) {
+        const tag = `[${new Date().toLocaleTimeString('vi-VN')}] Job ${String(job.id).slice(0, 8)} -> ${job.printer_name || 'Printer'} (${job.printer_ip}:${job.printer_port || 9100})`;
+        try {
+            console.log(`${tag}: Dang xu ly & in...`);
+            await updateJobStatus(cfg, job.id, { status: 'printing' });
+
+            const escBuf = pngBase64ToEscPos(job.image_base64, {
+                paperWidthMm: job.paper_width_mm || 80,
+                threshold: cfg.threshold,
+                feedLinesAfterCut: cfg.feedLinesAfterCut
+            });
+            await sendTcp9100(job.printer_ip, Number(job.printer_port) || 9100, escBuf, cfg.timeoutMs);
+
+            await updateJobStatus(cfg, job.id, {
+                status: 'done',
+                printed_at: new Date().toISOString(),
+                error_message: null
+            });
+            console.log(`${tag}: THANH CONG (da cat giay)!`);
+        } catch (err) {
+            console.error(`${tag}: LOI ->`, err.message);
+            try {
+                await updateJobStatus(cfg, job.id, {
+                    status: 'error',
+                    error_message: String(err.message || err).slice(0, 300)
+                });
+            } catch (_) {}
+        }
+    }
+}
+
+function startBridge() {
+    const cfg = loadConfig();
+    console.log('==========================================================');
+    console.log(' AVAKIDS PRINT BRIDGE - EPSON TM-T81III (TCP/IP 9100)');
+    console.log('==========================================================');
+    console.log(` Shop ID   : ${cfg.shopId}`);
+    console.log(` Supabase  : ${cfg.supabaseUrl}`);
+    console.log(` Chu ky quet: ${cfg.pollIntervalMs} ms`);
+    console.log(' Trang thai: DANG CHO LENH IN TU DIEN THOAI / LAPTOP...');
+    console.log('==========================================================\n');
+
+    let busy = false;
+    const tick = async () => {
+        if (busy) return;
+        busy = true;
+        try {
+            await processPendingJobs(cfg);
+        } catch (err) {
+            console.warn(`[${new Date().toLocaleTimeString('vi-VN')}] Canh bao quet Supabase:`, err.message);
+        } finally {
+            busy = false;
+        }
+    };
+
+    tick();
+    setInterval(tick, cfg.pollIntervalMs);
+}
+
+if (require.main === module) {
+    startBridge();
+}
+
+module.exports = { decodePng, pngBase64ToEscPos, sendTcp9100 };

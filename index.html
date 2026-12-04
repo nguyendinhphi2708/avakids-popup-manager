@@ -2293,6 +2293,17 @@
                                     <textarea id="od-footer-note" rows="2" class="ava-input resize-none" oninput="OrderReceiptDesigner.updateField('footerNote', this.value)"></textarea>
                                 </div>
                             </div>
+
+                            <div class="ava-card p-4 space-y-3 border-l-4 border-l-sky-500">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                    <div>
+                                        <div class="font-bold text-xs uppercase tracking-wide text-slate-800">5. Danh sách Shop &amp; 2 IP Máy in cố định (EPSON TM-T81III)</div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Cấu hình sẵn 2 IP LAN (cổng 9100) cho từng shop để ĐT Android &amp; iOS bấm In 1 chạm qua Trạm In</p>
+                                    </div>
+                                    <button type="button" onclick="OrderReceiptDesigner.addShopConfig()" class="text-[11px] font-bold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg cursor-pointer">+ Thêm Shop</button>
+                                </div>
+                                <div id="od-shops-list" class="space-y-2.5"></div>
+                            </div>
                         </div>
 
                         <!-- Cột phải: Xem trước trực quan Form Đơn Hàng -->
@@ -2317,207 +2328,289 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- 3. TẠO ĐƠN HÀNG TẠM (KHI HỆ THỐNG LỖI - LAPTOP & MOBILE) -->
+        <!-- 3. TẠO ĐƠN HÀNG TẠM (5 STEP WIZARD - MOBILE POS & LAPTOP) -->
         <!-- ======================================================= -->
-        <section id="order-view" class="hidden space-y-5">
-            <div class="ava-card p-3.5 md:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 border-l-4 border-l-emerald-500">
-                <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <i data-feather="shopping-bag" class="w-5 h-5"></i>
-                    </span>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="text-sm md:text-base font-black text-slate-900 uppercase">Tạo Đơn Hàng Tạm</h2>
-                            <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">EPSON TM-T81III (80mm/58mm)</span>
+        <section id="order-view" class="hidden space-y-3 pb-28 md:pb-12">
+            <!-- Header màu hồng nổi bật chuẩn POS Mobile -->
+            <div class="rounded-2xl overflow-hidden shadow-md border border-pink-600/20 bg-white">
+                <div class="bg-[#ec008c] text-white px-4 py-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span id="order-step-header-title" class="text-sm md:text-base font-black uppercase tracking-wide truncate">TÌM KIẾM SẢN PHẨM</span>
+                            <span id="order-step-badge" class="bg-white/20 text-white text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0">Bước 1/5</span>
                         </div>
-                        <p class="text-[11.5px] text-slate-500">Lập biên nhận bán hàng &amp; giao hàng nhanh trên Laptop / Điện thoại khi POS bảo trì</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-pink-100">
+                            <span class="font-semibold truncate">🏪 <span id="order-active-shop-label">Siêu thị 28415 - AVK_HCM_PTB</span></span>
+                            <span class="opacity-60">•</span>
+                            <span id="order-catalog-count" class="font-semibold">Đang tải kho SP...</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="OrderManager.openPrinterGuide()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Hướng dẫn Trạm In 2 IP LAN cho Android & iOS">
+                            <i data-feather="printer" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Trạm In LAN</span>
+                        </button>
+                        <button type="button" onclick="OrderManager.resetOrderForm()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="Tạo đơn mới">
+                            <i data-feather="rotate-ccw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Đơn mới</span>
+                        </button>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="OrderManager.openPrinterGuide()" class="ava-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 border-sky-200 text-sky-700 bg-sky-50/70 hover:bg-sky-100">
-                        <i data-feather="printer" class="w-3.5 h-3.5"></i> Cài 2 máy in &amp; tự cắt
-                    </button>
-                    <button type="button" onclick="OrderManager.resetOrderForm()" class="ava-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
-                        <i data-feather="rotate-ccw" class="w-3.5 h-3.5"></i> Tạo đơn mới
-                    </button>
+
+                <!-- Thanh chọn nhanh 5 bước (Step 1 -> Step 5) -->
+                <div class="px-2.5 py-2 bg-pink-50/60 border-t border-pink-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="OrderManager.goToStep(1)" id="order-step-tab-1" class="order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer bg-[#ec008c] text-white shadow-sm">1. SP Chính (<span id="order-step-cnt-1">0</span>)</button>
+                    <button type="button" onclick="OrderManager.goToStep(2)" id="order-step-tab-2" class="order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-600 border border-slate-200">2. Nhập ngoài (<span id="order-step-cnt-2">0</span>)</button>
+                    <button type="button" onclick="OrderManager.goToStep(3)" id="order-step-tab-3" class="order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-600 border border-slate-200">3. Bán kèm (<span id="order-step-cnt-3">0</span>)</button>
+                    <button type="button" onclick="OrderManager.goToStep(4)" id="order-step-tab-4" class="order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-600 border border-slate-200">4. Thông tin &amp; TT</button>
+                    <button type="button" onclick="OrderManager.goToStep(5)" id="order-step-tab-5" class="order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-emerald-700 border border-emerald-200">5. Tạo đơn &amp; In</button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- Cột trái: Thông tin khách + Chọn SP + Giỏ hàng (7 cột) -->
-                <div class="lg:col-span-7 space-y-4">
-                    <!-- 1. Thông tin khách hàng -->
-                    <div class="ava-card p-4 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                            <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">1. Thông tin khách hàng &amp; giao hàng</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Cột chính (7 cột trên Laptop / full width trên Mobile): 5 Step -->
+                <div class="lg:col-span-7 space-y-3">
+
+                    <!-- ============ STEP 1: BÁN SẢN PHẨM CHÍNH ============ -->
+                    <div id="order-step-panel-1" class="space-y-3">
+                        <div class="ava-card p-3.5 space-y-3">
+                            <div class="relative flex items-center">
+                                <input type="text" id="order-prod-search" oninput="OrderManager.onSearchInput(this.value)" onkeydown="if(event.key==='Enter'){OrderManager.saveSearchHistory(this.value);}" placeholder="Nhập Tên SP, Mã SKU hoặc Hãng..." autocomplete="off" class="ava-input !py-2.5 !pr-9 font-semibold bg-white rounded-xl border-slate-300 focus:border-[#ec008c]">
+                                <button type="button" onclick="OrderManager.clearSearchInput()" class="absolute right-2.5 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-1 cursor-pointer" title="Xóa tìm kiếm">✕</button>
+                            </div>
+
+                            <!-- Lịch sử tìm kiếm dạng chip tròn giống POS -->
+                            <div id="order-search-history-wrap" class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-slate-700">Lịch sử tìm kiếm</span>
+                                    <button type="button" onclick="OrderManager.clearSearchHistory()" class="text-rose-500 hover:underline font-bold cursor-pointer">Xoá</button>
+                                </div>
+                                <div id="order-search-history-chips" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+                            </div>
+
+                            <div id="order-search-results" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
+                                <div class="text-xs text-slate-400 text-center py-4">Gõ từ khóa hoặc chọn nhanh trong kho sản phẩm.</div>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="ava-label">SĐT khách hàng <span class="text-rose-500">*</span></label>
-                                <input type="tel" id="order-cust-phone" oninput="OrderManager.onCustomerFieldChange()" placeholder="VD: 0931234505" class="ava-input font-bold text-slate-900 tabular-nums">
+
+                        <!-- Danh sách sản phẩm chính đã chọn (thiết kế thẻ POS mobile) -->
+                        <div class="ava-card p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800 flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded-full bg-[#ec008c] text-white text-[10px] font-black inline-flex items-center justify-center" id="order-main-cart-count">0</span>
+                                    Sản phẩm chính trong đơn
+                                </span>
+                                <button type="button" onclick="OrderManager.clearCart()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Xóa hết đơn</button>
                             </div>
-                            <div>
-                                <label class="ava-label">Tên khách hàng</label>
-                                <input type="text" id="order-cust-name" oninput="OrderManager.onCustomerFieldChange()" placeholder="VD: Chị Hương / Khách lẻ" class="ava-input font-semibold">
-                            </div>
-                            <div>
-                                <label class="ava-label">Địa chỉ giao hàng</label>
-                                <input type="text" id="order-cust-address" oninput="OrderManager.onCustomerFieldChange()" placeholder="Số nhà, đường, phường/quận (tùy chọn)" class="ava-input">
-                            </div>
-                            <div>
-                                <label class="ava-label">Giờ giao / Lập đơn</label>
-                                <input type="text" id="order-delivery-time" oninput="OrderManager.onCustomerFieldChange()" class="ava-input font-mono">
-                            </div>
-                            <div>
-                                <label class="ava-label">Nhân viên bán hàng</label>
-                                <input type="text" id="order-staff-name" oninput="OrderManager.onCustomerFieldChange()" placeholder="Nhập tên nhân viên bán hàng" class="ava-input font-semibold">
-                            </div>
-                            <div>
-                                <label class="ava-label">SĐT NV</label>
-                                <input type="tel" id="order-staff-phone" oninput="OrderManager.onCustomerFieldChange()" placeholder="Nhập SĐT nhân viên" class="ava-input font-semibold tabular-nums">
+                            <div id="order-main-cart-list" class="space-y-2.5">
+                                <div class="text-xs text-slate-400 text-center py-5">Chưa có sản phẩm chính nào. Tìm và chọn sản phẩm ở trên.</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 2. Tìm & Thêm sản phẩm từ kho AVAKids -->
-                    <div class="ava-card p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                            <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">2. Tìm kiếm sản phẩm</span>
-                            <div class="flex items-center gap-2">
-                                <span id="order-catalog-count" class="text-[11px] font-semibold text-slate-500">Đang tải kho SP...</span>
-                                <button type="button" onclick="OrderManager.toggleManualAddBox()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg cursor-pointer">+ Nhập SP ngoài kho</button>
+                    <!-- ============ STEP 2: BÁN SẢN PHẨM NHẬP NGOÀI ============ -->
+                    <div id="order-step-panel-2" class="hidden space-y-3">
+                        <div id="order-manual-add-box" class="ava-card p-4 space-y-3 border-l-4 border-l-amber-500">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <div>
+                                    <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">2. Nhập thêm sản phẩm ngoài kho</span>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Nhập tên SP, giá gốc, giá giảm và khuyến mãi (hoặc bấm Tiếp tục để bỏ qua)</p>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="relative">
-                            <input type="text" id="order-prod-search" oninput="OrderManager.onSearchInput(this.value)" placeholder="Gõ tên sản phẩm, mã SKU hoặc hãng (vd: th milk, bobby, gerber)..." autocomplete="off" class="ava-input !py-2.5 font-semibold bg-white">
-                        </div>
-
-                        <!-- Form nhập nhanh SP ngoài kho (đầy đủ Tên SP - Giá gốc - Giá giảm - KM) -->
-                        <div id="order-manual-add-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-                            <div class="text-[11px] font-bold text-slate-700">Thêm nhanh sản phẩm ngoài kho (nhập đầy đủ thông tin):</div>
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                                <div class="sm:col-span-5">
-                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Tên sản phẩm <span class="text-rose-500">*</span></label>
+                                <div class="sm:col-span-6">
+                                    <label class="text-[11px] font-bold text-slate-700 block mb-1">Tên sản phẩm <span class="text-rose-500">*</span></label>
                                     <input type="text" id="order-man-name" placeholder="VD: Sữa bột AB 900g" class="ava-input bg-white text-xs font-semibold">
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Giá gốc (đ)</label>
+                                    <label class="text-[11px] font-bold text-slate-700 block mb-1">Giá gốc (đ)</label>
                                     <input type="number" id="order-man-orig" min="0" placeholder="VD: 550000" class="ava-input bg-white text-xs tabular-nums">
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <label class="text-[10.5px] font-bold text-emerald-700 block mb-1">Giá giảm / Giá bán <span class="text-rose-500">*</span></label>
+                                    <label class="text-[11px] font-bold text-emerald-700 block mb-1">Giá giảm / Giá bán <span class="text-rose-500">*</span></label>
                                     <input type="number" id="order-man-price" min="0" placeholder="VD: 495000" class="ava-input bg-white text-xs font-bold tabular-nums border-emerald-300">
                                 </div>
-                                <div class="sm:col-span-1">
-                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">SL</label>
-                                    <input type="number" id="order-man-qty" value="1" min="1" class="ava-input bg-white text-xs text-center font-bold">
-                                </div>
                                 <div class="sm:col-span-6">
-                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Khuyến mãi (KM)</label>
+                                    <label class="text-[11px] font-bold text-slate-700 block mb-1">Khuyến mãi (KM)</label>
                                     <input type="text" id="order-man-promo" placeholder="VD: Tặng 1 hộp sữa / Giảm 10%" class="ava-input bg-white text-xs">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="text-[11px] font-bold text-slate-700 block mb-1">SL</label>
+                                    <input type="number" id="order-man-qty" value="1" min="1" class="ava-input bg-white text-xs text-center font-bold">
                                 </div>
                                 <div class="sm:col-span-4 flex flex-wrap items-end gap-3 pb-1">
                                     <label class="flex items-center gap-1.5 text-xs font-bold text-rose-600 cursor-pointer">
                                         <input type="checkbox" id="order-man-flash" class="accent-rose-600"> ⚡ Flash Sale
                                     </label>
                                     <label class="flex items-center gap-1.5 text-xs font-bold text-violet-700 cursor-pointer">
-                                        <input type="checkbox" id="order-man-addon" class="accent-violet-600"> 🎁 SP Bán kèm
+                                        <input type="checkbox" id="order-man-addon" class="accent-violet-600"> 🎁 Bán kèm
                                     </label>
                                 </div>
-                                <div class="sm:col-span-2 flex items-end">
-                                    <button type="button" onclick="OrderManager.addManualItemToOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-xs cursor-pointer">+ Thêm SP</button>
+                            </div>
+                            <button type="button" onclick="OrderManager.addManualItemToOrder()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs cursor-pointer shadow-sm">+ Thêm sản phẩm ngoài vào đơn</button>
+                        </div>
+
+                        <div class="ava-card p-3.5 space-y-2">
+                            <div class="font-extrabold text-xs uppercase tracking-wide text-slate-700 border-b border-slate-100 pb-2">
+                                Sản phẩm nhập ngoài đã thêm (<span id="order-manual-cart-count">0</span>)
+                            </div>
+                            <div id="order-manual-cart-list" class="space-y-2">
+                                <div class="text-xs text-slate-400 text-center py-4">Chưa có sản phẩm nhập ngoài nào. Bấm Tiếp tục nếu không cần thêm.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ STEP 3: SẢN PHẨM BÁN KÈM ƯU ĐÃI ============ -->
+                    <div id="order-step-panel-3" class="hidden space-y-3">
+                        <div id="order-addon-section" class="ava-card p-4 space-y-3 border-l-4 border-l-violet-500">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                <div>
+                                    <span class="font-extrabold text-xs uppercase tracking-wide text-violet-900">3. Sản phẩm bán kèm ưu đãi (theo đơn chính)</span>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Chọn SP bán kèm rồi chỉnh ngay giá ưu đãi dành riêng cho khách</p>
+                                </div>
+                                <button type="button" onclick="OrderManager.openManualAddonBox()" class="text-[11px] font-bold text-violet-700 hover:text-violet-800 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-lg cursor-pointer">+ Nhập SP bán kèm ngoài</button>
+                            </div>
+
+                            <div class="relative">
+                                <input type="text" id="order-addon-search" oninput="OrderManager.onAddonSearchInput(this.value)" placeholder="Tìm sản phẩm bán kèm ưu đãi (vd: khăn ướt, bình sữa, tả, bánh ăn dặm)..." autocomplete="off" class="ava-input !py-2.5 text-xs font-semibold bg-white border-violet-200 focus:border-violet-500">
+                            </div>
+
+                            <div id="order-addon-results" class="max-h-60 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
+                                <div class="text-xs text-slate-400 text-center py-3">Gõ tên sản phẩm cần bán kèm để chọn nhanh.</div>
+                            </div>
+
+                            <div id="order-addon-selected-wrap" class="hidden bg-violet-50/70 border border-violet-200 rounded-xl p-3 space-y-2">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wide text-violet-800 flex items-center justify-between">
+                                    <span>Sản phẩm bán kèm đã chọn (chỉnh giá ưu đãi tại đây):</span>
+                                    <span id="order-addon-count" class="bg-violet-600 text-white px-2 py-0.5 rounded-full text-[10px] font-mono">0</span>
+                                </div>
+                                <div id="order-addon-selected-list" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ STEP 4: THÔNG TIN KHÁCH HÀNG, NV, THANH TOÁN & CHỌN SHOP ============ -->
+                    <div id="order-step-panel-4" class="hidden space-y-3">
+                        <div class="ava-card p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">4. Thông tin khách hàng &amp; Nhân viên</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="ava-label">SĐT khách hàng <span class="text-rose-500">*</span></label>
+                                    <input type="tel" id="order-cust-phone" oninput="OrderManager.onCustomerFieldChange()" placeholder="VD: 0931234505" class="ava-input font-bold text-slate-900 tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="ava-label">Tên khách hàng</label>
+                                    <input type="text" id="order-cust-name" oninput="OrderManager.onCustomerFieldChange()" placeholder="VD: Chị Hương / Khách lẻ" class="ava-input font-semibold">
+                                </div>
+                                <div>
+                                    <label class="ava-label">Địa chỉ giao hàng</label>
+                                    <input type="text" id="order-cust-address" oninput="OrderManager.onCustomerFieldChange()" placeholder="Số nhà, đường, phường/quận (tùy chọn)" class="ava-input">
+                                </div>
+                                <div>
+                                    <label class="ava-label">Giờ giao / Lập đơn</label>
+                                    <input type="text" id="order-delivery-time" oninput="OrderManager.onCustomerFieldChange()" class="ava-input font-mono">
+                                </div>
+                                <div>
+                                    <label class="ava-label">Nhân viên bán hàng</label>
+                                    <input type="text" id="order-staff-name" oninput="OrderManager.onCustomerFieldChange()" placeholder="Nhập tên nhân viên bán hàng" class="ava-input font-semibold">
+                                </div>
+                                <div>
+                                    <label class="ava-label">SĐT NV</label>
+                                    <input type="tel" id="order-staff-phone" oninput="OrderManager.onCustomerFieldChange()" placeholder="Nhập SĐT nhân viên" class="ava-input font-semibold tabular-nums">
                                 </div>
                             </div>
                         </div>
 
-                        <div id="order-search-results" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
-                            <div class="text-xs text-slate-400 text-center py-4">Gõ từ khóa hoặc đợi kho sản phẩm đồng bộ xong để chọn nhanh.</div>
-                        </div>
-                    </div>
-
-                    <!-- 2B. SẢN PHẨM BÁN KÈM ƯU ĐÃI (Mua kèm theo sản phẩm chính & điều chỉnh giá) -->
-                    <div id="order-addon-section" class="ava-card p-4 space-y-3 border-l-4 border-l-violet-500">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                            <div>
-                                <span class="font-extrabold text-xs uppercase tracking-wide text-violet-900">2B. Sản phẩm bán kèm ưu đãi (theo đơn chính)</span>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Chọn SP bán kèm và điều chỉnh ngay giá ưu đãi dành riêng cho đơn này</p>
+                        <div class="ava-card p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">Thanh toán &amp; Shop in hóa đơn</span>
                             </div>
-                            <button type="button" onclick="OrderManager.openManualAddonBox()" class="text-[11px] font-bold text-violet-700 hover:text-violet-800 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-lg cursor-pointer">+ Nhập SP bán kèm ngoài</button>
-                        </div>
 
-                        <div class="relative">
-                            <input type="text" id="order-addon-search" oninput="OrderManager.onAddonSearchInput(this.value)" placeholder="Tìm sản phẩm bán kèm ưu đãi (vd: khăn ướt, bình sữa, tả, bánh ăn dặm)..." autocomplete="off" class="ava-input !py-2 text-xs font-semibold bg-white border-violet-200 focus:border-violet-500">
-                        </div>
-
-                        <div id="order-addon-results" class="max-h-52 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
-                            <div class="text-xs text-slate-400 text-center py-3">Tìm sản phẩm hoặc bấm "+ Chọn bán kèm" ở mục tìm kiếm trên.</div>
-                        </div>
-
-                        <div id="order-addon-selected-wrap" class="hidden bg-violet-50/70 border border-violet-200 rounded-xl p-3 space-y-2">
-                            <div class="text-[11px] font-extrabold uppercase tracking-wide text-violet-800 flex items-center justify-between">
-                                <span>Sản phẩm bán kèm đã chọn (chỉnh giá ưu đãi tại đây):</span>
-                                <span id="order-addon-count" class="bg-violet-600 text-white px-2 py-0.5 rounded-full text-[10px] font-mono">0</span>
+                            <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2">
+                                <label class="text-[11px] font-extrabold text-sky-900 block">Chọn Shop (2 IP máy in cố định EPSON TM-T81III):</label>
+                                <select id="order-shop-select" onchange="OrderManager.onShopChange(this.value)" class="ava-input bg-white font-bold text-xs"></select>
+                                <div id="order-shop-printers-info" class="text-[11px] text-sky-800 font-mono"></div>
                             </div>
-                            <div id="order-addon-selected-list" class="space-y-2"></div>
-                        </div>
-                    </div>
 
-                    <!-- 3. Danh sách sản phẩm trong đơn & Thanh toán -->
-                    <div class="ava-card p-4 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                            <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">3. Chi tiết sản phẩm trong đơn (<span id="order-cart-count">0</span> SP)</span>
-                            <button type="button" onclick="OrderManager.clearCart()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Xóa hết SP</button>
-                        </div>
-
-                        <div id="order-cart-list" class="space-y-2.5">
-                            <div class="text-xs text-slate-400 text-center py-6">Chưa có sản phẩm nào trong đơn. Tìm &amp; bấm "+ Thêm vào đơn hàng" ở trên.</div>
-                        </div>
-
-                        <!-- Tổng tiền & thanh toán -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-                            <div class="flex items-center justify-between text-sm font-black text-slate-900">
-                                <span>TỔNG TIỀN ĐƠN HÀNG:</span>
-                                <span id="order-subtotal-display" class="text-base text-emerald-700 tabular-nums">0 đ</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-200/80">
-                                <div>
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label class="text-[11px] font-bold text-slate-600">Đã thanh toán</label>
-                                        <div class="flex gap-1">
-                                            <button type="button" onclick="OrderManager.setPaidPreset('full')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 hover:bg-emerald-200 cursor-pointer">Thu đủ</button>
-                                            <button type="button" onclick="OrderManager.setPaidPreset('zero')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">COD (0đ)</button>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between text-sm font-black text-slate-900">
+                                    <span>TỔNG TIỀN ĐƠN HÀNG:</span>
+                                    <span id="order-subtotal-display" class="text-base text-emerald-700 tabular-nums">0 đ</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-200/80">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-bold text-slate-600">Đã thanh toán</label>
+                                            <div class="flex gap-1">
+                                                <button type="button" onclick="OrderManager.setPaidPreset('full')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 hover:bg-emerald-200 cursor-pointer">Thu đủ</button>
+                                                <button type="button" onclick="OrderManager.setPaidPreset('zero')" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">COD (0đ)</button>
+                                            </div>
                                         </div>
+                                        <input type="number" id="order-paid-amount" value="0" min="0" oninput="OrderManager.onPaymentFieldChange()" class="ava-input bg-white font-bold tabular-nums">
                                     </div>
-                                    <input type="number" id="order-paid-amount" value="0" min="0" oninput="OrderManager.onPaymentFieldChange()" class="ava-input bg-white font-bold tabular-nums">
+                                    <div>
+                                        <label class="text-[11px] font-bold text-slate-600 block mb-1">Tiền PMH / Phiếu mua hàng</label>
+                                        <input type="number" id="order-voucher-amount" value="0" min="0" oninput="OrderManager.onPaymentFieldChange()" class="ava-input bg-white font-bold tabular-nums">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="text-[11px] font-bold text-slate-600 block mb-1">Tiền PMH / Phiếu mua hàng</label>
-                                    <input type="number" id="order-voucher-amount" value="0" min="0" oninput="OrderManager.onPaymentFieldChange()" class="ava-input bg-white font-bold tabular-nums">
+                                <div class="flex items-center justify-between text-xs font-extrabold pt-1 border-t border-slate-200/80">
+                                    <span class="text-slate-700">Còn lại phải thu:</span>
+                                    <span id="order-remaining-display" class="text-sm text-rose-600 tabular-nums">0 đ</span>
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between text-xs font-extrabold pt-1 border-t border-slate-200/80">
-                                <span class="text-slate-700">Còn lại phải thu:</span>
-                                <span id="order-remaining-display" class="text-sm text-rose-600 tabular-nums">0 đ</span>
+                        </div>
+                    </div>
+
+                    <!-- ============ STEP 5: XÁC NHẬN, TẠO ĐƠN & IN (LAN BRIDGE + LƯU ẢNH ANDROID/IOS) ============ -->
+                    <div id="order-step-panel-5" class="hidden space-y-3">
+                        <div class="ava-card p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">5. Toàn bộ sản phẩm trong đơn (<span id="order-cart-count">0</span> SP)</span>
+                                <button type="button" onclick="OrderManager.goToStep(1)" class="text-[11px] font-bold text-[#ec008c] hover:underline cursor-pointer">+ Sửa SP</button>
+                            </div>
+                            <div id="order-cart-list" class="space-y-2 max-h-72 overflow-y-auto pr-1 custom-scrollbar">
+                                <div class="text-xs text-slate-400 text-center py-4">Chưa có sản phẩm nào trong đơn.</div>
                             </div>
                         </div>
 
-                        <!-- Nút hành động lớn (Màu xanh lá cây nổi bật cho TẠO ĐƠN HÀNG + Nút IN ẤN) -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" onclick="OrderManager.saveOrderAsPng(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+                        <div class="ava-card p-4 space-y-3 border-l-4 border-l-emerald-500">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-extrabold text-xs uppercase tracking-wide text-slate-800">Tạo đơn &amp; In ra máy EPSON TM-T81III</span>
+                                <span id="order-step5-shop-pill" class="text-[11px] font-mono font-bold bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full"></span>
+                            </div>
+
+                            <!-- Nút màu XANH LÁ CÂY nổi bật: Tạo đơn hàng (Lưu / Chia sẻ ảnh trên Android & iOS) -->
+                            <button type="button" onclick="OrderManager.saveOrderAsPng(false)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition cursor-pointer">
                                 <i data-feather="download" class="w-4 h-4"></i>
-                                <span>TẠO ĐƠN HÀNG (Lưu Ảnh)</span>
+                                <span>TẠO ĐƠN HÀNG (Lưu Ảnh PNG / Chia sẻ iOS &amp; Android)</span>
                             </button>
-                            <button type="button" onclick="OrderManager.printReceipt(false)" class="bg-slate-900 hover:bg-slate-800 text-white font-black py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer">
-                                <i data-feather="printer" class="w-4 h-4"></i>
-                                <span>IN ĐƠN HÀNG (Máy in 1 / 2)</span>
-                            </button>
+
+                            <!-- Cụm 2 nút In thẳng qua Trạm In Bridge LAN (TCP 9100) cho cả Android & iOS -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button type="button" id="order-btn-bridge-p1" onclick="OrderManager.printViaBridge(1)" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 px-3 rounded-xl text-xs flex flex-col items-center justify-center gap-0.5 shadow-md transition cursor-pointer">
+                                    <span class="flex items-center gap-1.5"><i data-feather="printer" class="w-3.5 h-3.5"></i> <span id="order-p1-btn-title">IN MÁY IN 1</span></span>
+                                    <span id="order-p1-btn-ip" class="text-[10px] font-mono text-slate-300">10.100.100.45:9100</span>
+                                </button>
+                                <button type="button" id="order-btn-bridge-p2" onclick="OrderManager.printViaBridge(2)" class="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold py-3 px-3 rounded-xl text-xs flex flex-col items-center justify-center gap-0.5 shadow-md transition cursor-pointer">
+                                    <span class="flex items-center gap-1.5"><i data-feather="printer" class="w-3.5 h-3.5"></i> <span id="order-p2-btn-title">IN MÁY IN 2</span></span>
+                                    <span id="order-p2-btn-ip" class="text-[10px] font-mono text-indigo-200">10.100.100.46:9100</span>
+                                </button>
+                            </div>
+
+                            <div id="order-bridge-status" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                                <button type="button" onclick="OrderManager.printReceipt(false)" class="ava-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+                                    <i data-feather="monitor" class="w-3.5 h-3.5"></i> In qua trình duyệt (Laptop Windows)
+                                </button>
+                                <button type="button" onclick="OrderManager.openPrinterGuide()" class="text-xs font-bold text-sky-700 hover:underline cursor-pointer">Cài đặt Trạm In Bridge shop</button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cột phải: Xem trước trực tiếp Biên nhận in nhiệt (5 cột) -->
-                <div class="lg:col-span-5 ava-card p-0 overflow-hidden bg-slate-100/80 flex flex-col lg:sticky lg:top-20">
+                <!-- Cột phải: Xem trước trực tiếp Biên nhận (hiện luôn trên Laptop, trên ĐT hiện rõ ở Bước 5) -->
+                <div id="order-preview-column" class="hidden lg:flex lg:col-span-5 ava-card p-0 overflow-hidden bg-slate-100/80 flex-col lg:sticky lg:top-20">
                     <div class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <i data-feather="eye" class="w-4 h-4 text-emerald-600"></i>
@@ -2528,8 +2621,33 @@
                             <button type="button" onclick="OrderManager.quickSwitchPaper(58)" id="order-quick-58" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">58mm</button>
                         </div>
                     </div>
-                    <div class="p-4 md:p-6 overflow-auto max-h-[78vh] flex justify-center items-start custom-scrollbar">
+                    <div class="p-4 md:p-6 overflow-auto max-h-[75vh] flex justify-center items-start custom-scrollbar">
                         <div id="order-live-receipt-stage" class="receipt-paper receipt-paper-shadow"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THANH ĐÁY CỐ ĐỊNH GIỐNG MOBILE POS (TẠM TÍNH + TIẾP TỤC) -->
+            <div id="order-sticky-bottom-bar" class="no-print fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-pink-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-3 py-2 md:px-6">
+                <div class="max-w-7xl mx-auto space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-[11px] overflow-x-auto no-scrollbar">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="OrderManager.goToStep(2)" class="px-2.5 py-1 rounded-full border border-pink-200 bg-pink-50/70 text-[#b00067] font-bold cursor-pointer whitespace-nowrap">+ Nhập ngoài (<span id="order-bar-cnt-2">0</span>)</button>
+                            <button type="button" onclick="OrderManager.goToStep(3)" class="px-2.5 py-1 rounded-full border border-violet-200 bg-violet-50 text-violet-700 font-bold cursor-pointer whitespace-nowrap">🎁 Bán kèm (<span id="order-bar-cnt-3">0</span>)</button>
+                            <button type="button" onclick="OrderManager.goToStep(4)" class="px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 font-bold cursor-pointer whitespace-nowrap">👤 Thông tin KH</button>
+                        </div>
+                        <span class="text-slate-400 font-semibold shrink-0 hidden sm:inline">Tổng SL: <strong id="order-bar-total-qty" class="text-slate-700">0</strong></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-bold text-slate-500 block leading-none">Tạm tính</span>
+                            <span id="order-sticky-total" class="text-base sm:text-lg font-black text-[#d9004c] tabular-nums leading-tight">0 đ</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="order-btn-prev-step" onclick="OrderManager.prevStep()" class="hidden px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">← Quay lại</button>
+                            <button type="button" id="order-btn-next-step" onclick="OrderManager.nextStep()" class="px-5 py-2.5 rounded-xl bg-[#ec008c] hover:bg-[#d1007a] text-white font-black text-xs sm:text-sm shadow-md shadow-pink-500/25 cursor-pointer">Tiếp tục →</button>
+                            <button type="button" id="order-btn-sticky-save" onclick="OrderManager.saveOrderAsPng(false)" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-600/25 cursor-pointer">TẠO ĐƠN (Lưu Ảnh)</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2540,24 +2658,28 @@
     <!-- VÙNG IN CHUYÊN DỤNG CHO BIÊN NHẬN ĐƠN HÀNG (80MM / 58MM TỰ CẮT HẾT NỘI DUNG) -->
     <div id="order-print-sheet" class="hidden receipt-paper"></div>
 
-    <!-- MODAL HƯỚNG DẪN CÀI ĐẶT 2 MÁY IN EPSON TM-T81III & ĐIỆN THOẠI -->
+    <!-- MODAL HƯỚNG DẪN CÀI ĐẶT TRẠM IN BRIDGE & 2 MÁY IN EPSON TM-T81III -->
     <div id="order-printer-guide-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-xl w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
-                <span class="font-extrabold text-sm text-emerald-900 uppercase flex items-center gap-2"><i data-feather="printer" class="w-4 h-4"></i> Hướng dẫn in EPSON TM-T81III (2 máy in &amp; Điện thoại)</span>
+                <span class="font-extrabold text-sm text-emerald-900 uppercase flex items-center gap-2"><i data-feather="printer" class="w-4 h-4"></i> Hướng dẫn Trạm In 2 IP LAN (Android / iOS / Laptop)</span>
                 <button type="button" onclick="OrderManager.closePrinterGuide()" class="text-slate-500 hover:text-slate-800 font-bold text-lg cursor-pointer">✕</button>
             </div>
             <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700 leading-relaxed">
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-                    <div class="font-extrabold text-slate-900">1. Trên Laptop Windows (Máy in 1 &amp; Máy in 2 EPSON TM-T81III):</div>
-                    <div>• Khi bấm <strong>IN ĐƠN HÀNG</strong>, chọn tên <strong>Máy in 1</strong> hoặc <strong>Máy in 2</strong> ở mục <em>Destination / Máy in</em>.</div>
-                    <div>• Mở <em>More settings</em>: đặt <strong>Margins = None (Không)</strong>, tắt <strong>Headers and footers</strong>, <strong>Scale = Default (100%)</strong>.</div>
-                    <div>• Để <strong>tự cắt giấy ngay khi hết nội dung</strong>: mở <em>Control Panel → Devices and Printers → Printer Properties / Printing Preferences</em> của máy EPSON TM-T81III → chọn khổ <strong>Roll Paper 80 x 297 mm</strong> (hoặc tạo khổ dài cố định 80mm) và bật <strong>Document Cut / Feed and Cut</strong>. Hệ thống web đã tự gửi đúng chiều cao nội dung bill để máy cắt chuẩn, không dư giấy trắng.</div>
-                </div>
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-1.5">
-                    <div class="font-extrabold text-emerald-900">2. Trên Điện thoại:</div>
-                    <div>• Bấm nút màu xanh lá <strong>TẠO ĐƠN HÀNG (Lưu Ảnh)</strong> để lưu ngay ảnh biên nhận sắc nét đúng tỉ lệ 80mm vào máy (gửi Zalo cho khách hoặc mở in qua app <em>Epson TM Print Assistant / RawBT</em>).</div>
-                    <div>• Hoặc bấm <strong>IN ĐƠN HÀNG</strong> để in trực tiếp qua AirPrint / Android Print Service nếu máy in đã kết nối mạng LAN/Wi-Fi.</div>
+                    <div class="font-extrabold text-emerald-900">1. In trực tiếp từ Android &amp; iOS qua Trạm In Bridge ở Shop (Cách 1):</div>
+                    <div>• Trên Supabase SQL Editor, chạy 1 lần file <code class="font-mono font-bold">supabase_print_jobs_migration.sql</code>.</div>
+                    <div>• Trên <strong>1 máy tính Windows thu ngân tại shop</strong> (đang nối LAN với IP <strong>Máy 1 / Máy 2</strong>), mở thư mục <code class="font-mono font-bold">print-bridge</code>, chỉnh <code class="font-mono font-bold">"shopId"</code> trong <code class="font-mono font-bold">config.json</code> trùng mã shop rồi chạy <code class="font-mono font-bold">START_TRAM_IN.bat</code>.</div>
+                    <div>• Từ đó mọi điện thoại <strong>Android hay iPhone</strong> dùng cùng Wi-Fi bấm <strong>IN MÁY IN 1</strong> hoặc <strong>IN MÁY IN 2</strong> sẽ gửi thẳng lệnh ESC/POS ra đúng IP (VD <code class="font-mono">10.100.100.45</code> / <code class="font-mono">10.100.100.46</code>) cổng <code class="font-mono">9100</code> và <strong>tự động cắt giấy</strong>!</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <div class="font-extrabold text-slate-900">2. In trực tiếp bằng trình duyệt trên Laptop Windows:</div>
+                    <div>• Bấm <strong>In qua trình duyệt (Laptop Windows)</strong> → chọn <strong>May In Nhiet 1</strong> hoặc <strong>May in nhiet 2</strong>, đặt Margins = <strong>None</strong>.</div>
+                    <div>• Web tự gửi đúng chiều cao bill (<code class="font-mono">@page 80mm x height</code>) để máy EPSON TM-T81III cắt chuẩn ngay khi hết nội dung.</div>
+                </div>
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1.5">
+                    <div class="font-extrabold text-sky-900">3. Lưu / Chia sẻ ảnh biên nhận trên Android &amp; iOS:</div>
+                    <div>• Bấm nút màu xanh lá <strong>TẠO ĐƠN HÀNG (Lưu Ảnh)</strong>: trên iPhone/Android có hỗ trợ Share Sheet để chạm lưu ngay vào Thư viện ảnh hoặc mở app in EPSON/Zalo; trên máy tính tự tải file PNG 203 DPI.</div>
                 </div>
             </div>
             <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
@@ -14127,7 +14249,19 @@
                 defaultStaffName: '',
                 defaultStaffPhone: '',
                 showFooterNote: true,
-                footerNote: 'Hệ thống QR tích điểm đang tạm gián đoạn, đơn hàng này sẽ được tích điểm tự động vào số điện thoại {PHONE}. Vui lòng liên hệ 1900866894 nếu quý khách không yêu cầu tích điểm.'
+                footerNote: 'Hệ thống QR tích điểm đang tạm gián đoạn, đơn hàng này sẽ được tích điểm tự động vào số điện thoại {PHONE}. Vui lòng liên hệ 1900866894 nếu quý khách không yêu cầu tích điểm.',
+                shops: [
+                    {
+                        id: 'AVK_HCM_PTB',
+                        name: 'Siêu thị 28415 - AVK_HCM_PTB (02 Nguyễn Sơn)',
+                        printer1Name: 'Máy In Nhiệt 1',
+                        printer1Ip: '10.100.100.45',
+                        printer1Port: 9100,
+                        printer2Name: 'Máy In Nhiệt 2',
+                        printer2Ip: '10.100.100.46',
+                        printer2Port: 9100
+                    }
+                ]
             },
             config: null,
             initialized: false,
@@ -14140,6 +14274,9 @@
                         if (raw) saved = JSON.parse(raw);
                     } catch (_) {}
                     this.config = Object.assign({}, this.defaultConfig, saved || {});
+                    if (!Array.isArray(this.config.shops) || this.config.shops.length === 0) {
+                        this.config.shops = JSON.parse(JSON.stringify(this.defaultConfig.shops));
+                    }
                     // Đảm bảo bỏ dòng chữ tiêu đề khuyến mãi trong tháng kể cả khi máy đã lưu bản cũ
                     this.config.monthlyPromoTitle = '';
                 }
@@ -14149,6 +14286,9 @@
             setOnlineTemplate(cloudCfg) {
                 if (!cloudCfg || typeof cloudCfg !== 'object') return;
                 this.config = Object.assign({}, this.defaultConfig, cloudCfg);
+                if (!Array.isArray(this.config.shops) || this.config.shops.length === 0) {
+                    this.config.shops = JSON.parse(JSON.stringify(this.defaultConfig.shops));
+                }
                 this.config.monthlyPromoTitle = '';
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.config)); } catch (_) {}
                 if (this.initialized) {
@@ -14157,6 +14297,7 @@
                 }
                 if (typeof OrderManager !== 'undefined') {
                     OrderManager.generateNewCodes();
+                    OrderManager.renderShopSelector();
                     OrderManager.renderAll();
                 }
             },
@@ -14260,6 +14401,84 @@
 
                 const spec = document.getElementById('od-spec-badge');
                 if (spec) spec.textContent = `${c.paperWidthMm}mm (vùng in ${c.printableWidthMm}mm)`;
+                this.renderShopsEditor();
+            },
+
+            renderShopsEditor() {
+                const wrap = document.getElementById('od-shops-list');
+                if (!wrap) return;
+                const c = this.getConfig();
+                const shops = Array.isArray(c.shops) ? c.shops : [];
+                wrap.innerHTML = shops.map((s, idx) => `
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold text-sky-900">Shop #${idx + 1}</span>
+                            ${shops.length > 1 ? `<button type="button" onclick="OrderReceiptDesigner.removeShopConfig(${idx})" class="text-[10.5px] font-bold text-rose-600 hover:underline cursor-pointer">Xóa Shop</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 block">Mã Shop (trùng shopId Trạm In)</label>
+                                <input type="text" value="${Utils.escapeHTML(s.id || '')}" onchange="OrderReceiptDesigner.updateShopField(${idx}, 'id', this.value)" class="ava-input bg-white font-mono text-xs !py-1.5">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 block">Tên hiển thị Shop</label>
+                                <input type="text" value="${Utils.escapeHTML(s.name || '')}" onchange="OrderReceiptDesigner.updateShopField(${idx}, 'name', this.value)" class="ava-input bg-white text-xs font-semibold !py-1.5">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="bg-white rounded-lg border border-slate-200 p-2 space-y-1">
+                                <div class="text-[10px] font-extrabold text-slate-700">Máy in 1 (TCP/IP LAN 9100)</div>
+                                <div class="grid grid-cols-12 gap-1.5">
+                                    <input type="text" value="${Utils.escapeHTML(s.printer1Name || 'Máy In Nhiệt 1')}" onchange="OrderReceiptDesigner.updateShopField(${idx}, 'printer1Name', this.value)" placeholder="Tên máy in 1" class="col-span-6 ava-input text-[11px] !py-1 !px-2">
+                                    <input type="text" value="${Utils.escapeHTML(s.printer1Ip || '')}" onchange="OrderReceiptDesigner.updateShopField(${idx}, 'printer1Ip', this.value)" placeholder="IP (VD: 10.100.100.45)" class="col-span-6 ava-input font-mono text-[11px] !py-1 !px-2">
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-lg border border-slate-200 p-2 space-y-1">
+                                <div class="text-[10px] font-extrabold text-slate-700">Máy in 2 (TCP/IP LAN 9100)</div>
+                                <div class="grid grid-cols-12 gap-1.5">
+                                    <input type="text" value="${Utils.escapeHTML(s.printer2Name || 'Máy In Nhiệt 2')}" onchange="OrderReceiptDesigner.updateShopField(${idx}, 'printer2Name', this.value)" placeholder="Tên máy in 2" class="col-span-6 ava-input text-[11px] !py-1 !px-2">
+                                    <input type="text" value="${Utils.escapeHTML(s.printer2Ip || '')}" onchange="OrderReceiptDesigner.updateShopField(${idx}, 'printer2Ip', this.value)" placeholder="IP (VD: 10.100.100.46)" class="col-span-6 ava-input font-mono text-[11px] !py-1 !px-2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            addShopConfig() {
+                const c = this.getConfig();
+                if (!Array.isArray(c.shops)) c.shops = [];
+                const num = c.shops.length + 1;
+                c.shops.push({
+                    id: `SHOP_${num}`,
+                    name: `Siêu thị #${num}`,
+                    printer1Name: 'Máy In Nhiệt 1',
+                    printer1Ip: '10.100.100.45',
+                    printer1Port: 9100,
+                    printer2Name: 'Máy In Nhiệt 2',
+                    printer2Ip: '10.100.100.46',
+                    printer2Port: 9100
+                });
+                try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(c)); } catch (_) {}
+                this.renderShopsEditor();
+                if (typeof OrderManager !== 'undefined') OrderManager.renderShopSelector();
+            },
+
+            updateShopField(idx, field, val) {
+                const c = this.getConfig();
+                if (!Array.isArray(c.shops) || !c.shops[idx]) return;
+                c.shops[idx][field] = String(val || '').trim();
+                try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(c)); } catch (_) {}
+                if (typeof OrderManager !== 'undefined') OrderManager.renderShopSelector();
+            },
+
+            removeShopConfig(idx) {
+                const c = this.getConfig();
+                if (!Array.isArray(c.shops) || c.shops.length <= 1) return;
+                c.shops.splice(idx, 1);
+                try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(c)); } catch (_) {}
+                this.renderShopsEditor();
+                if (typeof OrderManager !== 'undefined') OrderManager.renderShopSelector();
             },
 
             setPaperWidth(mm) {
@@ -14374,10 +14593,22 @@
         };
 
         const OrderManager = {
+            SEARCH_HISTORY_KEY: 'avakids_order_search_history_v1',
+            SHOP_STORAGE_KEY: 'avakids_order_selected_shop_v1',
+            STEP_META: {
+                1: { title: 'TÌM KIẾM SẢN PHẨM' },
+                2: { title: 'BÁN SP NHẬP NGOÀI' },
+                3: { title: 'SẢN PHẨM BÁN KÈM' },
+                4: { title: 'THÔNG TIN KHÁCH HÀNG & TT' },
+                5: { title: 'TẠO ĐƠN HÀNG & IN' }
+            },
+            currentStep: 1,
             cart: [],
             cartSeq: 0,
             searchQuery: '',
             addonSearchQuery: '',
+            searchHistory: [],
+            selectedShopId: '',
             orderCode: '',
             voucherCode: '',
             lookupCode: '',
@@ -14389,6 +14620,15 @@
             init() {
                 if (this.initialized) return;
                 this.initialized = true;
+                try {
+                    const rawHist = localStorage.getItem(this.SEARCH_HISTORY_KEY);
+                    if (rawHist) {
+                        const parsed = JSON.parse(rawHist);
+                        if (Array.isArray(parsed)) this.searchHistory = parsed.slice(0, 12);
+                    }
+                    this.selectedShopId = localStorage.getItem(this.SHOP_STORAGE_KEY) || '';
+                } catch (_) {}
+
                 this.generateNewCodes();
                 const delivEl = document.getElementById('order-delivery-time');
                 if (delivEl && !delivEl.value) {
@@ -14402,15 +14642,175 @@
                     }
                 });
                 this.updateCatalogStatus();
+                this.renderShopSelector();
+                this.renderSearchHistory();
                 this.renderAddonSearchResults();
+                this.goToStep(1, false);
                 this.renderAll();
             },
 
             onActivated() {
                 this.updateCatalogStatus();
+                this.renderShopSelector();
+                this.renderSearchHistory();
                 this.renderSearchResults();
                 this.renderAddonSearchResults();
                 this.renderAll();
+            },
+
+            getShops() {
+                const cfg = (typeof OrderReceiptDesigner !== 'undefined') ? OrderReceiptDesigner.getConfig() : {};
+                if (Array.isArray(cfg.shops) && cfg.shops.length > 0) return cfg.shops;
+                return (typeof OrderReceiptDesigner !== 'undefined' && Array.isArray(OrderReceiptDesigner.defaultConfig.shops))
+                    ? OrderReceiptDesigner.defaultConfig.shops
+                    : [{ id: 'AVK_HCM_PTB', name: 'Siêu thị 28415 - AVK_HCM_PTB', printer1Name: 'Máy In Nhiệt 1', printer1Ip: '10.100.100.45', printer1Port: 9100, printer2Name: 'Máy In Nhiệt 2', printer2Ip: '10.100.100.46', printer2Port: 9100 }];
+            },
+
+            getActiveShop() {
+                const shops = this.getShops();
+                const found = shops.find((s) => s.id === this.selectedShopId);
+                return found || shops[0];
+            },
+
+            onShopChange(shopId) {
+                this.selectedShopId = String(shopId || '').trim();
+                try { localStorage.setItem(this.SHOP_STORAGE_KEY, this.selectedShopId); } catch (_) {}
+                this.renderShopSelector();
+            },
+
+            renderShopSelector() {
+                const shops = this.getShops();
+                const active = this.getActiveShop();
+                if (active) this.selectedShopId = active.id;
+
+                const sel = document.getElementById('order-shop-select');
+                if (sel) {
+                    sel.innerHTML = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
+                    if (active) sel.value = active.id;
+                }
+                const headerLbl = document.getElementById('order-active-shop-label');
+                if (headerLbl && active) headerLbl.textContent = active.name || active.id;
+
+                const infoEl = document.getElementById('order-shop-printers-info');
+                if (infoEl && active) {
+                    infoEl.textContent = `Máy 1: ${active.printer1Ip || '---'}:9100  |  Máy 2: ${active.printer2Ip || '---'}:9100`;
+                }
+
+                const step5Pill = document.getElementById('order-step5-shop-pill');
+                if (step5Pill && active) step5Pill.textContent = `Shop: ${active.id}`;
+
+                const p1Title = document.getElementById('order-p1-btn-title');
+                const p1Ip = document.getElementById('order-p1-btn-ip');
+                const p2Title = document.getElementById('order-p2-btn-title');
+                const p2Ip = document.getElementById('order-p2-btn-ip');
+                if (active) {
+                    if (p1Title) p1Title.textContent = `IN ${(active.printer1Name || 'MÁY IN 1').toUpperCase()}`;
+                    if (p1Ip) p1Ip.textContent = `${active.printer1Ip || 'Chưa đặt IP'}:${active.printer1Port || 9100}`;
+                    if (p2Title) p2Title.textContent = `IN ${(active.printer2Name || 'MÁY IN 2').toUpperCase()}`;
+                    if (p2Ip) p2Ip.textContent = `${active.printer2Ip || 'Chưa đặt IP'}:${active.printer2Port || 9100}`;
+                }
+            },
+
+            goToStep(step, doScroll = true) {
+                const target = Math.max(1, Math.min(5, parseInt(step, 10) || 1));
+                this.currentStep = target;
+                for (let i = 1; i <= 5; i++) {
+                    const panel = document.getElementById(`order-step-panel-${i}`);
+                    if (panel) panel.classList.toggle('hidden', i !== target);
+
+                    const tab = document.getElementById(`order-step-tab-${i}`);
+                    if (tab) {
+                        if (i === target) {
+                            tab.className = 'order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer bg-[#ec008c] text-white shadow-sm';
+                        } else if (i === 5) {
+                            tab.className = 'order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50';
+                        } else {
+                            tab.className = 'order-step-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+                        }
+                    }
+                }
+
+                const hTitle = document.getElementById('order-step-header-title');
+                const hBadge = document.getElementById('order-step-badge');
+                if (hTitle) hTitle.textContent = this.STEP_META[target]?.title || 'TẠO ĐƠN HÀNG';
+                if (hBadge) hBadge.textContent = `Bước ${target}/5`;
+
+                // Trên mobile (< lg) chỉ mở khung xem trước bill ở Bước 5; trên Laptop (lg:flex) luôn hiện
+                const previewCol = document.getElementById('order-preview-column');
+                if (previewCol) {
+                    previewCol.classList.toggle('hidden', target !== 5);
+                    if (target === 5) previewCol.classList.add('flex');
+                }
+
+                const prevBtn = document.getElementById('order-btn-prev-step');
+                const nextBtn = document.getElementById('order-btn-next-step');
+                const stickySaveBtn = document.getElementById('order-btn-sticky-save');
+                if (prevBtn) prevBtn.classList.toggle('hidden', target === 1);
+                if (nextBtn) nextBtn.classList.toggle('hidden', target === 5);
+                if (stickySaveBtn) stickySaveBtn.classList.toggle('hidden', target !== 5);
+
+                if (target === 2) {
+                    document.getElementById('order-manual-add-box')?.classList.remove('hidden');
+                } else if (target === 3) {
+                    this.renderAddonSearchResults();
+                } else if (target === 4) {
+                    this.renderShopSelector();
+                } else if (target === 5) {
+                    this.renderAll();
+                }
+
+                if (doScroll && typeof window !== 'undefined' && window.innerWidth < 1024) {
+                    document.getElementById('order-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            },
+
+            nextStep() {
+                this.goToStep(this.currentStep + 1);
+            },
+
+            prevStep() {
+                this.goToStep(this.currentStep - 1);
+            },
+
+            saveSearchHistory(query) {
+                const clean = String(query || '').trim();
+                if (clean.length < 2) return;
+                this.searchHistory = [clean, ...this.searchHistory.filter((x) => this.stripDiacritics(x) !== this.stripDiacritics(clean))].slice(0, 10);
+                try { localStorage.setItem(this.SEARCH_HISTORY_KEY, JSON.stringify(this.searchHistory)); } catch (_) {}
+                this.renderSearchHistory();
+            },
+
+            applySearchHistory(idx) {
+                const q = this.searchHistory[idx];
+                if (!q) return;
+                const inp = document.getElementById('order-prod-search');
+                if (inp) inp.value = q;
+                this.onSearchInput(q);
+            },
+
+            clearSearchHistory() {
+                this.searchHistory = [];
+                try { localStorage.removeItem(this.SEARCH_HISTORY_KEY); } catch (_) {}
+                this.renderSearchHistory();
+            },
+
+            renderSearchHistory() {
+                const wrap = document.getElementById('order-search-history-wrap');
+                const box = document.getElementById('order-search-history-chips');
+                if (!wrap || !box) return;
+                if (this.searchHistory.length === 0) {
+                    box.innerHTML = `<span class="text-[11px] text-slate-400 italic">Chưa có từ khóa gần đây</span>`;
+                    return;
+                }
+                box.innerHTML = this.searchHistory.map((q, idx) => `
+                    <button type="button" onclick="OrderManager.applySearchHistory(${idx})" class="shrink-0 px-3 py-1 rounded-full border border-purple-300 bg-white hover:bg-purple-50 text-[11.5px] font-semibold text-slate-700 cursor-pointer whitespace-nowrap">${Utils.escapeHTML(q)}</button>
+                `).join('');
+            },
+
+            clearSearchInput() {
+                const inp = document.getElementById('order-prod-search');
+                if (inp) inp.value = '';
+                this.onSearchInput('');
             },
 
             formatDateTimeNow() {
@@ -14613,6 +15013,7 @@
             addSearchMatch(key, asAddon = false) {
                 const item = this._visibleSearchMap && this._visibleSearchMap.get(key);
                 if (!item) return;
+                if (this.searchQuery) this.saveSearchHistory(this.searchQuery);
                 this.addCatalogProductToOrder(item, asAddon);
             },
 
@@ -14625,13 +15026,14 @@
             addCatalogProductToOrder(item, asAddon = false) {
                 const code = String(item.product_code || '').trim();
                 const name = String(item.product_name || '').trim();
+                const imageUrl = this.resolveImg(item);
                 const salePrice = Number(item.sale_price) || Number(item.original_price) || 0;
                 const origPrice = Number(item.original_price) || salePrice || 0;
                 const promoText = this.getPromoString(item);
                 const isFlashSale = Boolean(item.is_flash_sale);
                 const isAddon = Boolean(asAddon);
 
-                const existing = this.cart.find((c) => Boolean(c.isAddon) === isAddon && ((code && c.code === code) || (!code && this.stripDiacritics(c.name) === this.stripDiacritics(name))));
+                const existing = this.cart.find((c) => Boolean(c.isAddon) === isAddon && !c.isManual && ((code && c.code === code) || (!code && this.stripDiacritics(c.name) === this.stripDiacritics(name))));
                 let targetId = '';
                 if (existing) {
                     existing.qty += 1;
@@ -14642,28 +15044,34 @@
                         id: targetId,
                         code,
                         name,
+                        imageUrl,
                         salePrice,
                         origPrice: origPrice >= salePrice ? origPrice : 0,
                         promoText,
                         isFlashSale,
                         isAddon,
+                        isManual: false,
                         qty: 1
                     });
                 }
                 this.renderAll();
                 if (isAddon && targetId) {
+                    if (this.currentStep !== 3) this.goToStep(3);
                     setTimeout(() => {
                         const inp = document.getElementById(`addon-price-input-${targetId}`);
                         if (inp) {
                             inp.focus();
                             inp.select();
                         }
-                    }, 30);
+                    }, 40);
                 }
                 Utils.showToast(isAddon ? `Đã thêm SP bán kèm (hãy chỉnh giá ưu đãi): ${name}` : `Đã thêm vào đơn: ${name}`);
             },
 
             toggleManualAddBox(forceOpen = null) {
+                if (forceOpen === true && this.currentStep !== 2) {
+                    this.goToStep(2);
+                }
                 const box = document.getElementById('order-manual-add-box');
                 if (!box) return;
                 if (forceOpen === true) box.classList.remove('hidden');
@@ -14672,6 +15080,7 @@
             },
 
             openManualAddonBox() {
+                this.goToStep(2);
                 this.toggleManualAddBox(true);
                 const chk = document.getElementById('order-man-addon');
                 if (chk) chk.checked = true;
@@ -14697,11 +15106,13 @@
                     id: targetId,
                     code: '',
                     name,
+                    imageUrl: '',
                     salePrice,
                     origPrice: origPrice > salePrice ? origPrice : 0,
                     promoText,
                     isFlashSale,
                     isAddon,
+                    isManual: !isAddon,
                     qty
                 });
                 ['order-man-name', 'order-man-price', 'order-man-orig', 'order-man-promo'].forEach((id) => {
@@ -14715,6 +15126,7 @@
                 const adEl = document.getElementById('order-man-addon');
                 if (adEl) adEl.checked = false;
                 this.renderAll();
+                if (isAddon) this.goToStep(3);
                 Utils.showToast(`Đã thêm ${isAddon ? 'SP bán kèm' : 'SP ngoài kho'}: ${name}`);
             },
 
@@ -14736,16 +15148,18 @@
                 const it = this.cart.find((c) => c.id === id);
                 if (!it) return;
                 it.salePrice = Math.max(0, Number(val) || 0);
-                // Đồng bộ nhanh ô giá đối ứng và thành tiền mà không làm mất focus đang gõ
-                const otherPrefix = source === 'addon' ? 'cart-price-input-' : 'addon-price-input-';
-                const otherInp = document.getElementById(`${otherPrefix}${id}`);
-                if (otherInp) otherInp.value = String(it.salePrice);
+                ['cart-price-input-', 'addon-price-input-', 'main-price-input-', 'man-price-input-'].forEach((prefix) => {
+                    const srcPrefix = source === 'addon' ? 'addon-price-input-' : (source === 'main' ? 'main-price-input-' : (source === 'manual' ? 'man-price-input-' : 'cart-price-input-'));
+                    if (prefix === srcPrefix) return;
+                    const inp = document.getElementById(`${prefix}${id}`);
+                    if (inp) inp.value = String(it.salePrice);
+                });
 
                 const lineTotal = Math.round(it.salePrice * (Number(it.qty) || 1));
-                const ltCart = document.getElementById(`cart-line-total-${id}`);
-                const ltAddon = document.getElementById(`addon-line-total-${id}`);
-                if (ltCart) ltCart.textContent = `${this.formatNum(lineTotal)} đ`;
-                if (ltAddon) ltAddon.textContent = `${this.formatNum(lineTotal)} đ`;
+                ['cart-line-total-', 'addon-line-total-', 'main-line-total-', 'man-line-total-'].forEach((prefix) => {
+                    const el = document.getElementById(`${prefix}${id}`);
+                    if (el) el.textContent = `${this.formatNum(lineTotal)} đ`;
+                });
 
                 this.renderPaymentTotals();
                 this.renderReceiptPreview();
@@ -14762,6 +15176,7 @@
                 const it = this.cart.find((c) => c.id === id);
                 if (!it) return;
                 it.isAddon = Boolean(isAddon);
+                if (it.isAddon) it.isManual = false;
                 this.renderAll();
             },
 
@@ -14814,16 +15229,135 @@
                 const remEl = document.getElementById('order-remaining-display');
                 if (subEl) subEl.textContent = `${this.formatNum(total)} đ`;
                 if (remEl) remEl.textContent = `${this.formatNum(remaining)} đ`;
+
+                const stickyTotalEl = document.getElementById('order-sticky-total');
+                if (stickyTotalEl) stickyTotalEl.textContent = `${this.formatCommaNum(total)}đ`;
+
+                const totalQty = this.cart.reduce((s, it) => s + (Number(it.qty) || 1), 0);
+                const qtyEl = document.getElementById('order-bar-total-qty');
+                if (qtyEl) qtyEl.textContent = String(totalQty);
+            },
+
+            renderMainCart() {
+                const listEl = document.getElementById('order-main-cart-list');
+                const mainItems = this.cart.filter((it) => !it.isAddon && !it.isManual);
+                const cnt1 = document.getElementById('order-main-cart-count');
+                const tabCnt1 = document.getElementById('order-step-cnt-1');
+                if (cnt1) cnt1.textContent = String(mainItems.length);
+                if (tabCnt1) tabCnt1.textContent = String(mainItems.length);
+                if (!listEl) return;
+
+                if (mainItems.length === 0) {
+                    listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-5">Chưa có sản phẩm chính nào. Tìm và chọn sản phẩm ở trên.</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = mainItems.map((it) => {
+                    const lineTotal = Math.round((Number(it.salePrice) || 0) * (Number(it.qty) || 1));
+                    const safeName = Utils.escapeHTML(it.name);
+                    const safeImg = Utils.escapeHTML(it.imageUrl || '');
+                    return `
+                        <div class="rounded-xl border border-slate-200 bg-white p-2.5 space-y-2 shadow-xs">
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-14 h-14 min-w-[56px] rounded-lg border border-slate-200 bg-white relative overflow-hidden flex items-center justify-center p-0.5">
+                                    ${safeImg ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain block" onerror="this.outerHTML='IMG';">` : '<span class="text-[9px] font-bold text-slate-400">SP</span>'}
+                                    <span class="absolute bottom-0 left-0 right-0 text-center text-[8.5px] font-black text-white ${it.isFlashSale ? 'bg-rose-600' : 'bg-[#ec008c]'} leading-tight py-0.5">${it.isFlashSale ? 'FLASH' : 'Mới'}</span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-start justify-between gap-1.5">
+                                        <div class="text-xs font-extrabold text-slate-900 uppercase leading-snug line-clamp-2">${safeName}</div>
+                                        <button type="button" onclick="OrderManager.removeCartItem('${it.id}')" class="text-slate-400 hover:text-rose-500 px-1 font-bold cursor-pointer">✕</button>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        <span class="text-xs font-black text-slate-900 tabular-nums">${this.formatCommaNum(it.salePrice)}đ</span>
+                                        ${it.origPrice > it.salePrice ? `<span class="text-[11px] text-slate-400 line-through tabular-nums">${this.formatCommaNum(it.origPrice)}đ</span>` : ''}
+                                        <span id="main-line-total-${it.id}" class="ml-auto text-xs font-black text-[#ec008c] tabular-nums">${this.formatNum(lineTotal)} đ</span>
+                                    </div>
+                                    ${it.promoText ? `<div class="text-[10.5px] text-amber-700 mt-0.5 truncate">🎁 ${Utils.escapeHTML(it.promoText)}</div>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-semibold text-slate-400">Giá:</span>
+                                    <input type="number" id="main-price-input-${it.id}" min="0" value="${it.salePrice}" oninput="OrderManager.onItemPriceInput('${it.id}', this.value, 'main')" onchange="OrderManager.setItemPrice('${it.id}', this.value)" class="w-24 ava-input !py-1 !px-2 text-xs font-bold text-slate-800 tabular-nums bg-slate-50">
+                                </div>
+                                <div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
+                                    <button type="button" onclick="OrderManager.changeItemQty('${it.id}', -1)" class="w-8 h-7 font-black text-slate-700 hover:bg-slate-200 cursor-pointer">-</button>
+                                    <input type="number" min="1" value="${it.qty}" onchange="OrderManager.setItemQty('${it.id}', this.value)" class="w-9 text-center bg-white font-black text-xs outline-none tabular-nums h-7">
+                                    <button type="button" onclick="OrderManager.changeItemQty('${it.id}', 1)" class="w-8 h-7 font-black text-slate-700 hover:bg-slate-200 cursor-pointer">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderManualCart() {
+                const listEl = document.getElementById('order-manual-cart-list');
+                const manualItems = this.cart.filter((it) => it.isManual && !it.isAddon);
+                const cntEl = document.getElementById('order-manual-cart-count');
+                const tabCnt = document.getElementById('order-step-cnt-2');
+                const barCnt = document.getElementById('order-bar-cnt-2');
+                if (cntEl) cntEl.textContent = String(manualItems.length);
+                if (tabCnt) tabCnt.textContent = String(manualItems.length);
+                if (barCnt) barCnt.textContent = String(manualItems.length);
+                if (!listEl) return;
+
+                if (manualItems.length === 0) {
+                    listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Chưa có sản phẩm nhập ngoài nào. Bấm Tiếp tục nếu không cần thêm.</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = manualItems.map((it) => {
+                    const lineTotal = Math.round((Number(it.salePrice) || 0) * (Number(it.qty) || 1));
+                    return `
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/20 p-2.5 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-extrabold text-slate-800">
+                                        ${it.isFlashSale ? '<span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded mr-1 uppercase">⚡ FLASH SALE</span>' : ''}
+                                        <span>${Utils.escapeHTML(it.name)}</span>
+                                    </div>
+                                    ${it.origPrice > it.salePrice ? `<div class="text-[11px] text-slate-400 line-through tabular-nums">Giá gốc: ${this.formatNum(it.origPrice)} đ</div>` : ''}
+                                    ${it.promoText ? `<div class="text-[11px] text-amber-700">🎁 ${Utils.escapeHTML(it.promoText)}</div>` : ''}
+                                </div>
+                                <button type="button" onclick="OrderManager.removeCartItem('${it.id}')" class="text-slate-400 hover:text-rose-500 p-0.5 cursor-pointer font-bold">✕</button>
+                            </div>
+                            <div class="grid grid-cols-12 gap-2 items-center pt-1 border-t border-amber-100">
+                                <div class="col-span-5">
+                                    <label class="text-[10px] font-semibold text-slate-500 block">Giá giảm (đ)</label>
+                                    <input type="number" id="man-price-input-${it.id}" min="0" value="${it.salePrice}" oninput="OrderManager.onItemPriceInput('${it.id}', this.value, 'manual')" onchange="OrderManager.setItemPrice('${it.id}', this.value)" class="ava-input !py-1 !px-2 text-xs font-bold bg-white tabular-nums">
+                                </div>
+                                <div class="col-span-4 flex flex-col items-center">
+                                    <label class="text-[10px] font-semibold text-slate-400 block">SL</label>
+                                    <div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
+                                        <button type="button" onclick="OrderManager.changeItemQty('${it.id}', -1)" class="w-6 h-7 font-black text-slate-700 hover:bg-slate-100 cursor-pointer">-</button>
+                                        <input type="number" min="1" value="${it.qty}" onchange="OrderManager.setItemQty('${it.id}', this.value)" class="w-8 text-center font-black text-xs outline-none tabular-nums">
+                                        <button type="button" onclick="OrderManager.changeItemQty('${it.id}', 1)" class="w-6 h-7 font-black text-slate-700 hover:bg-slate-100 cursor-pointer">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-span-3 text-right">
+                                    <span class="text-[10px] font-semibold text-slate-400 block">Thành tiền</span>
+                                    <span id="man-line-total-${it.id}" class="text-xs font-black text-emerald-700 tabular-nums">${this.formatNum(lineTotal)} đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             },
 
             renderAddonSelectedList() {
                 const wrap = document.getElementById('order-addon-selected-wrap');
                 const listEl = document.getElementById('order-addon-selected-list');
                 const countEl = document.getElementById('order-addon-count');
-                if (!wrap || !listEl) return;
-
+                const tabCnt3 = document.getElementById('order-step-cnt-3');
+                const barCnt3 = document.getElementById('order-bar-cnt-3');
                 const addons = this.cart.filter((it) => it.isAddon);
                 if (countEl) countEl.textContent = String(addons.length);
+                if (tabCnt3) tabCnt3.textContent = String(addons.length);
+                if (barCnt3) barCnt3.textContent = String(addons.length);
+                if (!wrap || !listEl) return;
+
                 if (addons.length === 0) {
                     wrap.classList.add('hidden');
                     listEl.innerHTML = '';
@@ -14876,7 +15410,7 @@
                 if (!listEl) return;
 
                 if (this.cart.length === 0) {
-                    listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Chưa có sản phẩm nào trong đơn. Tìm &amp; bấm "+ Thêm vào đơn" ở trên.</div>`;
+                    listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Chưa có sản phẩm nào trong đơn. Quay lại Bước 1–3 để thêm SP.</div>`;
                     return;
                 }
 
@@ -15224,6 +15758,8 @@
             },
 
             renderAll() {
+                this.renderMainCart();
+                this.renderManualCart();
                 this.renderAddonSelectedList();
                 this.renderCart();
                 this.renderPaymentTotals();
@@ -15243,6 +15779,8 @@
                 if (paid) paid.value = '0';
                 const vch = document.getElementById('order-voucher-amount');
                 if (vch) vch.value = '0';
+                this.setBridgeStatus('', '');
+                this.goToStep(1, false);
                 this.renderAll();
                 Utils.showToast('Đã tạo form đơn hàng mới!');
             },
@@ -15313,9 +15851,8 @@
                 if (!isSample) this.renderReceiptPreview();
             },
 
-            /** Xuất ảnh PNG độ phân giải 203 DPI chuẩn khổ giấy 80mm / 58mm để tải trên điện thoại / gửi Zalo / in qua app */
-            async saveOrderAsPng(isSample = false) {
-                if (!this.validateBeforeExport(isSample)) return;
+            /** Tạo Canvas PNG 203 DPI dùng chung cho Tải ảnh / Chia sẻ iOS & Android / Gửi Trạm In Bridge LAN */
+            async buildReceiptCanvasOutput(isSample = false) {
                 const cfg = OrderReceiptDesigner.getConfig();
                 const order = isSample ? this.getSampleOrderData() : this.getCurrentOrderData();
                 const is80 = Number(cfg.paperWidthMm) >= 70;
@@ -15361,7 +15898,6 @@
                     } catch (_) {}
                 }
 
-                // Pass 1 tính chính xác chiều cao bill, Pass 2 vẽ sạch
                 const renderCanvas = (targetCtx, dryRun) => {
                     let y = Math.max(12, Math.round(((cfg.paddingYmm === 0 || cfg.paddingYmm) ? Number(cfg.paddingYmm) : 2) * 8));
                     const drawTextLines = (lines, x, lh, align = 'left') => {
@@ -15630,15 +16166,139 @@
                 ctx.fillRect(0, 0, canvasW, totalH);
                 renderCanvas(ctx, false);
 
+                const dataUrl = finalCanvas.toDataURL('image/png');
                 const blob = await new Promise((res) => finalCanvas.toBlob(res, 'image/png'));
                 finalCanvas.width = 0; finalCanvas.height = 0;
-                if (!blob) return;
+                return { blob, dataUrl, fileName: `DonHang_${order.orderCode}.png`, order, cfg };
+            },
+
+            /** Xuất ảnh PNG 203 DPI — hỗ trợ Web Share Sheet gốc trên iOS/Android & Tải trực tiếp trên Desktop */
+            async saveOrderAsPng(isSample = false) {
+                if (!this.validateBeforeExport(isSample)) return;
+                const out = await this.buildReceiptCanvasOutput(isSample);
+                if (!out || !out.blob) return;
+
+                const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+                if (isMobile && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+                    try {
+                        const file = new File([out.blob], out.fileName, { type: 'image/png' });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                files: [file],
+                                title: `Đơn hàng ${out.order.custName || ''}`.trim()
+                            });
+                            Utils.showToast(`Đã chia sẻ / lưu ảnh: ${out.fileName}`);
+                            return;
+                        }
+                    } catch (err) {
+                        // Nếu người dùng bấm hủy Share Sheet thì không tự tải lại; chỉ fallback khi trình duyệt không hỗ trợ
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+
                 const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = `DonHang_${order.orderCode}.png`;
+                a.href = URL.createObjectURL(out.blob);
+                a.download = out.fileName;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-                Utils.showToast(`Đã lưu ảnh đơn hàng: DonHang_${order.orderCode}.png`);
+                Utils.showToast(`Đã lưu ảnh đơn hàng: ${out.fileName}`);
+            },
+
+            setBridgeStatus(state, message) {
+                const box = document.getElementById('order-bridge-status');
+                if (!box) return;
+                if (!message) {
+                    box.classList.add('hidden');
+                    box.textContent = '';
+                    return;
+                }
+                const clsMap = {
+                    pending: 'rounded-xl border border-amber-200 bg-amber-50 text-amber-800 px-3 py-2 text-xs font-semibold',
+                    done: 'rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-3 py-2 text-xs font-bold',
+                    error: 'rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 text-xs font-semibold'
+                };
+                box.className = clsMap[state] || clsMap.pending;
+                box.textContent = message;
+            },
+
+            /** Gửi lệnh in qua Supabase tới Trạm In Bridge Windows của Shop -> In trực tiếp LAN IP cổng 9100 + Tự cắt giấy */
+            async printViaBridge(slot = 1) {
+                if (!this.validateBeforeExport(false)) return;
+                if (!supabaseClient) {
+                    alert('Chưa kết nối Supabase để gửi lệnh Trạm In Bridge!');
+                    return;
+                }
+                const shop = this.getActiveShop();
+                if (!shop) {
+                    alert('Chưa có cấu hình Shop & IP máy in!');
+                    return;
+                }
+                const isSlot2 = Number(slot) === 2;
+                const printerName = isSlot2 ? (shop.printer2Name || 'Máy In Nhiệt 2') : (shop.printer1Name || 'Máy In Nhiệt 1');
+                const printerIp = String(isSlot2 ? (shop.printer2Ip || '') : (shop.printer1Ip || '')).trim();
+                const printerPort = parseInt(isSlot2 ? shop.printer2Port : shop.printer1Port, 10) || 9100;
+
+                if (!printerIp) {
+                    alert(`Shop ${shop.name || shop.id} chưa cấu hình IP cho ${printerName}!`);
+                    return;
+                }
+
+                this.setBridgeStatus('pending', `⏳ Đang tạo ảnh bill & gửi tới ${printerName} (${printerIp})...`);
+                try {
+                    const out = await this.buildReceiptCanvasOutput(false);
+                    const base64Only = String(out.dataUrl || '').replace(/^data:image\/\w+;base64,/i, '');
+                    const jobRow = {
+                        shop_id: shop.id,
+                        shop_name: shop.name || shop.id,
+                        printer_slot: isSlot2 ? 2 : 1,
+                        printer_name: printerName,
+                        printer_ip: printerIp,
+                        printer_port: printerPort,
+                        paper_width_mm: Number(out.cfg.paperWidthMm) || 80,
+                        image_base64: base64Only,
+                        order_summary: {
+                            custName: out.order.custName,
+                            custPhone: out.order.custPhone,
+                            total: out.order.total,
+                            staffName: out.order.staffName || ''
+                        },
+                        status: 'pending'
+                    };
+
+                    const { data, error } = await supabaseClient.from('print_jobs').insert(jobRow).select('id, status').single();
+                    if (error) throw error;
+
+                    const jobId = data?.id;
+                    this.setBridgeStatus('pending', `📡 Đã gửi lệnh in tới Trạm In (${shop.id} → ${printerIp}). Đang chờ máy in phản hồi...`);
+
+                    let finalStatus = 'pending';
+                    let finalErr = '';
+                    for (let attempt = 0; attempt < 15; attempt++) {
+                        await new Promise((r) => setTimeout(r, 900));
+                        const { data: stRow } = await supabaseClient.from('print_jobs').select('status, error_message').eq('id', jobId).single();
+                        if (!stRow) continue;
+                        finalStatus = stRow.status;
+                        finalErr = stRow.error_message || '';
+                        if (finalStatus === 'done') {
+                            this.setBridgeStatus('done', `✅ Đã in & cắt giấy thành công trên ${printerName} (${printerIp})!`);
+                            Utils.showToast(`Đã in xong tại ${printerName}!`);
+                            return;
+                        }
+                        if (finalStatus === 'error') {
+                            this.setBridgeStatus('error', `❌ Lỗi in tại ${printerIp}: ${finalErr || 'Không kết nối được máy in LAN'}`);
+                            return;
+                        }
+                    }
+
+                    this.setBridgeStatus('error', `⚠️ Chưa thấy Trạm In Bridge (${shop.id}) phản hồi sau 13s. Kiểm tra cửa sổ START_TRAM_IN.bat trên máy thu ngân hoặc dùng nút Lưu Ảnh / In trình duyệt.`);
+                } catch (err) {
+                    const msg = String(err?.message || err);
+                    if (/print_jobs/i.test(msg)) {
+                        this.setBridgeStatus('error', `❌ Chưa tạo bảng print_jobs trên Supabase. Vui lòng chạy file supabase_print_jobs_migration.sql (hoặc dùng nút Lưu Ảnh / In trình duyệt).`);
+                    } else {
+                        this.setBridgeStatus('error', `❌ Lỗi gửi Trạm In: ${msg}`);
+                    }
+                }
             },
 
             openPrinterGuide() {
