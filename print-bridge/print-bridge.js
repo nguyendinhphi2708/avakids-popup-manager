@@ -9,9 +9,32 @@ const fs = require('fs');
 const path = require('path');
 const net = require('net');
 const zlib = require('zlib');
+const { execSync } = require('child_process');
 
 const DEFAULT_SUPABASE_URL = 'https://anknaltyafulhkoaupyc.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
+
+function detectWindowsPrinterIps() {
+    if (process.platform !== 'win32') return [];
+    try {
+        const ps = 'Get-Printer | ForEach-Object { $p = $_; $pt = Get-PrinterPort -Name $p.PortName -ErrorAction SilentlyContinue; if ($pt -and $pt.PrinterHostAddress -match "^\\d+\\.\\d+\\.\\d+\\.\\d+$") { $pn = if ($pt.PortNumber) { [int]$pt.PortNumber } else { 9100 }; [PSCustomObject]@{ name=$p.Name; ip=$pt.PrinterHostAddress; port=$pn } } } | ConvertTo-Json -Compress';
+        const out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 4000 }).trim();
+        if (!out) return [];
+        const parsed = JSON.parse(out);
+        const arr = Array.isArray(parsed) ? parsed : [parsed];
+        const seen = new Set();
+        const unique = [];
+        for (const item of arr) {
+            if (item && item.ip && !seen.has(item.ip)) {
+                seen.add(item.ip);
+                unique.push({ name: String(item.name || 'May In Nhiet'), ip: String(item.ip).trim(), port: Number(item.port) || 9100 });
+            }
+        }
+        return unique;
+    } catch (_) {
+        return [];
+    }
+}
 
 function loadConfig() {
     const cfgPath = path.join(__dirname, 'config.json');
@@ -27,10 +50,22 @@ function loadConfig() {
             console.log('[PrintBridge] Da tao config.json tu config.example.json');
         } catch (_) {}
     }
+
+    let detected = [];
+    if (!raw.printer1Ip) {
+        detected = detectWindowsPrinterIps();
+    }
+
     return {
         supabaseUrl: (process.env.SUPABASE_URL || raw.supabaseUrl || DEFAULT_SUPABASE_URL).replace(/\/+$/, ''),
         supabaseKey: process.env.SUPABASE_KEY || raw.supabaseKey || DEFAULT_SUPABASE_KEY,
-        shopId: process.env.SHOP_ID || raw.shopId || 'AVK_HCM_PTB',
+        shopId: String(process.env.SHOP_ID || raw.shopId || 'AVK_HCM_PTB').trim(),
+        printer1Name: raw.printer1Name || detected[0]?.name || 'May In Nhiet 1',
+        printer1Ip: String(raw.printer1Ip || detected[0]?.ip || '').trim(),
+        printer1Port: Number(raw.printer1Port || detected[0]?.port) || 9100,
+        printer2Name: raw.printer2Name || detected[1]?.name || 'May In Nhiet 2',
+        printer2Ip: String(raw.printer2Ip || detected[1]?.ip || '').trim(),
+        printer2Port: Number(raw.printer2Port || detected[1]?.port) || 9100,
         pollIntervalMs: Math.max(700, Number(raw.pollIntervalMs) || 1200),
         threshold: Math.min(240, Math.max(80, Number(raw.threshold) || 175)),
         feedLinesAfterCut: Math.min(8, Math.max(2, Number(raw.feedLinesAfterCut) || 4)),
@@ -267,6 +302,29 @@ async function sbFetch(cfg, relPath, options = {}) {
     return json;
 }
 
+/** Giải mã IP máy in (hỗ trợ AUTO_SLOT_1 / AUTO_SLOT_2 tự lấy IP máy in LAN của shop mà không cần khai báo trước) */
+function resolvePrinterForJob(cfg, job) {
+    const rawIp = String(job.printer_ip || '').trim();
+    const slot = Number(job.printer_slot) || (/2$/.test(rawIp) ? 2 : 1);
+    const isAuto = !rawIp || /^AUTO/i.test(rawIp);
+
+    if (!isAuto) {
+        return {
+            ip: rawIp,
+            port: Number(job.printer_port) || 9100,
+            name: job.printer_name || `May In ${slot}`
+        };
+    }
+
+    const chosenIp = slot === 2 ? (cfg.printer2Ip || cfg.printer1Ip) : (cfg.printer1Ip || cfg.printer2Ip);
+    const chosenPort = slot === 2 ? (cfg.printer2Port || cfg.printer1Port || 9100) : (cfg.printer1Port || cfg.printer2Port || 9100);
+    const chosenName = slot === 2 ? (cfg.printer2Name || 'May In Nhiet 2') : (cfg.printer1Name || 'May In Nhiet 1');
+    if (!chosenIp) {
+        throw new Error('Khong tim thay IP may in LAN trong Windows/config.json. Hay kiem tra cong Standard TCP/IP Port cua may in EPSON.');
+    }
+    return { ip: chosenIp, port: Number(chosenPort) || 9100, name: chosenName };
+}
+
 /** Khóa đơn theo cơ chế nguyên tử (Atomic Claim) để 2 máy thu ngân chạy cùng lúc không bao giờ in trùng 2 bản */
 async function claimPendingJob(cfg, id, targetStatus = 'printing', extraPatch = {}) {
     const claimed = await sbFetch(cfg, `print_jobs?id=eq.${encodeURIComponent(id)}&status=eq.pending`, {
@@ -292,39 +350,48 @@ async function processPendingJobs(cfg) {
 
     const maxAgeMs = (cfg.maxJobAgeMinutes || 15) * 60 * 1000;
     for (const job of jobs) {
-        const tag = `[${new Date().toLocaleTimeString('vi-VN')}] Job ${String(job.id).slice(0, 8)} -> ${job.printer_name || 'Printer'} (${job.printer_ip}:${job.printer_port || 9100})`;
+        const tagBase = `[${new Date().toLocaleTimeString('vi-VN')}] Job ${String(job.id).slice(0, 8)}`;
         try {
             const ageMs = job.created_at ? (Date.now() - new Date(job.created_at).getTime()) : 0;
             if (ageMs > maxAgeMs) {
                 const expired = await claimPendingJob(cfg, job.id, 'error', {
                     error_message: `Qua han cho in (${Math.round(ageMs / 60000)} phut)`
                 });
-                if (expired) console.log(`${tag}: Bo qua don qua han (${Math.round(ageMs / 60000)} phut).`);
+                if (expired) console.log(`${tagBase}: Bo qua don qua han (${Math.round(ageMs / 60000)} phut).`);
                 continue;
             }
 
-            const claimed = await claimPendingJob(cfg, job.id, 'printing');
+            const target = resolvePrinterForJob(cfg, job);
+            const claimed = await claimPendingJob(cfg, job.id, 'printing', {
+                printer_ip: target.ip,
+                printer_port: target.port,
+                printer_name: target.name
+            });
             if (!claimed) {
-                console.log(`${tag}: May thu ngan khac da nhan in don nay -> bo qua.`);
+                console.log(`${tagBase}: May thu ngan khac da nhan in don nay -> bo qua.`);
                 continue;
             }
 
+            const tag = `${tagBase} -> ${target.name} (${target.ip}:${target.port})`;
             console.log(`${tag}: Dang xu ly & in...`);
             const escBuf = pngBase64ToEscPos(claimed.image_base64 || job.image_base64, {
                 paperWidthMm: claimed.paper_width_mm || job.paper_width_mm || 80,
                 threshold: cfg.threshold,
                 feedLinesAfterCut: cfg.feedLinesAfterCut
             });
-            await sendTcp9100(claimed.printer_ip || job.printer_ip, Number(claimed.printer_port || job.printer_port) || 9100, escBuf, cfg.timeoutMs);
+            await sendTcp9100(target.ip, target.port, escBuf, cfg.timeoutMs);
 
             await updateJobStatus(cfg, job.id, {
                 status: 'done',
+                printer_ip: target.ip,
+                printer_port: target.port,
+                printer_name: target.name,
                 printed_at: new Date().toISOString(),
                 error_message: null
             });
             console.log(`${tag}: THANH CONG (da cat giay)!`);
         } catch (err) {
-            console.error(`${tag}: LOI ->`, err.message);
+            console.error(`${tagBase}: LOI ->`, err.message);
             try {
                 await updateJobStatus(cfg, job.id, {
                     status: 'error',
@@ -342,6 +409,8 @@ function startBridge() {
     console.log(' AVAKIDS PRINT BRIDGE - EPSON TM-T81III (TCP/IP 9100)');
     console.log('==========================================================');
     console.log(` Shop ID   : ${cfg.shopId}`);
+    console.log(` May in 1  : ${cfg.printer1Name} (${cfg.printer1Ip || 'Chua thay IP'})`);
+    console.log(` May in 2  : ${cfg.printer2Name} (${cfg.printer2Ip || 'Chua thay IP'})`);
     console.log(` Supabase  : ${cfg.supabaseUrl}`);
     console.log(` Chu ky quet: ${cfg.pollIntervalMs} ms`);
     console.log(' Trang thai: DANG CHO LENH IN TU DIEN THOAI / LAPTOP...');
@@ -368,4 +437,4 @@ if (require.main === module) {
     startBridge();
 }
 
-module.exports = { decodePng, pngBase64ToEscPos, sendTcp9100, claimPendingJob, processPendingJobs };
+module.exports = { decodePng, pngBase64ToEscPos, sendTcp9100, detectWindowsPrinterIps, resolvePrinterForJob, claimPendingJob, processPendingJobs };

@@ -415,21 +415,36 @@
 
         <section id="user-view" class="space-y-6">
             
-            <!-- KHỐI TRÊN: CỘT TRÁI (CHỌN MẪU + NHẬP LIỆU) & CỘT PHẢI (LIVE PREVIEW) -->
-            <div id="user-popup-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <!-- CỘT TRÁI (8 CỘT): THANH CHỌN MẪU POPUP + KHỐI NHẬP LIỆU -->
-                <div class="lg:col-span-8 flex flex-col justify-between gap-4">
-                    <div class="ava-card p-3.5 flex flex-col gap-2.5 w-full">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center shrink-0"><i data-feather="layers" class="w-3.5 h-3.5"></i></span>
-                                <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Chọn mẫu Popup</h2>
+            <!-- KHỐI TRÊN: CỘT TRÁI (THANH CHỨC NĂNG 3 MÀU + CHỌN MẪU POPUP + NHẬP LIỆU) & CỘT PHẢI (LIVE PREVIEW) -->
+            <div id="user-popup-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <!-- CỘT TRÁI (8 CỘT): HÀNG NGANG 3 CHỨC NĂNG CHÍNH + CHỌN MẪU + NHẬP LIỆU -->
+                <div class="lg:col-span-8 flex flex-col justify-between gap-3.5">
+                    <div class="ava-card p-3 flex flex-col gap-2.5 w-full">
+                        <!-- Hàng ngang: CHỌN MẪU POPUP (Hồng) - TRUYỀN THÔNG (Xanh dương) - TẠO ĐƠN HÀNG (Xanh lá) + TẢI TRẠM IN -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                            <div class="grid grid-cols-3 gap-2 flex-1">
+                                <button type="button" onclick="document.getElementById('template-selector')?.scrollIntoView({behavior:'smooth', block:'nearest'})" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-[#ec008c] to-ava-pink text-white text-[11px] sm:text-xs font-black uppercase tracking-wide shadow-sm shadow-ava-pink/25 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <i data-feather="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span class="truncate">Chọn mẫu Popup</span>
+                                </button>
+                                <button type="button" id="u-tab-TRUYENTHONG" onclick="HomeCommsManager.open()" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-[11px] sm:text-xs font-black uppercase tracking-wide shadow-sm shadow-sky-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <i data-feather="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span class="truncate">Truyền thông</span>
+                                </button>
+                                <button type="button" id="home-btn-create-order" onclick="App.switchView('order')" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-[11px] sm:text-xs font-black uppercase tracking-wide shadow-sm shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                    <i data-feather="file-plus" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span class="truncate">Tạo đơn hàng</span>
+                                </button>
                             </div>
-                            <button type="button" id="u-tab-TRUYENTHONG" onclick="HomeCommsManager.open()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-ava-pink to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow-sm shadow-ava-pink/25 transition cursor-pointer">
-                                <i data-feather="share-2" class="w-3.5 h-3.5"></i>
-                                <span>TRUYỀN THÔNG</span>
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="home-btn-download-bridge" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Tải 1 file cài đặt Trạm In dùng chung cho cả 95 shop (tự nhận IP máy in & chạy ngầm)">
+                                    <i data-feather="download" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Tải Trạm In (.bat)</span>
+                                </button>
+                                <button type="button" onclick="OrderManager.openPrinterGuide()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-black cursor-pointer" title="Xem hướng dẫn cài đặt 95 shop">?</button>
+                            </div>
                         </div>
+
                         <div class="segmented-control grid grid-cols-2 sm:grid-cols-5 w-full" id="template-selector">
                             <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn !px-2 text-center">POPUP A8</button>
                             <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn !px-2 text-center">POPUP A6</button>
@@ -2297,8 +2312,8 @@
                             <div class="ava-card p-4 space-y-3 border-l-4 border-l-sky-500">
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                                     <div>
-                                        <div class="font-bold text-xs uppercase tracking-wide text-slate-800">5. Danh sách Shop &amp; 2 IP Máy in cố định (EPSON TM-T81III)</div>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Cấu hình sẵn 2 IP LAN (cổng 9100) cho từng shop để ĐT Android &amp; iOS bấm In 1 chạm qua Trạm In</p>
+                                        <div class="font-bold text-xs uppercase tracking-wide text-slate-800">5. Shop mẫu &amp; 2 IP Máy in (Không bắt buộc cho 95 shop)</div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Mặc định tất cả 95 shop chỉ cần tải file <strong>Tải Trạm In (.bat)</strong> ở Trang Chủ — Trạm In tự quét 2 IP từ Windows của từng shop. Khai báo dưới đây chỉ dùng nếu bạn muốn tạo sẵn vài shop gợi ý.</p>
                                     </div>
                                     <button type="button" onclick="OrderReceiptDesigner.addShopConfig()" class="text-[11px] font-bold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg cursor-pointer">+ Thêm Shop</button>
                                 </div>
@@ -2527,8 +2542,17 @@
                             </div>
 
                             <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2">
-                                <label class="text-[11px] font-extrabold text-sky-900 block">Chọn Shop (2 IP máy in cố định EPSON TM-T81III):</label>
-                                <select id="order-shop-select" onchange="OrderManager.onShopChange(this.value)" class="ava-input bg-white font-bold text-xs"></select>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-[11px] font-extrabold text-sky-900">Mã Shop nhận lệnh in (dùng chung 95 shop — tự nhớ cho lần sau):</label>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div>
+                                        <input type="text" id="order-shop-code-input" oninput="OrderManager.onCustomShopInput(this.value)" placeholder="Gõ Mã Shop (VD: 28415 hoặc AVK_HCM_PTB)" class="ava-input bg-white font-mono font-bold text-xs uppercase">
+                                    </div>
+                                    <div>
+                                        <select id="order-shop-select" onchange="OrderManager.onShopChange(this.value)" class="ava-input bg-white font-bold text-xs"></select>
+                                    </div>
+                                </div>
                                 <div id="order-shop-printers-info" class="text-[11px] text-sky-800 font-mono"></div>
                             </div>
 
@@ -2666,24 +2690,25 @@
                 <button type="button" onclick="OrderManager.closePrinterGuide()" class="text-slate-500 hover:text-slate-800 font-bold text-lg cursor-pointer">✕</button>
             </div>
             <div class="p-5 overflow-y-auto space-y-3.5 text-xs text-slate-700 leading-relaxed">
-                <!-- Hộp tải 1-Click cho nhân viên Shop mới -->
+                <!-- Hộp tải 1-Click dùng chung cho TẤT CẢ 95 Shop (Không cần khai báo trước) -->
                 <div class="bg-sky-50 border border-sky-300 rounded-xl p-3.5 space-y-2.5">
-                    <div class="font-extrabold text-sky-900 text-[13px] flex items-center gap-1.5">🚀 Dành cho Shop mới (Người không rành IT cũng cài được trong 1 phút):</div>
+                    <div class="font-extrabold text-sky-900 text-[13px] flex items-center gap-1.5">🚀 Dùng chung cho tất cả 95 Shop (Không cần khai báo IP trước):</div>
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                         <div class="sm:col-span-7">
-                            <label class="text-[11px] font-bold text-sky-900 block mb-1">Chọn đúng Shop của bạn:</label>
-                            <select id="order-guide-shop-select" class="ava-input bg-white font-bold text-xs"></select>
+                            <label class="text-[11px] font-bold text-sky-900 block mb-1">Mã Shop (bỏ trống để file cài tự hỏi khi mở ở shop):</label>
+                            <input type="text" id="order-guide-shop-input" placeholder="VD: 28415 (hoặc để trống tải bản dùng chung)" class="ava-input bg-white font-mono font-bold text-xs">
+                            <select id="order-guide-shop-select" onchange="const inp=document.getElementById('order-guide-shop-input'); if(inp && this.value!=='__CUSTOM__') inp.value=this.value;" class="ava-input bg-white font-bold text-[11px] mt-1.5"></select>
                         </div>
                         <div class="sm:col-span-5">
-                            <button type="button" onclick="OrderManager.downloadShopBridgeInstaller()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-3 rounded-xl text-xs shadow-md shadow-emerald-600/20 cursor-pointer flex items-center justify-center gap-1.5">
-                                <i data-feather="download" class="w-3.5 h-3.5"></i> Tải Bộ Cài Cho Shop (.bat)
+                            <button type="button" onclick="OrderManager.downloadShopBridgeInstaller(document.getElementById('order-guide-shop-input')?.value || '')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-3 rounded-xl text-xs shadow-md shadow-emerald-600/20 cursor-pointer flex items-center justify-center gap-1.5">
+                                <i data-feather="download" class="w-4 h-4"></i> Tải Bộ Cài Trạm In (.bat)
                             </button>
                         </div>
                     </div>
                     <div class="bg-white/90 border border-sky-200 rounded-lg p-2.5 space-y-1 text-[11.5px]">
-                        <div><strong>Bước 1:</strong> Tải file <code class="font-mono font-bold">.bat</code> ở nút xanh phía trên trên <strong>máy tính thu ngân Windows</strong> của shop (máy nối cùng mạng LAN với 2 máy in).</div>
-                        <div><strong>Bước 2:</strong> Nháy đúp mở file vừa tải. Tool sẽ tự động: kiểm tra/cài Node.js, tạo <code class="font-mono">C:\AVAKidsPrintBridge</code>, gắn sẵn <strong>Mã Shop</strong>, cài <strong>tự chạy ngầm mỗi lần mở máy</strong> (không hiện cửa sổ đen) và chạy luôn!</div>
-                        <div><strong>Bước 3:</strong> Từ đó trở đi, mọi điện thoại <strong>Android &amp; iPhone</strong> cùng Wi-Fi vào web chọn đúng Shop là bấm <strong>IN MÁY IN 1 / 2</strong> ra giấy và tự cắt ngay.</div>
+                        <div><strong>Bước 1:</strong> Tải file <code class="font-mono font-bold">.bat</code> ngay trên <strong>Trang Chủ</strong> (nút <em>Tải Trạm In (.bat)</em>) về <strong>máy tính thu ngân Windows</strong> ở shop.</div>
+                        <div><strong>Bước 2:</strong> Nháy đúp mở file. Tool sẽ <strong>tự quét sẵn 2 IP máy in EPSON từ Windows</strong>, chỉ hỏi mỗi <strong>Mã Shop</strong> (VD <code class="font-mono">28415</code>), tự cài Node.js (nếu thiếu) và bật <strong>chạy ngầm mỗi khi mở máy</strong>.</div>
+                        <div><strong>Bước 3:</strong> Mọi điện thoại <strong>Android / iPhone</strong> cùng shop chỉ cần nhập <strong>Mã Shop</strong> ở Bước 4 (tự nhớ cho các lần sau) rồi bấm <strong>IN MÁY IN 1 / 2</strong> là ra giấy &amp; cắt ngay!</div>
                     </div>
                 </div>
 
@@ -14696,37 +14721,76 @@
 
             getActiveShop() {
                 const shops = this.getShops();
-                const found = shops.find((s) => s.id === this.selectedShopId);
-                return found || shops[0];
+                const code = String(this.selectedShopId || '').trim();
+                const found = shops.find((s) => String(s.id || '').toLowerCase() === code.toLowerCase());
+                if (found) return found;
+                if (code) {
+                    return {
+                        id: code,
+                        name: `Shop ${code}`,
+                        printer1Name: 'Máy In Nhiệt 1',
+                        printer1Ip: 'AUTO_SLOT_1',
+                        printer1Port: 9100,
+                        printer2Name: 'Máy In Nhiệt 2',
+                        printer2Ip: 'AUTO_SLOT_2',
+                        printer2Port: 9100
+                    };
+                }
+                return shops[0];
             },
 
             onShopChange(shopId) {
+                if (shopId === '__CUSTOM__') {
+                    const inp = document.getElementById('order-shop-code-input');
+                    if (inp) {
+                        inp.focus();
+                        inp.select();
+                    }
+                    return;
+                }
                 this.selectedShopId = String(shopId || '').trim();
                 try { localStorage.setItem(this.SHOP_STORAGE_KEY, this.selectedShopId); } catch (_) {}
                 this.renderShopSelector();
             },
 
-            renderShopSelector() {
+            onCustomShopInput(val) {
+                const clean = String(val || '').trim();
+                this.selectedShopId = clean;
+                try { localStorage.setItem(this.SHOP_STORAGE_KEY, clean); } catch (_) {}
+                this.renderShopSelector(true);
+            },
+
+            renderShopSelector(fromTextInput = false) {
                 const shops = this.getShops();
                 const active = this.getActiveShop();
-                if (active) this.selectedShopId = active.id;
+                if (active && !this.selectedShopId && !fromTextInput) this.selectedShopId = active.id;
+                const matchedPreset = shops.find((s) => active && s.id === active.id);
+
+                const codeInp = document.getElementById('order-shop-code-input');
+                if (codeInp && !fromTextInput && active) {
+                    codeInp.value = active.id || '';
+                }
 
                 const sel = document.getElementById('order-shop-select');
                 if (sel) {
-                    sel.innerHTML = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
-                    if (active) sel.value = active.id;
+                    const presetOpts = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
+                    sel.innerHTML = `<option value="__CUSTOM__">-- Hoặc chọn Shop mẫu --</option>` + presetOpts;
+                    sel.value = matchedPreset ? matchedPreset.id : '__CUSTOM__';
                 }
                 const guideSel = document.getElementById('order-guide-shop-select');
                 if (guideSel) {
-                    guideSel.innerHTML = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
-                    if (active) guideSel.value = active.id;
+                    const presetOpts = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
+                    guideSel.innerHTML = `<option value="__CUSTOM__">-- Tải bản dùng chung 95 shop (hỏi Mã Shop khi cài) --</option>` + presetOpts;
+                    guideSel.value = matchedPreset && this.selectedShopId ? matchedPreset.id : '__CUSTOM__';
                 }
                 const headerLbl = document.getElementById('order-active-shop-label');
                 if (headerLbl && active) headerLbl.textContent = active.name || active.id;
 
                 const infoEl = document.getElementById('order-shop-printers-info');
                 if (infoEl && active) {
-                    infoEl.textContent = `Máy 1: ${active.printer1Ip || '---'}:9100  |  Máy 2: ${active.printer2Ip || '---'}:9100`;
+                    const p1Txt = /^AUTO/i.test(active.printer1Ip || '') ? 'Tự nhận từ Trạm In shop' : `${active.printer1Ip}:9100`;
+                    const p2Txt = /^AUTO/i.test(active.printer2Ip || '') ? 'Tự nhận từ Trạm In shop' : `${active.printer2Ip}:9100`;
+                    infoEl.textContent = `Máy 1: ${p1Txt}  |  Máy 2: ${p2Txt}`;
                 }
 
                 const step5Pill = document.getElementById('order-step5-shop-pill');
@@ -14738,9 +14802,9 @@
                 const p2Ip = document.getElementById('order-p2-btn-ip');
                 if (active) {
                     if (p1Title) p1Title.textContent = `IN ${(active.printer1Name || 'MÁY IN 1').toUpperCase()}`;
-                    if (p1Ip) p1Ip.textContent = `${active.printer1Ip || 'Chưa đặt IP'}:${active.printer1Port || 9100}`;
+                    if (p1Ip) p1Ip.textContent = /^AUTO/i.test(active.printer1Ip || '') ? `Tự nhận IP Shop ${active.id}` : `${active.printer1Ip}:${active.printer1Port || 9100}`;
                     if (p2Title) p2Title.textContent = `IN ${(active.printer2Name || 'MÁY IN 2').toUpperCase()}`;
-                    if (p2Ip) p2Ip.textContent = `${active.printer2Ip || 'Chưa đặt IP'}:${active.printer2Port || 9100}`;
+                    if (p2Ip) p2Ip.textContent = /^AUTO/i.test(active.printer2Ip || '') ? `Tự nhận IP Shop ${active.id}` : `${active.printer2Ip}:${active.printer2Port || 9100}`;
                 }
             },
 
@@ -16262,21 +16326,18 @@
                     return;
                 }
                 const shop = this.getActiveShop();
-                if (!shop) {
-                    alert('Chưa có cấu hình Shop & IP máy in!');
+                if (!shop || !shop.id) {
+                    alert('Vui lòng nhập Mã Shop ở Bước 4 trước khi in!');
                     return;
                 }
                 const isSlot2 = Number(slot) === 2;
                 const printerName = isSlot2 ? (shop.printer2Name || 'Máy In Nhiệt 2') : (shop.printer1Name || 'Máy In Nhiệt 1');
-                const printerIp = String(isSlot2 ? (shop.printer2Ip || '') : (shop.printer1Ip || '')).trim();
+                const rawIp = String(isSlot2 ? (shop.printer2Ip || '') : (shop.printer1Ip || '')).trim();
+                const printerIp = rawIp || (isSlot2 ? 'AUTO_SLOT_2' : 'AUTO_SLOT_1');
                 const printerPort = parseInt(isSlot2 ? shop.printer2Port : shop.printer1Port, 10) || 9100;
+                const ipLabel = /^AUTO/i.test(printerIp) ? `Tự nhận IP tại Shop ${shop.id}` : printerIp;
 
-                if (!printerIp) {
-                    alert(`Shop ${shop.name || shop.id} chưa cấu hình IP cho ${printerName}!`);
-                    return;
-                }
-
-                this.setBridgeStatus('pending', `⏳ Đang tạo ảnh bill & gửi tới ${printerName} (${printerIp})...`);
+                this.setBridgeStatus('pending', `⏳ Đang tạo ảnh bill & gửi tới ${printerName} (${ipLabel})...`);
                 try {
                     const out = await this.buildReceiptCanvasOutput(false);
                     const base64Only = String(out.dataUrl || '').replace(/^data:image\/\w+;base64,/i, '');
@@ -16302,28 +16363,30 @@
                     if (error) throw error;
 
                     const jobId = data?.id;
-                    this.setBridgeStatus('pending', `📡 Đã gửi lệnh in tới Trạm In (${shop.id} → ${printerIp}). Đang chờ máy in phản hồi...`);
+                    this.setBridgeStatus('pending', `📡 Đã gửi lệnh in tới Trạm In (Shop ${shop.id} → ${ipLabel}). Đang chờ máy in phản hồi...`);
 
                     let finalStatus = 'pending';
                     let finalErr = '';
                     for (let attempt = 0; attempt < 15; attempt++) {
                         await new Promise((r) => setTimeout(r, 900));
-                        const { data: stRow } = await supabaseClient.from('print_jobs').select('status, error_message').eq('id', jobId).single();
+                        const { data: stRow } = await supabaseClient.from('print_jobs').select('status, error_message, printer_ip, printer_name').eq('id', jobId).single();
                         if (!stRow) continue;
                         finalStatus = stRow.status;
                         finalErr = stRow.error_message || '';
+                        const resolvedIp = stRow.printer_ip || printerIp;
+                        const resolvedName = stRow.printer_name || printerName;
                         if (finalStatus === 'done') {
-                            this.setBridgeStatus('done', `✅ Đã in & cắt giấy thành công trên ${printerName} (${printerIp})!`);
-                            Utils.showToast(`Đã in xong tại ${printerName}!`);
+                            this.setBridgeStatus('done', `✅ Đã in & cắt giấy thành công trên ${resolvedName} (${resolvedIp})!`);
+                            Utils.showToast(`Đã in xong tại ${resolvedName}!`);
                             return;
                         }
                         if (finalStatus === 'error') {
-                            this.setBridgeStatus('error', `❌ Lỗi in tại ${printerIp}: ${finalErr || 'Không kết nối được máy in LAN'}`);
+                            this.setBridgeStatus('error', `❌ Lỗi in tại ${resolvedIp}: ${finalErr || 'Không kết nối được máy in LAN'}`);
                             return;
                         }
                     }
 
-                    this.setBridgeStatus('error', `⚠️ Chưa thấy Trạm In Bridge (${shop.id}) phản hồi sau 13s. Kiểm tra cửa sổ START_TRAM_IN.bat trên máy thu ngân hoặc dùng nút Lưu Ảnh / In trình duyệt.`);
+                    this.setBridgeStatus('error', `⚠️ Chưa thấy Trạm In Bridge (Shop ${shop.id}) phản hồi sau 13s. Kiểm tra Trạm In chạy ngầm trên máy thu ngân hoặc dùng nút Lưu Ảnh / In trình duyệt.`);
                 } catch (err) {
                     const msg = String(err?.message || err);
                     if (/print_jobs/i.test(msg)) {
@@ -16334,20 +16397,30 @@
                 }
             },
 
-            buildShopBridgeInstallerBat(shopId) {
-                const cleanShopId = String(shopId || 'AVK_HCM_PTB').replace(/["'`&|<>^]/g, '').trim() || 'AVK_HCM_PTB';
+            buildShopBridgeInstallerBat(shopId = '') {
+                const cleanShopId = String(shopId || '').replace(/["'`&|<>^]/g, '').trim();
                 const sbUrl = (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : 'https://anknaltyafulhkoaupyc.supabase.co').replace(/["'`]/g, '');
                 const sbKey = (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '').replace(/["'`]/g, '');
                 const lines = [
                     '@echo off',
-                    `title Cai Dat Tram In Ngam AVAKids - Shop ${cleanShopId}`,
+                    `title Cai Dat Tram In Ngam AVAKids${cleanShopId ? ` - Shop ${cleanShopId}` : ' (Dung Chung 95 Shop)'}`,
                     'set "INSTALL_DIR=C:\\AVAKidsPrintBridge"',
                     `set "SHOP_ID=${cleanShopId}"`,
                     '',
                     'echo ============================================================',
-                    `echo   CAI DAT TRAM IN CHAY NGAM AVAKIDS - SHOP [%SHOP_ID%]`,
+                    'echo   CAI DAT TRAM IN CHAY NGAM AVAKIDS (DUNG CHUNG 95 SHOP)',
+                    'echo   - Tu dong quet IP 2 may in EPSON tu Windows',
+                    'echo   - Tu dong chay ngam moi khi mo may tinh thu ngan',
                     'echo ============================================================',
                     'echo.',
+                    'if "%SHOP_ID%"=="" goto :ask_shop',
+                    'goto :check_node',
+                    '',
+                    ':ask_shop',
+                    'set /p "SHOP_ID=Nhap Ma Shop cua ban (VD: 28415 hoac AVK_HCM_PTB, Enter = AVK_HCM_PTB): "',
+                    'if "%SHOP_ID%"=="" set "SHOP_ID=AVK_HCM_PTB"',
+                    '',
+                    ':check_node',
                     'echo [1/5] Kiem tra Node.js...',
                     'where node >nul 2>nul',
                     'if not errorlevel 1 goto :prep_dir',
@@ -16369,8 +16442,8 @@
                     'powershell -NoProfile -Command "Invoke-WebRequest -UseBasicParsing \'https://raw.githubusercontent.com/nguyendinhphi2708/avakids-popup-manager/main/print-bridge/print-bridge.js\' -OutFile \'%INSTALL_DIR%\\print-bridge.js\'"',
                     'if not exist "%INSTALL_DIR%\\print-bridge.js" goto :no_bridge',
                     '',
-                    'echo [3/5] Ghi cau hinh cho Shop [%SHOP_ID%]...',
-                    `powershell -NoProfile -Command "$cfg = [ordered]@{ supabaseUrl='${sbUrl}'; supabaseKey='${sbKey}'; shopId='%SHOP_ID%'; pollIntervalMs=1200; threshold=175; feedLinesAfterCut=4; timeoutMs=7000; maxJobAgeMinutes=15 }; [System.IO.File]::WriteAllText('%INSTALL_DIR%\\config.json', ($cfg | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))"`,
+                    'echo [3/5] Tu quet 2 IP may in LAN va ghi cau hinh cho Shop [%SHOP_ID%]...',
+                    `powershell -NoProfile -Command "$ips = @(); Get-Printer -ErrorAction SilentlyContinue | ForEach-Object { $p = $_; $pt = Get-PrinterPort -Name $p.PortName -ErrorAction SilentlyContinue; if ($pt -and $pt.PrinterHostAddress -match '^\\d+\\.\\d+\\.\\d+\\.\\d+$') { if (-not ($ips | Where-Object { $_.ip -eq $pt.PrinterHostAddress })) { $ips += [PSCustomObject]@{ name=$p.Name; ip=$pt.PrinterHostAddress; port=$(if ($pt.PortNumber) { [int]$pt.PortNumber } else { 9100 }) } } } }; $p1 = if ($ips.Count -ge 1) { $ips[0] } else { @{ name='May In Nhiet 1'; ip=''; port=9100 } }; $p2 = if ($ips.Count -ge 2) { $ips[1] } else { @{ name='May In Nhiet 2'; ip=''; port=9100 } }; Write-Host ('  -> May in 1: ' + $p1.name + ' (' + $p1.ip + ')'); Write-Host ('  -> May in 2: ' + $p2.name + ' (' + $p2.ip + ')'); $cfg = [ordered]@{ supabaseUrl='${sbUrl}'; supabaseKey='${sbKey}'; shopId='%SHOP_ID%'; printer1Name=$p1.name; printer1Ip=$p1.ip; printer1Port=$p1.port; printer2Name=$p2.name; printer2Ip=$p2.ip; printer2Port=$p2.port; pollIntervalMs=1200; threshold=175; feedLinesAfterCut=4; timeoutMs=7000; maxJobAgeMinutes=15 }; [System.IO.File]::WriteAllText('%INSTALL_DIR%\\config.json', ($cfg | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))"`,
                     '',
                     'echo [4/5] Cai tu chay ngam khi mo may tinh Windows...',
                     'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \'Name = \\"node.exe\\"\' | Where-Object { $_.CommandLine -like \'*AVAKidsPrintBridge*print-bridge.js*\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"',
@@ -16393,7 +16466,7 @@
                     'echo ============================================================',
                     'echo   HOAN TAT! TRAM IN DANG CHAY NGAM CHO SHOP [%SHOP_ID%]',
                     'echo   Tu nay may tinh mo len la tu chay ngam, khong hien cua so den.',
-                    'echo   Dien thoai Android / iPhone bam IN la may EPSON tu ra giay.',
+                    'echo   Dien thoai Android / iPhone nhap Ma Shop [%SHOP_ID%] la IN ngay.',
                     'echo ============================================================',
                     'echo.',
                     'pause',
@@ -16415,9 +16488,26 @@
                 return lines.join('\r\n');
             },
 
+            downloadUniversalBridgeInstaller() {
+                const content = this.buildShopBridgeInstallerBat('');
+                const safeFile = 'CAI_TRAM_IN_AVAKIDS_95SHOP.bat';
+                const blob = new Blob([content], { type: 'application/octet-stream' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = safeFile;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                Utils.showToast('Đã tải file cài Trạm In dùng chung 95 shop: ' + safeFile);
+            },
+
             downloadShopBridgeInstaller(explicitShopId = '') {
                 const guideSelVal = document.getElementById('order-guide-shop-select')?.value || '';
-                const shopId = String(explicitShopId || guideSelVal || this.getActiveShop()?.id || 'AVK_HCM_PTB').trim();
+                const cleanSel = guideSelVal === '__CUSTOM__' ? '' : guideSelVal;
+                const shopId = String(explicitShopId || cleanSel || '').trim();
+                if (!shopId) {
+                    this.downloadUniversalBridgeInstaller();
+                    return;
+                }
                 const content = this.buildShopBridgeInstallerBat(shopId);
                 const safeFile = `CAI_TRAM_IN_${shopId.replace(/[^a-zA-Z0-9_-]/g, '_')}.bat`;
                 const blob = new Blob([content], { type: 'application/octet-stream' });
