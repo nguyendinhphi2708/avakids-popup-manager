@@ -2658,28 +2658,46 @@
     <!-- VÙNG IN CHUYÊN DỤNG CHO BIÊN NHẬN ĐƠN HÀNG (80MM / 58MM TỰ CẮT HẾT NỘI DUNG) -->
     <div id="order-print-sheet" class="hidden receipt-paper"></div>
 
-    <!-- MODAL HƯỚNG DẪN CÀI ĐẶT TRẠM IN BRIDGE & 2 MÁY IN EPSON TM-T81III -->
+    <!-- MODAL HƯỚNG DẪN CÀI ĐẶT TRẠM IN BRIDGE & TẢI BỘ CÀI 1-CLICK CHO SHOP -->
     <div id="order-printer-guide-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] hidden flex items-center justify-center p-4">
-        <div class="bg-white max-w-xl w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="bg-white max-w-2xl w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
-                <span class="font-extrabold text-sm text-emerald-900 uppercase flex items-center gap-2"><i data-feather="printer" class="w-4 h-4"></i> Hướng dẫn Trạm In 2 IP LAN (Android / iOS / Laptop)</span>
+                <span class="font-extrabold text-sm text-emerald-900 uppercase flex items-center gap-2"><i data-feather="printer" class="w-4 h-4"></i> Cài đặt Trạm In LAN cho Shop (Chạy ngầm 1-Click)</span>
                 <button type="button" onclick="OrderManager.closePrinterGuide()" class="text-slate-500 hover:text-slate-800 font-bold text-lg cursor-pointer">✕</button>
             </div>
-            <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700 leading-relaxed">
+            <div class="p-5 overflow-y-auto space-y-3.5 text-xs text-slate-700 leading-relaxed">
+                <!-- Hộp tải 1-Click cho nhân viên Shop mới -->
+                <div class="bg-sky-50 border border-sky-300 rounded-xl p-3.5 space-y-2.5">
+                    <div class="font-extrabold text-sky-900 text-[13px] flex items-center gap-1.5">🚀 Dành cho Shop mới (Người không rành IT cũng cài được trong 1 phút):</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                        <div class="sm:col-span-7">
+                            <label class="text-[11px] font-bold text-sky-900 block mb-1">Chọn đúng Shop của bạn:</label>
+                            <select id="order-guide-shop-select" class="ava-input bg-white font-bold text-xs"></select>
+                        </div>
+                        <div class="sm:col-span-5">
+                            <button type="button" onclick="OrderManager.downloadShopBridgeInstaller()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-3 rounded-xl text-xs shadow-md shadow-emerald-600/20 cursor-pointer flex items-center justify-center gap-1.5">
+                                <i data-feather="download" class="w-3.5 h-3.5"></i> Tải Bộ Cài Cho Shop (.bat)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 border border-sky-200 rounded-lg p-2.5 space-y-1 text-[11.5px]">
+                        <div><strong>Bước 1:</strong> Tải file <code class="font-mono font-bold">.bat</code> ở nút xanh phía trên trên <strong>máy tính thu ngân Windows</strong> của shop (máy nối cùng mạng LAN với 2 máy in).</div>
+                        <div><strong>Bước 2:</strong> Nháy đúp mở file vừa tải. Tool sẽ tự động: kiểm tra/cài Node.js, tạo <code class="font-mono">C:\AVAKidsPrintBridge</code>, gắn sẵn <strong>Mã Shop</strong>, cài <strong>tự chạy ngầm mỗi lần mở máy</strong> (không hiện cửa sổ đen) và chạy luôn!</div>
+                        <div><strong>Bước 3:</strong> Từ đó trở đi, mọi điện thoại <strong>Android &amp; iPhone</strong> cùng Wi-Fi vào web chọn đúng Shop là bấm <strong>IN MÁY IN 1 / 2</strong> ra giấy và tự cắt ngay.</div>
+                    </div>
+                </div>
+
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-1.5">
-                    <div class="font-extrabold text-emerald-900">1. In trực tiếp từ Android &amp; iOS qua Trạm In Bridge ở Shop (Cách 1):</div>
-                    <div>• Trên Supabase SQL Editor, chạy 1 lần file <code class="font-mono font-bold">supabase_print_jobs_migration.sql</code>.</div>
-                    <div>• Trên <strong>1 máy tính Windows thu ngân tại shop</strong> (đang nối LAN với IP <strong>Máy 1 / Máy 2</strong>), mở thư mục <code class="font-mono font-bold">print-bridge</code>, chỉnh <code class="font-mono font-bold">"shopId"</code> trong <code class="font-mono font-bold">config.json</code> trùng mã shop rồi chạy <code class="font-mono font-bold">START_TRAM_IN.bat</code>.</div>
-                    <div>• Từ đó mọi điện thoại <strong>Android hay iPhone</strong> dùng cùng Wi-Fi bấm <strong>IN MÁY IN 1</strong> hoặc <strong>IN MÁY IN 2</strong> sẽ gửi thẳng lệnh ESC/POS ra đúng IP (VD <code class="font-mono">10.100.100.45</code> / <code class="font-mono">10.100.100.46</code>) cổng <code class="font-mono">9100</code> và <strong>tự động cắt giấy</strong>!</div>
+                    <div class="font-extrabold text-emerald-900">💡 Giải đáp khi vận hành tại Shop:</div>
+                    <div>• <strong>1 Shop chạy trên 2 máy thu ngân cùng lúc có bị in 2 tờ không?</strong> <strong>KHÔNG.</strong> Hệ thống dùng khóa đơn tức thời trên máy chủ (<code class="font-mono">Atomic Claim</code>): máy nào nhận trước sẽ in đúng 1 tờ, máy còn lại tự bỏ qua. Nếu 1 máy tắt nguồn, máy còn lại tự in thay ngay.</div>
+                    <div>• <strong>Cách lấy IP 2 máy in cho Shop mới:</strong> Trên máy thu ngân vào <em>Control Panel → Devices and Printers → chuột phải Máy in → Printer Properties → tab Ports / Cổng</em> xem 2 IP (VD <code class="font-mono">10.100.100.45</code> và <code class="font-mono">10.100.100.46</code>), rồi nhập vào <strong>Admin → Thiết kế Form Đơn Hàng → Mục 5</strong> và bấm <strong>Xuất bản</strong>.</div>
+                    <div>• <strong>Tắt chạy ngầm khi cần:</strong> Chạy file <code class="font-mono font-bold">TAT_CHAY_NGAM.bat</code> trong thư mục <code class="font-mono">print-bridge</code>.</div>
                 </div>
+
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-                    <div class="font-extrabold text-slate-900">2. In trực tiếp bằng trình duyệt trên Laptop Windows:</div>
-                    <div>• Bấm <strong>In qua trình duyệt (Laptop Windows)</strong> → chọn <strong>May In Nhiet 1</strong> hoặc <strong>May in nhiet 2</strong>, đặt Margins = <strong>None</strong>.</div>
-                    <div>• Web tự gửi đúng chiều cao bill (<code class="font-mono">@page 80mm x height</code>) để máy EPSON TM-T81III cắt chuẩn ngay khi hết nội dung.</div>
-                </div>
-                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-1.5">
-                    <div class="font-extrabold text-sky-900">3. Lưu / Chia sẻ ảnh biên nhận trên Android &amp; iOS:</div>
-                    <div>• Bấm nút màu xanh lá <strong>TẠO ĐƠN HÀNG (Lưu Ảnh)</strong>: trên iPhone/Android có hỗ trợ Share Sheet để chạm lưu ngay vào Thư viện ảnh hoặc mở app in EPSON/Zalo; trên máy tính tự tải file PNG 203 DPI.</div>
+                    <div class="font-extrabold text-slate-900">🖥️ Phương án dự phòng không cần Trạm In:</div>
+                    <div>• Trên <strong>Laptop Windows</strong>: Bấm <strong>In qua trình duyệt (Laptop Windows)</strong> → chọn máy in, đặt Margins = <strong>None</strong>.</div>
+                    <div>• Trên <strong>iPhone / Android</strong>: Bấm nút xanh lá <strong>TẠO ĐƠN HÀNG (Lưu Ảnh PNG)</strong> để lưu vào Ảnh hoặc gửi app in / Zalo.</div>
                 </div>
             </div>
             <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
@@ -14413,7 +14431,10 @@
                     <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-extrabold text-sky-900">Shop #${idx + 1}</span>
-                            ${shops.length > 1 ? `<button type="button" onclick="OrderReceiptDesigner.removeShopConfig(${idx})" class="text-[10.5px] font-bold text-rose-600 hover:underline cursor-pointer">Xóa Shop</button>` : ''}
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="OrderReceiptDesigner.downloadInstallerForShop(${idx})" class="text-[10.5px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded cursor-pointer">⬇ Tải file cài Trạm In (.bat)</button>
+                                ${shops.length > 1 ? `<button type="button" onclick="OrderReceiptDesigner.removeShopConfig(${idx})" class="text-[10.5px] font-bold text-rose-600 hover:underline cursor-pointer">Xóa Shop</button>` : ''}
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
@@ -14479,6 +14500,13 @@
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(c)); } catch (_) {}
                 this.renderShopsEditor();
                 if (typeof OrderManager !== 'undefined') OrderManager.renderShopSelector();
+            },
+
+            downloadInstallerForShop(idx) {
+                const c = this.getConfig();
+                const shop = (Array.isArray(c.shops) && c.shops[idx]) ? c.shops[idx] : null;
+                if (!shop || typeof OrderManager === 'undefined') return;
+                OrderManager.downloadShopBridgeInstaller(shop.id);
             },
 
             setPaperWidth(mm) {
@@ -14687,6 +14715,11 @@
                 if (sel) {
                     sel.innerHTML = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
                     if (active) sel.value = active.id;
+                }
+                const guideSel = document.getElementById('order-guide-shop-select');
+                if (guideSel) {
+                    guideSel.innerHTML = shops.map((s) => `<option value="${Utils.escapeHTML(s.id)}">${Utils.escapeHTML(s.name || s.id)} (${Utils.escapeHTML(s.id)})</option>`).join('');
+                    if (active) guideSel.value = active.id;
                 }
                 const headerLbl = document.getElementById('order-active-shop-label');
                 if (headerLbl && active) headerLbl.textContent = active.name || active.id;
@@ -16301,8 +16334,105 @@
                 }
             },
 
+            buildShopBridgeInstallerBat(shopId) {
+                const cleanShopId = String(shopId || 'AVK_HCM_PTB').replace(/["'`&|<>^]/g, '').trim() || 'AVK_HCM_PTB';
+                const sbUrl = (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : 'https://anknaltyafulhkoaupyc.supabase.co').replace(/["'`]/g, '');
+                const sbKey = (typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : '').replace(/["'`]/g, '');
+                const lines = [
+                    '@echo off',
+                    `title Cai Dat Tram In Ngam AVAKids - Shop ${cleanShopId}`,
+                    'set "INSTALL_DIR=C:\\AVAKidsPrintBridge"',
+                    `set "SHOP_ID=${cleanShopId}"`,
+                    '',
+                    'echo ============================================================',
+                    `echo   CAI DAT TRAM IN CHAY NGAM AVAKIDS - SHOP [%SHOP_ID%]`,
+                    'echo ============================================================',
+                    'echo.',
+                    'echo [1/5] Kiem tra Node.js...',
+                    'where node >nul 2>nul',
+                    'if not errorlevel 1 goto :prep_dir',
+                    'if exist "C:\\Program Files\\nodejs\\node.exe" set "PATH=%PATH%;C:\\Program Files\\nodejs"',
+                    'where node >nul 2>nul',
+                    'if not errorlevel 1 goto :prep_dir',
+                    '',
+                    'echo May chua co Node.js. Dang thu tu cai Node.js LTS...',
+                    'where winget >nul 2>nul',
+                    'if errorlevel 1 goto :no_node',
+                    'winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements',
+                    'if exist "C:\\Program Files\\nodejs\\node.exe" set "PATH=%PATH%;C:\\Program Files\\nodejs"',
+                    'where node >nul 2>nul',
+                    'if errorlevel 1 goto :no_node',
+                    '',
+                    ':prep_dir',
+                    'echo [2/5] Tai print-bridge.js vao %INSTALL_DIR%...',
+                    'if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"',
+                    'powershell -NoProfile -Command "Invoke-WebRequest -UseBasicParsing \'https://raw.githubusercontent.com/nguyendinhphi2708/avakids-popup-manager/main/print-bridge/print-bridge.js\' -OutFile \'%INSTALL_DIR%\\print-bridge.js\'"',
+                    'if not exist "%INSTALL_DIR%\\print-bridge.js" goto :no_bridge',
+                    '',
+                    'echo [3/5] Ghi cau hinh cho Shop [%SHOP_ID%]...',
+                    `powershell -NoProfile -Command "$cfg = [ordered]@{ supabaseUrl='${sbUrl}'; supabaseKey='${sbKey}'; shopId='%SHOP_ID%'; pollIntervalMs=1200; threshold=175; feedLinesAfterCut=4; timeoutMs=7000; maxJobAgeMinutes=15 }; [System.IO.File]::WriteAllText('%INSTALL_DIR%\\config.json', ($cfg | ConvertTo-Json), [System.Text.UTF8Encoding]::new($false))"`,
+                    '',
+                    'echo [4/5] Cai tu chay ngam khi mo may tinh Windows...',
+                    'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \'Name = \\"node.exe\\"\' | Where-Object { $_.CommandLine -like \'*AVAKidsPrintBridge*print-bridge.js*\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"',
+                    '(',
+                    '  echo @echo off',
+                    '  echo cd /d "C:\\AVAKidsPrintBridge"',
+                    '  echo if exist "C:\\Program Files\\nodejs\\node.exe" set "PATH=%%PATH%%;C:\\Program Files\\nodejs"',
+                    '  echo node --use-system-ca "C:\\AVAKidsPrintBridge\\print-bridge.js" ^>^> "C:\\AVAKidsPrintBridge\\bridge.log" 2^>^&1',
+                    '  echo if errorlevel 1 node "C:\\AVAKidsPrintBridge\\print-bridge.js" ^>^> "C:\\AVAKidsPrintBridge\\bridge.log" 2^>^&1',
+                    ') > "%INSTALL_DIR%\\run-hidden.cmd"',
+                    '(',
+                    '  echo Set WshShell = CreateObject("WScript.Shell"^)',
+                    '  echo WshShell.Run """C:\\AVAKidsPrintBridge\\run-hidden.cmd""", 0, False',
+                    ') > "%INSTALL_DIR%\\run-silent.vbs"',
+                    'powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $lnk = $ws.CreateShortcut(\\"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\AVAKidsPrintBridge.lnk\\"); $lnk.TargetPath = \'wscript.exe\'; $lnk.Arguments = \'\\"C:\\AVAKidsPrintBridge\\run-silent.vbs\\"\'; $lnk.WorkingDirectory = \'C:\\AVAKidsPrintBridge\'; $lnk.Save()"',
+                    '',
+                    'echo [5/5] Khoi chay ngam Tram In ngay bay gio...',
+                    'wscript.exe "%INSTALL_DIR%\\run-silent.vbs"',
+                    'echo.',
+                    'echo ============================================================',
+                    'echo   HOAN TAT! TRAM IN DANG CHAY NGAM CHO SHOP [%SHOP_ID%]',
+                    'echo   Tu nay may tinh mo len la tu chay ngam, khong hien cua so den.',
+                    'echo   Dien thoai Android / iPhone bam IN la may EPSON tu ra giay.',
+                    'echo ============================================================',
+                    'echo.',
+                    'pause',
+                    'exit /b 0',
+                    '',
+                    ':no_node',
+                    'echo [LOI] May chua co Node.js. Dang mo trang tai Node.js...',
+                    'start https://nodejs.org/en/download',
+                    'echo Hay cai Node.js LTS xong roi mo lai file nay 1 lan nua.',
+                    'pause',
+                    'exit /b 1',
+                    '',
+                    ':no_bridge',
+                    'echo [LOI] Khong tai duoc print-bridge.js. Vui long kiem tra mang Internet.',
+                    'pause',
+                    'exit /b 1',
+                    ''
+                ];
+                return lines.join('\r\n');
+            },
+
+            downloadShopBridgeInstaller(explicitShopId = '') {
+                const guideSelVal = document.getElementById('order-guide-shop-select')?.value || '';
+                const shopId = String(explicitShopId || guideSelVal || this.getActiveShop()?.id || 'AVK_HCM_PTB').trim();
+                const content = this.buildShopBridgeInstallerBat(shopId);
+                const safeFile = `CAI_TRAM_IN_${shopId.replace(/[^a-zA-Z0-9_-]/g, '_')}.bat`;
+                const blob = new Blob([content], { type: 'application/octet-stream' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = safeFile;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                Utils.showToast(`Đã tải bộ cài chạy ngầm cho Shop ${shopId}: ${safeFile}`);
+            },
+
             openPrinterGuide() {
+                this.renderShopSelector();
                 document.getElementById('order-printer-guide-modal')?.classList.remove('hidden');
+                if (typeof feather !== 'undefined') feather.replace();
             },
             closePrinterGuide() {
                 document.getElementById('order-printer-guide-modal')?.classList.add('hidden');

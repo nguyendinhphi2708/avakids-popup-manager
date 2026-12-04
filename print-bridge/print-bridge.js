@@ -17,10 +17,11 @@ function loadConfig() {
     const cfgPath = path.join(__dirname, 'config.json');
     const examplePath = path.join(__dirname, 'config.example.json');
     let raw = {};
+    const readJsonSafe = (p) => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
     if (fs.existsSync(cfgPath)) {
-        raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        raw = readJsonSafe(cfgPath);
     } else if (fs.existsSync(examplePath)) {
-        raw = JSON.parse(fs.readFileSync(examplePath, 'utf8'));
+        raw = readJsonSafe(examplePath);
         try {
             fs.writeFileSync(cfgPath, JSON.stringify(raw, null, 2), 'utf8');
             console.log('[PrintBridge] Da tao config.json tu config.example.json');
@@ -33,8 +34,20 @@ function loadConfig() {
         pollIntervalMs: Math.max(700, Number(raw.pollIntervalMs) || 1200),
         threshold: Math.min(240, Math.max(80, Number(raw.threshold) || 175)),
         feedLinesAfterCut: Math.min(8, Math.max(2, Number(raw.feedLinesAfterCut) || 4)),
-        timeoutMs: Math.max(3000, Number(raw.timeoutMs) || 7000)
+        timeoutMs: Math.max(3000, Number(raw.timeoutMs) || 7000),
+        maxJobAgeMinutes: Math.max(1, Number(raw.maxJobAgeMinutes) || 15)
     };
+}
+
+function trimLogIfNeeded() {
+    try {
+        const logPath = path.join(__dirname, 'bridge.log');
+        if (fs.existsSync(logPath) && fs.statSync(logPath).size > 1024 * 1024) {
+            const prevPath = path.join(__dirname, 'bridge.log.old');
+            try { fs.unlinkSync(prevPath); } catch (_) {}
+            fs.renameSync(logPath, prevPath);
+        }
+    } catch (_) {}
 }
 
 /** Giải mã PNG (8-bit RGBA hoặc RGB từ HTML5 Canvas) hoàn toàn bằng zlib built-in */
@@ -254,6 +267,16 @@ async function sbFetch(cfg, relPath, options = {}) {
     return json;
 }
 
+/** Khóa đơn theo cơ chế nguyên tử (Atomic Claim) để 2 máy thu ngân chạy cùng lúc không bao giờ in trùng 2 bản */
+async function claimPendingJob(cfg, id, targetStatus = 'printing', extraPatch = {}) {
+    const claimed = await sbFetch(cfg, `print_jobs?id=eq.${encodeURIComponent(id)}&status=eq.pending`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: { status: targetStatus, ...extraPatch, updated_at: new Date().toISOString() }
+    });
+    return Array.isArray(claimed) && claimed.length > 0 ? claimed[0] : null;
+}
+
 async function updateJobStatus(cfg, id, patch) {
     await sbFetch(cfg, `print_jobs?id=eq.${encodeURIComponent(id)}`, {
         method: 'PATCH',
@@ -267,18 +290,32 @@ async function processPendingJobs(cfg) {
     const jobs = await sbFetch(cfg, query);
     if (!Array.isArray(jobs) || jobs.length === 0) return;
 
+    const maxAgeMs = (cfg.maxJobAgeMinutes || 15) * 60 * 1000;
     for (const job of jobs) {
         const tag = `[${new Date().toLocaleTimeString('vi-VN')}] Job ${String(job.id).slice(0, 8)} -> ${job.printer_name || 'Printer'} (${job.printer_ip}:${job.printer_port || 9100})`;
         try {
-            console.log(`${tag}: Dang xu ly & in...`);
-            await updateJobStatus(cfg, job.id, { status: 'printing' });
+            const ageMs = job.created_at ? (Date.now() - new Date(job.created_at).getTime()) : 0;
+            if (ageMs > maxAgeMs) {
+                const expired = await claimPendingJob(cfg, job.id, 'error', {
+                    error_message: `Qua han cho in (${Math.round(ageMs / 60000)} phut)`
+                });
+                if (expired) console.log(`${tag}: Bo qua don qua han (${Math.round(ageMs / 60000)} phut).`);
+                continue;
+            }
 
-            const escBuf = pngBase64ToEscPos(job.image_base64, {
-                paperWidthMm: job.paper_width_mm || 80,
+            const claimed = await claimPendingJob(cfg, job.id, 'printing');
+            if (!claimed) {
+                console.log(`${tag}: May thu ngan khac da nhan in don nay -> bo qua.`);
+                continue;
+            }
+
+            console.log(`${tag}: Dang xu ly & in...`);
+            const escBuf = pngBase64ToEscPos(claimed.image_base64 || job.image_base64, {
+                paperWidthMm: claimed.paper_width_mm || job.paper_width_mm || 80,
                 threshold: cfg.threshold,
                 feedLinesAfterCut: cfg.feedLinesAfterCut
             });
-            await sendTcp9100(job.printer_ip, Number(job.printer_port) || 9100, escBuf, cfg.timeoutMs);
+            await sendTcp9100(claimed.printer_ip || job.printer_ip, Number(claimed.printer_port || job.printer_port) || 9100, escBuf, cfg.timeoutMs);
 
             await updateJobStatus(cfg, job.id, {
                 status: 'done',
@@ -299,6 +336,7 @@ async function processPendingJobs(cfg) {
 }
 
 function startBridge() {
+    trimLogIfNeeded();
     const cfg = loadConfig();
     console.log('==========================================================');
     console.log(' AVAKIDS PRINT BRIDGE - EPSON TM-T81III (TCP/IP 9100)');
@@ -330,4 +368,4 @@ if (require.main === module) {
     startBridge();
 }
 
-module.exports = { decodePng, pngBase64ToEscPos, sendTcp9100 };
+module.exports = { decodePng, pngBase64ToEscPos, sendTcp9100, claimPendingJob, processPendingJobs };
