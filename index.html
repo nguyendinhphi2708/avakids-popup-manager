@@ -2014,8 +2014,8 @@
                         <!-- Cột trái: Toàn bộ tùy chỉnh Form Đơn Hàng -->
                         <div class="lg:col-span-6 space-y-3">
                             <div class="ava-card p-4 space-y-3">
-                                <div class="font-bold text-xs uppercase tracking-wide text-slate-800 border-b border-slate-100 pb-2">1. Khổ giấy, vùng in &amp; chữ</div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div class="font-bold text-xs uppercase tracking-wide text-slate-800 border-b border-slate-100 pb-2">1. Khổ giấy, Vùng in, Căn lề &amp; Font chữ</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                     <div>
                                         <label class="ava-label">Khổ giấy (mm)</label>
                                         <input type="number" id="od-paper-width" min="48" max="90" step="1" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('paperWidthMm', parseFloat(this.value)||80)">
@@ -2026,14 +2026,22 @@
                                     </div>
                                     <div>
                                         <label class="ava-label">Cỡ chữ (px)</label>
-                                        <input type="number" id="od-font-size" min="9" max="16" step="0.5" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('baseFontSize', parseFloat(this.value)||11.5)">
+                                        <input type="number" id="od-font-size" min="8.5" max="16" step="0.5" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('baseFontSize', parseFloat(this.value)||11.5)">
                                     </div>
                                     <div>
                                         <label class="ava-label">Lề trên/dưới (mm)</label>
-                                        <input type="number" id="od-pad-y" min="0" max="10" step="0.5" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('paddingYmm', parseFloat(this.value)||2)">
+                                        <input type="number" id="od-pad-y" min="0" max="12" step="0.5" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('paddingYmm', parseFloat(this.value))">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Lề trái/phải (mm)</label>
+                                        <input type="number" id="od-pad-x" min="0" max="8" step="0.5" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('paddingXmm', parseFloat(this.value))">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Cỡ Logo (px)</label>
+                                        <input type="number" id="od-logo-size" min="14" max="44" step="1" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('logoSizePx', parseInt(this.value, 10)||24)">
                                     </div>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div>
                                         <label class="ava-label">Font chữ biên nhận</label>
                                         <select id="od-font-family" class="ava-input" onchange="OrderReceiptDesigner.updateField('fontFamily', this.value)">
@@ -2045,14 +2053,27 @@
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="ava-label">Tiền tố mã đơn / phiếu</label>
-                                        <input type="text" id="od-order-prefix" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('orderCodePrefix', this.value)">
+                                        <label class="ava-label">Giãn dòng văn bản</label>
+                                        <select id="od-line-height" class="ava-input font-mono" onchange="OrderReceiptDesigner.updateField('lineHeightScale', parseFloat(this.value)||1.35)">
+                                            <option value="1.2">1.20 (Gọn tiết kiệm giấy)</option>
+                                            <option value="1.35">1.35 (Chuẩn cân đối)</option>
+                                            <option value="1.5">1.50 (Thoáng dễ đọc)</option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="ava-card p-4 space-y-3">
                                 <div class="font-bold text-xs uppercase tracking-wide text-slate-800 border-b border-slate-100 pb-2">2. Tiêu đề, Kho xuất &amp; Thông tin giao hàng</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-logo" onchange="OrderReceiptDesigner.updateField('showLogo', this.checked)" class="accent-emerald-600"> Hiện Logo</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-warehouse" onchange="OrderReceiptDesigner.updateField('showWarehouseLine', this.checked)" class="accent-emerald-600"> Kho xuất</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-customer" onchange="OrderReceiptDesigner.updateField('showCustomerLine', this.checked)" class="accent-emerald-600"> Khách hàng</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-delivery-contact" onchange="OrderReceiptDesigner.updateField('showDeliveryContact', this.checked)" class="accent-emerald-600"> Liên hệ giao</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-address" onchange="OrderReceiptDesigner.updateField('showAddress', this.checked)" class="accent-emerald-600"> Địa chỉ giao</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-time-box" onchange="OrderReceiptDesigner.updateField('showDeliveryTimeBox', this.checked)" class="accent-emerald-600"> Khung giờ giao</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-mask-phone" onchange="OrderReceiptDesigner.updateField('maskPhone', this.checked)" class="accent-emerald-600"> Ẩn giữa SĐT</label>
+                                </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div>
                                         <label class="ava-label">Tên thương hiệu (Header)</label>
@@ -2067,58 +2088,205 @@
                                     <label class="ava-label">Kho xuất / Cửa hàng</label>
                                     <input type="text" id="od-warehouse-line" class="ava-input" oninput="OrderReceiptDesigner.updateField('warehouseLine', this.value)">
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 text-xs">
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-logo" onchange="OrderReceiptDesigner.updateField('showLogo', this.checked)" class="accent-emerald-600"> Hiện Logo</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-delivery-contact" onchange="OrderReceiptDesigner.updateField('showDeliveryContact', this.checked)" class="accent-emerald-600"> Liên hệ giao</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-address" onchange="OrderReceiptDesigner.updateField('showAddress', this.checked)" class="accent-emerald-600"> Địa chỉ giao</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-time-box" onchange="OrderReceiptDesigner.updateField('showDeliveryTimeBox', this.checked)" class="accent-emerald-600"> Khung giờ giao</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-mask-phone" onchange="OrderReceiptDesigner.updateField('maskPhone', this.checked)" class="accent-emerald-600"> Ẩn giữa SĐT</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div>
+                                        <label class="ava-label">Nhãn Khách hàng</label>
+                                        <input type="text" id="od-customer-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('customerLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Liên hệ</label>
+                                        <input type="text" id="od-delivery-contact-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('deliveryContactLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Địa chỉ</label>
+                                        <input type="text" id="od-address-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('addressLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Giờ giao</label>
+                                        <input type="text" id="od-delivery-time-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('deliveryTimeLabel', this.value)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ava-card p-4 space-y-3">
+                                <div class="font-bold text-xs uppercase tracking-wide text-slate-800 border-b border-slate-100 pb-2">3. Bảng Sản phẩm &amp; Tổng tiền thanh toán</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-orig-price" onchange="OrderReceiptDesigner.updateField('showOriginalPrice', this.checked)" class="accent-emerald-600"> Hiện Giá gốc</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-flash" onchange="OrderReceiptDesigner.updateField('showFlashSaleBadge', this.checked)" class="accent-emerald-600"> Nhãn Flash Sale</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-addon" onchange="OrderReceiptDesigner.updateField('showAddonBadge', this.checked)" class="accent-emerald-600"> Nhãn Bán kèm</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-promo" onchange="OrderReceiptDesigner.updateField('showPromoText', this.checked)" class="accent-emerald-600"> KM từng SP</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-total-row" onchange="OrderReceiptDesigner.updateField('showTotalRow', this.checked)" class="accent-emerald-600"> Tổng tiền</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-paid-row" onchange="OrderReceiptDesigner.updateField('showPaidRow', this.checked)" class="accent-emerald-600"> Đã thanh toán</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-voucher-row" onchange="OrderReceiptDesigner.updateField('showVoucherRow', this.checked)" class="accent-emerald-600"> Tiền PMH</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-remaining-box" onchange="OrderReceiptDesigner.updateField('showRemainingBox', this.checked)" class="accent-emerald-600"> Khung Còn thu</label>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="ava-label">Cột Đơn giá</label>
+                                        <input type="text" id="od-col-price" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('colHeaderPrice', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Cột Số lượng</label>
+                                        <input type="text" id="od-col-qty" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('colHeaderQty', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Cột Thành tiền</label>
+                                        <input type="text" id="od-col-total" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('colHeaderTotal', this.value)">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div>
+                                        <label class="ava-label">Nhãn Flash Sale</label>
+                                        <input type="text" id="od-flash-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('flashSaleLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn SP bán kèm</label>
+                                        <input type="text" id="od-addon-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('addonLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Tiền tố KM SP</label>
+                                        <input type="text" id="od-promo-prefix" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('promoPrefix', this.value)">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div>
+                                        <label class="ava-label">Nhãn Tổng tiền</label>
+                                        <input type="text" id="od-total-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('totalLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Đã TT</label>
+                                        <input type="text" id="od-paid-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('paidLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Tiền PMH</label>
+                                        <input type="text" id="od-voucher-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('voucherLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Còn thu</label>
+                                        <input type="text" id="od-remaining-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('remainingLabel', this.value)">
+                                    </div>
                                 </div>
                             </div>
 
                             <div class="ava-card p-4 space-y-2.5">
-                                <div class="font-bold text-xs uppercase tracking-wide text-slate-800 border-b border-slate-100 pb-2">3. Khuyến mãi tháng, Hóa đơn VAT, QR &amp; Chân phiếu</div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pb-1">
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-monthly-promo" onchange="OrderReceiptDesigner.updateField('showMonthlyPromo', this.checked)" class="accent-emerald-600"> KM tháng</label>
+                                <div class="font-bold text-xs uppercase tracking-wide text-slate-800 border-b border-slate-100 pb-2">4. Nội dung KM, Thông tin Hóa đơn, QR &amp; Chân phiếu</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs pb-1">
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-monthly-promo" onchange="OrderReceiptDesigner.updateField('showMonthlyPromo', this.checked)" class="accent-emerald-600"> Hiện nội dung KM</label>
                                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-vat-note" onchange="OrderReceiptDesigner.updateField('showVatNote', this.checked)" class="accent-emerald-600"> Ghi chú VAT</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-qr" onchange="OrderReceiptDesigner.updateField('showQrCode', this.checked)" class="accent-emerald-600"> Mã QR Code</label>
-                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-footer-note" onchange="OrderReceiptDesigner.updateField('showFooterNote', this.checked)" class="accent-emerald-600"> Ghi chú cuối</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-policy" onchange="OrderReceiptDesigner.updateField('showPolicyNote', this.checked)" class="accent-emerald-600"> Chính sách DL</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-hotlines" onchange="OrderReceiptDesigner.updateField('showHotlines', this.checked)" class="accent-emerald-600"> Tổng đài</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-return-note" onchange="OrderReceiptDesigner.updateField('showReturnNote', this.checked)" class="accent-emerald-600"> Lưu ý đổi trả</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-order-meta" onchange="OrderReceiptDesigner.updateField('showOrderMeta', this.checked)" class="accent-emerald-600"> Mã đơn / Lần in</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="od-show-footer-note" onchange="OrderReceiptDesigner.updateField('showFooterNote', this.checked)" class="accent-emerald-600"> Ghi chú cuối bill</label>
                                 </div>
                                 <div>
-                                    <label class="ava-label">Thông tin khuyến mãi trong tháng</label>
+                                    <label class="ava-label">Nội dung khuyến mãi / thông báo (không kèm tiêu đề cố định)</label>
                                     <textarea id="od-monthly-promo" rows="2" class="ava-input resize-none" oninput="OrderReceiptDesigner.updateField('monthlyPromoBody', this.value)"></textarea>
                                 </div>
                                 <div>
                                     <label class="ava-label">Ghi chú VAT &amp; Link tra cứu</label>
                                     <input type="text" id="od-vat-note" class="ava-input" oninput="OrderReceiptDesigner.updateField('vatNoteText', this.value)">
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label class="ava-label">Tổng đài góp ý / khiếu nại</label>
-                                        <input type="text" id="od-hotline-gopy" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('hotlineGopY', this.value)">
+
+                                <!-- KHỐI TÙY CHỈNH FULL THÔNG TIN HÓA ĐƠN & QR CODE -->
+                                <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wide text-emerald-800">Thông tin hóa đơn &amp; Mã QR</span>
+                                        <div class="flex flex-wrap items-center gap-3 text-xs">
+                                            <label class="flex items-center gap-1 cursor-pointer font-semibold"><input type="checkbox" id="od-show-invoice-section" onchange="OrderReceiptDesigner.updateField('showInvoiceSection', this.checked)" class="accent-emerald-600"> Hiện khối HĐ</label>
+                                            <label class="flex items-center gap-1 cursor-pointer font-semibold"><input type="checkbox" id="od-show-invoice-ids" onchange="OrderReceiptDesigner.updateField('showInvoiceIds', this.checked)" class="accent-emerald-600"> Mã phiếu / tra cứu</label>
+                                            <label class="flex items-center gap-1 cursor-pointer font-semibold"><input type="checkbox" id="od-show-qr" onchange="OrderReceiptDesigner.updateField('showQrCode', this.checked)" class="accent-emerald-600"> Hiện QR Code</label>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <label class="ava-label">Tổng đài bán hàng</label>
-                                        <input type="text" id="od-hotline-banhang" class="ava-input font-mono" oninput="OrderReceiptDesigner.updateField('hotlineBanHang', this.value)">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="ava-label">Tiêu đề mục Hóa đơn (xóa nếu muốn ẩn)</label>
+                                            <input type="text" id="od-invoice-title" class="ava-input bg-white font-bold" oninput="OrderReceiptDesigner.updateField('invoiceSectionTitle', this.value)">
+                                        </div>
+                                        <div>
+                                            <label class="ava-label">Kích thước mã QR (px)</label>
+                                            <input type="number" id="od-qr-size" min="36" max="120" step="2" class="ava-input bg-white font-mono" oninput="OrderReceiptDesigner.updateField('qrSizePx', parseInt(this.value, 10)||62)">
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label class="ava-label">Link chính sách (in nghiêng)</label>
-                                        <input type="text" id="od-policy-url" class="ava-input" oninput="OrderReceiptDesigner.updateField('policyUrl', this.value)">
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="ava-label">Nhãn Mã phiếu xuất</label>
+                                            <input type="text" id="od-voucher-code-label" class="ava-input bg-white text-xs" oninput="OrderReceiptDesigner.updateField('voucherCodeLabel', this.value)">
+                                        </div>
+                                        <div>
+                                            <label class="ava-label">Tiền tố phiếu xuất</label>
+                                            <input type="text" id="od-voucher-prefix" class="ava-input bg-white font-mono text-xs" oninput="OrderReceiptDesigner.updateField('voucherCodePrefix', this.value); if(typeof OrderManager!=='undefined'){OrderManager.generateNewCodes();OrderManager.renderReceiptPreview();}">
+                                        </div>
+                                        <div>
+                                            <label class="ava-label">Mã phiếu xuất cố định</label>
+                                            <input type="text" id="od-voucher-custom" placeholder="Để trống = tự sinh" class="ava-input bg-white font-mono text-xs" oninput="OrderReceiptDesigner.updateField('voucherCodeCustom', this.value)">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="ava-label">Nhãn Mã tra cứu HĐ</label>
+                                            <input type="text" id="od-lookup-code-label" class="ava-input bg-white text-xs" oninput="OrderReceiptDesigner.updateField('lookupCodeLabel', this.value)">
+                                        </div>
+                                        <div>
+                                            <label class="ava-label">Mã tra cứu cố định</label>
+                                            <input type="text" id="od-lookup-custom" placeholder="Để trống = tự sinh" class="ava-input bg-white font-mono text-xs" oninput="OrderReceiptDesigner.updateField('lookupCodeCustom', this.value)">
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="ava-label">Link QR Code (trỏ khi quét)</label>
-                                        <input type="text" id="od-qr-url" class="ava-input" oninput="OrderReceiptDesigner.updateField('qrBaseUrl', this.value)">
+                                        <input type="text" id="od-qr-url" class="ava-input bg-white" oninput="OrderReceiptDesigner.updateField('qrBaseUrl', this.value)">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="ava-label">Lời dẫn Chính sách DL</label>
+                                        <input type="text" id="od-policy-intro" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('policyIntroText', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Link chính sách (in nghiêng)</label>
+                                        <input type="text" id="od-policy-url" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('policyUrl', this.value)">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div>
+                                        <label class="ava-label">Nhãn Góp ý</label>
+                                        <input type="text" id="od-hotline-gopy-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('hotlineGopYLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Số Góp ý/KN</label>
+                                        <input type="text" id="od-hotline-gopy" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('hotlineGopY', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Bán hàng</label>
+                                        <input type="text" id="od-hotline-banhang-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('hotlineBanHangLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Số Bán hàng</label>
+                                        <input type="text" id="od-hotline-banhang" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('hotlineBanHang', this.value)">
                                     </div>
                                 </div>
                                 <div>
                                     <label class="ava-label">Lưu ý đổi trả</label>
                                     <input type="text" id="od-return-note" class="ava-input" oninput="OrderReceiptDesigner.updateField('returnNote', this.value)">
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div>
+                                        <label class="ava-label">Nhãn Mã đơn</label>
+                                        <input type="text" id="od-order-code-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('orderCodeLabel', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Tiền tố Mã đơn</label>
+                                        <input type="text" id="od-order-prefix" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('orderCodePrefix', this.value); if(typeof OrderManager!=='undefined'){OrderManager.generateNewCodes();OrderManager.renderReceiptPreview();}">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Mã đơn cố định</label>
+                                        <input type="text" id="od-order-custom" placeholder="Để trống = tự sinh" class="ava-input font-mono text-xs" oninput="OrderReceiptDesigner.updateField('orderCodeCustom', this.value)">
+                                    </div>
+                                    <div>
+                                        <label class="ava-label">Nhãn Lần in</label>
+                                        <input type="text" id="od-print-info-label" class="ava-input text-xs" oninput="OrderReceiptDesigner.updateField('printInfoLabel', this.value)">
+                                    </div>
                                 </div>
                                 <div>
                                     <label class="ava-label">Ghi chú tích điểm cuối bill (dùng {PHONE} để chèn SĐT khách)</label>
@@ -2218,38 +2386,73 @@
                             <input type="text" id="order-prod-search" oninput="OrderManager.onSearchInput(this.value)" placeholder="Gõ tên sản phẩm, mã SKU hoặc hãng (vd: th milk, bobby, gerber)..." autocomplete="off" class="ava-input !py-2.5 font-semibold bg-white">
                         </div>
 
-                        <!-- Form nhập nhanh SP ngoài kho (tùy chọn) -->
+                        <!-- Form nhập nhanh SP ngoài kho (đầy đủ Tên SP - Giá gốc - Giá giảm - KM) -->
                         <div id="order-manual-add-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-                            <div class="text-[11px] font-bold text-slate-700">Thêm nhanh sản phẩm không có trong danh mục:</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <div class="text-[11px] font-bold text-slate-700">Thêm nhanh sản phẩm ngoài kho (nhập đầy đủ thông tin):</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                                 <div class="sm:col-span-5">
-                                    <input type="text" id="order-man-name" placeholder="Tên sản phẩm *" class="ava-input bg-white text-xs">
+                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Tên sản phẩm <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="order-man-name" placeholder="VD: Sữa bột AB 900g" class="ava-input bg-white text-xs font-semibold">
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <input type="number" id="order-man-orig" placeholder="Giá gốc" class="ava-input bg-white text-xs tabular-nums">
+                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Giá gốc (đ)</label>
+                                    <input type="number" id="order-man-orig" min="0" placeholder="VD: 550000" class="ava-input bg-white text-xs tabular-nums">
                                 </div>
                                 <div class="sm:col-span-3">
-                                    <input type="number" id="order-man-price" placeholder="Giá bán *" class="ava-input bg-white text-xs font-bold tabular-nums">
+                                    <label class="text-[10.5px] font-bold text-emerald-700 block mb-1">Giá giảm / Giá bán <span class="text-rose-500">*</span></label>
+                                    <input type="number" id="order-man-price" min="0" placeholder="VD: 495000" class="ava-input bg-white text-xs font-bold tabular-nums border-emerald-300">
                                 </div>
                                 <div class="sm:col-span-1">
+                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">SL</label>
                                     <input type="number" id="order-man-qty" value="1" min="1" class="ava-input bg-white text-xs text-center font-bold">
                                 </div>
-                                <div class="sm:col-span-7">
-                                    <input type="text" id="order-man-promo" placeholder="Khuyến mãi / Quà tặng (tùy chọn)" class="ava-input bg-white text-xs">
+                                <div class="sm:col-span-6">
+                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Khuyến mãi (KM)</label>
+                                    <input type="text" id="order-man-promo" placeholder="VD: Tặng 1 hộp sữa / Giảm 10%" class="ava-input bg-white text-xs">
                                 </div>
-                                <div class="sm:col-span-3 flex items-center">
+                                <div class="sm:col-span-4 flex flex-wrap items-end gap-3 pb-1">
                                     <label class="flex items-center gap-1.5 text-xs font-bold text-rose-600 cursor-pointer">
                                         <input type="checkbox" id="order-man-flash" class="accent-rose-600"> ⚡ Flash Sale
                                     </label>
+                                    <label class="flex items-center gap-1.5 text-xs font-bold text-violet-700 cursor-pointer">
+                                        <input type="checkbox" id="order-man-addon" class="accent-violet-600"> 🎁 SP Bán kèm
+                                    </label>
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <button type="button" onclick="OrderManager.addManualItemToOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-xs cursor-pointer">+ Thêm</button>
+                                <div class="sm:col-span-2 flex items-end">
+                                    <button type="button" onclick="OrderManager.addManualItemToOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-xs cursor-pointer">+ Thêm SP</button>
                                 </div>
                             </div>
                         </div>
 
                         <div id="order-search-results" class="max-h-72 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
                             <div class="text-xs text-slate-400 text-center py-4">Gõ từ khóa hoặc đợi kho sản phẩm đồng bộ xong để chọn nhanh.</div>
+                        </div>
+                    </div>
+
+                    <!-- 2B. SẢN PHẨM BÁN KÈM ƯU ĐÃI (Mua kèm theo sản phẩm chính & điều chỉnh giá) -->
+                    <div id="order-addon-section" class="ava-card p-4 space-y-3 border-l-4 border-l-violet-500">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <div>
+                                <span class="font-extrabold text-xs uppercase tracking-wide text-violet-900">2B. Sản phẩm bán kèm ưu đãi (theo đơn chính)</span>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Chọn SP bán kèm và điều chỉnh ngay giá ưu đãi dành riêng cho đơn này</p>
+                            </div>
+                            <button type="button" onclick="OrderManager.openManualAddonBox()" class="text-[11px] font-bold text-violet-700 hover:text-violet-800 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-lg cursor-pointer">+ Nhập SP bán kèm ngoài</button>
+                        </div>
+
+                        <div class="relative">
+                            <input type="text" id="order-addon-search" oninput="OrderManager.onAddonSearchInput(this.value)" placeholder="Tìm sản phẩm bán kèm ưu đãi (vd: khăn ướt, bình sữa, tả, bánh ăn dặm)..." autocomplete="off" class="ava-input !py-2 text-xs font-semibold bg-white border-violet-200 focus:border-violet-500">
+                        </div>
+
+                        <div id="order-addon-results" class="max-h-52 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
+                            <div class="text-xs text-slate-400 text-center py-3">Tìm sản phẩm hoặc bấm "+ Chọn bán kèm" ở mục tìm kiếm trên.</div>
+                        </div>
+
+                        <div id="order-addon-selected-wrap" class="hidden bg-violet-50/70 border border-violet-200 rounded-xl p-3 space-y-2">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wide text-violet-800 flex items-center justify-between">
+                                <span>Sản phẩm bán kèm đã chọn (chỉnh giá ưu đãi tại đây):</span>
+                                <span id="order-addon-count" class="bg-violet-600 text-white px-2 py-0.5 rounded-full text-[10px] font-mono">0</span>
+                            </div>
+                            <div id="order-addon-selected-list" class="space-y-2"></div>
                         </div>
                     </div>
 
@@ -2979,10 +3182,15 @@
                     }
 
                     if (data && data.length > 0) {
+                        let dedicatedReceiptCfg = null;
+                        let fallbackReceiptCfg = null;
                         data.forEach(row => {
-                            if (row.id === 'RECEIPT_FORM_V1' && row.config && typeof OrderReceiptDesigner !== 'undefined') {
-                                OrderReceiptDesigner.setOnlineTemplate(row.config);
+                            if (row.id === 'RECEIPT_FORM_V1' && row.config) {
+                                dedicatedReceiptCfg = row.config;
                             } else if (this.templates[row.id] && row.config) {
+                                if (row.config._receiptFormV1) {
+                                    fallbackReceiptCfg = row.config._receiptFormV1;
+                                }
                                 let cnf = row.config;
                                 // Rào chắn vĩnh viễn bảo vệ TRON không bao giờ to hơn 70mm dù trên cloud có sai
                                 if (row.id === 'TRON' && (cnf.widthMm > 70 || cnf.heightMm > 70)) {
@@ -2992,6 +3200,10 @@
                                 this.templates[row.id] = cnf;
                             }
                         });
+                        const receiptCfg = dedicatedReceiptCfg || fallbackReceiptCfg;
+                        if (receiptCfg && typeof OrderReceiptDesigner !== 'undefined') {
+                            OrderReceiptDesigner.setOnlineTemplate(receiptCfg);
+                        }
                     }
                 } catch(err) {
                     console.warn("Lỗi Supabase:", err.message);
@@ -13835,35 +14047,74 @@
                 paperWidthMm: 80,
                 printableWidthMm: 72,
                 paddingYmm: 2,
+                paddingXmm: 1,
+                lineHeightScale: 1.35,
+                logoSizePx: 24,
                 fontFamily: "Arial, 'Roboto', sans-serif",
                 baseFontSize: 11.5,
                 brandTitle: 'AVAKids',
                 receiptTitle: 'BIÊN NHẬN KIỂM PHIẾU GIAO HÀNG',
+                showWarehouseLine: true,
                 warehouseLine: 'Kho xuất: AVK_HCM_PTB - 02 Nguyễn Sơn',
+                showCustomerLine: true,
+                customerLabel: 'Khách hàng:',
                 orderCodePrefix: '28313SO',
+                orderCodeLabel: 'Mã đơn hàng:',
+                orderCodeCustom: '',
+                printInfoLabel: 'Lần in:',
                 showLogo: true,
                 showDeliveryContact: true,
+                deliveryContactLabel: 'Liên hệ giao hàng:',
                 showAddress: true,
+                addressLabel: 'Địa chỉ giao:',
                 showDeliveryTimeBox: true,
+                deliveryTimeLabel: 'Giờ giao:',
                 maskPhone: true,
+                colHeaderPrice: 'Đơn giá',
+                colHeaderQty: 'Số lượng',
+                colHeaderTotal: 'Thành tiền',
                 showOriginalPrice: true,
                 showFlashSaleBadge: true,
+                flashSaleLabel: 'FLASH SALE',
+                showAddonBadge: true,
+                addonLabel: 'BÁN KÈM ƯU ĐÃI',
                 showPromoText: true,
+                promoPrefix: 'KM:',
+                showTotalRow: true,
+                totalLabel: 'Tổng tiền:',
                 showPaidRow: true,
+                paidLabel: 'Đã thanh toán:',
                 showVoucherRow: true,
+                voucherLabel: 'Tiền PMH:',
                 showRemainingBox: true,
+                remainingLabel: 'Còn lại phải thu:',
                 showMonthlyPromo: true,
-                monthlyPromoTitle: 'Thông tin khuyến mãi trong tháng:',
+                monthlyPromoTitle: '',
                 monthlyPromoBody: 'Đơn hàng tạm lập khi hệ thống bảo trì • Quý khách kiểm tra kỹ hàng trước khi thanh toán.',
                 showVatNote: true,
                 vatNoteText: 'AVA Kids chỉ xuất hoá đơn trong ngày. Quý khách in bản sao HĐ VAT tại https://hddt.avakids.com',
+                showInvoiceSection: true,
+                invoiceSectionTitle: 'Thông tin hoá đơn:',
                 showInvoiceIds: true,
+                voucherCodeLabel: 'Mã phiếu xuất:',
+                voucherCodePrefix: '28415OV',
+                voucherCodeCustom: '',
+                lookupCodeLabel: 'Mã tra cứu hóa đơn:',
+                lookupCodeCustom: '',
                 showQrCode: true,
                 qrBaseUrl: 'https://hddt.avakids.com',
+                qrSizePx: 62,
+                showPolicyNote: true,
+                policyIntroText: 'Cảm ơn Quý Khách hàng đã đồng ý với chính sách xử lý dữ liệu cá nhân của Chúng tôi tại:',
                 policyUrl: 'https://avaw.vn/csxldlcn',
+                showHotlines: true,
+                hotlineGopYLabel: 'Tổng đài góp ý/khiếu nại:',
                 hotlineGopY: '1900866894',
+                hotlineBanHangLabel: 'Tổng đài bán hàng:',
                 hotlineBanHang: '1900866874',
+                showReturnNote: true,
                 returnNote: 'Sản phẩm KHÔNG áp dụng đổi trả, vui lòng kiểm tra trước khi thanh toán.',
+                showOrderMeta: true,
                 showFooterNote: true,
                 footerNote: 'Hệ thống QR tích điểm đang tạm gián đoạn, đơn hàng này sẽ được tích điểm tự động vào số điện thoại {PHONE}. Vui lòng liên hệ 1900866894 nếu quý khách không yêu cầu tích điểm.'
             },
@@ -13878,6 +14129,8 @@
                         if (raw) saved = JSON.parse(raw);
                     } catch (_) {}
                     this.config = Object.assign({}, this.defaultConfig, saved || {});
+                    // Đảm bảo bỏ dòng chữ tiêu đề khuyến mãi trong tháng kể cả khi máy đã lưu bản cũ
+                    this.config.monthlyPromoTitle = '';
                 }
                 return this.config;
             },
@@ -13885,9 +14138,16 @@
             setOnlineTemplate(cloudCfg) {
                 if (!cloudCfg || typeof cloudCfg !== 'object') return;
                 this.config = Object.assign({}, this.defaultConfig, cloudCfg);
+                this.config.monthlyPromoTitle = '';
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.config)); } catch (_) {}
-                if (this.initialized) this.syncInputsFromConfig();
-                if (typeof OrderManager !== 'undefined') OrderManager.renderAll();
+                if (this.initialized) {
+                    this.syncInputsFromConfig();
+                    this.renderDesignerPreview();
+                }
+                if (typeof OrderManager !== 'undefined') {
+                    OrderManager.generateNewCodes();
+                    OrderManager.renderAll();
+                }
             },
 
             init() {
@@ -13906,32 +14166,80 @@
                 setVal('od-printable-width', c.printableWidthMm);
                 setVal('od-font-size', c.baseFontSize);
                 setVal('od-pad-y', c.paddingYmm);
+                setVal('od-pad-x', c.paddingXmm);
+                setVal('od-logo-size', c.logoSizePx);
                 setVal('od-font-family', c.fontFamily);
-                setVal('od-order-prefix', c.orderCodePrefix);
+                setVal('od-line-height', String(c.lineHeightScale || 1.35));
+
                 setVal('od-brand-title', c.brandTitle);
                 setVal('od-receipt-title', c.receiptTitle);
                 setVal('od-warehouse-line', c.warehouseLine);
+                setVal('od-customer-label', c.customerLabel);
+                setVal('od-delivery-contact-label', c.deliveryContactLabel);
+                setVal('od-address-label', c.addressLabel);
+                setVal('od-delivery-time-label', c.deliveryTimeLabel);
+
+                setVal('od-col-price', c.colHeaderPrice);
+                setVal('od-col-qty', c.colHeaderQty);
+                setVal('od-col-total', c.colHeaderTotal);
+                setVal('od-flash-label', c.flashSaleLabel);
+                setVal('od-addon-label', c.addonLabel);
+                setVal('od-promo-prefix', c.promoPrefix);
+                setVal('od-total-label', c.totalLabel);
+                setVal('od-paid-label', c.paidLabel);
+                setVal('od-voucher-label', c.voucherLabel);
+                setVal('od-remaining-label', c.remainingLabel);
+
                 setVal('od-monthly-promo', c.monthlyPromoBody);
                 setVal('od-vat-note', c.vatNoteText);
-                setVal('od-hotline-gopy', c.hotlineGopY);
-                setVal('od-hotline-banhang', c.hotlineBanHang);
-                setVal('od-policy-url', c.policyUrl);
+                setVal('od-invoice-title', c.invoiceSectionTitle);
+                setVal('od-qr-size', c.qrSizePx);
+                setVal('od-voucher-code-label', c.voucherCodeLabel);
+                setVal('od-voucher-prefix', c.voucherCodePrefix);
+                setVal('od-voucher-custom', c.voucherCodeCustom);
+                setVal('od-lookup-code-label', c.lookupCodeLabel);
+                setVal('od-lookup-custom', c.lookupCodeCustom);
                 setVal('od-qr-url', c.qrBaseUrl);
+
+                setVal('od-policy-intro', c.policyIntroText);
+                setVal('od-policy-url', c.policyUrl);
+                setVal('od-hotline-gopy-label', c.hotlineGopYLabel);
+                setVal('od-hotline-gopy', c.hotlineGopY);
+                setVal('od-hotline-banhang-label', c.hotlineBanHangLabel);
+                setVal('od-hotline-banhang', c.hotlineBanHang);
                 setVal('od-return-note', c.returnNote);
+                setVal('od-order-code-label', c.orderCodeLabel);
+                setVal('od-order-prefix', c.orderCodePrefix);
+                setVal('od-order-custom', c.orderCodeCustom);
+                setVal('od-print-info-label', c.printInfoLabel);
                 setVal('od-footer-note', c.footerNote);
 
                 setChk('od-show-logo', c.showLogo);
+                setChk('od-show-warehouse', c.showWarehouseLine);
+                setChk('od-show-customer', c.showCustomerLine);
                 setChk('od-show-delivery-contact', c.showDeliveryContact);
                 setChk('od-show-address', c.showAddress);
                 setChk('od-show-time-box', c.showDeliveryTimeBox);
                 setChk('od-mask-phone', c.maskPhone);
+
                 setChk('od-show-orig-price', c.showOriginalPrice);
                 setChk('od-show-flash', c.showFlashSaleBadge);
+                setChk('od-show-addon', c.showAddonBadge);
                 setChk('od-show-promo', c.showPromoText);
+                setChk('od-show-total-row', c.showTotalRow);
+                setChk('od-show-paid-row', c.showPaidRow);
+                setChk('od-show-voucher-row', c.showVoucherRow);
                 setChk('od-show-remaining-box', c.showRemainingBox);
+
                 setChk('od-show-monthly-promo', c.showMonthlyPromo);
                 setChk('od-show-vat-note', c.showVatNote);
+                setChk('od-show-invoice-section', c.showInvoiceSection);
+                setChk('od-show-invoice-ids', c.showInvoiceIds);
                 setChk('od-show-qr', c.showQrCode);
+                setChk('od-show-policy', c.showPolicyNote);
+                setChk('od-show-hotlines', c.showHotlines);
+                setChk('od-show-return-note', c.showReturnNote);
+                setChk('od-show-order-meta', c.showOrderMeta);
                 setChk('od-show-footer-note', c.showFooterNote);
 
                 const b80 = document.getElementById('ord-btn-paper-80');
@@ -13955,6 +14263,7 @@
 
             updateField(key, value) {
                 const c = this.getConfig();
+                if (typeof value === 'number' && Number.isNaN(value)) return;
                 c[key] = value;
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(c)); } catch (_) {}
                 this.renderDesignerPreview();
@@ -13984,7 +14293,10 @@
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.config)); } catch (_) {}
                 this.syncInputsFromConfig();
                 this.renderDesignerPreview();
-                if (typeof OrderManager !== 'undefined') OrderManager.renderReceiptPreview();
+                if (typeof OrderManager !== 'undefined') {
+                    OrderManager.generateNewCodes();
+                    OrderManager.renderReceiptPreview();
+                }
                 Utils.showToast('Đã khôi phục Form Đơn Hàng mặc định!');
             },
 
@@ -13992,13 +14304,58 @@
                 const cfg = this.getConfig();
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
                 if (!supabaseClient) {
-                    Utils.showToast('Đã lưu nội bộ (chưa cấu hình Supabase).');
+                    alert('Chưa khởi tạo kết nối Supabase!');
                     return;
                 }
+
+                let activeUser = (typeof AuthManager !== 'undefined') ? AuthManager.user : null;
+                if (!activeUser && supabaseClient.auth && typeof supabaseClient.auth.getSession === 'function') {
+                    try {
+                        const { data: ses } = await supabaseClient.auth.getSession();
+                        if (ses && ses.session && ses.session.user) {
+                            activeUser = ses.session.user;
+                            if (typeof AuthManager !== 'undefined') AuthManager.user = activeUser;
+                        }
+                    } catch (_) {}
+                }
+                if (!activeUser) {
+                    alert('Yêu cầu đăng nhập tài khoản Admin Supabase để xuất bản Form Đơn Hàng online!');
+                    return;
+                }
+
                 try {
-                    const { error } = await supabaseClient.from('popup_templates').upsert([{ id: this.SUPABASE_ID, config: cfg }]);
-                    if (error) throw error;
-                    Utils.showToast('Đã xuất bản Form Đơn Hàng lên Cloud!');
+                    const nowIso = new Date().toISOString();
+                    const payload = {
+                        id: this.SUPABASE_ID,
+                        name: 'Form Đơn Hàng (EPSON TM-T81III)',
+                        config: cfg,
+                        updated_at: nowIso,
+                        updated_by: activeUser.id
+                    };
+
+                    const { error } = await supabaseClient.from('popup_templates').upsert(payload, { onConflict: 'id' });
+                    if (error) {
+                        // Nếu bảng popup_templates ràng buộc id theo các mẫu cũ, lưu dự phòng vào bản ghi mẫu đang có
+                        const tplStore = (typeof TemplateEngine !== 'undefined' && TemplateEngine.templates) ? TemplateEngine.templates : {};
+                        const fallbackId = ['GIAMNGAY', 'A8', 'A6', 'NGANG', 'TRON'].find((k) => tplStore[k]) || 'A8';
+                        const baseTpl = JSON.parse(JSON.stringify(tplStore[fallbackId] || {}));
+                        baseTpl._receiptFormV1 = cfg;
+                        const fbPayload = {
+                            id: fallbackId,
+                            name: baseTpl.name || `Mẫu ${fallbackId}`,
+                            config: baseTpl,
+                            updated_at: nowIso,
+                            updated_by: activeUser.id
+                        };
+                        const { error: fbErr } = await supabaseClient.from('popup_templates').upsert(fbPayload, { onConflict: 'id' });
+                        if (fbErr) throw error;
+                        if (typeof TemplateEngine !== 'undefined' && TemplateEngine.templates) {
+                            TemplateEngine.templates[fallbackId] = baseTpl;
+                        }
+                    }
+
+                    Utils.showToast('Đã xuất bản Form Đơn Hàng lên Cloud thành công!');
+                    alert('Xuất bản Form Đơn Hàng lên Cloud thành công! Tất cả thiết bị sẽ nhận cấu hình mới.');
                 } catch (err) {
                     alert('Lỗi lưu Form Đơn Hàng lên Supabase: ' + (err.message || err));
                 }
@@ -14009,6 +14366,7 @@
             cart: [],
             cartSeq: 0,
             searchQuery: '',
+            addonSearchQuery: '',
             orderCode: '',
             voucherCode: '',
             lookupCode: '',
@@ -14029,15 +14387,18 @@
                     this.updateCatalogStatus();
                     if (document.getElementById('order-view') && !document.getElementById('order-view').classList.contains('hidden')) {
                         this.renderSearchResults();
+                        this.renderAddonSearchResults();
                     }
                 });
                 this.updateCatalogStatus();
+                this.renderAddonSearchResults();
                 this.renderAll();
             },
 
             onActivated() {
                 this.updateCatalogStatus();
                 this.renderSearchResults();
+                this.renderAddonSearchResults();
                 this.renderAll();
             },
 
@@ -14048,17 +14409,17 @@
             },
 
             generateNewCodes() {
-                const cfg = (typeof OrderReceiptDesigner !== 'undefined') ? OrderReceiptDesigner.getConfig() : { orderCodePrefix: '28313SO' };
+                const cfg = (typeof OrderReceiptDesigner !== 'undefined') ? OrderReceiptDesigner.getConfig() : { orderCodePrefix: '28313SO', voucherCodePrefix: '28415OV' };
                 const d = new Date();
                 const p2 = (n) => String(n).padStart(2, '0');
                 const stamp = `${String(d.getFullYear()).slice(-2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
                 const rand = String(Math.floor(100 + Math.random() * 900));
                 this.orderCode = `${(cfg.orderCodePrefix || '28313SO').trim()}${stamp.slice(0, 8)}${rand}`;
-                this.voucherCode = `28415OV${stamp.slice(0, 6)}${rand}`;
+                this.voucherCode = `${(cfg.voucherCodePrefix || '28415OV').trim()}${stamp.slice(0, 6)}${rand}`;
                 this.lookupCode = Math.random().toString(36).substring(2, 12).toUpperCase();
                 this.printCount = 1;
                 const pill = document.getElementById('order-code-pill');
-                if (pill) pill.textContent = `#${this.orderCode}`;
+                if (pill) pill.textContent = `#${(cfg.orderCodeCustom || '').trim() || this.orderCode}`;
             },
 
             formatNum(num) {
@@ -14134,9 +14495,68 @@
                 el.textContent = list.length > 0 ? `${list.length.toLocaleString('vi-VN')} SP sẵn sàng` : 'Đang chờ nạp kho SP...';
             },
 
+            filterCatalogMatches(query, maxItems = 30) {
+                const catalog = this.getCatalogItems();
+                if (catalog.length === 0) return [];
+                const tokens = this.stripDiacritics(query).replace(/['’]/g, '').split(/\s+/).filter(Boolean);
+                if (tokens.length === 0) return catalog.slice(0, Math.min(12, maxItems));
+                const matches = [];
+                for (let i = 0; i < catalog.length && matches.length < maxItems; i++) {
+                    const c = catalog[i];
+                    const hay = this.stripDiacritics(`${c.product_code || ''} ${c.product_name || ''} ${c.brand || ''}`).replace(/['’]/g, '');
+                    if (tokens.every((t) => hay.includes(t))) matches.push(c);
+                }
+                return matches;
+            },
+
             onSearchInput(val) {
                 this.searchQuery = val || '';
                 this.renderSearchResults();
+            },
+
+            onAddonSearchInput(val) {
+                this.addonSearchQuery = val || '';
+                this.renderAddonSearchResults();
+            },
+
+            renderSearchRowHtml(c, key, isAddonList = false) {
+                const img = this.resolveImg(c);
+                const sale = Number(c.sale_price) || Number(c.original_price) || 0;
+                const orig = Number(c.original_price) || 0;
+                const hasOrig = orig > sale && sale > 0;
+                const promo = this.getPromoString(c);
+                const safeName = Utils.escapeHTML(c.product_name || '');
+                const safeCode = Utils.escapeHTML(c.product_code || '');
+                const safeImg = Utils.escapeHTML(img);
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${isAddonList ? 'border-violet-200 hover:border-violet-400 hover:bg-violet-50/20' : 'border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/20'} bg-white transition">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div class="w-11 h-11 min-w-[44px] rounded-lg border border-slate-200 bg-white flex items-center justify-center overflow-hidden p-0.5 ${img ? 'cursor-zoom-in' : ''}" ${img ? `data-zoom-src="${safeImg}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
+                                ${img ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain block" onerror="this.outerHTML='IMG';">` : '<span class="text-[9px] font-bold text-slate-400">IMG</span>'}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-extrabold text-slate-800 leading-snug">
+                                    ${c.is_flash_sale ? '<span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded mr-1 uppercase">⚡ FLASH SALE</span>' : ''}
+                                    <span>${safeName}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px]">
+                                    <span class="font-black ${isAddonList ? 'text-violet-700' : 'text-emerald-700'} tabular-nums">${this.formatNum(sale)} đ</span>
+                                    ${hasOrig ? `<span class="text-slate-400 line-through tabular-nums">${this.formatNum(orig)} đ</span>` : ''}
+                                    ${safeCode ? `<span class="font-mono text-[10px] text-slate-400">#${safeCode}</span>` : ''}
+                                </div>
+                                ${promo ? `<div class="text-[10.5px] text-amber-700 mt-0.5 truncate" title="${Utils.escapeHTML(promo)}">🎁 ${Utils.escapeHTML(promo)}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${isAddonList ? `
+                                <button type="button" onclick="OrderManager.addAddonSearchMatch('${key}')" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11.5px] transition cursor-pointer whitespace-nowrap">+ Chọn bán kèm</button>
+                            ` : `
+                                <button type="button" onclick="OrderManager.addSearchMatch('${key}', false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11.5px] transition cursor-pointer whitespace-nowrap">+ Thêm vào đơn</button>
+                                <button type="button" onclick="OrderManager.addSearchMatch('${key}', true)" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 font-bold px-2 py-1.5 rounded-lg text-[11px] transition cursor-pointer whitespace-nowrap" title="Thêm làm SP bán kèm ưu đãi (có thể chỉnh giá)">+ Bán kèm</button>
+                            `}
+                        </div>
+                    </div>
+                `;
             },
 
             renderSearchResults() {
@@ -14147,118 +14567,132 @@
                     box.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Kho sản phẩm chưa tải xong (hoặc bấm "+ Nhập SP ngoài kho").</div>`;
                     return;
                 }
-                const tokens = this.stripDiacritics(this.searchQuery).replace(/['’]/g, '').split(/\s+/).filter(Boolean);
-                let matches;
-                if (tokens.length === 0) {
-                    matches = catalog.slice(0, 12);
-                } else {
-                    matches = [];
-                    for (let i = 0; i < catalog.length && matches.length < 30; i++) {
-                        const c = catalog[i];
-                        const hay = this.stripDiacritics(`${c.product_code || ''} ${c.product_name || ''} ${c.brand || ''}`).replace(/['’]/g, '');
-                        if (tokens.every((t) => hay.includes(t))) matches.push(c);
-                    }
-                }
+                const matches = this.filterCatalogMatches(this.searchQuery, 30);
                 if (matches.length === 0) {
                     box.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Không tìm thấy sản phẩm nào khớp từ khóa.</div>`;
                     return;
                 }
-
                 this._visibleSearchMap = new Map();
                 box.innerHTML = matches.map((c, idx) => {
                     const key = `sr_${idx}`;
                     this._visibleSearchMap.set(key, c);
-                    const img = this.resolveImg(c);
-                    const sale = Number(c.sale_price) || Number(c.original_price) || 0;
-                    const orig = Number(c.original_price) || 0;
-                    const hasOrig = orig > sale && sale > 0;
-                    const promo = this.getPromoString(c);
-                    const safeName = Utils.escapeHTML(c.product_name || '');
-                    const safeCode = Utils.escapeHTML(c.product_code || '');
-                    const safeImg = Utils.escapeHTML(img);
-                    return `
-                        <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/20 transition">
-                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <div class="w-11 h-11 min-w-[44px] rounded-lg border border-slate-200 bg-white flex items-center justify-center overflow-hidden p-0.5 ${img ? 'cursor-zoom-in' : ''}" ${img ? `data-zoom-src="${safeImg}" data-zoom-title="${safeName}" onmouseenter="window.AvakidsImageZoom && window.AvakidsImageZoom.show(this)" onmouseleave="window.AvakidsImageZoom && window.AvakidsImageZoom.hide()"` : ''}>
-                                    ${img ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain block" onerror="this.outerHTML='IMG';">` : '<span class="text-[9px] font-bold text-slate-400">IMG</span>'}
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="text-xs font-extrabold text-slate-800 leading-snug">
-                                        ${c.is_flash_sale ? '<span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded mr-1 uppercase">⚡ FLASH SALE</span>' : ''}
-                                        <span>${safeName}</span>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px]">
-                                        <span class="font-black text-emerald-700 tabular-nums">${this.formatNum(sale)} đ</span>
-                                        ${hasOrig ? `<span class="text-slate-400 line-through tabular-nums">${this.formatNum(orig)} đ</span>` : ''}
-                                        ${safeCode ? `<span class="font-mono text-[10px] text-slate-400">#${safeCode}</span>` : ''}
-                                    </div>
-                                    ${promo ? `<div class="text-[10.5px] text-amber-700 mt-0.5 truncate" title="${Utils.escapeHTML(promo)}">🎁 ${Utils.escapeHTML(promo)}</div>` : ''}
-                                </div>
-                            </div>
-                            <button type="button" onclick="OrderManager.addSearchMatch('${key}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11.5px] shrink-0 transition cursor-pointer whitespace-nowrap">+ Thêm vào đơn</button>
-                        </div>
-                    `;
+                    return this.renderSearchRowHtml(c, key, false);
                 }).join('');
             },
 
-            addSearchMatch(key) {
-                const item = this._visibleSearchMap && this._visibleSearchMap.get(key);
-                if (!item) return;
-                this.addCatalogProductToOrder(item);
+            renderAddonSearchResults() {
+                const box = document.getElementById('order-addon-results');
+                if (!box) return;
+                const catalog = this.getCatalogItems();
+                if (catalog.length === 0) {
+                    box.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">Kho SP chưa tải xong (có thể bấm "+ Nhập SP bán kèm ngoài").</div>`;
+                    return;
+                }
+                const matches = this.filterCatalogMatches(this.addonSearchQuery, 20);
+                if (matches.length === 0) {
+                    box.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">Không tìm thấy sản phẩm bán kèm khớp từ khóa.</div>`;
+                    return;
+                }
+                this._visibleAddonSearchMap = new Map();
+                box.innerHTML = matches.map((c, idx) => {
+                    const key = `asr_${idx}`;
+                    this._visibleAddonSearchMap.set(key, c);
+                    return this.renderSearchRowHtml(c, key, true);
+                }).join('');
             },
 
-            addCatalogProductToOrder(item) {
+            addSearchMatch(key, asAddon = false) {
+                const item = this._visibleSearchMap && this._visibleSearchMap.get(key);
+                if (!item) return;
+                this.addCatalogProductToOrder(item, asAddon);
+            },
+
+            addAddonSearchMatch(key) {
+                const item = this._visibleAddonSearchMap && this._visibleAddonSearchMap.get(key);
+                if (!item) return;
+                this.addCatalogProductToOrder(item, true);
+            },
+
+            addCatalogProductToOrder(item, asAddon = false) {
                 const code = String(item.product_code || '').trim();
                 const name = String(item.product_name || '').trim();
                 const salePrice = Number(item.sale_price) || Number(item.original_price) || 0;
-                const origPrice = Number(item.original_price) || 0;
+                const origPrice = Number(item.original_price) || salePrice || 0;
                 const promoText = this.getPromoString(item);
                 const isFlashSale = Boolean(item.is_flash_sale);
+                const isAddon = Boolean(asAddon);
 
-                const existing = this.cart.find((c) => (code && c.code === code) || (!code && this.stripDiacritics(c.name) === this.stripDiacritics(name)));
+                const existing = this.cart.find((c) => Boolean(c.isAddon) === isAddon && ((code && c.code === code) || (!code && this.stripDiacritics(c.name) === this.stripDiacritics(name))));
+                let targetId = '';
                 if (existing) {
                     existing.qty += 1;
+                    targetId = existing.id;
                 } else {
+                    targetId = `ord_it_${++this.cartSeq}`;
                     this.cart.push({
-                        id: `ord_it_${++this.cartSeq}`,
+                        id: targetId,
                         code,
                         name,
                         salePrice,
-                        origPrice: origPrice > salePrice ? origPrice : 0,
+                        origPrice: origPrice >= salePrice ? origPrice : 0,
                         promoText,
                         isFlashSale,
+                        isAddon,
                         qty: 1
                     });
                 }
                 this.renderAll();
-                Utils.showToast(`Đã thêm vào đơn: ${name}`);
+                if (isAddon && targetId) {
+                    setTimeout(() => {
+                        const inp = document.getElementById(`addon-price-input-${targetId}`);
+                        if (inp) {
+                            inp.focus();
+                            inp.select();
+                        }
+                    }, 30);
+                }
+                Utils.showToast(isAddon ? `Đã thêm SP bán kèm (hãy chỉnh giá ưu đãi): ${name}` : `Đã thêm vào đơn: ${name}`);
             },
 
-            toggleManualAddBox() {
+            toggleManualAddBox(forceOpen = null) {
                 const box = document.getElementById('order-manual-add-box');
-                if (box) box.classList.toggle('hidden');
+                if (!box) return;
+                if (forceOpen === true) box.classList.remove('hidden');
+                else if (forceOpen === false) box.classList.add('hidden');
+                else box.classList.toggle('hidden');
+            },
+
+            openManualAddonBox() {
+                this.toggleManualAddBox(true);
+                const chk = document.getElementById('order-man-addon');
+                if (chk) chk.checked = true;
+                document.getElementById('order-man-name')?.focus();
             },
 
             addManualItemToOrder() {
                 const name = (document.getElementById('order-man-name')?.value || '').trim();
-                const salePrice = Math.max(0, Number(document.getElementById('order-man-price')?.value) || 0);
                 const origPrice = Math.max(0, Number(document.getElementById('order-man-orig')?.value) || 0);
+                const rawSale = Number(document.getElementById('order-man-price')?.value);
+                const salePrice = (!Number.isNaN(rawSale) && document.getElementById('order-man-price')?.value !== '') ? Math.max(0, rawSale) : origPrice;
                 const qty = Math.max(1, parseInt(document.getElementById('order-man-qty')?.value, 10) || 1);
                 const promoText = (document.getElementById('order-man-promo')?.value || '').trim();
                 const isFlashSale = Boolean(document.getElementById('order-man-flash')?.checked);
+                const isAddon = Boolean(document.getElementById('order-man-addon')?.checked);
 
-                if (!name || salePrice <= 0) {
-                    alert('Vui lòng nhập Tên sản phẩm và Giá bán hợp lệ!');
+                if (!name || (salePrice <= 0 && !isAddon && origPrice <= 0)) {
+                    alert('Vui lòng nhập Tên sản phẩm và Giá giảm (hoặc Giá gốc) hợp lệ!');
                     return;
                 }
+                const targetId = `ord_it_${++this.cartSeq}`;
                 this.cart.push({
-                    id: `ord_it_${++this.cartSeq}`,
+                    id: targetId,
                     code: '',
                     name,
                     salePrice,
                     origPrice: origPrice > salePrice ? origPrice : 0,
                     promoText,
                     isFlashSale,
+                    isAddon,
                     qty
                 });
                 ['order-man-name', 'order-man-price', 'order-man-orig', 'order-man-promo'].forEach((id) => {
@@ -14269,8 +14703,10 @@
                 if (qtyEl) qtyEl.value = '1';
                 const flEl = document.getElementById('order-man-flash');
                 if (flEl) flEl.checked = false;
+                const adEl = document.getElementById('order-man-addon');
+                if (adEl) adEl.checked = false;
                 this.renderAll();
-                Utils.showToast(`Đã thêm SP ngoài kho: ${name}`);
+                Utils.showToast(`Đã thêm ${isAddon ? 'SP bán kèm' : 'SP ngoài kho'}: ${name}`);
             },
 
             changeItemQty(id, delta) {
@@ -14287,10 +14723,36 @@
                 this.renderAll();
             },
 
+            onItemPriceInput(id, val, source = 'cart') {
+                const it = this.cart.find((c) => c.id === id);
+                if (!it) return;
+                it.salePrice = Math.max(0, Number(val) || 0);
+                // Đồng bộ nhanh ô giá đối ứng và thành tiền mà không làm mất focus đang gõ
+                const otherPrefix = source === 'addon' ? 'cart-price-input-' : 'addon-price-input-';
+                const otherInp = document.getElementById(`${otherPrefix}${id}`);
+                if (otherInp) otherInp.value = String(it.salePrice);
+
+                const lineTotal = Math.round(it.salePrice * (Number(it.qty) || 1));
+                const ltCart = document.getElementById(`cart-line-total-${id}`);
+                const ltAddon = document.getElementById(`addon-line-total-${id}`);
+                if (ltCart) ltCart.textContent = `${this.formatNum(lineTotal)} đ`;
+                if (ltAddon) ltAddon.textContent = `${this.formatNum(lineTotal)} đ`;
+
+                this.renderPaymentTotals();
+                this.renderReceiptPreview();
+            },
+
             setItemPrice(id, val) {
                 const it = this.cart.find((c) => c.id === id);
                 if (!it) return;
                 it.salePrice = Math.max(0, Number(val) || 0);
+                this.renderAll();
+            },
+
+            toggleItemAddon(id, isAddon) {
+                const it = this.cart.find((c) => c.id === id);
+                if (!it) return;
+                it.isAddon = Boolean(isAddon);
                 this.renderAll();
             },
 
@@ -14345,6 +14807,59 @@
                 if (remEl) remEl.textContent = `${this.formatNum(remaining)} đ`;
             },
 
+            renderAddonSelectedList() {
+                const wrap = document.getElementById('order-addon-selected-wrap');
+                const listEl = document.getElementById('order-addon-selected-list');
+                const countEl = document.getElementById('order-addon-count');
+                if (!wrap || !listEl) return;
+
+                const addons = this.cart.filter((it) => it.isAddon);
+                if (countEl) countEl.textContent = String(addons.length);
+                if (addons.length === 0) {
+                    wrap.classList.add('hidden');
+                    listEl.innerHTML = '';
+                    return;
+                }
+
+                wrap.classList.remove('hidden');
+                listEl.innerHTML = addons.map((it) => {
+                    const lineTotal = Math.round((Number(it.salePrice) || 0) * (Number(it.qty) || 1));
+                    const safeName = Utils.escapeHTML(it.name);
+                    return `
+                        <div class="rounded-xl border border-violet-200 bg-white p-2.5 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-extrabold text-slate-800">
+                                        <span class="inline-block bg-violet-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded mr-1 uppercase">🎁 BÁN KÈM</span>
+                                        <span>${safeName}</span>
+                                    </div>
+                                    ${it.origPrice > it.salePrice ? `<div class="text-[11px] text-slate-400 line-through mt-0.5 tabular-nums">Giá niêm yết: ${this.formatNum(it.origPrice)} đ</div>` : ''}
+                                </div>
+                                <button type="button" onclick="OrderManager.removeCartItem('${it.id}')" class="text-slate-400 hover:text-rose-500 p-0.5 cursor-pointer font-bold">✕</button>
+                            </div>
+                            <div class="grid grid-cols-12 gap-2 items-center">
+                                <div class="col-span-6 sm:col-span-5">
+                                    <label class="text-[10px] font-bold text-violet-700 block">Giá bán kèm ưu đãi (đ)</label>
+                                    <input type="number" id="addon-price-input-${it.id}" min="0" value="${it.salePrice}" oninput="OrderManager.onItemPriceInput('${it.id}', this.value, 'addon')" onchange="OrderManager.setItemPrice('${it.id}', this.value)" class="ava-input !py-1 !px-2 text-xs font-black text-violet-800 tabular-nums bg-violet-50/70 border-violet-300">
+                                </div>
+                                <div class="col-span-3 sm:col-span-4 flex flex-col items-center">
+                                    <label class="text-[10px] font-semibold text-slate-400 block">SL</label>
+                                    <div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
+                                        <button type="button" onclick="OrderManager.changeItemQty('${it.id}', -1)" class="w-6 h-7 font-black text-slate-700 hover:bg-slate-100 cursor-pointer">-</button>
+                                        <input type="number" min="1" value="${it.qty}" onchange="OrderManager.setItemQty('${it.id}', this.value)" class="w-8 text-center font-black text-xs outline-none tabular-nums">
+                                        <button type="button" onclick="OrderManager.changeItemQty('${it.id}', 1)" class="w-6 h-7 font-black text-slate-700 hover:bg-slate-100 cursor-pointer">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-span-3 text-right">
+                                    <span class="text-[10px] font-semibold text-slate-400 block">Thành tiền</span>
+                                    <span id="addon-line-total-${it.id}" class="text-xs font-black text-violet-700 tabular-nums">${this.formatNum(lineTotal)} đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
             renderCart() {
                 const listEl = document.getElementById('order-cart-list');
                 const countEl = document.getElementById('order-cart-count');
@@ -14352,7 +14867,7 @@
                 if (!listEl) return;
 
                 if (this.cart.length === 0) {
-                    listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Chưa có sản phẩm nào trong đơn. Tìm &amp; bấm "+ Thêm vào đơn hàng" ở trên.</div>`;
+                    listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Chưa có sản phẩm nào trong đơn. Tìm &amp; bấm "+ Thêm vào đơn" ở trên.</div>`;
                     return;
                 }
 
@@ -14360,22 +14875,28 @@
                     const lineTotal = Math.round((Number(it.salePrice) || 0) * (Number(it.qty) || 1));
                     const safeName = Utils.escapeHTML(it.name);
                     return `
-                        <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                        <div class="rounded-xl border ${it.isAddon ? 'border-violet-200 bg-violet-50/20' : 'border-slate-200 bg-white'} p-3 space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
                                     <div class="text-xs font-extrabold text-slate-800">
                                         ${it.isFlashSale ? '<span class="inline-block bg-rose-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded mr-1 uppercase">⚡ FLASH SALE</span>' : ''}
+                                        ${it.isAddon ? '<span class="inline-block bg-violet-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded mr-1 uppercase">🎁 BÁN KÈM</span>' : ''}
                                         <span>${safeName}</span>
                                     </div>
                                     ${it.origPrice > it.salePrice ? `<div class="text-[11px] text-slate-400 line-through mt-0.5 tabular-nums">Giá gốc: ${this.formatNum(it.origPrice)} đ</div>` : ''}
                                     ${it.promoText ? `<div class="text-[11px] text-amber-700 mt-0.5">🎁 ${Utils.escapeHTML(it.promoText)}</div>` : ''}
                                 </div>
-                                <button type="button" onclick="OrderManager.removeCartItem('${it.id}')" class="text-slate-400 hover:text-rose-500 p-1 cursor-pointer font-bold">✕</button>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <label class="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-1.5 py-0.5 rounded cursor-pointer flex items-center gap-1" title="Đánh dấu sản phẩm bán kèm ưu đãi">
+                                        <input type="checkbox" ${it.isAddon ? 'checked' : ''} onchange="OrderManager.toggleItemAddon('${it.id}', this.checked)" class="accent-violet-600"> Bán kèm
+                                    </label>
+                                    <button type="button" onclick="OrderManager.removeCartItem('${it.id}')" class="text-slate-400 hover:text-rose-500 p-1 cursor-pointer font-bold">✕</button>
+                                </div>
                             </div>
                             <div class="grid grid-cols-12 gap-2 items-center pt-1 border-t border-slate-100">
                                 <div class="col-span-5 sm:col-span-4">
-                                    <label class="text-[10px] font-semibold text-slate-400 block">Đơn giá (đ)</label>
-                                    <input type="number" min="0" value="${it.salePrice}" onchange="OrderManager.setItemPrice('${it.id}', this.value)" class="ava-input !py-1 !px-2 text-xs font-bold text-slate-800 tabular-nums bg-slate-50">
+                                    <label class="text-[10px] font-semibold ${it.isAddon ? 'text-violet-700' : 'text-slate-400'} block">${it.isAddon ? 'Giá bán kèm (đ)' : 'Đơn giá (đ)'}</label>
+                                    <input type="number" id="cart-price-input-${it.id}" min="0" value="${it.salePrice}" oninput="OrderManager.onItemPriceInput('${it.id}', this.value, 'cart')" onchange="OrderManager.setItemPrice('${it.id}', this.value)" class="ava-input !py-1 !px-2 text-xs font-bold text-slate-800 tabular-nums bg-slate-50">
                                 </div>
                                 <div class="col-span-4 sm:col-span-4 flex flex-col items-center">
                                     <label class="text-[10px] font-semibold text-slate-400 block">Số lượng</label>
@@ -14387,7 +14908,7 @@
                                 </div>
                                 <div class="col-span-3 sm:col-span-4 text-right">
                                     <span class="text-[10px] font-semibold text-slate-400 block">Thành tiền</span>
-                                    <span class="text-xs sm:text-sm font-black text-emerald-700 tabular-nums">${this.formatNum(lineTotal)} đ</span>
+                                    <span id="cart-line-total-${it.id}" class="text-xs sm:text-sm font-black text-emerald-700 tabular-nums">${this.formatNum(lineTotal)} đ</span>
                                 </div>
                             </div>
                         </div>
@@ -14396,14 +14917,18 @@
             },
 
             getSampleOrderData() {
+                const cfg = (typeof OrderReceiptDesigner !== 'undefined') ? OrderReceiptDesigner.getConfig() : {};
+                const sampleOrderCode = (cfg.orderCodeCustom || '').trim() || `${(cfg.orderCodePrefix || '28313SO').trim()}26121307309`;
+                const sampleVoucherCode = (cfg.voucherCodeCustom || '').trim() || `${(cfg.voucherCodePrefix || '28415OV').trim()}26120035589`;
+                const sampleLookupCode = (cfg.lookupCodeCustom || '').trim() || '34D0C0DBAE';
                 return {
                     custName: 'Chị Hương',
                     custPhone: '0931234505',
                     address: '',
                     deliveryTime: this.formatDateTimeNow(),
-                    orderCode: '28313SO26121307309',
-                    voucherCode: '28415OV26120035589',
-                    lookupCode: '34D0C0DBAE',
+                    orderCode: sampleOrderCode,
+                    voucherCode: sampleVoucherCode,
+                    lookupCode: sampleLookupCode,
                     printCount: 1,
                     printedAt: this.formatDateTimeNow(),
                     items: [
@@ -14413,17 +14938,28 @@
                             salePrice: 435000,
                             qty: 1,
                             isFlashSale: true,
+                            isAddon: false,
                             promoText: 'Mua 1 thùng tặng 1 lốc'
+                        },
+                        {
+                            name: 'Khăn ướt Bobby 100 miếng (Mua kèm ưu đãi)',
+                            origPrice: 42000,
+                            salePrice: 19000,
+                            qty: 1,
+                            isFlashSale: false,
+                            isAddon: true,
+                            promoText: ''
                         }
                     ],
-                    total: 435000,
-                    paid: 435000,
+                    total: 454000,
+                    paid: 454000,
                     voucher: 0,
                     remaining: 0
                 };
             },
 
             getCurrentOrderData() {
+                const cfg = (typeof OrderReceiptDesigner !== 'undefined') ? OrderReceiptDesigner.getConfig() : {};
                 const custPhone = (document.getElementById('order-cust-phone')?.value || '').trim();
                 const custName = (document.getElementById('order-cust-name')?.value || '').trim();
                 const address = (document.getElementById('order-cust-address')?.value || '').trim();
@@ -14439,9 +14975,9 @@
                     rawPhone: custPhone,
                     address,
                     deliveryTime,
-                    orderCode: this.orderCode,
-                    voucherCode: this.voucherCode,
-                    lookupCode: this.lookupCode,
+                    orderCode: (cfg.orderCodeCustom || '').trim() || this.orderCode,
+                    voucherCode: (cfg.voucherCodeCustom || '').trim() || this.voucherCode,
+                    lookupCode: (cfg.lookupCodeCustom || '').trim() || this.lookupCode,
                     printCount: this.printCount,
                     printedAt: this.formatDateTimeNow(),
                     items: this.cart.slice(),
@@ -14483,6 +15019,15 @@
                 const fs = Number(cfg.baseFontSize) || 11.5;
                 const smFs = Math.max(8.5, fs - 1.5);
                 const titleFs = Math.round(fs * 1.38);
+                const lhScale = Number(cfg.lineHeightScale) || 1.35;
+                const padXmm = (cfg.paddingXmm === 0 || cfg.paddingXmm) ? Number(cfg.paddingXmm) : 1;
+                const padYmm = (cfg.paddingYmm === 0 || cfg.paddingYmm) ? Number(cfg.paddingYmm) : 2;
+                const logoPx = Math.max(12, Math.min(60, parseInt(cfg.logoSizePx, 10) || 24));
+                const qrPx = Math.max(32, Math.min(140, parseInt(cfg.qrSizePx, 10) || 62));
+
+                const flashBadgeText = (cfg.flashSaleLabel || 'FLASH SALE').trim();
+                const addonBadgeText = (cfg.addonLabel || 'BÁN KÈM ƯU ĐÃI').trim();
+                const promoPrefixText = (cfg.promoPrefix !== undefined ? String(cfg.promoPrefix) : 'KM:').trim();
 
                 const itemsHtml = items.length > 0
                     ? items.map((it) => {
@@ -14493,7 +15038,8 @@
                         return `
                             <div style="margin-top:4px;page-break-inside:avoid;">
                                 <div style="font-weight:600;line-height:1.25;">
-                                    ${cfg.showFlashSaleBadge && it.isFlashSale ? '<span class="receipt-flash-tag">FLASH SALE</span>' : ''}
+                                    ${cfg.showFlashSaleBadge && it.isFlashSale && flashBadgeText ? `<span class="receipt-flash-tag">${Utils.escapeHTML(flashBadgeText)}</span>` : ''}
+                                    ${cfg.showAddonBadge && it.isAddon && addonBadgeText ? `<span class="receipt-flash-tag">${Utils.escapeHTML(addonBadgeText)}</span>` : ''}
                                     <span>${Utils.escapeHTML(it.name)}</span>
                                 </div>
                                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;align-items:baseline;margin-top:2px;">
@@ -14504,7 +15050,7 @@
                                     <div style="text-align:center;">${qty}</div>
                                     <div style="text-align:right;font-weight:700;">${this.formatCommaNum(lineTotal)}</div>
                                 </div>
-                                ${cfg.showPromoText && it.promoText ? `<div style="font-size:${smFs}px;font-style:italic;margin-top:1px;">KM: ${Utils.escapeHTML(it.promoText)}</div>` : ''}
+                                ${cfg.showPromoText && it.promoText ? `<div style="font-size:${smFs}px;font-style:italic;margin-top:1px;">${promoPrefixText ? `${Utils.escapeHTML(promoPrefixText)} ` : ''}${Utils.escapeHTML(it.promoText)}</div>` : ''}
                             </div>
                         `;
                     }).join('')
@@ -14512,70 +15058,74 @@
 
                 const qrTarget = `${cfg.qrBaseUrl || 'https://hddt.avakids.com'}?code=${encodeURIComponent(order.lookupCode || order.orderCode)}`;
                 const footerResolved = String(cfg.footerNote || '').replace(/\{PHONE\}/g, phoneDisplay);
+                const showInvoiceBlock = (cfg.showInvoiceSection !== false) && (cfg.showInvoiceIds !== false || cfg.showQrCode);
 
                 return `
-                    <div style="width:${cfg.printableWidthMm || 72}mm;margin:0 auto;padding:${cfg.paddingYmm ?? 2}mm 1mm;font-family:${cfg.fontFamily};font-size:${fs}px;color:#000;">
+                    <div style="width:${cfg.printableWidthMm || 72}mm;margin:0 auto;padding:${padYmm}mm ${padXmm}mm;font-family:${cfg.fontFamily};font-size:${fs}px;line-height:${lhScale};color:#000;">
                         ${cfg.showLogo ? `
                             <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;">
-                                <img src="LOGO.jpg" alt="AVAKids" style="width:24px;height:24px;border-radius:50%;object-fit:cover;filter:grayscale(100%) contrast(1.4);" onerror="this.style.display='none';">
+                                <img src="LOGO.jpg" alt="AVAKids" style="width:${logoPx}px;height:${logoPx}px;border-radius:50%;object-fit:cover;filter:grayscale(100%) contrast(1.4);" onerror="this.style.display='none';">
                                 <span style="font-size:${Math.round(fs * 1.75)}px;font-weight:900;letter-spacing:0.3px;">${Utils.escapeHTML(cfg.brandTitle || 'AVAKids')}</span>
                             </div>
                         ` : ''}
 
-                        <div style="text-align:center;font-weight:900;font-size:${titleFs}px;line-height:1.2;text-transform:uppercase;margin-bottom:6px;">
-                            ${Utils.escapeHTML(cfg.receiptTitle || 'BIÊN NHẬN KIỂM PHIẾU GIAO HÀNG')}
-                        </div>
+                        ${cfg.receiptTitle ? `
+                            <div style="text-align:center;font-weight:900;font-size:${titleFs}px;line-height:1.2;text-transform:uppercase;margin-bottom:6px;">
+                                ${Utils.escapeHTML(cfg.receiptTitle)}
+                            </div>
+                        ` : ''}
 
-                        <div style="line-height:1.35;">
-                            ${cfg.warehouseLine ? `<div>${Utils.escapeHTML(cfg.warehouseLine)}</div>` : ''}
-                            <div>Khách hàng: <strong>${Utils.escapeHTML(order.custName)} - ${Utils.escapeHTML(phoneDisplay)}</strong></div>
-                            ${cfg.showDeliveryContact ? `<div><strong>Liên hệ giao hàng:</strong> ${Utils.escapeHTML(order.custName)} - ${Utils.escapeHTML(phoneDisplay)}</div>` : ''}
-                            ${cfg.showAddress ? `<div>Địa chỉ giao: ${Utils.escapeHTML(order.address || '.')}</div>` : ''}
+                        <div style="line-height:${lhScale};">
+                            ${cfg.showWarehouseLine !== false && cfg.warehouseLine ? `<div>${Utils.escapeHTML(cfg.warehouseLine)}</div>` : ''}
+                            ${cfg.showCustomerLine !== false ? `<div>${Utils.escapeHTML(cfg.customerLabel || 'Khách hàng:')} <strong>${Utils.escapeHTML(order.custName)} - ${Utils.escapeHTML(phoneDisplay)}</strong></div>` : ''}
+                            ${cfg.showDeliveryContact ? `<div><strong>${Utils.escapeHTML(cfg.deliveryContactLabel || 'Liên hệ giao hàng:')}</strong> ${Utils.escapeHTML(order.custName)} - ${Utils.escapeHTML(phoneDisplay)}</div>` : ''}
+                            ${cfg.showAddress ? `<div>${Utils.escapeHTML(cfg.addressLabel || 'Địa chỉ giao:')} ${Utils.escapeHTML(order.address || '.')}</div>` : ''}
                         </div>
 
                         ${cfg.showDeliveryTimeBox ? `
                             <div class="receipt-box-border" style="margin:5px 0 6px 0;font-weight:800;">
-                                Giờ giao: ${Utils.escapeHTML(order.deliveryTime)}
+                                ${Utils.escapeHTML(cfg.deliveryTimeLabel || 'Giờ giao:')} ${Utils.escapeHTML(order.deliveryTime)}
                             </div>
                         ` : ''}
 
                         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;font-weight:700;border-bottom:1px dashed #000;padding-bottom:2px;margin-top:4px;">
-                            <div style="text-align:center;">Đơn giá</div>
-                            <div style="text-align:center;">Số lượng</div>
-                            <div style="text-align:right;">Thành tiền</div>
+                            <div style="text-align:center;">${Utils.escapeHTML(cfg.colHeaderPrice || 'Đơn giá')}</div>
+                            <div style="text-align:center;">${Utils.escapeHTML(cfg.colHeaderQty || 'Số lượng')}</div>
+                            <div style="text-align:right;">${Utils.escapeHTML(cfg.colHeaderTotal || 'Thành tiền')}</div>
                         </div>
 
                         ${itemsHtml}
 
                         <div style="border-top:1px dashed #000;margin-top:6px;padding-top:4px;padding-left:20%;">
-                            <div style="display:flex;justify-content:space-between;">
-                                <span>Tổng tiền:</span>
-                                <strong>${this.formatCommaNum(order.total)}</strong>
-                            </div>
+                            ${cfg.showTotalRow !== false ? `
+                                <div style="display:flex;justify-content:space-between;">
+                                    <span>${Utils.escapeHTML(cfg.totalLabel || 'Tổng tiền:')}</span>
+                                    <strong>${this.formatCommaNum(order.total)}</strong>
+                                </div>
+                            ` : ''}
                             ${cfg.showPaidRow ? `
                                 <div style="display:flex;justify-content:space-between;">
-                                    <span>Đã thanh toán:</span>
+                                    <span>${Utils.escapeHTML(cfg.paidLabel || 'Đã thanh toán:')}</span>
                                     <span>${this.formatCommaNum(order.paid)}</span>
                                 </div>
                             ` : ''}
                             ${cfg.showVoucherRow ? `
                                 <div style="display:flex;justify-content:space-between;font-style:italic;">
-                                    <span>Tiền PMH:</span>
+                                    <span>${Utils.escapeHTML(cfg.voucherLabel || 'Tiền PMH:')}</span>
                                     <span>${this.formatCommaNum(order.voucher)}</span>
                                 </div>
                             ` : ''}
                             ${cfg.showRemainingBox ? `
                                 <div class="receipt-box-border" style="display:flex;justify-content:space-between;font-weight:900;margin-top:3px;">
-                                    <span>Còn lại phải thu:</span>
+                                    <span>${Utils.escapeHTML(cfg.remainingLabel || 'Còn lại phải thu:')}</span>
                                     <span>${this.formatCommaNum(order.remaining)}</span>
                                 </div>
                             ` : ''}
                         </div>
 
-                        ${cfg.showMonthlyPromo && (cfg.monthlyPromoTitle || cfg.monthlyPromoBody) ? `
-                            <div style="margin-top:7px;line-height:1.3;">
-                                <div style="font-weight:800;">${Utils.escapeHTML(cfg.monthlyPromoTitle)}</div>
-                                <div style="font-weight:700;">${Utils.escapeHTML(cfg.monthlyPromoBody)}</div>
+                        ${cfg.showMonthlyPromo && cfg.monthlyPromoBody ? `
+                            <div style="margin-top:7px;line-height:1.3;font-weight:700;">
+                                ${Utils.escapeHTML(cfg.monthlyPromoBody)}
                             </div>
                         ` : ''}
 
@@ -14585,42 +15135,44 @@
                             </div>
                         ` : ''}
 
-                        ${(cfg.showInvoiceIds || cfg.showQrCode) ? `
+                        ${showInvoiceBlock ? `
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;">
                                 <div style="min-width:0;flex:1;line-height:1.35;">
-                                    <div style="font-weight:800;margin-bottom:2px;">Thông tin hoá đơn:</div>
-                                    ${cfg.showInvoiceIds ? `
-                                        <div style="font-size:${smFs}px;">Mã phiếu xuất: ${Utils.escapeHTML(order.voucherCode)}</div>
-                                        <div style="font-size:${smFs}px;">Mã tra cứu hóa đơn: ${Utils.escapeHTML(order.lookupCode)}</div>
+                                    ${cfg.invoiceSectionTitle ? `<div style="font-weight:800;margin-bottom:2px;">${Utils.escapeHTML(cfg.invoiceSectionTitle)}</div>` : ''}
+                                    ${cfg.showInvoiceIds !== false ? `
+                                        <div style="font-size:${smFs}px;">${Utils.escapeHTML(cfg.voucherCodeLabel || 'Mã phiếu xuất:')} ${Utils.escapeHTML(order.voucherCode)}</div>
+                                        <div style="font-size:${smFs}px;">${Utils.escapeHTML(cfg.lookupCodeLabel || 'Mã tra cứu hóa đơn:')} ${Utils.escapeHTML(order.lookupCode)}</div>
                                     ` : ''}
                                 </div>
-                                ${cfg.showQrCode ? `<div style="shrink:0;">${this.createQrSvg(qrTarget, 62)}</div>` : ''}
+                                ${cfg.showQrCode ? `<div style="flex-shrink:0;">${this.createQrSvg(qrTarget, qrPx)}</div>` : ''}
                             </div>
                         ` : ''}
 
-                        ${cfg.policyUrl ? `
+                        ${cfg.showPolicyNote !== false && cfg.policyUrl ? `
                             <div style="margin-top:7px;font-style:italic;font-size:${smFs}px;line-height:1.3;">
-                                Cảm ơn Quý Khách hàng đã đồng ý với chính sách xử lý dữ liệu cá nhân của Chúng tôi tại: <span style="text-decoration:underline;">${Utils.escapeHTML(cfg.policyUrl)}</span>
+                                ${Utils.escapeHTML(cfg.policyIntroText || 'Cảm ơn Quý Khách hàng đã đồng ý với chính sách xử lý dữ liệu cá nhân của Chúng tôi tại:')} <span style="text-decoration:underline;">${Utils.escapeHTML(cfg.policyUrl)}</span>
                             </div>
                         ` : ''}
 
-                        ${(cfg.hotlineGopY || cfg.hotlineBanHang) ? `
+                        ${cfg.showHotlines !== false && (cfg.hotlineGopY || cfg.hotlineBanHang) ? `
                             <div style="text-align:center;font-weight:900;margin-top:6px;line-height:1.35;">
-                                ${cfg.hotlineGopY ? `<div>Tổng đài góp ý/khiếu nại: ${Utils.escapeHTML(cfg.hotlineGopY)}</div>` : ''}
-                                ${cfg.hotlineBanHang ? `<div>Tổng đài bán hàng: ${Utils.escapeHTML(cfg.hotlineBanHang)}</div>` : ''}
+                                ${cfg.hotlineGopY ? `<div>${Utils.escapeHTML(cfg.hotlineGopYLabel || 'Tổng đài góp ý/khiếu nại:')} ${Utils.escapeHTML(cfg.hotlineGopY)}</div>` : ''}
+                                ${cfg.hotlineBanHang ? `<div>${Utils.escapeHTML(cfg.hotlineBanHangLabel || 'Tổng đài bán hàng:')} ${Utils.escapeHTML(cfg.hotlineBanHang)}</div>` : ''}
                             </div>
                         ` : ''}
 
-                        ${cfg.returnNote ? `
+                        ${cfg.showReturnNote !== false && cfg.returnNote ? `
                             <div style="margin-top:6px;font-style:italic;font-size:${smFs}px;line-height:1.3;">
                                 ${Utils.escapeHTML(cfg.returnNote)}
                             </div>
                         ` : ''}
 
-                        <div style="margin-top:6px;font-size:${smFs}px;line-height:1.35;">
-                            <div>Mã đơn hàng: ${Utils.escapeHTML(order.orderCode)}</div>
-                            <div>Lần in: ${order.printCount || 1} - Ngày in: ${Utils.escapeHTML(order.printedAt)}</div>
-                        </div>
+                        ${cfg.showOrderMeta !== false ? `
+                            <div style="margin-top:6px;font-size:${smFs}px;line-height:1.35;">
+                                <div>${Utils.escapeHTML(cfg.orderCodeLabel || 'Mã đơn hàng:')} ${Utils.escapeHTML(order.orderCode)}</div>
+                                <div>${Utils.escapeHTML(cfg.printInfoLabel || 'Lần in:')} ${order.printCount || 1} - Ngày in: ${Utils.escapeHTML(order.printedAt)}</div>
+                            </div>
+                        ` : ''}
 
                         ${cfg.showFooterNote && footerResolved ? `
                             <div style="margin-top:5px;font-size:${Math.max(8, smFs - 1)}px;line-height:1.3;">
@@ -14657,6 +15209,7 @@
             },
 
             renderAll() {
+                this.renderAddonSelectedList();
                 this.renderCart();
                 this.renderPaymentTotals();
                 this.renderReceiptPreview();
@@ -14752,12 +15305,14 @@
                 const order = isSample ? this.getSampleOrderData() : this.getCurrentOrderData();
                 const is80 = Number(cfg.paperWidthMm) >= 70;
                 const canvasW = is80 ? 576 : 416; // 203 DPI thermal roll width
-                const padX = is80 ? 22 : 16;
-                const innerW = canvasW - padX * 2;
                 const scaleF = canvasW / ((Number(cfg.paperWidthMm) || 80) * 3.78);
+                const cfgPadX = (cfg.paddingXmm === 0 || cfg.paddingXmm) ? Number(cfg.paddingXmm) : 1;
+                const padX = Math.max(8, Math.round((is80 ? 18 : 12) + cfgPadX * 7));
+                const innerW = canvasW - padX * 2;
                 const fontFam = cfg.fontFamily || 'Arial, sans-serif';
                 const fs = Math.round((Number(cfg.baseFontSize) || 11.5) * scaleF);
                 const smFs = Math.max(12, Math.round(fs * 0.86));
+                const lhScale = Number(cfg.lineHeightScale) || 1.35;
                 const phoneDisplay = order.rawPhone === '' && !order.custPhone.startsWith('0')
                     ? order.custPhone
                     : this.maskPhoneNumber(order.custPhone, cfg.maskPhone);
@@ -14793,7 +15348,7 @@
 
                 // Pass 1 tính chính xác chiều cao bill, Pass 2 vẽ sạch
                 const renderCanvas = (targetCtx, dryRun) => {
-                    let y = 24;
+                    let y = Math.max(12, Math.round(((cfg.paddingYmm === 0 || cfg.paddingYmm) ? Number(cfg.paddingYmm) : 2) * 8));
                     const drawTextLines = (lines, x, lh, align = 'left') => {
                         if (!dryRun) targetCtx.textAlign = align;
                         for (const ln of lines) {
@@ -14806,7 +15361,7 @@
                         const brandFont = `900 ${Math.round(fs * 1.7)}px ${fontFam}`;
                         targetCtx.font = brandFont;
                         const bw = targetCtx.measureText(cfg.brandTitle || 'AVAKids').width;
-                        const iconS = 38;
+                        const iconS = Math.max(20, Math.round((parseInt(cfg.logoSizePx, 10) || 24) * 1.55));
                         const totalBW = bw + (logoImg ? iconS + 10 : 0);
                         const bx = Math.round((canvasW - totalBW) / 2);
                         if (!dryRun) {
@@ -14830,22 +15385,28 @@
 
                     targetCtx.fillStyle = '#000';
                     targetCtx.textBaseline = 'top';
-                    targetCtx.font = `900 ${Math.round(fs * 1.32)}px ${fontFam}`;
-                    drawTextLines(wrapLines(targetCtx, String(cfg.receiptTitle || '').toUpperCase(), innerW), canvasW / 2, Math.round(fs * 1.65), 'center');
-                    y += 8;
+                    if (cfg.receiptTitle) {
+                        targetCtx.font = `900 ${Math.round(fs * 1.32)}px ${fontFam}`;
+                        drawTextLines(wrapLines(targetCtx, String(cfg.receiptTitle).toUpperCase(), innerW), canvasW / 2, Math.round(fs * 1.62), 'center');
+                        y += 8;
+                    }
 
                     targetCtx.font = `500 ${fs}px ${fontFam}`;
-                    const lh = Math.round(fs * 1.38);
-                    if (cfg.warehouseLine) drawTextLines(wrapLines(targetCtx, cfg.warehouseLine, innerW), padX, lh);
-                    targetCtx.font = `700 ${fs}px ${fontFam}`;
-                    drawTextLines(wrapLines(targetCtx, `Khách hàng: ${order.custName} - ${phoneDisplay}`, innerW), padX, lh);
+                    const lh = Math.round(fs * lhScale);
+                    if (cfg.showWarehouseLine !== false && cfg.warehouseLine) {
+                        drawTextLines(wrapLines(targetCtx, cfg.warehouseLine, innerW), padX, lh);
+                    }
+                    if (cfg.showCustomerLine !== false) {
+                        targetCtx.font = `700 ${fs}px ${fontFam}`;
+                        drawTextLines(wrapLines(targetCtx, `${cfg.customerLabel || 'Khách hàng:'} ${order.custName} - ${phoneDisplay}`, innerW), padX, lh);
+                    }
                     if (cfg.showDeliveryContact) {
                         targetCtx.font = `500 ${fs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, `Liên hệ giao hàng: ${order.custName} - ${phoneDisplay}`, innerW), padX, lh);
+                        drawTextLines(wrapLines(targetCtx, `${cfg.deliveryContactLabel || 'Liên hệ giao hàng:'} ${order.custName} - ${phoneDisplay}`, innerW), padX, lh);
                     }
                     if (cfg.showAddress) {
                         targetCtx.font = `500 ${fs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, `Địa chỉ giao: ${order.address || '.'}`, innerW), padX, lh);
+                        drawTextLines(wrapLines(targetCtx, `${cfg.addressLabel || 'Địa chỉ giao:'} ${order.address || '.'}`, innerW), padX, lh);
                     }
 
                     if (cfg.showDeliveryTimeBox) {
@@ -14857,7 +15418,7 @@
                             targetCtx.strokeRect(padX, y, innerW, boxH);
                             targetCtx.font = `800 ${fs}px ${fontFam}`;
                             targetCtx.textAlign = 'left';
-                            targetCtx.fillText(`Giờ giao: ${order.deliveryTime}`, padX + 8, y + Math.round((boxH - fs) / 2));
+                            targetCtx.fillText(`${cfg.deliveryTimeLabel || 'Giờ giao:'} ${order.deliveryTime}`, padX + 8, y + Math.round((boxH - fs) / 2));
                         }
                         y += boxH + 10;
                     }
@@ -14865,10 +15426,10 @@
                     targetCtx.font = `700 ${fs}px ${fontFam}`;
                     if (!dryRun) {
                         targetCtx.textAlign = 'center';
-                        targetCtx.fillText('Đơn giá', padX + innerW * 0.2, y);
-                        targetCtx.fillText('Số lượng', padX + innerW * 0.52, y);
+                        targetCtx.fillText(cfg.colHeaderPrice || 'Đơn giá', padX + innerW * 0.2, y);
+                        targetCtx.fillText(cfg.colHeaderQty || 'Số lượng', padX + innerW * 0.52, y);
                         targetCtx.textAlign = 'right';
-                        targetCtx.fillText('Thành tiền', padX + innerW, y);
+                        targetCtx.fillText(cfg.colHeaderTotal || 'Thành tiền', padX + innerW, y);
                     }
                     y += lh + 4;
                     if (!dryRun) {
@@ -14883,13 +15444,18 @@
                     }
                     y += 8;
 
+                    const flashBadgeText = (cfg.flashSaleLabel || 'FLASH SALE').trim();
+                    const addonBadgeText = (cfg.addonLabel || 'BÁN KÈM ƯU ĐÃI').trim();
+                    const promoPrefixText = (cfg.promoPrefix !== undefined ? String(cfg.promoPrefix) : 'KM:').trim();
                     const items = Array.isArray(order.items) ? order.items : [];
                     for (const it of items) {
                         const unit = Math.round(Number(it.salePrice) || 0);
                         const orig = Math.round(Number(it.origPrice) || 0);
                         const qty = Math.max(1, Number(it.qty) || 1);
                         const lineTotal = unit * qty;
-                        const prefix = (cfg.showFlashSaleBadge && it.isFlashSale) ? '[FLASH SALE] ' : '';
+                        let prefix = '';
+                        if (cfg.showFlashSaleBadge && it.isFlashSale && flashBadgeText) prefix += `[${flashBadgeText}] `;
+                        if (cfg.showAddonBadge && it.isAddon && addonBadgeText) prefix += `[${addonBadgeText}] `;
                         targetCtx.font = `700 ${fs}px ${fontFam}`;
                         drawTextLines(wrapLines(targetCtx, prefix + it.name, innerW), padX, lh);
 
@@ -14924,7 +15490,8 @@
 
                         if (cfg.showPromoText && it.promoText) {
                             targetCtx.font = `italic 500 ${smFs}px ${fontFam}`;
-                            drawTextLines(wrapLines(targetCtx, `KM: ${it.promoText}`, innerW), padX, Math.round(smFs * 1.35));
+                            const kmLine = promoPrefixText ? `${promoPrefixText} ${it.promoText}` : it.promoText;
+                            drawTextLines(wrapLines(targetCtx, kmLine, innerW), padX, Math.round(smFs * lhScale));
                         }
                         y += 4;
                     }
@@ -14941,9 +15508,9 @@
                         }
                         y += lh;
                     };
-                    sumRow('Tổng tiền:', this.formatCommaNum(order.total), true);
-                    if (cfg.showPaidRow) sumRow('Đã thanh toán:', this.formatCommaNum(order.paid), false);
-                    if (cfg.showVoucherRow) sumRow('Tiền PMH:', this.formatCommaNum(order.voucher), false);
+                    if (cfg.showTotalRow !== false) sumRow(cfg.totalLabel || 'Tổng tiền:', this.formatCommaNum(order.total), true);
+                    if (cfg.showPaidRow) sumRow(cfg.paidLabel || 'Đã thanh toán:', this.formatCommaNum(order.paid), false);
+                    if (cfg.showVoucherRow) sumRow(cfg.voucherLabel || 'Tiền PMH:', this.formatCommaNum(order.voucher), false);
                     if (cfg.showRemainingBox) {
                         y += 2;
                         const rH = Math.round(fs * 1.85);
@@ -14953,16 +15520,14 @@
                             targetCtx.strokeRect(sumX - 6, y, padX + innerW - (sumX - 6), rH);
                             targetCtx.font = `900 ${fs}px ${fontFam}`;
                             targetCtx.textAlign = 'left';
-                            targetCtx.fillText('Còn lại phải thu:', sumX, y + Math.round((rH - fs) / 2));
+                            targetCtx.fillText(cfg.remainingLabel || 'Còn lại phải thu:', sumX, y + Math.round((rH - fs) / 2));
                             targetCtx.textAlign = 'right';
                             targetCtx.fillText(this.formatCommaNum(order.remaining), padX + innerW - 4, y + Math.round((rH - fs) / 2));
                         }
                         y += rH + 10;
                     }
 
-                    if (cfg.showMonthlyPromo && (cfg.monthlyPromoTitle || cfg.monthlyPromoBody)) {
-                        targetCtx.font = `800 ${fs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, cfg.monthlyPromoTitle, innerW), padX, lh);
+                    if (cfg.showMonthlyPromo && cfg.monthlyPromoBody) {
                         targetCtx.font = `700 ${fs}px ${fontFam}`;
                         drawTextLines(wrapLines(targetCtx, cfg.monthlyPromoBody, innerW), padX, lh);
                         y += 6;
@@ -14970,20 +15535,23 @@
 
                     if (cfg.showVatNote && cfg.vatNoteText) {
                         targetCtx.font = `italic 500 ${smFs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, cfg.vatNoteText, innerW), padX, Math.round(smFs * 1.35));
+                        drawTextLines(wrapLines(targetCtx, cfg.vatNoteText, innerW), padX, Math.round(smFs * lhScale));
                         y += 6;
                     }
 
-                    if (cfg.showInvoiceIds || cfg.showQrCode) {
-                        const qrS = 96;
+                    const showInvoiceBlock = (cfg.showInvoiceSection !== false) && (cfg.showInvoiceIds !== false || cfg.showQrCode);
+                    if (showInvoiceBlock) {
+                        const qrS = Math.max(48, Math.round((parseInt(cfg.qrSizePx, 10) || 62) * 1.55));
                         const leftW = cfg.showQrCode ? (innerW - qrS - 12) : innerW;
                         const qrStartY = y;
-                        targetCtx.font = `800 ${fs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, 'Thông tin hoá đơn:', leftW), padX, lh);
-                        if (cfg.showInvoiceIds) {
+                        if (cfg.invoiceSectionTitle) {
+                            targetCtx.font = `800 ${fs}px ${fontFam}`;
+                            drawTextLines(wrapLines(targetCtx, cfg.invoiceSectionTitle, leftW), padX, lh);
+                        }
+                        if (cfg.showInvoiceIds !== false) {
                             targetCtx.font = `500 ${smFs}px ${fontFam}`;
-                            drawTextLines(wrapLines(targetCtx, `Mã phiếu xuất: ${order.voucherCode}`, leftW), padX, Math.round(smFs * 1.35));
-                            drawTextLines(wrapLines(targetCtx, `Mã tra cứu hóa đơn: ${order.lookupCode}`, leftW), padX, Math.round(smFs * 1.35));
+                            drawTextLines(wrapLines(targetCtx, `${cfg.voucherCodeLabel || 'Mã phiếu xuất:'} ${order.voucherCode}`, leftW), padX, Math.round(smFs * lhScale));
+                            drawTextLines(wrapLines(targetCtx, `${cfg.lookupCodeLabel || 'Mã tra cứu hóa đơn:'} ${order.lookupCode}`, leftW), padX, Math.round(smFs * lhScale));
                         }
                         if (cfg.showQrCode && !dryRun && typeof window.qrcode === 'function') {
                             try {
@@ -15004,24 +15572,26 @@
                         y = Math.max(y, qrStartY + (cfg.showQrCode ? qrS : 0)) + 10;
                     }
 
-                    if (cfg.policyUrl) {
+                    if (cfg.showPolicyNote !== false && cfg.policyUrl) {
                         targetCtx.font = `italic 500 ${smFs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, `Cảm ơn Quý Khách hàng đã đồng ý với chính sách xử lý dữ liệu cá nhân của Chúng tôi tại: ${cfg.policyUrl}`, innerW), padX, Math.round(smFs * 1.35));
+                        drawTextLines(wrapLines(targetCtx, `${cfg.policyIntroText || 'Cảm ơn Quý Khách hàng đã đồng ý với chính sách xử lý dữ liệu cá nhân của Chúng tôi tại:'} ${cfg.policyUrl}`, innerW), padX, Math.round(smFs * lhScale));
                         y += 8;
                     }
-                    if (cfg.hotlineGopY || cfg.hotlineBanHang) {
+                    if (cfg.showHotlines !== false && (cfg.hotlineGopY || cfg.hotlineBanHang)) {
                         targetCtx.font = `900 ${fs}px ${fontFam}`;
-                        if (cfg.hotlineGopY) drawTextLines([`Tổng đài góp ý/khiếu nại: ${cfg.hotlineGopY}`], canvasW / 2, lh, 'center');
-                        if (cfg.hotlineBanHang) drawTextLines([`Tổng đài bán hàng: ${cfg.hotlineBanHang}`], canvasW / 2, lh, 'center');
+                        if (cfg.hotlineGopY) drawTextLines([`${cfg.hotlineGopYLabel || 'Tổng đài góp ý/khiếu nại:'} ${cfg.hotlineGopY}`], canvasW / 2, lh, 'center');
+                        if (cfg.hotlineBanHang) drawTextLines([`${cfg.hotlineBanHangLabel || 'Tổng đài bán hàng:'} ${cfg.hotlineBanHang}`], canvasW / 2, lh, 'center');
                         y += 8;
                     }
-                    if (cfg.returnNote) {
+                    if (cfg.showReturnNote !== false && cfg.returnNote) {
                         targetCtx.font = `italic 500 ${smFs}px ${fontFam}`;
-                        drawTextLines(wrapLines(targetCtx, cfg.returnNote, innerW), padX, Math.round(smFs * 1.35));
+                        drawTextLines(wrapLines(targetCtx, cfg.returnNote, innerW), padX, Math.round(smFs * lhScale));
                         y += 8;
                     }
-                    targetCtx.font = `500 ${smFs}px ${fontFam}`;
-                    drawTextLines([`Mã đơn hàng: ${order.orderCode}`, `Lần in: ${order.printCount || 1} - Ngày in: ${order.printedAt}`], padX, Math.round(smFs * 1.35));
+                    if (cfg.showOrderMeta !== false) {
+                        targetCtx.font = `500 ${smFs}px ${fontFam}`;
+                        drawTextLines([`${cfg.orderCodeLabel || 'Mã đơn hàng:'} ${order.orderCode}`, `${cfg.printInfoLabel || 'Lần in:'} ${order.printCount || 1} - Ngày in: ${order.printedAt}`], padX, Math.round(smFs * lhScale));
+                    }
                     if (cfg.showFooterNote && cfg.footerNote) {
                         y += 4;
                         const fTxt = String(cfg.footerNote).replace(/\{PHONE\}/g, phoneDisplay);
