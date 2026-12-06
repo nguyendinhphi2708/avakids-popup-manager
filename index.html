@@ -715,11 +715,18 @@
 
                         <!-- 2. TIÊU ĐỀ & THỜI GIAN ÁP DỤNG -->
                         <div class="space-y-2 pb-2.5 border-b border-slate-100">
-                            <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung Header tờ rơi</span>
+                            <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung &amp; Kiểu Header tờ rơi</span>
+                            <div>
+                                <label for="hcm-header-style-select" class="text-[10.5px] font-bold text-slate-600 block mb-1">✨ Giao diện Header tờ rơi</label>
+                                <select id="hcm-header-style-select" onchange="HomeCommsManager.onHeaderStyleChange(this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                    <option value="shock2026">🏷️ Mẫu Giá Sốc 2026 (Ruy-băng + Sticker %)</option>
+                                    <option value="classic">🐾 Mẫu Chuẩn AVAKids (Linh vật voi + Pill)</option>
+                                </select>
+                            </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn góc trái</label>
-                                    <input type="text" id="hcm-badge-input" value="ƯU ĐÃI ĐẶC BIỆT" oninput="HomeCommsManager.onSettingInput()" placeholder="VD: SIÊU SALE (trống = ẩn)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn / Ruy-băng vàng</label>
+                                    <input type="text" id="hcm-badge-input" value="ƯU ĐÃI ĐẶC BIỆT" oninput="HomeCommsManager.onSettingInput()" placeholder="VD: ĐƠN TỪ 199.000" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                 </div>
                                 <div>
                                     <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
@@ -866,7 +873,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:47</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">06/12/2026 11:52</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -906,7 +913,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">03/12/2026 22:47</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">06/12/2026 11:52</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1521,10 +1528,17 @@
 
                                 <!-- NỘI DUNG HEADER TỜ RƠI (HÔM NAY) -->
                                 <div class="space-y-2 pb-2.5 border-b border-slate-100">
-                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung Header tờ rơi</span>
+                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung &amp; Kiểu Header tờ rơi</span>
+                                    <div>
+                                        <label for="zalo-header-style-select" class="text-[10.5px] font-bold text-slate-600 block mb-1">✨ Giao diện Header tờ rơi</label>
+                                        <select id="zalo-header-style-select" onchange="AdminDealTracker.onAlbumHeaderStyleChange('today', this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                            <option value="shock2026">🏷️ Mẫu Giá Sốc 2026 (Ruy-băng + Sticker %)</option>
+                                            <option value="classic">🐾 Mẫu Chuẩn AVAKids (Linh vật voi + Pill)</option>
+                                        </select>
+                                    </div>
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn góc trái</label>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn / Ruy-băng vàng</label>
                                             <input type="text" id="zalo-badge-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                         <div>
@@ -1739,10 +1753,17 @@
 
                                 <!-- NỘI DUNG HEADER TỜ RƠI (HÔM QUA) -->
                                 <div class="space-y-2 pb-2.5 border-b border-pink-100">
-                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung Header tờ rơi</span>
+                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung &amp; Kiểu Header tờ rơi</span>
+                                    <div>
+                                        <label for="yest-header-style-select" class="text-[10.5px] font-bold text-pink-900 block mb-1">✨ Giao diện Header tờ rơi</label>
+                                        <select id="yest-header-style-select" onchange="AdminDealTracker.onAlbumHeaderStyleChange('yesterday', this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                            <option value="shock2026">🏷️ Mẫu Giá Sốc 2026 (Ruy-băng + Sticker %)</option>
+                                            <option value="classic">🐾 Mẫu Chuẩn AVAKids (Linh vật voi + Pill)</option>
+                                        </select>
+                                    </div>
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn góc trái</label>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn / Ruy-băng vàng</label>
                                             <input type="text" id="yest-badge-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                         <div>
@@ -2953,9 +2974,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '03/12/2026 22:47',
-            version: '2026.12.03-2247',
-            note: 'Thêm tùy chọn Lấp đầy 12 ô/trang vs Tách riêng từng ngành hàng cho Trang chủ Truyền Thông & Quản Trị Deal Hot'
+            updatedAt: '06/12/2026 11:52',
+            version: '2026.12.06-1152',
+            note: 'Mẫu Giá Sốc 2026: Tem tròn đỏ giảm giá, giá căn giữa với đ nhỏ cao, lưới nét đứt + dấu +, Header ruy-băng & sticker % cho cả Trang chủ & Admin'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -5224,6 +5245,7 @@
             albumCustomSettings: {
                 today: {
                     themeKey: 'pink',
+                    headerStyle: 'shock2026',
                     customHeaderColor: '#DC1467',
                     customFooterColor: '#FACC15',
                     useCustomHeader: false,
@@ -5236,6 +5258,7 @@
                 },
                 yesterday: {
                     themeKey: 'pink',
+                    headerStyle: 'shock2026',
                     customHeaderColor: '#DC1467',
                     customFooterColor: '#FACC15',
                     useCustomHeader: false,
@@ -6583,10 +6606,21 @@
                 setVal(`${cfg.prefix}-title-input`, s.titleText);
                 setVal(`${cfg.prefix}-subtitle-input`, s.subTitleText);
                 setVal(`${cfg.prefix}-pack-mode-select`, s.packMode === 'split' ? 'split' : 'fill');
+                setVal(`${cfg.prefix}-header-style-select`, s.headerStyle === 'classic' ? 'classic' : 'shock2026');
                 const baseTheme = FlyerThemeUtils.THEMES[s.themeKey] || FlyerThemeUtils.THEMES.pink;
                 setVal(`${cfg.prefix}-color-header`, s.useCustomHeader ? s.customHeaderColor : baseTheme.headerColor);
                 setVal(`${cfg.prefix}-color-footer`, s.useCustomFooter ? s.customFooterColor : baseTheme.footerColor);
                 FlyerThemeUtils.updatePresetButtonsUI(cfg.prefix, s);
+            },
+
+            onAlbumHeaderStyleChange(scope = 'today', val = 'shock2026') {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                if (s) {
+                    s.headerStyle = val === 'classic' ? 'classic' : 'shock2026';
+                    this.saveAlbumCustomSettings(cfg.scope);
+                }
+                this.scheduleAlbumCustomRedraw(cfg.scope);
             },
 
             onAlbumPackModeChange(scope = 'today', val = 'fill') {
@@ -6666,6 +6700,7 @@
                 const subTitle = String(s.subTitleText || '').trim();
                 pages.forEach((pg) => {
                     pg.theme = theme;
+                    pg.headerStyle = s.headerStyle === 'classic' ? 'classic' : 'shock2026';
                     if (badge) pg.customCategoryPill = badge;
                     else delete pg.customCategoryPill;
                     pg.customApplyTime = applyTime;
@@ -8543,8 +8578,9 @@
 
             drawGridPlusIntersection(ctx, x, y, arm = 10, color = '#F472B6') {
                 ctx.save();
+                if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
                 ctx.strokeStyle = color;
-                ctx.lineWidth = 2.5;
+                ctx.lineWidth = 2.6;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(x - arm, y);
@@ -8552,6 +8588,204 @@
                 ctx.moveTo(x, y - arm);
                 ctx.lineTo(x, y + arm);
                 ctx.stroke();
+                ctx.restore();
+            },
+
+            drawPriceWithSuperDong(ctx, centerX, baseY, numText, fontWeight, fontSize, fontFamily, color, strikeThrough = false, measureOnly = false) {
+                const raw = String(numText || '').trim();
+                const hasDigits = /\d/.test(raw);
+                const coreText = hasDigits ? raw.replace(/\s*[đĐ]\s*$/u, '').trim() : raw;
+                const dongSize = Math.max(11, Math.round(fontSize * 0.56));
+                const gap = hasDigits ? Math.max(1, Math.round(fontSize * 0.04)) : 0;
+
+                ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+                const coreW = ctx.measureText(coreText).width;
+                let dongW = 0;
+                if (hasDigits) {
+                    ctx.font = `${fontWeight} ${dongSize}px ${fontFamily}`;
+                    dongW = ctx.measureText('đ').width;
+                }
+                const totalW = coreW + gap + dongW;
+                if (measureOnly) return totalW;
+
+                const startX = centerX - totalW / 2;
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+                ctx.fillText(coreText, startX, baseY);
+
+                if (hasDigits) {
+                    ctx.font = `${fontWeight} ${dongSize}px ${fontFamily}`;
+                    const dongY = baseY - Math.round(fontSize * 0.34);
+                    ctx.fillText('đ', startX + coreW + gap, dongY);
+                }
+
+                if (strikeThrough) {
+                    const strikeY = baseY - Math.round(fontSize * 0.33);
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = Math.max(1.8, Math.round(fontSize * 0.1));
+                    ctx.beginPath();
+                    ctx.moveTo(startX - 3, strikeY);
+                    ctx.lineTo(startX + totalW + 3, strikeY);
+                    ctx.stroke();
+                }
+                ctx.restore();
+                return totalW;
+            },
+
+            drawRedDiscountCircleBadge(ctx, cx, cy, r, topText, bottomText, fontFamily) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(220, 38, 38, 0.30)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetY = 3;
+                const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+                grad.addColorStop(0, '#FF3B47');
+                grad.addColorStop(0.65, '#EF1D28');
+                grad.addColorStop(1, '#D91420');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r - 1.5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `900 ${Math.round(r * 0.36)}px ${fontFamily}`;
+                ctx.fillText(topText, cx, cy - r * 0.27);
+
+                let botSize = Math.round(r * 0.62);
+                ctx.font = `900 ${botSize}px ${fontFamily}`;
+                const maxBotW = r * 1.66;
+                while (ctx.measureText(bottomText).width > maxBotW && botSize > 13) {
+                    botSize -= 2;
+                    ctx.font = `900 ${botSize}px ${fontFamily}`;
+                }
+                ctx.fillStyle = '#FDE047';
+                ctx.fillText(bottomText, cx, cy + r * 0.27);
+                ctx.restore();
+            },
+
+            drawGoldFoldedRibbon(ctx, centerX, centerY, text, fontFamily) {
+                const label = String(text || 'ƯU ĐÃI ĐẶC BIỆT').trim().toUpperCase();
+                let fontSize = 31;
+                ctx.font = `900 ${fontSize}px ${fontFamily}`;
+                const maxFaceW = 840;
+                while (ctx.measureText(label).width > maxFaceW - 84 && fontSize > 20) {
+                    fontSize -= 2;
+                    ctx.font = `900 ${fontSize}px ${fontFamily}`;
+                }
+                const faceW = Math.max(430, Math.min(maxFaceW, Math.ceil(ctx.measureText(label).width) + 92));
+                const faceH = 62;
+                const halfW = faceW / 2;
+                const topY = centerY - faceH / 2;
+                const botY = centerY + faceH / 2;
+                const tailDrop = 10;
+                const tailOut = 42;
+                const creaseW = 24;
+
+                ctx.save();
+                // Tail trái & phải gập ra sau (tạo hiệu ứng ruy-băng 3D kiểu tờ rơi)
+                const drawTail = (dir) => {
+                    const edgeX = centerX + dir * halfW;
+                    ctx.fillStyle = '#CA8A04';
+                    ctx.beginPath();
+                    ctx.moveTo(edgeX - dir * creaseW, botY);
+                    ctx.lineTo(edgeX + dir * tailOut, botY + tailDrop);
+                    ctx.lineTo(edgeX + dir * (tailOut - 18), centerY + tailDrop * 0.6);
+                    ctx.lineTo(edgeX + dir * tailOut, topY + tailDrop);
+                    ctx.lineTo(edgeX, topY + tailDrop);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#A16207';
+                    ctx.beginPath();
+                    ctx.moveTo(edgeX - dir * creaseW, botY);
+                    ctx.lineTo(edgeX, botY);
+                    ctx.lineTo(edgeX, botY + tailDrop);
+                    ctx.closePath();
+                    ctx.fill();
+                };
+                drawTail(-1);
+                drawTail(1);
+
+                // Mặt chính ruy-băng vàng rực viền trắng sắc nét
+                ctx.shadowColor = 'rgba(120, 53, 15, 0.28)';
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetY = 4;
+                const ribGrad = ctx.createLinearGradient(centerX - halfW, topY, centerX + halfW, botY);
+                ribGrad.addColorStop(0, '#FEF08A');
+                ribGrad.addColorStop(0.5, '#FDE047');
+                ribGrad.addColorStop(1, '#FACC15');
+                ctx.fillStyle = ribGrad;
+                ctx.beginPath();
+                ctx.moveTo(centerX - halfW - 14, centerY);
+                ctx.lineTo(centerX - halfW + 10, topY);
+                ctx.lineTo(centerX + halfW - 10, topY);
+                ctx.lineTo(centerX + halfW + 14, centerY);
+                ctx.lineTo(centerX + halfW - 10, botY);
+                ctx.lineTo(centerX - halfW + 10, botY);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#0B3B8C';
+                ctx.font = `900 ${fontSize}px ${fontFamily}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, centerX, centerY + 1, faceW - 44);
+                ctx.restore();
+            },
+
+            drawPercentCouponSticker(ctx, x, y, rotDeg, scale, fontFamily) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate((rotDeg * Math.PI) / 180);
+                ctx.scale(scale, scale);
+
+                const w = 68;
+                const h = 42;
+                ctx.shadowColor = 'rgba(131, 24, 67, 0.25)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetY = 3;
+                const grad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+                grad.addColorStop(0, '#FEF08A');
+                grad.addColorStop(1, '#F59E0B');
+                ctx.fillStyle = grad;
+                this.drawRoundedRectPath(ctx, -w / 2, -h / 2, w, h, 8);
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (typeof ctx.setLineDash === 'function') ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.beginPath();
+                ctx.moveTo(-w / 2 + 16, -h / 2 + 4);
+                ctx.lineTo(-w / 2 + 16, h / 2 - 4);
+                ctx.stroke();
+                if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+
+                ctx.fillStyle = '#B45309';
+                ctx.font = `900 24px ${fontFamily}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('%', 6, 1);
                 ctx.restore();
             },
 
@@ -8576,6 +8810,7 @@
                 const cleanTitle = this.formatCleanDealCardTitle(deal.title || deal.baseName || 'Deal hot AVAKids');
                 ctx.fillStyle = '#0F2942';
                 ctx.font = `800 20px ${FONT_FAMILY}`;
+                ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
                 const titleLines = this.wrapCanvasLines(ctx, cleanTitle, innerW, 2);
                 titleLines.forEach((line) => {
@@ -8596,12 +8831,16 @@
                     ctx.textBaseline = 'top';
                 }
 
-                // 2. KHU VỰC ẢNH SẢN PHẨM & BADGE QUÀ TẶNG BÊN CẠNH (KHÔNG CHE SẢN PHẨM)
+                // 2. KHU VỰC ẢNH SẢN PHẨM + HUY HIỆU TRÒN ĐỎ GÓC PHẢI TRÊN + QUÀ TẶNG BÊN DƯỚI (NẾU CÓ)
                 const imgZoneY = cellY + 98;
                 const imgZoneH = 294;
                 ctx.font = `700 14.5px ${FONT_FAMILY}`;
                 const compactGift = deal.cleanPromo ? this.formatCardSingleLineGift(ctx, deal.cleanPromo, 360, Boolean(deal.allowRawPromoFallback)) : '';
                 const hasGiftBadge = Boolean(compactGift);
+
+                const circleR = 41;
+                const circleCx = cellX + cellW - IN_PAD - circleR;
+                const circleCy = imgZoneY + circleR + 2;
 
                 const giftColW = hasGiftBadge ? 148 : 0;
                 const imgAreaX = cellX + IN_PAD;
@@ -8610,9 +8849,9 @@
                 // Khung nền trắng sạch + giữ nguyên tỷ lệ ảnh gốc + bóng tiếp xúc dưới đáy SP
                 if (imgObj) {
                     const crop = this.trimImageWhitespaceBounds(imgObj);
-                    const padX = hasGiftBadge ? 6 : 12;
-                    const padTop = 8;
-                    const padBottom = 18;
+                    const padX = hasGiftBadge ? 6 : 16;
+                    const padTop = 10;
+                    const padBottom = 16;
                     const scale = Math.min((imgAreaW - padX * 2) / crop.sw, (imgZoneH - padTop - padBottom) / crop.sh);
                     const dw = Math.max(1, Math.round(crop.sw * scale));
                     const dh = Math.max(1, Math.round(crop.sh * scale));
@@ -8637,13 +8876,17 @@
                     ctx.textAlign = 'left';
                 }
 
-                // Badge quà tặng bo góc gọn bên cạnh ảnh sản phẩm (không che bao bì)
+                // Badge quà tặng bo góc đặt gọn bên dưới tem tròn đỏ ở cột phải (không bao giờ đè nhau)
                 if (hasGiftBadge) {
                     const gx = imgAreaX + imgAreaW + 8;
                     ctx.font = `700 14.5px ${FONT_FAMILY}`;
                     const giftLines = this.wrapCanvasLines(ctx, compactGift, giftColW - 18, 3);
                     const gBoxH = Math.min(130, 38 + giftLines.length * 19);
-                    const gy = imgZoneY + Math.round((imgZoneH - gBoxH) / 2);
+                    const minGiftY = imgZoneY + circleR * 2 + 12;
+                    const gy = Math.min(
+                        imgZoneY + imgZoneH - gBoxH - 4,
+                        Math.max(minGiftY, imgZoneY + Math.round((imgZoneH - gBoxH) / 2) + 34)
+                    );
 
                     ctx.save();
                     ctx.shadowColor = 'rgba(217, 119, 6, 0.12)';
@@ -8674,72 +8917,33 @@
                     });
                 }
 
-                // 3. CỤM GIÁ PHÍA DƯỚI: GIÁ BÁN ĐỎ HỒNG LỚN + GIÁ GỐC GẠCH NGANG + TEM VÀNG "GIẢM xx%"
+                // Huy hiệu tròn đỏ GIẢM xx% (hoặc DEAL HOT) ở góc phải trên vùng ảnh
+                let pctBadgeVal = savePct;
+                if (pctBadgeVal <= 0 && pct7 <= -3) pctBadgeVal = Math.abs(Math.round(pct7));
+                else if (pctBadgeVal <= 0 && pctPrev <= -3) pctBadgeVal = Math.abs(Math.round(pctPrev));
+                const badgeTop = pctBadgeVal > 0 ? 'GIẢM' : 'DEAL';
+                const badgeBottom = pctBadgeVal > 0 ? `${pctBadgeVal}%` : 'HOT';
+                this.drawRedDiscountCircleBadge(ctx, circleCx, circleCy, circleR, badgeTop, badgeBottom, FONT_FAMILY);
+
+                // 3. CỤM GIÁ CĂN GIỮA 100% PHÍA DƯỚI VỚI CHỮ "đ" NHỎ CAO (10.000ᵈ)
                 const priceAnchorY = cellY + 402;
-                const saleStr = curPrice > 0 ? this.formatVnd(curPrice) : (String(deal.rawPriceText || '').trim() || '--');
-                const origStr = (origPrice > curPrice && curPrice > 0) ? this.formatVnd(origPrice) : '';
+                const cellCenterX = cellX + cellW / 2;
+                const stripDong = (s) => String(s || '').replace(/\s*[đĐ]\s*$/u, '').trim();
+                const saleCore = curPrice > 0 ? stripDong(this.formatVnd(curPrice)) : (stripDong(deal.rawPriceText) || '--');
+                const origCore = (origPrice > curPrice && curPrice > 0) ? stripDong(this.formatVnd(origPrice)) : '';
 
-                // Tem nhãn màu vàng tươi "GIẢM xx%" ở góc phải cụm giá
-                let tagText = 'DEAL HOT';
-                if (savePct > 0) tagText = `GIẢM ${savePct}%`;
-                else if (pct7 <= -3) tagText = `GIẢM ${Math.abs(Math.round(pct7))}%`;
-                else if (pctPrev <= -3) tagText = `GIẢM ${Math.abs(Math.round(pctPrev))}%`;
-
-                ctx.font = `900 19px ${FONT_FAMILY}`;
-                const tagW = Math.max(92, Math.min(126, Math.ceil(ctx.measureText(tagText).width) + 22));
-                const tagH = 42;
-                const tagX = cellX + IN_PAD + innerW - tagW;
-                const tagY = priceAnchorY + 6;
-
-                ctx.save();
-                ctx.shadowColor = 'rgba(234, 179, 8, 0.25)';
-                ctx.shadowBlur = 7;
-                ctx.shadowOffsetY = 2;
-                ctx.fillStyle = '#FACC15';
-                this.drawRoundedRectPath(ctx, tagX, tagY, tagW, tagH, 11);
-                ctx.fill();
-                ctx.restore();
-
-                ctx.strokeStyle = '#EAB308';
-                ctx.lineWidth = 1.5;
-                this.drawRoundedRectPath(ctx, tagX, tagY, tagW, tagH, 11);
-                ctx.stroke();
-
-                ctx.fillStyle = '#991B1B';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(tagText, tagX + tagW / 2, tagY + tagH / 2 + 1, tagW - 8);
-                ctx.textAlign = 'left';
-
-                // Giá bán lớn màu đỏ hồng bên trái (auto-fit trước vùng tem vàng)
-                const priceMaxW = innerW - tagW - 10;
-                let saleSize = 36;
-                ctx.font = `900 ${saleSize}px ${FONT_FAMILY}`;
-                while (ctx.measureText(saleStr).width > priceMaxW && saleSize > 22) {
+                const priceMaxW = innerW - 12;
+                let saleSize = 42;
+                while (this.drawPriceWithSuperDong(ctx, cellCenterX, 0, saleCore, '900', saleSize, FONT_FAMILY, priceColor, false, true) > priceMaxW && saleSize > 24) {
                     saleSize -= 2;
-                    ctx.font = `900 ${saleSize}px ${FONT_FAMILY}`;
                 }
-                const priceBaseY = priceAnchorY + Math.round(saleSize * 0.92);
-                ctx.fillStyle = priceColor;
-                ctx.textBaseline = 'alphabetic';
-                ctx.fillText(saleStr, cellX + IN_PAD, priceBaseY);
+                const priceBaseY = priceAnchorY + Math.round(saleSize * 0.94);
+                this.drawPriceWithSuperDong(ctx, cellCenterX, priceBaseY, saleCore, '900', saleSize, FONT_FAMILY, priceColor, false, false);
 
-                // Dòng giá gốc gạch ngang bên dưới giá bán (chỉ hiện khi có giá gốc > giá bán)
-                if (origStr) {
-                    const origSize = 18;
-                    const origY = priceBaseY + 23;
-                    ctx.font = `700 ${origSize}px ${FONT_FAMILY}`;
-                    const origW = Math.ceil(ctx.measureText(origStr).width);
-                    ctx.fillStyle = '#64748B';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(origStr, cellX + IN_PAD, origY);
-
-                    ctx.strokeStyle = '#64748B';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(cellX + IN_PAD - 2, origY);
-                    ctx.lineTo(cellX + IN_PAD + origW + 2, origY);
-                    ctx.stroke();
+                // Giá gốc gạch ngang căn giữa ngay bên dưới giá bán (chỉ hiện khi có giá gốc > giá bán)
+                if (origCore) {
+                    const origBaseY = priceBaseY + 28;
+                    this.drawPriceWithSuperDong(ctx, cellCenterX, origBaseY, origCore, '700', 21, FONT_FAMILY, '#475569', true, false);
                 }
             },
 
@@ -8777,60 +8981,12 @@
 
                 const isYesterday = pageObj.variant === 'yesterday';
                 const theme = pageObj.theme || null;
-
-                // Nền tổng thể hồng phấn nhẹ đồng bộ tờ rơi (hoặc theo bảng màu tùy chọn)
-                ctx.fillStyle = (theme && theme.pageBg) ? theme.pageBg : (isYesterday ? '#FFF0F6' : '#FFF5F8');
-                ctx.fillRect(0, 0, W, H);
-
-                // === 1. HEADER NỀN MÀU CHỦ ĐẠO + LINH VẬT VOI + TIÊU ĐỀ LỚN NỔI BẬT ===
+                const headerStyle = pageObj.headerStyle === 'classic' ? 'classic' : 'shock2026';
                 const hdrX = OUTER_PAD;
                 const hdrY = OUTER_PAD;
                 const hdrStops = (theme && Array.isArray(theme.headerStops) && theme.headerStops.length === 3)
                     ? theme.headerStops
                     : ['#F02E82', '#DC1467', '#BE0E58'];
-                const hdrGrad = ctx.createLinearGradient(hdrX, hdrY, hdrX + INNER_W, hdrY + HEADER_H);
-                hdrGrad.addColorStop(0, hdrStops[0]);
-                hdrGrad.addColorStop(0.55, hdrStops[1]);
-                hdrGrad.addColorStop(1, hdrStops[2]);
-
-                ctx.save();
-                ctx.shadowColor = (theme && theme.headerShadow) ? theme.headerShadow : 'rgba(219, 20, 103, 0.24)';
-                ctx.shadowBlur = 24;
-                ctx.shadowOffsetY = 8;
-                ctx.fillStyle = hdrGrad;
-                this.drawRoundedRectPath(ctx, hdrX, hdrY, INNER_W, HEADER_H, 28);
-                ctx.fill();
-                ctx.restore();
-
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.lineWidth = 2;
-                this.drawRoundedRectPath(ctx, hdrX + 6, hdrY + 6, INNER_W - 12, HEADER_H - 12, 24);
-                ctx.stroke();
-
-                // Chấm trang trí lấp lánh nhẹ ở góc
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.36)';
-                [[hdrX + INNER_W - 60, hdrY + 48, 9], [hdrX + INNER_W - 104, hdrY + 74, 6], [hdrX + 44, hdrY + 42, 7]].forEach(([sx, sy, sr]) => {
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-
-                // Góc trái Header: Linh vật voi AVAKids phóng cân đối + Pill chữ AVAKIDS
-                ctx.save();
-                ctx.translate(hdrX + 132, hdrY + 122);
-                ctx.scale(1.22, 1.22);
-                this.drawAvakidsElephantMascot(ctx, 0, 0);
-                ctx.restore();
-
-                ctx.fillStyle = '#FFFFFF';
-                this.drawRoundedRectPath(ctx, hdrX + 48, hdrY + 214, 168, 46, 23);
-                ctx.fill();
-                ctx.fillStyle = (theme && theme.accentDark) ? theme.accentDark : '#DB1467';
-                ctx.font = `900 26px ${FONT_FAMILY}`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('AVAKIDS', hdrX + 132, hdrY + 238);
-                ctx.textAlign = 'left';
 
                 // Tính mức giảm cao nhất trong tối đa 12 deal trên trang -> "GIẢM ĐẾN [X]%"
                 let maxDiscPct = 0;
@@ -8847,110 +9003,268 @@
                     if (pct > maxDiscPct) maxDiscPct = pct;
                 }
 
-                // Khối chữ Header bên phải linh vật
-                const hTextX = hdrX + 264;
-                const hAvailW = INNER_W - 264 - 36;
-
-                // Hàng pill trên: Ngành hàng / Nhãn + Thời gian áp dụng (KHÔNG hiện số trang)
+                // Nội dung chữ Header dùng chung cho cả 2 chế độ layout
                 const hasCustomCatPill = Object.prototype.hasOwnProperty.call(pageObj, 'customCategoryPill');
                 const catTxt = hasCustomCatPill
                     ? String(pageObj.customCategoryPill || '').trim()
                     : `NGÀNH: ${String(pageObj.categoryName || '').toUpperCase()}`;
-
                 const hasCustomApplyTime = Object.prototype.hasOwnProperty.call(pageObj, 'customApplyTime');
                 const todayStr = new Date().toLocaleDateString('vi-VN');
                 const dateTxt = hasCustomApplyTime
                     ? String(pageObj.customApplyTime || '').trim()
                     : `Áp dụng: ${todayStr}`;
-
-                ctx.font = `700 20px ${FONT_FAMILY}`;
-                const datePillW = dateTxt ? (Math.ceil(ctx.measureText(dateTxt).width) + 34) : 0;
-
-                if (catTxt) {
-                    let catFont = 22;
-                    ctx.font = `800 ${catFont}px ${FONT_FAMILY}`;
-                    const maxCatW = datePillW > 0 ? Math.max(260, hAvailW - datePillW - 14) : hAvailW;
-                    let catPillW = Math.ceil(ctx.measureText(catTxt).width) + 36;
-                    while (catPillW > maxCatW && catFont > 15) {
-                        catFont -= 2;
-                        ctx.font = `800 ${catFont}px ${FONT_FAMILY}`;
-                        catPillW = Math.ceil(ctx.measureText(catTxt).width) + 28;
-                    }
-                    catPillW = Math.min(maxCatW, catPillW);
-
-                    ctx.fillStyle = '#FFFFFF';
-                    this.drawRoundedRectPath(ctx, hTextX, hdrY + 24, catPillW, 42, 21);
-                    ctx.fill();
-                    ctx.fillStyle = (theme && theme.accentText) ? theme.accentText : '#BE185D';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(catTxt, hTextX + catPillW / 2, hdrY + 46, catPillW - 20);
-                }
-
-                if (dateTxt) {
-                    const datePillX = hdrX + INNER_W - 36 - datePillW;
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-                    this.drawRoundedRectPath(ctx, datePillX, hdrY + 24, datePillW, 42, 21);
-                    ctx.fill();
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.font = `700 20px ${FONT_FAMILY}`;
-                    ctx.textAlign = 'center';
-                    ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + 46);
-                }
-                ctx.textAlign = 'left';
-
-                // Tiêu đề chính LỚN & NỔI BẬT hơn (chữ trắng + vàng rực đổ bóng sâu, luôn tách bạch hai dòng)
                 const customMainTitle = String(pageObj.customTitle || '').trim();
                 const mainHeadline = customMainTitle
                     ? customMainTitle
                     : (isYesterday ? 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY' : 'DEAL HOT HÔM NAY');
-                let mainHeadlineSize = (isYesterday || mainHeadline.length > 24) ? 44 : 58;
-                ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
-                while (ctx.measureText(mainHeadline).width > hAvailW && mainHeadlineSize > 26) {
-                    mainHeadlineSize -= 2;
-                    ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
-                }
-                const mainHeadlineY = (isYesterday || mainHeadline.length > 24) ? (hdrY + 88) : (hdrY + 80);
-
-                ctx.textBaseline = 'top';
-                ctx.save();
-                ctx.shadowColor = (theme && theme.textShadow) ? theme.textShadow : 'rgba(131, 24, 67, 0.42)';
-                ctx.shadowBlur = 10;
-                ctx.shadowOffsetY = 4;
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
-                ctx.textBaseline = 'top';
-                ctx.fillText(mainHeadline, hTextX, mainHeadlineY, hAvailW);
-                ctx.restore();
-
                 const customSub = String(pageObj.customSubTitle || '').trim();
                 const subHeadline = customSub
                     ? customSub
                     : (maxDiscPct > 0 ? `GIẢM ĐẾN ${maxDiscPct}%` : 'ƯU ĐÃI QUÀ TẶNG HẤP DẪN');
-                let subFontSize = customSub ? 82 : (maxDiscPct > 0 ? 104 : 64);
-                ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
-                while (ctx.measureText(subHeadline).width > hAvailW && subFontSize > 34) {
-                    subFontSize -= 2;
-                    ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
-                }
-                ctx.save();
-                ctx.shadowColor = (theme && theme.textShadowStrong) ? theme.textShadowStrong : 'rgba(131, 24, 67, 0.58)';
-                ctx.shadowBlur = 14;
-                ctx.shadowOffsetY = 6;
-                ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
-                ctx.textBaseline = 'top';
-                if (typeof ctx.strokeText === 'function') {
-                    ctx.lineWidth = 5;
-                    ctx.strokeStyle = (theme && theme.textStroke) ? theme.textStroke : 'rgba(131, 24, 67, 0.45)';
-                    ctx.strokeText(subHeadline, hTextX, hdrY + 158, hAvailW);
-                }
-                ctx.fillStyle = (theme && theme.subTitleColor) ? theme.subTitleColor : '#FDE047';
-                ctx.fillText(subHeadline, hTextX, hdrY + 158, hAvailW);
-                ctx.restore();
 
-                // === 2. THÂN ẢNH (Lưới 4 cột x 3 hàng, nền trắng, đường kẻ mảnh + dấu "+" giao điểm) ===
+                if (headerStyle === 'shock2026') {
+                    // === HEADER MẪU GIÁ SỐC 2026: NỀN RỰC TOÀN KHUNG + TIA SÁNG + STICKER % + RUY-BĂNG VÀNG GẬP MÉP ===
+                    const fullBgGrad = ctx.createLinearGradient(0, 0, 0, H);
+                    fullBgGrad.addColorStop(0, hdrStops[0]);
+                    fullBgGrad.addColorStop(0.26, hdrStops[1]);
+                    fullBgGrad.addColorStop(1, hdrStops[2]);
+                    ctx.fillStyle = fullBgGrad;
+                    ctx.fillRect(0, 0, W, H);
+
+                    // Tia sáng tỏa nắng nhẹ vùng header
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, W, hdrY + HEADER_H + SEC_GAP + 40);
+                    ctx.clip();
+                    const rayCx = W / 2;
+                    const rayCy = hdrY + 132;
+                    const rayR = 1100;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.075)';
+                    for (let i = 0; i < 16; i++) {
+                        const a1 = (i * Math.PI * 2) / 16;
+                        const a2 = a1 + Math.PI / 22;
+                        ctx.beginPath();
+                        ctx.moveTo(rayCx, rayCy);
+                        ctx.arc(rayCx, rayCy, rayR, a1, a2);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    // Sticker % nghiêng + chấm sáng vàng trang trí ở 2 góc Header
+                    this.drawPercentCouponSticker(ctx, hdrX + 86, hdrY + 86, -15, 1.05, FONT_FAMILY);
+                    this.drawPercentCouponSticker(ctx, hdrX + 196, hdrY + 138, 13, 0.72, FONT_FAMILY);
+                    this.drawPercentCouponSticker(ctx, hdrX + INNER_W - 86, hdrY + 86, 15, 1.05, FONT_FAMILY);
+                    this.drawPercentCouponSticker(ctx, hdrX + INNER_W - 196, hdrY + 138, -13, 0.72, FONT_FAMILY);
+
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+                    [
+                        [hdrX + 36, hdrY + 150, 7],
+                        [hdrX + 260, hdrY + 52, 5],
+                        [hdrX + INNER_W - 36, hdrY + 150, 7],
+                        [hdrX + INNER_W - 260, hdrY + 52, 5]
+                    ].forEach(([sx, sy, sr]) => {
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // Pill thương hiệu AVAKIDS góc trái trên & Pill Thời gian áp dụng góc phải trên
+                    ctx.fillStyle = '#FFFFFF';
+                    this.drawRoundedRectPath(ctx, hdrX + 10, hdrY + 4, 146, 38, 19);
+                    ctx.fill();
+                    ctx.fillStyle = (theme && theme.accentDark) ? theme.accentDark : '#DB1467';
+                    ctx.font = `900 22px ${FONT_FAMILY}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('AVAKIDS', hdrX + 83, hdrY + 24);
+
+                    if (dateTxt) {
+                        ctx.font = `700 18px ${FONT_FAMILY}`;
+                        const datePillW = Math.min(310, Math.ceil(ctx.measureText(dateTxt).width) + 32);
+                        const datePillX = hdrX + INNER_W - 10 - datePillW;
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                        this.drawRoundedRectPath(ctx, datePillX, hdrY + 4, datePillW, 38, 19);
+                        ctx.fill();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + 24, datePillW - 16);
+                    }
+
+                    // Ruy-băng vàng gập mép 3D chính giữa trên cùng
+                    const ribbonLabel = catTxt || 'ƯU ĐÃI ĐẶC BIỆT';
+                    this.drawGoldFoldedRibbon(ctx, W / 2, hdrY + 52, ribbonLabel, FONT_FAMILY);
+
+                    // Tiêu đề chính căn giữa + Chữ vàng siêu lớn bên dưới
+                    const centerMaxW = INNER_W - 120;
+                    let mainSize = (isYesterday || mainHeadline.length > 24) ? 44 : 58;
+                    ctx.font = `900 ${mainSize}px ${FONT_FAMILY}`;
+                    while (ctx.measureText(mainHeadline).width > centerMaxW && mainSize > 26) {
+                        mainSize -= 2;
+                        ctx.font = `900 ${mainSize}px ${FONT_FAMILY}`;
+                    }
+                    ctx.save();
+                    ctx.shadowColor = (theme && theme.textShadow) ? theme.textShadow : 'rgba(131, 24, 67, 0.45)';
+                    ctx.shadowBlur = 12;
+                    ctx.shadowOffsetY = 4;
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `900 ${mainSize}px ${FONT_FAMILY}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(mainHeadline, W / 2, hdrY + 104, centerMaxW);
+                    ctx.restore();
+
+                    let subSize = customSub ? 82 : (maxDiscPct > 0 ? 102 : 64);
+                    ctx.font = `900 ${subSize}px ${FONT_FAMILY}`;
+                    while (ctx.measureText(subHeadline).width > centerMaxW && subSize > 34) {
+                        subSize -= 2;
+                        ctx.font = `900 ${subSize}px ${FONT_FAMILY}`;
+                    }
+                    ctx.save();
+                    ctx.shadowColor = (theme && theme.textShadowStrong) ? theme.textShadowStrong : 'rgba(131, 24, 67, 0.58)';
+                    ctx.shadowBlur = 14;
+                    ctx.shadowOffsetY = 6;
+                    ctx.font = `900 ${subSize}px ${FONT_FAMILY}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    if (typeof ctx.strokeText === 'function') {
+                        ctx.lineWidth = 6;
+                        ctx.strokeStyle = (theme && theme.textStroke) ? theme.textStroke : 'rgba(131, 24, 67, 0.50)';
+                        ctx.strokeText(subHeadline, W / 2, hdrY + 168, centerMaxW);
+                    }
+                    ctx.fillStyle = (theme && theme.subTitleColor) ? theme.subTitleColor : '#FDE047';
+                    ctx.fillText(subHeadline, W / 2, hdrY + 168, centerMaxW);
+                    ctx.restore();
+                    ctx.textAlign = 'left';
+                } else {
+                    // === HEADER MẪU CHUẨN AVAKIDS (VOI CON LINH VẬT) ===
+                    ctx.fillStyle = (theme && theme.pageBg) ? theme.pageBg : (isYesterday ? '#FFF0F6' : '#FFF5F8');
+                    ctx.fillRect(0, 0, W, H);
+
+                    const hdrGrad = ctx.createLinearGradient(hdrX, hdrY, hdrX + INNER_W, hdrY + HEADER_H);
+                    hdrGrad.addColorStop(0, hdrStops[0]);
+                    hdrGrad.addColorStop(0.55, hdrStops[1]);
+                    hdrGrad.addColorStop(1, hdrStops[2]);
+
+                    ctx.save();
+                    ctx.shadowColor = (theme && theme.headerShadow) ? theme.headerShadow : 'rgba(219, 20, 103, 0.24)';
+                    ctx.shadowBlur = 24;
+                    ctx.shadowOffsetY = 8;
+                    ctx.fillStyle = hdrGrad;
+                    this.drawRoundedRectPath(ctx, hdrX, hdrY, INNER_W, HEADER_H, 28);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                    ctx.lineWidth = 2;
+                    this.drawRoundedRectPath(ctx, hdrX + 6, hdrY + 6, INNER_W - 12, HEADER_H - 12, 24);
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.36)';
+                    [[hdrX + INNER_W - 60, hdrY + 48, 9], [hdrX + INNER_W - 104, hdrY + 74, 6], [hdrX + 44, hdrY + 42, 7]].forEach(([sx, sy, sr]) => {
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    ctx.save();
+                    ctx.translate(hdrX + 132, hdrY + 122);
+                    ctx.scale(1.22, 1.22);
+                    this.drawAvakidsElephantMascot(ctx, 0, 0);
+                    ctx.restore();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    this.drawRoundedRectPath(ctx, hdrX + 48, hdrY + 214, 168, 46, 23);
+                    ctx.fill();
+                    ctx.fillStyle = (theme && theme.accentDark) ? theme.accentDark : '#DB1467';
+                    ctx.font = `900 26px ${FONT_FAMILY}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('AVAKIDS', hdrX + 132, hdrY + 238);
+                    ctx.textAlign = 'left';
+
+                    const hTextX = hdrX + 264;
+                    const hAvailW = INNER_W - 264 - 36;
+
+                    ctx.font = `700 20px ${FONT_FAMILY}`;
+                    const datePillW = dateTxt ? (Math.ceil(ctx.measureText(dateTxt).width) + 34) : 0;
+
+                    if (catTxt) {
+                        let catFont = 22;
+                        ctx.font = `800 ${catFont}px ${FONT_FAMILY}`;
+                        const maxCatW = datePillW > 0 ? Math.max(260, hAvailW - datePillW - 14) : hAvailW;
+                        let catPillW = Math.ceil(ctx.measureText(catTxt).width) + 36;
+                        while (catPillW > maxCatW && catFont > 15) {
+                            catFont -= 2;
+                            ctx.font = `800 ${catFont}px ${FONT_FAMILY}`;
+                            catPillW = Math.ceil(ctx.measureText(catTxt).width) + 28;
+                        }
+                        catPillW = Math.min(maxCatW, catPillW);
+
+                        ctx.fillStyle = '#FFFFFF';
+                        this.drawRoundedRectPath(ctx, hTextX, hdrY + 24, catPillW, 42, 21);
+                        ctx.fill();
+                        ctx.fillStyle = (theme && theme.accentText) ? theme.accentText : '#BE185D';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(catTxt, hTextX + catPillW / 2, hdrY + 46, catPillW - 20);
+                    }
+
+                    if (dateTxt) {
+                        const datePillX = hdrX + INNER_W - 36 - datePillW;
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                        this.drawRoundedRectPath(ctx, datePillX, hdrY + 24, datePillW, 42, 21);
+                        ctx.fill();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = `700 20px ${FONT_FAMILY}`;
+                        ctx.textAlign = 'center';
+                        ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + 46);
+                    }
+                    ctx.textAlign = 'left';
+
+                    let mainHeadlineSize = (isYesterday || mainHeadline.length > 24) ? 44 : 58;
+                    ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
+                    while (ctx.measureText(mainHeadline).width > hAvailW && mainHeadlineSize > 26) {
+                        mainHeadlineSize -= 2;
+                        ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
+                    }
+                    const mainHeadlineY = (isYesterday || mainHeadline.length > 24) ? (hdrY + 88) : (hdrY + 80);
+
+                    ctx.textBaseline = 'top';
+                    ctx.save();
+                    ctx.shadowColor = (theme && theme.textShadow) ? theme.textShadow : 'rgba(131, 24, 67, 0.42)';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowOffsetY = 4;
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = `900 ${mainHeadlineSize}px ${FONT_FAMILY}`;
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(mainHeadline, hTextX, mainHeadlineY, hAvailW);
+                    ctx.restore();
+
+                    let subFontSize = customSub ? 82 : (maxDiscPct > 0 ? 104 : 64);
+                    ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
+                    while (ctx.measureText(subHeadline).width > hAvailW && subFontSize > 34) {
+                        subFontSize -= 2;
+                        ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
+                    }
+                    ctx.save();
+                    ctx.shadowColor = (theme && theme.textShadowStrong) ? theme.textShadowStrong : 'rgba(131, 24, 67, 0.58)';
+                    ctx.shadowBlur = 14;
+                    ctx.shadowOffsetY = 6;
+                    ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
+                    ctx.textBaseline = 'top';
+                    if (typeof ctx.strokeText === 'function') {
+                        ctx.lineWidth = 5;
+                        ctx.strokeStyle = (theme && theme.textStroke) ? theme.textStroke : 'rgba(131, 24, 67, 0.45)';
+                        ctx.strokeText(subHeadline, hTextX, hdrY + 158, hAvailW);
+                    }
+                    ctx.fillStyle = (theme && theme.subTitleColor) ? theme.subTitleColor : '#FDE047';
+                    ctx.fillText(subHeadline, hTextX, hdrY + 158, hAvailW);
+                    ctx.restore();
+                }
+
+                // === 2. THÂN ẢNH (Lưới 4 cột x 3 hàng, nền trắng, đường kẻ NÉT ĐỨT + dấu "+" giao điểm) ===
                 const gridStartY = hdrY + HEADER_H + SEC_GAP;
                 ctx.save();
-                ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
                 ctx.shadowBlur = 20;
                 ctx.shadowOffsetY = 6;
                 ctx.fillStyle = '#FFFFFF';
@@ -8977,12 +9291,13 @@
                     });
                 }
 
-                // Đường kẻ mảnh chia 4 cột & 3 hàng + dấu "+" tại các giao điểm lưới
+                // Đường kẻ NÉT ĐỨT chia 4 cột & 3 hàng + dấu "+" rắn tại các giao điểm lưới
                 const fullRows = Math.floor(n / cols);
                 const lastRowLen = n % cols;
                 ctx.save();
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 1.6;
+                if (typeof ctx.setLineDash === 'function') ctx.setLineDash([7, 6]);
 
                 // Kẻ dọc giữa các cột trên các hàng đủ 4 sản phẩm
                 if (fullRows > 0) {
@@ -13496,6 +13811,7 @@
                 customFooterColor: '#FACC15',
                 useCustomHeader: false,
                 useCustomFooter: false,
+                headerStyle: 'shock2026',
                 badgeText: 'ƯU ĐÃI ĐẶC BIỆT',
                 applyTime: '',
                 titleText: 'DEAL HOT HÔM NAY',
@@ -13542,6 +13858,7 @@
                         customFooterColor: this.settings.customFooterColor,
                         useCustomHeader: this.settings.useCustomHeader,
                         useCustomFooter: this.settings.useCustomFooter,
+                        headerStyle: this.settings.headerStyle === 'classic' ? 'classic' : 'shock2026',
                         badgeText: this.settings.badgeText,
                         applyTime: this.settings.applyTime,
                         titleText: this.settings.titleText,
@@ -13556,6 +13873,7 @@
                     const el = document.getElementById(id);
                     if (el) el.value = val;
                 };
+                setVal('hcm-header-style-select', this.settings.headerStyle === 'classic' ? 'classic' : 'shock2026');
                 setVal('hcm-badge-input', this.settings.badgeText);
                 setVal('hcm-apply-time-input', this.settings.applyTime);
                 setVal('hcm-title-input', this.settings.titleText);
@@ -13659,9 +13977,11 @@
                     line1: String(this.settings.storeLine1 || '').trim() || 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
                     line2: String(this.settings.storeLine2 || '').trim() || 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay'
                 };
+                const headerStyle = this.settings.headerStyle === 'classic' ? 'classic' : 'shock2026';
                 this.pages.forEach((pg) => {
                     pg.categoryName = pg.splitCategoryName || badge || 'TRUYỀN THÔNG';
                     pg.theme = theme;
+                    pg.headerStyle = headerStyle;
                     pg.customCategoryPill = pg.splitCategoryName ? `NGÀNH: ${pg.splitCategoryName.toUpperCase()}` : badge;
                     pg.customApplyTime = applyTime;
                     pg.customTitle = title;
@@ -13671,6 +13991,12 @@
                     pg.pngBlob = null;
                     pg.dataUrl = '';
                 });
+            },
+
+            onHeaderStyleChange(val) {
+                this.settings.headerStyle = val === 'classic' ? 'classic' : 'shock2026';
+                this.saveSettings();
+                this.scheduleRedraw();
             },
 
             onPackModeChange(val) {
