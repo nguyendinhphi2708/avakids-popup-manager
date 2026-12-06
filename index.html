@@ -1367,9 +1367,9 @@
                 </div>
                 </div> <!-- End admin-subtab-sync -->
 
-                <!-- SUBTAB TRUNG TÂM TRUYỀN THÔNG: 3 TRANG (BẢNG TIN ZALO / DEAL HOT HÔM NAY / DEAL HOT HÔM QUA) -->
+                <!-- SUBTAB TRUNG TÂM TRUYỀN THÔNG: 4 TRANG (BẢNG TIN ZALO / DEAL HOT HÔM NAY / DEAL HOT HÔM QUA / FLASH SALES) -->
                 <div id="admin-subtab-comms" class="hidden space-y-5">
-                    <!-- Thanh tiêu đề & chuyển 3 trang/chế độ Truyền Thông -->
+                    <!-- Thanh tiêu đề & chuyển 4 trang/chế độ Truyền Thông -->
                     <div class="ava-card p-4 border-l-4 border-l-ava-pink flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                         <div class="flex items-start gap-3">
                             <div class="w-10 h-10 rounded-xl bg-ava-light text-ava-pink flex items-center justify-center shrink-0">
@@ -1380,7 +1380,7 @@
                                     <h2 class="text-sm md:text-base font-extrabold text-slate-900">Trung tâm Truyền Thông AVAKids</h2>
                                     <span id="comms-data-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Đang chờ dữ liệu...</span>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-0.5">Không gian hiển thị rộng rãi để soạn bản tin Zalo và xuất/in tờ rơi Deal Hot Hôm Nay &amp; Deal Hot Hôm Qua.</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Không gian hiển thị rộng rãi để soạn bản tin Zalo và xuất/in tờ rơi Deal Hot Hôm Nay, Deal Hot Hôm Qua &amp; Flash Sales.</p>
                             </div>
                         </div>
 
@@ -1393,6 +1393,9 @@
                             </button>
                             <button type="button" onclick="AdminDealTracker.switchCommsPage('yesterday')" id="btn-comms-page-yesterday" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-pink-700 transition flex items-center gap-1.5 cursor-pointer">
                                 <i data-feather="trending-down" class="w-3.5 h-3.5"></i> DEAL HOT HÔM QUA
+                            </button>
+                            <button type="button" onclick="AdminDealTracker.switchCommsPage('flash')" id="btn-comms-page-flash" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-rose-700 transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-feather="tag" class="w-3.5 h-3.5"></i> FLASH SALES
                             </button>
                         </div>
                     </div>
@@ -1917,6 +1920,216 @@
 
                                 <div id="yest-images-grid" class="space-y-2">
                                     <div class="text-xs text-pink-600/80 text-center py-10">Đang chờ dữ liệu so sánh giá hôm qua &amp; 7 ngày...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TRANG 4: FLASH SALES HÔM NAY (TỜ RƠI 4×3 + TÙY CHỈNH TEMPLATE ĐẦY ĐỦ) -->
+                    <div id="comms-page-flash" class="hidden">
+                        <div id="flash-images-panel" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                            <!-- Cột điều khiển bên trái (4 cột) -->
+                            <div class="xl:col-span-4 ava-card p-4 space-y-3 border-t-4 border-t-rose-600">
+                                <div class="flex items-start justify-between gap-2 pb-2 border-b border-rose-100">
+                                    <div>
+                                        <h3 class="text-sm font-extrabold text-rose-700 flex items-center gap-1.5">
+                                            <span>⚡ Flash Sales Hôm Nay (4×3)</span>
+                                        </h3>
+                                        <span class="text-[10.5px] text-slate-500">Tổng hợp toàn bộ sản phẩm đang Flash Sale hôm nay • 12 SP/trang • Tùy chỉnh &amp; in/tải</span>
+                                    </div>
+                                    <span id="flash-eligible-count-badge" class="text-[10.5px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full shrink-0 tabular-nums">0 SP</span>
+                                </div>
+
+                                <!-- DROPDOWN CHECKBOX LỌC NGÀNH HÀNG FLASH SALES -->
+                                <div class="relative" id="flash-cat-dropdown-wrap">
+                                    <button type="button" id="flash-cat-dropdown-btn" onclick="AdminDealTracker.toggleAlbumCategoryDropdown(event, 'flash')" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-rose-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <i data-feather="filter" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
+                                            <span id="flash-cat-dropdown-label" class="truncate">Ngành hàng ảnh: Tất cả</span>
+                                        </span>
+                                        <span class="text-slate-400 text-[10px] shrink-0">▼</span>
+                                    </button>
+                                    <div id="flash-cat-dropdown-menu" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-rose-200 rounded-xl shadow-xl p-2 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                                            <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng xuất ảnh</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <button type="button" onclick="AdminDealTracker.selectAllAlbumCategories(true, 'flash')" class="text-[10.5px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Chọn tất cả</button>
+                                                <button type="button" onclick="AdminDealTracker.selectAllAlbumCategories(false, 'flash')" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
+                                            </div>
+                                        </div>
+                                        <div id="flash-cat-checkbox-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                            <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- CÁCH XẾP SẢN PHẨM (LẤP ĐẦY / TÁCH NGÀNH) -->
+                                <div class="bg-rose-50/50 border border-rose-200 rounded-xl p-2.5 space-y-1.5">
+                                    <label for="flash-pack-mode-select" class="text-[10.5px] font-bold text-rose-900 block">📐 Cách xếp sản phẩm (12 SP/trang)</label>
+                                    <select id="flash-pack-mode-select" onchange="AdminDealTracker.onAlbumPackModeChange('flash', this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                        <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
+                                        <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
+                                    </select>
+                                </div>
+
+                                <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
+                                <div id="flash-album-stats" class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-1 text-[10.5px]">
+                                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-slate-600">
+                                        <span id="flash-stat-cats" class="font-bold text-slate-800">Đã chọn: 0/0 ngành hàng</span>
+                                        <span id="flash-stat-deals" class="font-semibold">Deal hợp lệ: 0 SP</span>
+                                        <span id="flash-stat-pages" class="font-bold text-rose-700">Tổng số trang: 0</span>
+                                    </div>
+                                    <div id="flash-album-status" class="text-[10.5px] font-semibold text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-2 py-1 hidden"></div>
+                                </div>
+
+                                <!-- CHỌN TRANG MUỐN TẢI / IN -->
+                                <div id="flash-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
+                                        <span id="flash-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+                                        <button type="button" id="btn-flash-dl-mode-current" onclick="AdminDealTracker.setAlbumDownloadMode('current', 'flash')" class="py-1 px-1 rounded-md bg-white text-rose-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
+                                        <button type="button" id="btn-flash-dl-mode-per_cat" onclick="AdminDealTracker.setAlbumDownloadMode('per_cat', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Mỗi ngành</button>
+                                        <button type="button" id="btn-flash-dl-mode-custom" onclick="AdminDealTracker.setAlbumDownloadMode('custom', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
+                                        <button type="button" id="btn-flash-dl-mode-all" onclick="AdminDealTracker.setAlbumDownloadMode('all', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
+                                    </div>
+                                    <div id="flash-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(1, 'flash')" data-flash-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">1</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(2, 'flash')" data-flash-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">2</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(3, 'flash')" data-flash-per-cat-preset="3" class="px-2 py-0.5 rounded bg-rose-600 border border-rose-600 text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(5, 'flash')" data-flash-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">5</button>
+                                                <input type="number" id="flash-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onAlbumPerCatInput('flash')" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800">
+                                            </div>
+                                        </div>
+                                        <div id="flash-per-cat-summary" class="text-[10px] font-semibold text-rose-700">Lấy 3 trang đầu mỗi ngành</div>
+                                    </div>
+                                    <div id="flash-page-range-wrap" class="hidden space-y-1">
+                                        <input type="text" id="flash-page-range-input" oninput="AdminDealTracker.onAlbumPageRangeInput('flash')" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
+                                    </div>
+                                    <div id="flash-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
+                                </div>
+
+                                <!-- BẢNG MÀU TEMPLATE (FLASH SALES) -->
+                                <div class="space-y-2 pb-2.5 border-b border-rose-100">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                        <span id="flash-theme-name-label" class="text-[10.5px] font-bold text-rose-700">Đỏ Flash Sale</span>
+                                    </div>
+                                    <div id="flash-theme-presets" class="grid grid-cols-5 gap-1.5">
+                                        <button type="button" data-flash-theme="pink" onclick="AdminDealTracker.selectAlbumTheme('flash', 'pink')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Hồng AVAKids">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F02E82,#BE0E58);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Hồng</span>
+                                        </button>
+                                        <button type="button" data-flash-theme="red" onclick="AdminDealTracker.selectAlbumTheme('flash', 'red')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-ava-pink bg-pink-50/70 transition cursor-pointer" title="Đỏ Flash Sale">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#EF4444,#B91C1C);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Đỏ</span>
+                                        </button>
+                                        <button type="button" data-flash-theme="blue" onclick="AdminDealTracker.selectAlbumTheme('flash', 'blue')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Xanh Dương Tươi Mát">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Xanh</span>
+                                        </button>
+                                        <button type="button" data-flash-theme="purple" onclick="AdminDealTracker.selectAlbumTheme('flash', 'purple')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Tím Lễ Hội">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#9333EA,#6B21A8);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Tím</span>
+                                        </button>
+                                        <button type="button" data-flash-theme="orange" onclick="AdminDealTracker.selectAlbumTheme('flash', 'orange')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Cam Năng Động">
+                                            <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F97316,#C2410C);"></span>
+                                            <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Cam</span>
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 cursor-pointer">
+                                            <span>Màu Header</span>
+                                            <input type="color" id="flash-color-header" value="#DC2626" oninput="AdminDealTracker.onAlbumCustomColorChange('flash')" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                                        </label>
+                                        <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-slate-600 cursor-pointer">
+                                            <span>Màu Chân trang</span>
+                                            <input type="color" id="flash-color-footer" value="#FACC15" oninput="AdminDealTracker.onAlbumCustomColorChange('flash')" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- NỘI DUNG HEADER TỜ RƠI (FLASH SALES) -->
+                                <div class="space-y-2 pb-2.5 border-b border-rose-100">
+                                    <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide block">📝 Nội dung &amp; Kiểu Header tờ rơi</span>
+                                    <div>
+                                        <label for="flash-header-style-select" class="text-[10.5px] font-bold text-rose-900 block mb-1">✨ Giao diện Header tờ rơi</label>
+                                        <select id="flash-header-style-select" onchange="AdminDealTracker.onAlbumHeaderStyleChange('flash', this.value)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-bold bg-white">
+                                            <option value="shock2026">🏷️ Mẫu 1: Giá Sốc 2026 (Ruy-băng Vàng + Sticker %)</option>
+                                            <option value="flash_lightning" selected>⚡ Mẫu 2: Flash Sale Tia Sét (Năng động rực cháy)</option>
+                                            <option value="festival_bunting">🎪 Mẫu 3: Lễ Hội Cờ Đuôi Nheo (Vui nhộn Mẹ &amp; Bé)</option>
+                                            <option value="supermarket_ticket">🎟️ Mẫu 4: Vé Coupon Siêu Thị (Răng cưa nổi bật)</option>
+                                            <option value="vip_gold">👑 Mẫu 5: VIP Hoàng Gia Ánh Kim (Viền vàng sang trọng)</option>
+                                            <option value="classic">🐾 Mẫu 6: Chuẩn AVAKids Truyền Thống (Nền sáng)</option>
+                                        </select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Nhãn / Ruy-băng vàng</label>
+                                            <input type="text" id="flash-badge-input" value="FLASH SALE HÔM NAY" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
+                                            <input type="text" id="flash-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="VD: Chỉ hôm nay" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Tiêu đề chính</label>
+                                        <input type="text" id="flash-title-input" value="FLASH SALES HÔM NAY" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="VD: FLASH SALES HÔM NAY" class="ava-input !py-1.5 !px-2.5 text-xs font-extrabold uppercase">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Dòng phụ nổi bật <span class="font-normal text-slate-400">(để trống = tự tính GIẢM ĐẾN X%)</span></label>
+                                        <input type="text" id="flash-subtitle-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="VD: SĂN DEAL GIỜ VÀNG" class="ava-input !py-1.5 !px-2.5 text-xs font-bold">
+                                    </div>
+                                </div>
+
+                                <!-- CẤU HÌNH THÔNG TIN CỬA HÀNG (ĐỒNG BỘ CÙNG HÔM NAY & HÔM QUA) -->
+                                <div id="flash-store-info-box" class="bg-amber-50/70 border border-amber-200/90 rounded-xl p-2.5 space-y-1.5">
+                                    <span class="text-[10.5px] font-bold text-amber-900 block">🏪 Địa chỉ &amp; Giờ mở cửa (Chân tờ rơi)</span>
+                                    <div id="flash-store-info-editor" class="space-y-1.5">
+                                        <div>
+                                            <label class="text-[10px] font-semibold text-amber-900/80 block mb-0.5">Địa chỉ cửa hàng</label>
+                                            <input type="text" id="flash-store-line1" value="AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM" oninput="AdminDealTracker.onStoreInfoChange('flash')" placeholder="Tên & địa chỉ cửa hàng..." class="ava-input !py-1 !px-2 text-[11px] bg-white font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-semibold text-amber-900/80 block mb-0.5">Thời gian mở cửa / Ghi chú</label>
+                                            <input type="text" id="flash-store-line2" value="Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay" oninput="AdminDealTracker.onStoreInfoChange('flash')" placeholder="Giờ mở cửa / SĐT / Ghi chú..." class="ava-input !py-1 !px-2 text-[11px] bg-white">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI / IN -->
+                                <div class="space-y-2 pt-1">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="AdminDealTracker.copyCurrentAlbumPageImage('flash')" id="btn-copy-flash-images" class="text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
+                                            Copy trang này
+                                        </button>
+                                        <button type="button" onclick="AdminDealTracker.downloadAlbumPagesZip('flash')" id="btn-download-flash-images" class="text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-300 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                            TẢI BỘ ẢNH (0 TRANG)
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="AdminDealTracker.printSelectedAlbumPages('flash')" id="btn-print-flash-images" class="w-full text-[11px] font-bold text-rose-800 hover:text-rose-950 bg-rose-50/70 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed">
+                                        <i data-feather="printer" class="w-3.5 h-3.5"></i> In trang đã chọn
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải rộng: Khung xem trước tờ rơi VIỀN ĐỎ FLASH SALE (8 cột) -->
+                            <div class="xl:col-span-8 ava-card p-4 space-y-3 border-2 border-rose-600 ring-2 ring-rose-200 bg-rose-50/20">
+                                <div id="flash-images-nav" class="flex items-center justify-between gap-2 bg-rose-50 border border-rose-300 rounded-xl px-3 py-2">
+                                    <span id="flash-images-indicator" class="text-xs font-extrabold text-rose-900 truncate">Chưa có trang ảnh</span>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" id="btn-flash-img-prev" onclick="AdminDealTracker.navigateAlbumImages(-1, 'flash')" class="w-8 h-8 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm flex items-center justify-center transition cursor-pointer" title="Trang trước">&lt;</button>
+                                        <button type="button" id="btn-flash-img-next" onclick="AdminDealTracker.navigateAlbumImages(1, 'flash')" class="w-8 h-8 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed font-extrabold text-sm flex items-center justify-center transition cursor-pointer" title="Trang sau">&gt;</button>
+                                    </div>
+                                </div>
+
+                                <div id="flash-images-grid" class="space-y-2">
+                                    <div class="text-xs text-rose-600/80 text-center py-10">Đang chờ dữ liệu sản phẩm Flash Sale hôm nay...</div>
                                 </div>
                             </div>
                         </div>
@@ -5339,6 +5552,13 @@
             yestPageRangeText: '',
             yestFilterPrev: true,
             yestFilterAvg7: true,
+            flashSelectedCategories: null,
+            flashAlbumPages: [],
+            flashAlbumPageIndex: 0,
+            flashCategorySummaries: [],
+            flashDownloadMode: 'current',
+            flashPerCatPages: 3,
+            flashPageRangeText: '',
             zaloStoreLine1: 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
             zaloStoreLine2: 'Mở cửa: 08:00 - 21:30 • Giao nhanh tận nhà • Nhắn Zalo tư vấn ngay',
             albumCustomSettings: {
@@ -5367,6 +5587,19 @@
                     titleText: 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY',
                     subTitleText: '',
                     packMode: 'fill'
+                },
+                flash: {
+                    themeKey: 'red',
+                    headerStyle: 'flash_lightning',
+                    customHeaderColor: '#DC2626',
+                    customFooterColor: '#FACC15',
+                    useCustomHeader: false,
+                    useCustomFooter: false,
+                    badgeText: 'FLASH SALE HÔM NAY',
+                    applyTime: '',
+                    titleText: 'FLASH SALES HÔM NAY',
+                    subTitleText: '',
+                    packMode: 'fill'
                 }
             },
             zaloImagePage: 0,
@@ -5385,7 +5618,7 @@
                 if (!this._zaloOutsideListenerBound && typeof document !== 'undefined' && document.addEventListener) {
                     this._zaloOutsideListenerBound = true;
                     document.addEventListener('click', (evt) => {
-                        ['today', 'yesterday'].forEach((sc) => {
+                        ['today', 'yesterday', 'flash'].forEach((sc) => {
                             const cfg = this.getAlbumScopeConfig(sc);
                             const wrap = document.getElementById(`${cfg.prefix}-cat-dropdown-wrap`);
                             const menu = document.getElementById(`${cfg.prefix}-cat-dropdown-menu`);
@@ -5755,6 +5988,24 @@
                         zipPrefix: 'AVAKIDS_DEAL_HOM_QUA'
                     };
                 }
+                if (scope === 'flash') {
+                    return {
+                        scope: 'flash',
+                        prefix: 'flash',
+                        selectedKey: 'flashSelectedCategories',
+                        pagesKey: 'flashAlbumPages',
+                        pageIndexKey: 'flashAlbumPageIndex',
+                        summariesKey: 'flashCategorySummaries',
+                        modeKey: 'flashDownloadMode',
+                        perCatKey: 'flashPerCatPages',
+                        rangeKey: 'flashPageRangeText',
+                        presetAttr: 'data-flash-per-cat-preset',
+                        activeTabBtnCls: 'py-1 px-1 rounded-md bg-white text-rose-700 shadow-sm transition cursor-pointer truncate',
+                        activePresetCls: 'px-2 py-0.5 rounded bg-rose-600 border border-rose-600 text-[10.5px] font-bold text-white transition cursor-pointer',
+                        idlePresetCls: 'px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer',
+                        zipPrefix: 'AVAKIDS_FLASH_SALES'
+                    };
+                }
                 return {
                     scope: 'today',
                     prefix: 'zalo',
@@ -5774,14 +6025,15 @@
             },
 
             switchCommsPage(pageName) {
-                const pages = ['zalo-text', 'today', 'yesterday'];
+                const pages = ['zalo-text', 'today', 'yesterday', 'flash'];
                 const target = pages.includes(pageName) ? pageName : 'zalo-text';
                 this.activeCommsPage = target;
 
                 const btnStyles = {
                     'zalo-text': 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer',
                     today: 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer',
-                    yesterday: 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-pink-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer'
+                    yesterday: 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-pink-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer',
+                    flash: 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-rose-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer'
                 };
                 const idleBtn = 'px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer';
 
@@ -5796,6 +6048,8 @@
                     this.refreshAlbumImagesFromSelection('today');
                 } else if (target === 'yesterday') {
                     this.refreshAlbumImagesFromSelection('yesterday');
+                } else if (target === 'flash') {
+                    this.refreshAlbumImagesFromSelection('flash');
                 } else if (target === 'zalo-text') {
                     this.renderZaloMessage();
                 }
@@ -5807,6 +6061,7 @@
                 if ((this.rows || []).length > 0) {
                     this.refreshAlbumImagesFromSelection('today');
                     this.refreshAlbumImagesFromSelection('yesterday');
+                    this.refreshAlbumImagesFromSelection('flash');
                 }
             },
 
@@ -5979,10 +6234,12 @@
                 this.zaloMsgSelectedCategories = syncCatSet(this.zaloMsgSelectedCategories);
                 this.zaloSelectedCategories = syncCatSet(this.zaloSelectedCategories);
                 this.yestSelectedCategories = syncCatSet(this.yestSelectedCategories);
+                this.flashSelectedCategories = syncCatSet(this.flashSelectedCategories);
                 this.renderDealGroupCheckboxes();
                 this.renderZaloMsgCategoryCheckboxes();
                 this.renderAlbumCategoryCheckboxes('today');
                 this.renderAlbumCategoryCheckboxes('yesterday');
+                this.renderAlbumCategoryCheckboxes('flash');
             },
 
             renderZaloMsgCategoryCheckboxes() {
@@ -6239,6 +6496,7 @@
             buildCategoryDealAlbumPages(scope = 'today') {
                 const cfg = this.getAlbumScopeConfig(scope);
                 const isYesterday = cfg.scope === 'yesterday';
+                const isFlash = cfg.scope === 'flash';
                 const allCats = this.zaloAllCategories || [];
                 const sel = this[cfg.selectedKey];
                 const selectedCats = (sel === null)
@@ -6256,6 +6514,13 @@
                     usePrev = this.yestFilterPrev;
                     useAvg7 = this.yestFilterAvg7;
                 }
+                if (isFlash) {
+                    const flashBadgeEl = document.getElementById('flash-eligible-count-badge');
+                    if (flashBadgeEl) {
+                        const totalFlashRaw = (this.rows || []).filter((r) => Boolean(r.is_flash_sale)).length;
+                        flashBadgeEl.textContent = `${totalFlashRaw.toLocaleString('vi-VN')} SP`;
+                    }
+                }
 
                 const pageSize = 12;
                 const pages = [];
@@ -6267,12 +6532,16 @@
                     let catRows = (this.rows || []).filter((r) => r.category_group === catName);
                     if (isYesterday) {
                         catRows = catRows.filter((r) => this.matchesYesterdayCriteria(r, usePrev, useAvg7));
+                    } else if (isFlash) {
+                        catRows = catRows.filter((r) => Boolean(r.is_flash_sale));
                     }
                     const grouped = this.buildGroupedCustomerDeals(catRows);
 
                     const eligible = isYesterday
                         ? grouped
-                        : grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+                        : (isFlash
+                            ? grouped.filter((g) => Boolean(g.is_flash_sale))
+                            : grouped.filter((g) => this.isEligiblePromotionalDeal(g)));
 
                     eligible.sort((a, b) => {
                         const sb = this.scoreDealAttractiveness(b, cfg.scope);
@@ -6330,7 +6599,9 @@
                                 totalCatPages: pageCount,
                                 fileName: isYesterday
                                     ? `YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
-                                    : `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
+                                    : (isFlash
+                                        ? `FLASH_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                        : `${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`),
                                 items: sliceItems,
                                 canvas: null,
                                 pngBlob: null,
@@ -6369,7 +6640,9 @@
                             totalCatPages: totalFillPages,
                             fileName: isYesterday
                                 ? `YEST_GOP_TRANG_${pageStr}.png`
-                                : `GOP_TRANG_${pageStr}.png`,
+                                : (isFlash
+                                    ? `FLASH_GOP_TRANG_${pageStr}.png`
+                                    : `GOP_TRANG_${pageStr}.png`),
                             items: pageItems,
                             canvas: null,
                             pngBlob: null,
@@ -6637,7 +6910,7 @@
             onZaloPageRangeInput() { return this.onAlbumPageRangeInput('today'); },
 
             syncStoreInfoInputs() {
-                ['zalo', 'yest'].forEach((prefix) => {
+                ['zalo', 'yest', 'flash'].forEach((prefix) => {
                     const el1 = document.getElementById(`${prefix}-store-line1`);
                     const el2 = document.getElementById(`${prefix}-store-line2`);
                     const prev = document.getElementById(`${prefix}-store-info-preview`);
@@ -6658,9 +6931,9 @@
             },
 
             toggleStoreInfoEditor(scope = 'today') {
-                const prefix = scope === 'yesterday' ? 'yest' : 'zalo';
+                const prefix = this.getAlbumScopeConfig(scope).prefix;
                 const ed = document.getElementById(`${prefix}-store-info-editor`);
-                const btn = document.getElementById(scope === 'yesterday' ? 'btn-toggle-yest-store-info' : 'btn-toggle-store-info');
+                const btn = document.getElementById(scope === 'yesterday' ? 'btn-toggle-yest-store-info' : (scope === 'flash' ? 'btn-toggle-flash-store-info' : 'btn-toggle-store-info'));
                 if (!ed) return;
                 const willOpen = ed.classList.contains('hidden');
                 ed.classList.toggle('hidden', !willOpen);
@@ -6673,9 +6946,12 @@
                 if (sourceScope === 'yesterday') {
                     l1Raw = document.getElementById('yest-store-line1')?.value ?? this.zaloStoreLine1;
                     l2Raw = document.getElementById('yest-store-line2')?.value ?? this.zaloStoreLine2;
+                } else if (sourceScope === 'flash') {
+                    l1Raw = document.getElementById('flash-store-line1')?.value ?? this.zaloStoreLine1;
+                    l2Raw = document.getElementById('flash-store-line2')?.value ?? this.zaloStoreLine2;
                 } else {
-                    l1Raw = document.getElementById('zalo-store-line1')?.value ?? document.getElementById('yest-store-line1')?.value ?? this.zaloStoreLine1;
-                    l2Raw = document.getElementById('zalo-store-line2')?.value ?? document.getElementById('yest-store-line2')?.value ?? this.zaloStoreLine2;
+                    l1Raw = document.getElementById('zalo-store-line1')?.value ?? document.getElementById('yest-store-line1')?.value ?? document.getElementById('flash-store-line1')?.value ?? this.zaloStoreLine1;
+                    l2Raw = document.getElementById('zalo-store-line2')?.value ?? document.getElementById('yest-store-line2')?.value ?? document.getElementById('flash-store-line2')?.value ?? this.zaloStoreLine2;
                 }
                 return {
                     line1: String(l1Raw || '').trim() || 'AVAKIDS 02 NGUYỄN SƠN - P. PHÚ THỌ HÒA, Q. TÂN PHÚ, TP.HCM',
@@ -6693,8 +6969,8 @@
                 } catch (_) {}
                 this.syncStoreInfoInputs();
 
-                // Xóa cache canvas cũ của cả Hôm Nay & Hôm Qua để render lại ngay với địa chỉ cửa hàng mới
-                [...(this.zaloAlbumPages || []), ...(this.yestAlbumPages || [])].forEach((pg) => {
+                // Xóa cache canvas cũ của cả Hôm Nay, Hôm Qua & Flash Sales để render lại ngay với địa chỉ cửa hàng mới
+                [...(this.zaloAlbumPages || []), ...(this.yestAlbumPages || []), ...(this.flashAlbumPages || [])].forEach((pg) => {
                     pg.canvas = null;
                     pg.pngBlob = null;
                     pg.dataUrl = '';
@@ -6710,18 +6986,19 @@
                 this._storeRedrawTimer = setTimeout(() => {
                     if ((this.zaloAlbumPages || []).length > 0) this.renderAlbumPreviewPage('today');
                     if ((this.yestAlbumPages || []).length > 0) this.renderAlbumPreviewPage('yesterday');
+                    if ((this.flashAlbumPages || []).length > 0) this.renderAlbumPreviewPage('flash');
                 }, 120);
             },
 
             getAlbumCustomStorageKey(scope = 'today') {
-                return scope === 'yesterday'
-                    ? 'avakids_admin_comms_yesterday_v1'
-                    : 'avakids_admin_comms_today_v1';
+                if (scope === 'yesterday') return 'avakids_admin_comms_yesterday_v1';
+                if (scope === 'flash') return 'avakids_admin_comms_flash_v1';
+                return 'avakids_admin_comms_today_v1';
             },
 
             loadSavedAlbumCustomSettings() {
                 const todayStr = new Date().toLocaleDateString('vi-VN');
-                ['today', 'yesterday'].forEach((sc) => {
+                ['today', 'yesterday', 'flash'].forEach((sc) => {
                     const s = this.albumCustomSettings[sc];
                     s.applyTime = `Áp dụng: ${todayStr}`;
                     try {
@@ -6845,7 +7122,7 @@
                 const applyTime = String(s.applyTime || '').trim();
                 const defaultTitle = cfg.scope === 'yesterday'
                     ? 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY'
-                    : 'DEAL HOT HÔM NAY';
+                    : (cfg.scope === 'flash' ? 'FLASH SALES HÔM NAY' : 'DEAL HOT HÔM NAY');
                 const title = String(s.titleText || '').trim() || defaultTitle;
                 const subTitle = String(s.subTitleText || '').trim();
                 pages.forEach((pg) => {
@@ -6966,9 +7243,11 @@
                     } else if (plan.totalPages === 0) {
                         const zeroMsg = cfg.scope === 'yesterday'
                             ? 'Không có sản phẩm nào thỏa tiêu chí giá thấp hơn hôm qua / TB 7 ngày trong ngành đã chọn.'
-                            : 'Không có sản phẩm có khuyến mãi/giảm giá phù hợp trong các ngành hàng đã chọn.';
+                            : (cfg.scope === 'flash'
+                                ? 'Không có sản phẩm Flash Sale hôm nay nào trong các ngành hàng đã chọn.'
+                                : 'Không có sản phẩm có khuyến mãi/giảm giá phù hợp trong các ngành hàng đã chọn.');
                         this.setAlbumStatus(zeroMsg, 'warn', scope);
-                    } else if (emptyCats.length > 0 && cfg.scope === 'today') {
+                    } else if (emptyCats.length > 0 && (cfg.scope === 'today' || cfg.scope === 'flash')) {
                         this.setAlbumStatus(`Lưu ý: Ngành "${emptyCats.join('", "')}" không có Deal hợp lệ nên không tạo trang.`, 'warn', scope);
                     } else {
                         this.setAlbumStatus('', 'info', scope);
@@ -7985,6 +8264,7 @@
 
                 this.refreshAlbumImagesFromSelection('today');
                 this.refreshAlbumImagesFromSelection('yesterday');
+                this.refreshAlbumImagesFromSelection('flash');
             },
 
             drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -9394,6 +9674,7 @@
                 const ctx = canvas.getContext('2d');
 
                 const isYesterday = pageObj.variant === 'yesterday';
+                const isFlash = pageObj.variant === 'flash';
                 const theme = pageObj.theme || null;
                 const headerStyle = FlyerThemeUtils.normalizeHeaderStyle(pageObj.headerStyle);
                 const hdrX = OUTER_PAD;
@@ -9438,7 +9719,7 @@
                 const customMainTitle = String(pageObj.customTitle || '').trim();
                 const mainHeadline = customMainTitle
                     ? customMainTitle
-                    : (isYesterday ? 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY' : 'DEAL HOT HÔM NAY');
+                    : (isFlash ? 'FLASH SALES HÔM NAY' : (isYesterday ? 'TOP SẢN PHẨM RẺ HƠN HÔM QUA & TỐT NHẤT 7 NGÀY' : 'DEAL HOT HÔM NAY'));
                 const customSub = String(pageObj.customSubTitle || '').trim();
                 const subHeadline = customSub
                     ? customSub
@@ -10169,6 +10450,7 @@
             async renderAlbumPreviewPage(scope = 'today') {
                 const cfg = this.getAlbumScopeConfig(scope);
                 const isYesterday = cfg.scope === 'yesterday';
+                const isFlash = cfg.scope === 'flash';
                 const grid = document.getElementById(`${cfg.prefix}-images-grid`);
                 if (!grid) return;
 
@@ -10182,8 +10464,11 @@
                 if (pages.length === 0) {
                     const emptyTxt = isYesterday
                         ? 'Chưa có sản phẩm phù hợp với tiêu chí Giá thấp hơn hôm qua / TB 7 ngày trong các ngành hàng đã chọn.'
-                        : 'Chưa có sản phẩm Deal đủ điều kiện trong ngành hàng đã chọn.';
-                    grid.innerHTML = `<div class="text-xs text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed ${isYesterday ? 'border-pink-300' : 'border-slate-200'} px-4">${emptyTxt}</div>`;
+                        : (isFlash
+                            ? 'Chưa có sản phẩm Flash Sale hôm nay nào trong các ngành hàng đã chọn.'
+                            : 'Chưa có sản phẩm Deal đủ điều kiện trong ngành hàng đã chọn.');
+                    const emptyBorderCls = isYesterday ? 'border-pink-300' : (isFlash ? 'border-rose-300' : 'border-slate-200');
+                    grid.innerHTML = `<div class="text-xs text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed ${emptyBorderCls} px-4">${emptyTxt}</div>`;
                     return;
                 }
 
@@ -10193,25 +10478,35 @@
                 const previewBoxId = `${cfg.prefix}-page-preview-box`;
                 const outerWrapCls = isYesterday
                     ? 'border-2 border-pink-600 rounded-2xl p-3 bg-pink-50/40 space-y-2.5 shadow-sm'
-                    : 'border border-slate-200 rounded-2xl p-3 bg-slate-50 space-y-2.5 shadow-sm';
+                    : (isFlash
+                        ? 'border-2 border-rose-600 rounded-2xl p-3 bg-rose-50/40 space-y-2.5 shadow-sm'
+                        : 'border border-slate-200 rounded-2xl p-3 bg-slate-50 space-y-2.5 shadow-sm');
                 const layoutLabel = isYesterday
                     ? `Deal Hot Hôm Qua (4×3 viền hồng đậm) • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}`
-                    : `Bố cục tờ rơi 4×3 AVAKids • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}`;
+                    : (isFlash
+                        ? `Flash Sales Hôm Nay (4×3 viền đỏ nổi bật) • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}`
+                        : `Bố cục tờ rơi 4×3 AVAKids • Trang ${pageObj.pageInCat}/${pageObj.totalCatPages}`);
+                const titleCls = isYesterday ? 'text-pink-900' : (isFlash ? 'text-rose-900' : 'text-slate-800');
+                const boxBorderCls = isYesterday ? 'border-pink-400' : (isFlash ? 'border-rose-400' : 'border-slate-200');
+                const labelCls = isYesterday ? 'text-pink-700' : (isFlash ? 'text-rose-700' : 'text-slate-500');
+                const dlBtnCls = isYesterday
+                    ? 'text-pink-700 hover:text-pink-900 border-pink-300'
+                    : (isFlash ? 'text-rose-700 hover:text-rose-900 border-rose-300' : 'text-sky-700 hover:text-sky-900 border-slate-200');
 
                 grid.innerHTML = `
                     <div class="${outerWrapCls}">
                         <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="font-extrabold ${isYesterday ? 'text-pink-900' : 'text-slate-800'} truncate">${Utils.escapeHTML(pageObj.categoryName)} (${pageObj.items.length} SP)</span>
+                            <span class="font-extrabold ${titleCls} truncate">${Utils.escapeHTML(pageObj.categoryName)} (${pageObj.items.length} SP)</span>
                             <span class="font-mono text-[10.5px] text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded">${Utils.escapeHTML(pageObj.fileName)}</span>
                         </div>
-                        <div id="${previewBoxId}" class="w-full min-h-[320px] bg-white rounded-xl border ${isYesterday ? 'border-pink-400' : 'border-slate-200'} flex items-center justify-center overflow-hidden">
+                        <div id="${previewBoxId}" class="w-full min-h-[320px] bg-white rounded-xl border ${boxBorderCls} flex items-center justify-center overflow-hidden">
                             <span class="text-xs text-slate-400 font-semibold px-4 text-center">Đang tạo trang ảnh ${pageObj.categoryName} (${pageObj.pageInCat}/${pageObj.totalCatPages})...</span>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold ${isYesterday ? 'text-pink-700' : 'text-slate-500'}">${layoutLabel}</span>
+                            <span class="text-[11px] font-semibold ${labelCls}">${layoutLabel}</span>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button" onclick="AdminDealTracker.printSingleAlbumPageImage(${pageObj.globalIndex}, '${cfg.scope}')" class="text-[11px] font-bold text-slate-700 hover:text-slate-950 bg-white border border-slate-200 px-2.5 py-1 rounded-lg transition cursor-pointer">🖨️ In trang này</button>
-                                <button type="button" onclick="AdminDealTracker.downloadSingleAlbumPageImage(${pageObj.globalIndex}, '${cfg.scope}')" class="text-[11px] font-bold ${isYesterday ? 'text-pink-700 hover:text-pink-900 border-pink-300' : 'text-sky-700 hover:text-sky-900 border-slate-200'} bg-white border px-2.5 py-1 rounded-lg transition cursor-pointer">↓ Tải trang này</button>
+                                <button type="button" onclick="AdminDealTracker.downloadSingleAlbumPageImage(${pageObj.globalIndex}, '${cfg.scope}')" class="text-[11px] font-bold ${dlBtnCls} bg-white border px-2.5 py-1 rounded-lg transition cursor-pointer">↓ Tải trang này</button>
                             </div>
                         </div>
                     </div>
@@ -10238,6 +10533,7 @@
             async renderZaloImages() {
                 this.refreshAlbumImagesFromSelection('today');
                 this.refreshAlbumImagesFromSelection('yesterday');
+                this.refreshAlbumImagesFromSelection('flash');
             },
 
             async copyCurrentAlbumPageImage(scope = 'today') {
@@ -10366,7 +10662,7 @@
             },
 
             setAlbumExportControlsDisabled(disabled) {
-                ['today', 'yesterday'].forEach((sc) => {
+                ['today', 'yesterday', 'flash'].forEach((sc) => {
                     const cfg = this.getAlbumScopeConfig(sc);
                     const totalPages = (this[cfg.pagesKey] || []).length;
                     const copyBtn = document.getElementById(`btn-copy-${cfg.prefix}-images`);
