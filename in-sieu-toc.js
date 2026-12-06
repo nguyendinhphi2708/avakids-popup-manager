@@ -8,9 +8,11 @@
 
   const state = {
     items: [],
-    selectedGroup: '',
-    selectedSub: '',
-    selectedBrand: '',
+    selectedGroups: new Set(),
+    selectedSubs: new Set(),
+    selectedBrands: new Set(),
+    openDropdown: '',
+    dropdownSearch: {},
     keyword: '',
     onlyFlash: false,
     compactPromo: true,
@@ -576,6 +578,118 @@
         border-color: #f05a9d;
         box-shadow: 0 0 0 3px rgba(240, 90, 157, 0.12);
       }
+      .ist-cb-dropdown {
+        position: relative;
+      }
+      .ist-cb-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 8px 11px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.16s ease;
+      }
+      .ist-cb-trigger:hover {
+        background: #ffffff;
+        border-color: #cbd5e1;
+      }
+      .ist-cb-trigger.has-active {
+        background: #fdf2f8;
+        border-color: #f472b6;
+        color: #be185d;
+      }
+      .ist-cb-trigger-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+      .ist-cb-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 60;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 11px;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+        padding: 8px;
+        min-width: 220px;
+      }
+      .ist-cb-menu.hidden {
+        display: none;
+      }
+      .ist-cb-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 11px;
+      }
+      .ist-cb-act-btn {
+        background: none;
+        border: none;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .ist-cb-act-all { color: #0284c7; }
+      .ist-cb-act-all:hover { background: #e0f2fe; }
+      .ist-cb-act-clear { color: #64748b; }
+      .ist-cb-act-clear:hover { background: #ffe4e6; color: #e11d48; }
+      .ist-cb-search {
+        width: 100%;
+        padding: 5px 8px !important;
+        margin-bottom: 6px;
+        font-size: 12px !important;
+        border-radius: 7px !important;
+      }
+      .ist-cb-list {
+        max-height: 220px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .ist-cb-item {
+        display: flex !important;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 7px;
+        margin-bottom: 0 !important;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        color: #1e293b !important;
+        user-select: none;
+      }
+      .ist-cb-item:hover {
+        background: #fdf2f8;
+      }
+      .ist-cb-item input[type="checkbox"] {
+        width: 15px !important;
+        height: 15px !important;
+        margin: 0;
+        accent-color: #db1467;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
       .ist-header-bar {
         display: flex;
         flex-wrap: wrap;
@@ -1028,9 +1142,9 @@
     const tokens = stripDiacritics(state.keyword).split(/\s+/).filter(Boolean);
     return state.items.filter((item) => {
       if (state.onlyFlash && !item.is_flash_sale) return false;
-      if (state.selectedGroup && item.category_group !== state.selectedGroup) return false;
-      if (state.selectedSub && item.sub_category !== state.selectedSub) return false;
-      if (state.selectedBrand && item.brand !== state.selectedBrand) return false;
+      if (state.selectedGroups.size > 0 && !state.selectedGroups.has(item.category_group)) return false;
+      if (state.selectedSubs.size > 0 && !state.selectedSubs.has(item.sub_category)) return false;
+      if (state.selectedBrands.size > 0 && !state.selectedBrands.has(item.brand)) return false;
 
       if (tokens.length > 0) {
         const haystack = stripDiacritics(
@@ -1130,49 +1244,110 @@
     renderResults();
   }
 
+  function renderCheckboxFilterBox(cfg) {
+    const { key, wrapId, allLabel, options, selectedSet, onChanged } = cfg;
+    const wrapEl = document.getElementById(wrapId);
+    if (!wrapEl) return;
+
+    const triggerBtn = wrapEl.querySelector('.ist-cb-trigger');
+    const triggerText = wrapEl.querySelector('.ist-cb-trigger-text');
+    const menuEl = wrapEl.querySelector('.ist-cb-menu');
+    const listEl = wrapEl.querySelector('.ist-cb-list');
+    const searchEl = wrapEl.querySelector('.ist-cb-search');
+
+    if (triggerText) {
+      if (selectedSet.size === 0) {
+        triggerText.textContent = `-- Tất cả ${allLabel} (${options.length}) --`;
+      } else if (selectedSet.size === 1) {
+        triggerText.textContent = Array.from(selectedSet)[0];
+      } else {
+        triggerText.textContent = `Đã chọn ${selectedSet.size} ${allLabel}`;
+      }
+    }
+    if (triggerBtn) {
+      triggerBtn.classList.toggle('has-active', selectedSet.size > 0);
+    }
+    if (menuEl) {
+      menuEl.classList.toggle('hidden', state.openDropdown !== key);
+    }
+
+    const q = stripDiacritics(state.dropdownSearch[key] || '');
+    const filteredOpts = q ? options.filter((o) => stripDiacritics(o).includes(q)) : options;
+
+    if (searchEl) {
+      searchEl.style.display = options.length > 6 ? '' : 'none';
+      if (searchEl.value !== (state.dropdownSearch[key] || '')) {
+        searchEl.value = state.dropdownSearch[key] || '';
+      }
+    }
+
+    if (listEl) {
+      if (filteredOpts.length === 0) {
+        listEl.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:8px 0;">Không có mục phù hợp</div>';
+      } else {
+        listEl.innerHTML = filteredOpts.map((val) => {
+          const checked = selectedSet.has(val) ? 'checked' : '';
+          return `<label class="ist-cb-item"><input type="checkbox" value="${escapeHTML(val)}" ${checked} /><span>${escapeHTML(val)}</span></label>`;
+        }).join('');
+
+        listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            const v = e.target.value;
+            if (e.target.checked) selectedSet.add(v);
+            else selectedSet.delete(v);
+            onChanged();
+          });
+        });
+      }
+    }
+  }
+
   function renderSelectors() {
-    const groupSel = document.getElementById('ist-group-select');
-    const subSel = document.getElementById('ist-sub-select');
-    const brandSel = document.getElementById('ist-brand-select');
     const statusEl = document.getElementById('ist-status');
-    if (!groupSel || !subSel || !brandSel) return;
 
     const groups = Array.from(new Set(state.items.map((x) => x.category_group).filter(Boolean))).sort((a, b) =>
       a.localeCompare(b, 'vi')
     );
-    groupSel.innerHTML = `<option value="">-- Tất cả nhóm ngành (${groups.length}) --</option>`;
-    groups.forEach((g) => {
-      const opt = document.createElement('option');
-      opt.value = g;
-      opt.textContent = g;
-      if (g === state.selectedGroup) opt.selected = true;
-      groupSel.appendChild(opt);
-    });
+    const validGroups = new Set(groups);
+    state.selectedGroups = new Set(Array.from(state.selectedGroups).filter((g) => validGroups.has(g)));
 
-    const subPool = state.items.filter((x) => !state.selectedGroup || x.category_group === state.selectedGroup);
+    const subPool = state.items.filter((x) => state.selectedGroups.size === 0 || state.selectedGroups.has(x.category_group));
     const subs = Array.from(new Set(subPool.map((x) => x.sub_category).filter(Boolean))).sort((a, b) =>
       a.localeCompare(b, 'vi')
     );
-    subSel.innerHTML = `<option value="">-- Tất cả nhóm hàng (${subs.length}) --</option>`;
-    subs.forEach((s) => {
-      const opt = document.createElement('option');
-      opt.value = s;
-      opt.textContent = s;
-      if (s === state.selectedSub) opt.selected = true;
-      subSel.appendChild(opt);
-    });
+    const validSubs = new Set(subs);
+    state.selectedSubs = new Set(Array.from(state.selectedSubs).filter((s) => validSubs.has(s)));
 
-    const brandPool = subPool.filter((x) => !state.selectedSub || x.sub_category === state.selectedSub);
+    const brandPool = subPool.filter((x) => state.selectedSubs.size === 0 || state.selectedSubs.has(x.sub_category));
     const brands = Array.from(new Set(brandPool.map((x) => x.brand).filter(Boolean))).sort((a, b) =>
       a.localeCompare(b, 'vi')
     );
-    brandSel.innerHTML = `<option value="">-- Tất cả hãng (${brands.length}) --</option>`;
-    brands.forEach((b) => {
-      const opt = document.createElement('option');
-      opt.value = b;
-      opt.textContent = b;
-      if (b === state.selectedBrand) opt.selected = true;
-      brandSel.appendChild(opt);
+    const validBrands = new Set(brands);
+    state.selectedBrands = new Set(Array.from(state.selectedBrands).filter((b) => validBrands.has(b)));
+
+    renderCheckboxFilterBox({
+      key: 'group',
+      wrapId: 'ist-group-wrap',
+      allLabel: 'nhóm ngành',
+      options: groups,
+      selectedSet: state.selectedGroups,
+      onChanged: () => { renderSelectors(); renderResults(); }
+    });
+    renderCheckboxFilterBox({
+      key: 'sub',
+      wrapId: 'ist-sub-wrap',
+      allLabel: 'nhóm hàng',
+      options: subs,
+      selectedSet: state.selectedSubs,
+      onChanged: () => { renderSelectors(); renderResults(); }
+    });
+    renderCheckboxFilterBox({
+      key: 'brand',
+      wrapId: 'ist-brand-wrap',
+      allLabel: 'hãng',
+      options: brands,
+      selectedSet: state.selectedBrands,
+      onChanged: () => { renderSelectors(); renderResults(); }
     });
 
     if (statusEl && state.loadedFrom) {
@@ -1387,17 +1562,50 @@
       </div>
 
       <div class="ist-grid-4">
-        <div class="ist-field">
-          <label for="ist-group-select">Nhóm ngành hàng</label>
-          <select id="ist-group-select"><option value="">-- Tất cả nhóm ngành --</option></select>
+        <div class="ist-field ist-cb-dropdown" id="ist-group-wrap">
+          <label>Nhóm ngành hàng (tích chọn)</label>
+          <button type="button" class="ist-cb-trigger" data-ist-dd="group">
+            <span class="ist-cb-trigger-text">-- Tất cả nhóm ngành --</span>
+            <span style="font-size:10px;opacity:0.65;">▼</span>
+          </button>
+          <div class="ist-cb-menu hidden">
+            <div class="ist-cb-actions">
+              <button type="button" class="ist-cb-act-btn ist-cb-act-all" data-ist-act="all" data-ist-key="group">Chọn tất cả</button>
+              <button type="button" class="ist-cb-act-btn ist-cb-act-clear" data-ist-act="clear" data-ist-key="group">Tất cả (Bỏ lọc)</button>
+            </div>
+            <input type="text" class="ist-cb-search" placeholder="Tìm nhóm ngành..." />
+            <div class="ist-cb-list"></div>
+          </div>
         </div>
-        <div class="ist-field">
-          <label for="ist-sub-select">Nhóm hàng</label>
-          <select id="ist-sub-select"><option value="">-- Tất cả nhóm hàng --</option></select>
+        <div class="ist-field ist-cb-dropdown" id="ist-sub-wrap">
+          <label>Nhóm hàng (tích chọn)</label>
+          <button type="button" class="ist-cb-trigger" data-ist-dd="sub">
+            <span class="ist-cb-trigger-text">-- Tất cả nhóm hàng --</span>
+            <span style="font-size:10px;opacity:0.65;">▼</span>
+          </button>
+          <div class="ist-cb-menu hidden">
+            <div class="ist-cb-actions">
+              <button type="button" class="ist-cb-act-btn ist-cb-act-all" data-ist-act="all" data-ist-key="sub">Chọn tất cả</button>
+              <button type="button" class="ist-cb-act-btn ist-cb-act-clear" data-ist-act="clear" data-ist-key="sub">Tất cả (Bỏ lọc)</button>
+            </div>
+            <input type="text" class="ist-cb-search" placeholder="Tìm nhóm hàng..." />
+            <div class="ist-cb-list"></div>
+          </div>
         </div>
-        <div class="ist-field">
-          <label for="ist-brand-select">Hãng sản xuất</label>
-          <select id="ist-brand-select"><option value="">-- Tất cả hãng --</option></select>
+        <div class="ist-field ist-cb-dropdown" id="ist-brand-wrap">
+          <label>Hãng sản xuất (tích chọn)</label>
+          <button type="button" class="ist-cb-trigger" data-ist-dd="brand">
+            <span class="ist-cb-trigger-text">-- Tất cả hãng --</span>
+            <span style="font-size:10px;opacity:0.65;">▼</span>
+          </button>
+          <div class="ist-cb-menu hidden">
+            <div class="ist-cb-actions">
+              <button type="button" class="ist-cb-act-btn ist-cb-act-all" data-ist-act="all" data-ist-key="brand">Chọn tất cả</button>
+              <button type="button" class="ist-cb-act-btn ist-cb-act-clear" data-ist-act="clear" data-ist-key="brand">Tất cả (Bỏ lọc)</button>
+            </div>
+            <input type="text" class="ist-cb-search" placeholder="Tìm hãng..." />
+            <div class="ist-cb-list"></div>
+          </div>
         </div>
         <div class="ist-field">
           <label for="ist-search-input">Tìm nhanh (tên, mã, từ khóa: vd. friso 3)</label>
@@ -1457,25 +1665,66 @@
     btnBatch.addEventListener('click', () => switchMode('batch'));
     btnImage.addEventListener('click', () => switchMode('image'));
 
-    document.getElementById('ist-group-select')?.addEventListener('change', (e) => {
-      state.selectedGroup = e.target.value;
-      state.selectedSub = '';
-      state.selectedBrand = '';
-      renderSelectors();
-      renderResults();
+    const setMap = {
+      group: () => state.selectedGroups,
+      sub: () => state.selectedSubs,
+      brand: () => state.selectedBrands
+    };
+    const optsMap = {
+      group: () => Array.from(new Set(state.items.map((x) => x.category_group).filter(Boolean))),
+      sub: () => Array.from(new Set(state.items.filter((x) => state.selectedGroups.size === 0 || state.selectedGroups.has(x.category_group)).map((x) => x.sub_category).filter(Boolean))),
+      brand: () => Array.from(new Set(state.items.filter((x) => (state.selectedGroups.size === 0 || state.selectedGroups.has(x.category_group)) && (state.selectedSubs.size === 0 || state.selectedSubs.has(x.sub_category))).map((x) => x.brand).filter(Boolean)))
+    };
+
+    panel.querySelectorAll('.ist-cb-trigger').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = btn.getAttribute('data-ist-dd');
+        state.openDropdown = state.openDropdown === key ? '' : key;
+        renderSelectors();
+      });
     });
 
-    document.getElementById('ist-sub-select')?.addEventListener('change', (e) => {
-      state.selectedSub = e.target.value;
-      state.selectedBrand = '';
-      renderSelectors();
-      renderResults();
+    panel.querySelectorAll('.ist-cb-menu').forEach((menu) => {
+      menu.addEventListener('click', (e) => e.stopPropagation());
     });
 
-    document.getElementById('ist-brand-select')?.addEventListener('change', (e) => {
-      state.selectedBrand = e.target.value;
-      renderResults();
+    panel.querySelectorAll('.ist-cb-act-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = btn.getAttribute('data-ist-key');
+        const act = btn.getAttribute('data-ist-act');
+        const targetSet = setMap[key]?.();
+        if (!targetSet) return;
+        targetSet.clear();
+        if (act === 'all') {
+          optsMap[key]().forEach((v) => targetSet.add(v));
+        }
+        renderSelectors();
+        renderResults();
+      });
     });
+
+    panel.querySelectorAll('.ist-cb-search').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const wrap = inp.closest('.ist-cb-dropdown');
+        const key = wrap?.querySelector('.ist-cb-trigger')?.getAttribute('data-ist-dd') || '';
+        if (key) {
+          state.dropdownSearch[key] = e.target.value;
+          renderSelectors();
+        }
+      });
+    });
+
+    if (!window._istOutsideListenerBound) {
+      window._istOutsideListenerBound = true;
+      document.addEventListener('click', () => {
+        if (state.openDropdown) {
+          state.openDropdown = '';
+          renderSelectors();
+        }
+      });
+    }
 
     document.getElementById('ist-search-input')?.addEventListener('input', (e) => {
       state.keyword = e.target.value;
@@ -1497,9 +1746,11 @@
     });
 
     document.getElementById('ist-reset-filter-btn')?.addEventListener('click', () => {
-      state.selectedGroup = '';
-      state.selectedSub = '';
-      state.selectedBrand = '';
+      state.selectedGroups.clear();
+      state.selectedSubs.clear();
+      state.selectedBrands.clear();
+      state.dropdownSearch = {};
+      state.openDropdown = '';
       state.keyword = '';
       state.onlyFlash = false;
       const kw = document.getElementById('ist-search-input');
