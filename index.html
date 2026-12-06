@@ -49,9 +49,28 @@
             print-color-adjust: exact;
         }
 
+        :root {
+            --ava-pink: #D81B76;
+            --ava-pink-hover: #BE1566;
+            --ava-pink-soft: #FDF2F8;
+            --ava-ink: #0F172A;
+            --ava-gray-700: #475569;
+            --ava-gray-500: #64748B;
+            --ava-green: #047857;
+            --ava-green-hover: #065F46;
+            --ava-blue: #0369A1;
+            --ava-red: #B91C1C;
+            --ava-bg: #F8FAFC;
+            --ava-surface: #FFFFFF;
+            --ava-border: #E2E8F0;
+            --ava-radius-control: 8px;
+            --ava-radius-card: 12px;
+        }
+
         body {
-            background-color: #F4F6FA;
-            color: #1E293B;
+            background-color: var(--ava-bg);
+            color: var(--ava-ink);
+            font-size: 14px;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -263,74 +282,102 @@
             display: flex; align-items: center; gap: 12px; z-index: 100; border: 1px solid #E9E9EF;
         }
         [contenteditable="true"]:focus { background-color: rgba(240, 90, 157, 0.05); outline: 1px dashed #F05A9D !important; border-radius: 2px; }
-        .ava-card { background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 20px rgba(15, 23, 42, 0.03); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
-        .ava-input { width: 100%; padding: 8px 12px; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 13px; transition: all 0.18s; background-color: #F8FAFC; color: #0F172A; }
-        .ava-input:focus { outline: none; border-color: #F05A9D; background-color: #FFFFFF; box-shadow: 0 0 0 3px rgba(240, 90, 157, 0.12); }
-        .ava-label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
-        .ava-btn-primary { background: linear-gradient(135deg, #F05A9D 0%, #D94988 100%); color: white; border-radius: 9px; font-weight: 700; transition: all 0.18s; border: 1px solid transparent; cursor: pointer; }
-        .ava-btn-primary:hover:not(:disabled) { filter: brightness(0.97); box-shadow: 0 6px 16px rgba(240, 90, 157, 0.28); }
-        .ava-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-        .ava-btn-secondary { background-color: #FFFFFF; color: #334155; border: 1px solid #E2E8F0; border-radius: 9px; font-weight: 600; transition: all 0.18s; cursor: pointer; }
-        .ava-btn-secondary:hover:not(:disabled) { background-color: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
-        .ava-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
-        .segmented-control { display: flex; background-color: #FDF2F7; border: 1px solid #FBCFE8; border-radius: 11px; padding: 4px; gap: 4px; }
-        .segmented-btn { flex: 1; text-align: center; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 12.5px; color: #64748B; transition: all 0.18s ease; cursor: pointer; border: none; background: transparent; }
-        .segmented-btn.active { background: linear-gradient(135deg, #F05A9D 0%, #D94988 100%); color: white; box-shadow: 0 2px 6px rgba(240, 90, 157, 0.25); }
-        .segmented-btn:not(.active):hover { color: #D94988; background-color: rgba(240, 90, 157, 0.08); }
+        .ava-card { background-color: var(--ava-surface); border: 1px solid var(--ava-border); border-radius: var(--ava-radius-card); box-shadow: none; transition: border-color 0.16s ease; }
+        .ava-input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--ava-border); border-radius: var(--ava-radius-control); font-size: 14px; transition: border-color 0.16s ease, background-color 0.16s ease; background-color: var(--ava-surface); color: var(--ava-ink); }
+        .ava-input::placeholder,
+        #user-view input::placeholder,
+        #user-view textarea::placeholder,
+        #ist-panel input::placeholder { color: var(--ava-gray-500); opacity: 1; }
+        .ava-input:focus { outline: 2px solid var(--ava-blue); outline-offset: 0; border-color: var(--ava-blue); background-color: var(--ava-surface); }
+        .ava-label { display: block; font-size: 12px; font-weight: 600; color: var(--ava-gray-700); margin-bottom: 4px; }
+        .ava-btn-primary { background-color: var(--ava-pink); color: #FFFFFF; border-radius: var(--ava-radius-control); font-weight: 700; min-height: 40px; padding: 8px 16px; transition: background-color 0.16s ease; border: 1px solid var(--ava-pink); cursor: pointer; box-shadow: none; }
+        .ava-btn-primary:hover:not(:disabled) { background-color: var(--ava-pink-hover); border-color: var(--ava-pink-hover); }
+        .ava-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .ava-btn-secondary { background-color: var(--ava-surface); color: var(--ava-ink); border: 1px solid var(--ava-border); border-radius: var(--ava-radius-control); font-weight: 600; min-height: 40px; padding: 8px 16px; transition: background-color 0.16s ease, border-color 0.16s ease; cursor: pointer; box-shadow: none; }
+        .ava-btn-secondary:hover:not(:disabled) { background-color: var(--ava-bg); border-color: #CBD5E1; color: var(--ava-ink); }
+        .ava-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .ava-btn-ink { background-color: var(--ava-ink); color: #FFFFFF; border: 1px solid var(--ava-ink); border-radius: var(--ava-radius-control); font-weight: 700; min-height: 40px; padding: 8px 16px; transition: background-color 0.16s ease; cursor: pointer; box-shadow: none; }
+        .ava-btn-ink:hover:not(:disabled) { background-color: #1E293B; border-color: #1E293B; }
+        .ava-btn-order { background-color: var(--ava-green); color: #FFFFFF; border: 1px solid var(--ava-green); border-radius: var(--ava-radius-control); font-weight: 700; min-height: 40px; padding: 8px 16px; transition: background-color 0.16s ease; cursor: pointer; box-shadow: none; }
+        .ava-btn-order:hover:not(:disabled) { background-color: var(--ava-green-hover); border-color: var(--ava-green-hover); }
+        .ava-btn-danger-outline { background-color: var(--ava-surface); color: var(--ava-red); border: 1px solid #FECACA; border-radius: var(--ava-radius-control); font-weight: 600; min-height: 40px; padding: 8px 16px; transition: background-color 0.16s ease, border-color 0.16s ease; cursor: pointer; box-shadow: none; }
+        .ava-btn-danger-outline:hover:not(:disabled) { background-color: #FEF2F2; border-color: #FCA5A5; }
+        header button:focus-visible, header a:focus-visible, header summary:focus-visible,
+        #user-view button:focus-visible, #user-view a:focus-visible, #user-view input:focus-visible, #user-view select:focus-visible, #user-view textarea:focus-visible {
+            outline: 2px solid var(--ava-blue) !important;
+            outline-offset: 2px !important;
+        }
+        #supabase-status-badge, #header-catalog-meta { font-size: 12px !important; }
+        header button, #user-view button { min-height: 40px; border-radius: var(--ava-radius-control); }
+        @media (pointer: coarse) {
+            header button, #user-view button, .ava-input, .ist-field input, .ist-cb-trigger, .ist-btn, .ist-tab-btn { min-height: 44px !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        .segmented-control { display: flex; background-color: var(--ava-bg); border: 1px solid var(--ava-border); border-radius: var(--ava-radius-control); padding: 4px; gap: 4px; }
+        .segmented-btn { flex: 1; text-align: center; min-height: 40px; padding: 8px 12px; border-radius: var(--ava-radius-control); font-weight: 600; font-size: 12px; color: var(--ava-gray-700); transition: background-color 0.16s ease, color 0.16s ease; cursor: pointer; border: none; background: transparent; box-shadow: none; }
+        .segmented-btn.active { background-color: var(--ava-pink-soft); color: #C2185B; border-bottom: 2px solid var(--ava-pink); box-shadow: none; }
+        .segmented-btn:not(.active):hover { color: var(--ava-ink); background-color: #FFFFFF; }
         .ava-table { table-layout: auto; width: 100%; text-align: left; border-collapse: collapse; }
-        .ava-table th { background-color: #F8FAFC; color: #64748B; font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.45px; padding: 11px 14px; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
-        .ava-table td { padding: 10px 14px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; white-space: normal; word-break: break-word; }
-        .ava-table tr:hover td { background-color: #FDF2F7; }
+        .ava-table th { background-color: var(--ava-bg); color: var(--ava-gray-700); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; padding: 12px 16px; border-bottom: 1px solid var(--ava-border); white-space: nowrap; }
+        .ava-table td { padding: 12px 16px; border-bottom: 1px solid var(--ava-border); vertical-align: middle; white-space: normal; word-break: break-word; font-size: 14px; }
+        .ava-table tr:hover td { background-color: var(--ava-pink-soft); }
         .ava-table textarea.tbl-wrap-input,
-        .ava-table input[type="text"], .ava-table input[type="number"] { border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 7px; width: 100%; transition: all 0.18s; font-family: inherit; font-size: inherit; line-height: 1.35; }
+        .ava-table input[type="text"], .ava-table input[type="number"] { border: 1px solid transparent; background: transparent; padding: 8px; border-radius: var(--ava-radius-control); width: 100%; transition: border-color 0.16s ease, background-color 0.16s ease; font-family: inherit; font-size: 14px; line-height: 1.4; }
         .ava-table textarea.tbl-wrap-input { resize: none; overflow-y: hidden; display: block; }
-        .ava-queue-name-cell { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
-        .ava-queue-thumb { width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-width: 44px; max-height: 44px; border-radius: 8px; border: 1px solid #E2E8F0; background-color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px; overflow: hidden; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+        .ava-queue-name-cell { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
+        .ava-queue-thumb { width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-width: 44px; max-height: 44px; border-radius: var(--ava-radius-control); border: 1px solid var(--ava-border); background-color: var(--ava-surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px; overflow: hidden; transition: transform 0.14s ease, border-color 0.14s ease; }
         .ava-queue-thumb--zoom { cursor: zoom-in; }
-        .ava-queue-thumb--zoom:hover { border-color: #F05A9D; transform: scale(1.05); box-shadow: 0 2px 8px rgba(240, 90, 157, 0.18); }
-        .ava-queue-thumb--empty { background-color: #F8FAFC; color: #94A3B8; font-size: 9px; font-weight: 800; letter-spacing: 0.3px; }
+        .ava-queue-thumb--zoom:hover { border-color: var(--ava-pink); transform: scale(1.05); }
+        .ava-queue-thumb--empty { background-color: var(--ava-bg); color: var(--ava-gray-500); font-size: 12px; font-weight: 700; }
         .ava-queue-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
         .ava-table textarea.ava-queue-name-input { flex: 1 1 0%; width: auto; min-width: 160px; }
-        .ava-table textarea.tbl-wrap-input:hover, .ava-table input[type="text"]:hover, .ava-table input[type="number"]:hover { border-color: #E2E8F0; background: #FFFFFF; }
-        .ava-table textarea.tbl-wrap-input:focus, .ava-table input[type="text"]:focus, .ava-table input[type="number"]:focus { border-color: #F05A9D; background: #FFFFFF; box-shadow: 0 0 0 2px rgba(240, 90, 157, 0.12); outline: none; }
+        .ava-table textarea.tbl-wrap-input:hover, .ava-table input[type="text"]:hover, .ava-table input[type="number"]:hover { border-color: var(--ava-border); background: var(--ava-surface); }
+        .ava-table textarea.tbl-wrap-input:focus, .ava-table input[type="text"]:focus, .ava-table input[type="number"]:focus { border-color: var(--ava-blue); background: var(--ava-surface); outline: 2px solid var(--ava-blue); outline-offset: 0; }
         
         @media (max-width: 768px) {
             .ava-table thead { display: none; }
-            .ava-table tr { display: flex; flex-direction: column; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); background-color: #FFFFFF; }
-            .ava-table td { border-bottom: none; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; }
-            .ava-table td::before { content: attr(data-label); font-weight: 600; color: #64748B; font-size: 11px; text-transform: uppercase; margin-right: 12px; white-space: nowrap; }
-            .ava-table td:first-child { padding-bottom: 12px; border-bottom: 1px dashed #E2E8F0; margin-bottom: 6px; justify-content: flex-start; gap: 8px; }
+            .ava-table tr { display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--ava-border); border-radius: var(--ava-radius-card); margin-bottom: 12px; background-color: var(--ava-surface); }
+            .ava-table td { border-bottom: none; padding: 8px 0; display: flex; align-items: center; justify-content: space-between; }
+            .ava-table td::before { content: attr(data-label); font-weight: 600; color: var(--ava-gray-500); font-size: 12px; text-transform: uppercase; margin-right: 12px; white-space: nowrap; }
+            .ava-table td:first-child { padding-bottom: 12px; border-bottom: 1px dashed var(--ava-border); margin-bottom: 8px; justify-content: flex-start; gap: 8px; }
             .ava-queue-name-cell { flex: 1; min-width: 0; }
             .ava-table textarea.ava-queue-name-input { min-width: 0; }
-            .ava-table textarea.tbl-wrap-input, .ava-table input[type="text"], .ava-table input[type="number"] { text-align: right; border: 1px solid #E2E8F0; background: #F8FAFC; }
+            .ava-table textarea.tbl-wrap-input, .ava-table input[type="text"], .ava-table input[type="number"] { text-align: right; border: 1px solid var(--ava-border); background: var(--ava-bg); }
         }
         
-        .tab-btn { padding: 11px 16px; font-weight: 600; font-size: 13.5px; color: #64748B; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.18s; }
-        .tab-btn.active { color: #F05A9D; border-bottom-color: #F05A9D; }
-        .tab-btn:hover:not(.active) { color: #1E293B; }
-        .tab-content { display: none; animation: fadeIn 0.25s ease; }
+        .tab-btn { padding: 8px 16px; min-height: 40px; font-weight: 600; font-size: 14px; color: var(--ava-gray-700); border-bottom: 2px solid transparent; cursor: pointer; transition: color 0.16s ease; }
+        .tab-btn.active { color: var(--ava-pink); border-bottom-color: var(--ava-pink); }
+        .tab-btn:hover:not(.active) { color: var(--ava-ink); }
+        .tab-content { display: none; animation: fadeIn 0.2s ease; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes avaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .ava-spin { animation: avaSpin 1s linear infinite; }
         
-        #ava-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #059669; color: white; padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3); z-index: 9999; opacity: 0; transition: all 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+        #ava-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ava-green); color: white; padding: 12px 20px; border-radius: var(--ava-radius-card); font-size: 14px; font-weight: 600; box-shadow: 0 8px 20px rgba(4, 120, 87, 0.2); z-index: 9999; opacity: 0; transition: all 0.25s ease; display: flex; align-items: center; gap: 8px; pointer-events: none; }
         #ava-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-        .imgm-dropzone { border: 2px dashed #CBD5E1; border-radius: 14px; background: #F8FAFC; padding: 18px; text-align: center; transition: all 0.18s ease; cursor: pointer; }
-        .imgm-dropzone:hover, .imgm-dropzone.dragover { border-color: #F05A9D; background: #FDF2F7; }
-        .imgm-thumb { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 2px; }
+        .imgm-dropzone { border: 2px dashed var(--ava-border); border-radius: var(--ava-radius-card); background: var(--ava-bg); padding: 16px; text-align: center; transition: border-color 0.16s ease, background-color 0.16s ease; cursor: pointer; }
+        .imgm-dropzone:hover, .imgm-dropzone.dragover { border-color: var(--ava-pink); background: var(--ava-pink-soft); }
+        .imgm-thumb { width: 64px; height: 64px; min-width: 64px; min-height: 64px; border-radius: var(--ava-radius-control); border: 1px solid var(--ava-border); background: var(--ava-surface); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 4px; }
         .imgm-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
-        .imgm-review-hero { width: 100%; border-radius: 12px; border: 1px solid #E2E8F0; background: #F8FAFC; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.16s ease; }
-        .imgm-review-hero:hover { border-color: #F05A9D; }
+        .imgm-review-hero { width: 100%; border-radius: var(--ava-radius-card); border: 1px solid var(--ava-border); background: var(--ava-bg); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.16s ease; }
+        .imgm-review-hero:hover { border-color: var(--ava-pink); }
         .imgm-review-hero img { width: 100%; height: auto; max-height: 560px; object-fit: contain; display: block; }
-        .imgm-prod-thumb { width: 46px; height: 46px; min-width: 46px; min-height: 46px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 2px; font-size: 9px; font-weight: 800; color: #94A3B8; }
+        .imgm-prod-thumb { width: 46px; height: 46px; min-width: 46px; min-height: 46px; border-radius: var(--ava-radius-control); border: 1px solid var(--ava-border); background: var(--ava-surface); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 4px; font-size: 12px; font-weight: 700; color: var(--ava-gray-500); }
         .imgm-prod-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
-        .imgm-results-scroll { max-height: 760px; overflow-y: auto; padding-right: 2px; }
-        .imgm-card { border: 1px solid #E2E8F0; border-radius: 12px; background: #FFFFFF; padding: 12px; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
-        .imgm-card:hover { border-color: #FBCFE8; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); }
-        .imgm-progress-track { width: 100%; height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
-        .imgm-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #F05A9D 0%, #D94988 100%); transition: width 0.2s ease; }
+        .imgm-results-scroll { max-height: 760px; overflow-y: auto; padding-right: 4px; }
+        .imgm-card { border: 1px solid var(--ava-border); border-radius: var(--ava-radius-card); background: var(--ava-surface); padding: 12px; transition: border-color 0.16s ease; }
+        .imgm-card:hover { border-color: #FBCFE8; }
+        .imgm-progress-track { width: 100%; height: 10px; border-radius: 999px; background: var(--ava-border); overflow: hidden; }
+        .imgm-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--ava-pink); transition: width 0.2s ease; }
 
         /* BIÊN NHẬN ĐƠN HÀNG IN NHIỆT (EPSON TM-T81III 80mm / 58mm) */
         .receipt-paper {
@@ -365,44 +412,44 @@
         }
     </style>
 </head>
-<body class="text-[13px] flex flex-col min-h-screen font-sans">
+<body class="text-[14px] flex flex-col min-h-screen font-sans">
 
     <!-- HỆ THỐNG TOAST -->
     <div id="ava-toast"><i data-feather="check-circle" class="w-4 h-4"></i> <span id="ava-toast-msg">Đã lưu thay đổi</span></div>
 
     <!-- TOPBAR / NAVIGATION (NO-PRINT) -->
-    <header class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50">
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 md:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 bg-gradient-to-br from-ava-pink to-ava-dark rounded-xl flex items-center justify-center text-white font-black text-lg leading-none shadow-sm shadow-ava-pink/25 overflow-hidden shrink-0">
+                <div class="w-10 h-10 bg-[var(--ava-pink)] rounded-lg flex items-center justify-center text-white font-bold text-lg leading-none overflow-hidden shrink-0">
                     <img src="LOGO.jpg" alt="AVAKids" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='A';">
                 </div>
-                <div class="flex flex-col">
+                <div class="flex flex-col gap-0.5">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-[15px] font-black tracking-tight text-slate-900 uppercase">AVAKids <span class="text-ava-pink">Popup Pro</span></span>
-                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Supabase: Đang kiểm tra...</span>
+                        <span class="text-base font-bold tracking-tight text-slate-900">AVAKids <span class="text-[var(--ava-pink)]">Popup Pro</span></span>
+                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Supabase: Đang kiểm tra...</span>
                     </div>
-                    <span id="header-catalog-meta" class="text-[11px] font-medium text-slate-500 mt-0.5 hidden">Đang tải danh mục...</span>
+                    <span id="header-catalog-meta" class="text-xs font-medium text-slate-500 mt-0.5 hidden">Đang tải danh mục...</span>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-                <button type="button" onclick="App.switchView('order')" id="btn-view-order" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/25 transition flex items-center gap-1.5 cursor-pointer">
-                    <i data-feather="file-plus" class="w-3.5 h-3.5"></i>
+                <button type="button" onclick="App.switchView('order')" id="btn-view-order" class="ava-btn-order px-4 py-2 text-xs flex items-center gap-2">
+                    <i data-feather="file-plus" class="w-4 h-4"></i>
                     <span>TẠO ĐƠN HÀNG</span>
                 </button>
 
-                <div class="bg-slate-100 p-1 rounded-xl flex border border-slate-200/70">
-                    <button onclick="App.switchView('user')" id="btn-view-user" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-ava-pink shadow-sm transition">Trang Chủ</button>
-                    <button onclick="App.switchView('admin')" id="btn-view-admin" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">Đăng Nhập</button>
+                <div class="bg-slate-100 p-1 rounded-lg flex border border-slate-200">
+                    <button onclick="App.switchView('user')" id="btn-view-user" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-[var(--ava-pink)] transition">Trang Chủ</button>
+                    <button onclick="App.switchView('admin')" id="btn-view-admin" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Đăng Nhập</button>
                 </div>
                 
                 <div id="admin-user-info" class="hidden items-center gap-2.5 pl-3 border-l border-slate-200">
                     <div class="hidden sm:flex flex-col items-end">
-                        <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Quản trị viên</span>
+                        <span class="text-xs text-slate-500 font-semibold">Quản trị viên</span>
                         <span id="admin-email-display" class="text-xs text-slate-700 font-bold"></span>
                     </div>
-                    <button onclick="AuthManager.logout()" class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 border border-rose-200/70 flex items-center justify-center hover:bg-rose-100 transition" title="Đăng xuất">
+                    <button onclick="AuthManager.logout()" class="w-10 h-10 rounded-lg bg-rose-50 text-[var(--ava-red)] border border-rose-200 flex items-center justify-center hover:bg-rose-100 transition" title="Đăng xuất">
                         <i data-feather="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -420,28 +467,28 @@
                 <!-- CỘT TRÁI (8 CỘT): HÀNG NGANG 3 CHỨC NĂNG CHÍNH + CHỌN MẪU + NHẬP LIỆU -->
                 <div class="lg:col-span-8 flex flex-col justify-between gap-3.5">
                     <div class="ava-card p-3 flex flex-col gap-2.5 w-full">
-                        <!-- Hàng ngang: CHỌN MẪU POPUP (Hồng) - TRUYỀN THÔNG (Xanh dương) - TẠO ĐƠN HÀNG (Xanh lá) + TẢI TRẠM IN -->
+                        <!-- Hàng ngang: Chọn mẫu Popup - Truyền thông - Tạo đơn hàng + Tải trạm in -->
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                             <div class="grid grid-cols-3 gap-2 flex-1">
-                                <button type="button" onclick="document.getElementById('template-selector')?.scrollIntoView({behavior:'smooth', block:'nearest'})" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-[#ec008c] to-ava-pink text-white text-[11px] sm:text-xs font-black uppercase tracking-wide shadow-sm shadow-ava-pink/25 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <i data-feather="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                                <button type="button" onclick="document.getElementById('template-selector')?.scrollIntoView({behavior:'smooth', block:'nearest'})" class="ava-btn-primary px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
+                                    <i data-feather="layers" class="w-4 h-4 shrink-0"></i>
                                     <span class="truncate">Chọn mẫu Popup</span>
                                 </button>
-                                <button type="button" id="u-tab-TRUYENTHONG" onclick="HomeCommsManager.open()" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-[11px] sm:text-xs font-black uppercase tracking-wide shadow-sm shadow-sky-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <i data-feather="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+                                <button type="button" id="u-tab-TRUYENTHONG" onclick="HomeCommsManager.open()" class="ava-btn-secondary px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
+                                    <i data-feather="share-2" class="w-4 h-4 shrink-0 text-[var(--ava-blue)]"></i>
                                     <span class="truncate">Truyền thông</span>
                                 </button>
-                                <button type="button" id="home-btn-create-order" onclick="App.switchView('order')" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-[11px] sm:text-xs font-black uppercase tracking-wide shadow-sm shadow-emerald-600/25 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
-                                    <i data-feather="file-plus" class="w-3.5 h-3.5 shrink-0"></i>
+                                <button type="button" id="home-btn-create-order" onclick="App.switchView('order')" class="ava-btn-order px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
+                                    <i data-feather="file-plus" class="w-4 h-4 shrink-0"></i>
                                     <span class="truncate">Tạo đơn hàng</span>
                                 </button>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" id="home-btn-download-bridge" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Tải 1 file cài đặt Trạm In dùng chung cho cả 95 shop (tự nhận IP máy in & chạy ngầm)">
-                                    <i data-feather="download" class="w-3.5 h-3.5 shrink-0"></i>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" id="home-btn-download-bridge" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="ava-btn-secondary flex-1 sm:flex-initial px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap" title="Tải 1 file cài đặt Trạm In dùng chung cho cả 95 shop (tự nhận IP máy in & chạy ngầm)">
+                                    <i data-feather="download" class="w-4 h-4 shrink-0"></i>
                                     <span>Tải Trạm In (.bat)</span>
                                 </button>
-                                <button type="button" onclick="OrderManager.openPrinterGuide()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-black cursor-pointer" title="Xem hướng dẫn cài đặt 95 shop">?</button>
+                                <button type="button" onclick="OrderManager.openPrinterGuide()" class="ava-btn-secondary px-3 py-2 text-xs font-bold" title="Xem hướng dẫn cài đặt 95 shop">?</button>
                             </div>
                         </div>
 
@@ -495,8 +542,8 @@
                                             <label class="ava-label">SL In</label>
                                             <input type="number" id="manual-quantity" value="1" min="1" class="ava-input font-bold text-center">
                                         </div>
-                                        <button onclick="ProductController.addManualProduct()" class="ava-btn-primary px-6 h-[38px] flex items-center justify-center shrink-0 shadow-md shadow-ava-pink/20 w-full md:w-auto" title="Thêm vào danh sách">
-                                            <i data-feather="plus" class="w-4 h-4 mr-1.5"></i> Thêm Sản Phẩm
+                                        <button onclick="ProductController.addManualProduct()" class="ava-btn-primary px-6 flex items-center justify-center shrink-0 w-full md:w-auto" title="Thêm vào danh sách">
+                                            <i data-feather="plus" class="w-4 h-4 mr-2"></i> Thêm sản phẩm
                                         </button>
                                     </div>
                                 </div>
@@ -506,16 +553,16 @@
                                 <div class="max-w-3xl mx-auto flex flex-col items-center">
                                     <div class="text-center mb-3">
                                         <h3 class="font-bold text-slate-800 text-base mb-2">Tải lên danh sách sản phẩm (.xlsx, .csv)</h3>
-                                        <a href="Mau_In_Popup_AVAKids.xlsx" download class="inline-flex items-center gap-1.5 bg-sky-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl border-b-4 border-sky-800 hover:bg-sky-500 transition-all mb-2 shadow-md uppercase tracking-wide"><i data-feather="download" class="w-4 h-4"></i> Tải file Excel mẫu</a>
+                                        <a href="Mau_In_Popup_AVAKids.xlsx" download class="ava-btn-secondary inline-flex items-center gap-2 text-xs px-4 py-2 mb-2 text-[var(--ava-blue)] border-sky-200"><i data-feather="download" class="w-4 h-4"></i> Tải file Excel mẫu</a>
                                     </div>
                                     
-                                    <div class="w-full border-2 border-dashed border-slate-300 hover:border-ava-pink hover:bg-ava-light/20 rounded-xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2" onclick="ExcelImporter.showWarningModal()">
+                                    <div class="w-full border-2 border-dashed border-slate-300 hover:border-[var(--ava-pink)] hover:bg-[var(--ava-pink-soft)] rounded-xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2" onclick="ExcelImporter.showWarningModal()">
                                         <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="ExcelImporter.handleFileSelected(event)">
                                         <div class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                                             <i data-feather="upload-cloud" class="w-5 h-5"></i>
                                         </div>
-                                        <div>
-                                            <span class="font-bold text-ava-pink">Nhấn để tải file lên</span> <span class="text-slate-500">hoặc kéo thả vào đây</span>
+                                        <div class="text-sm">
+                                            <span class="font-bold text-[var(--ava-pink)]">Nhấn để tải file lên</span> <span class="text-slate-600">hoặc kéo thả vào đây</span>
                                         </div>
                                         <div id="excel-filename-display" class="bg-slate-100 px-3 py-1 rounded-md text-xs font-mono text-slate-600 font-semibold max-w-full truncate">
                                             Chưa chọn file nào
@@ -525,11 +572,11 @@
                             </div>
 
                             <div id="image-match-tab" class="tab-content p-4 md:p-5 space-y-4">
-                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                                     <div>
-                                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                                            <span>📷 Đối chiếu nhiều ảnh cục bộ trên trình duyệt</span>
-                                            <span id="imgm-catalog-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Đang kiểm tra kho SP...</span>
+                                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                            <span>Đối chiếu nhiều ảnh cục bộ trên trình duyệt</span>
+                                            <span id="imgm-catalog-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Đang kiểm tra kho SP...</span>
                                         </h3>
                                     </div>
                                 </div>
@@ -538,60 +585,60 @@
                                     <input type="file" id="imgm-file-input" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="ImageBatchMatcher.handleFilesSelected(this.files, this)">
                                     <input type="file" id="imgm-camera-input" accept="image/*" capture="environment" multiple class="hidden" onchange="ImageBatchMatcher.handleFilesSelected(this.files, this)">
                                     <div class="flex flex-col items-center justify-center gap-2">
-                                        <div class="w-10 h-10 rounded-full bg-ava-light text-ava-pink flex items-center justify-center">
+                                        <div class="w-10 h-10 rounded-full bg-[var(--ava-pink-soft)] text-[var(--ava-pink)] flex items-center justify-center">
                                             <i data-feather="camera" class="w-5 h-5"></i>
                                         </div>
-                                        <div class="text-xs md:text-sm font-semibold text-slate-700">
-                                            <span class="text-ava-pink font-extrabold">Nhấn để chọn nhiều ảnh</span> hoặc kéo thả ảnh sản phẩm vào đây
+                                        <div class="text-sm font-semibold text-slate-700">
+                                            <span class="text-[var(--ava-pink)] font-bold">Nhấn để chọn nhiều ảnh</span> hoặc kéo thả ảnh sản phẩm vào đây
                                         </div>
                                         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                                            <button type="button" onclick="event.stopPropagation(); document.getElementById('imgm-file-input').click()" class="ava-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5">
-                                                <i data-feather="upload" class="w-3.5 h-3.5"></i> Chọn nhiều ảnh
+                                            <button type="button" onclick="event.stopPropagation(); document.getElementById('imgm-file-input').click()" class="ava-btn-primary px-4 py-2 text-xs flex items-center gap-2">
+                                                <i data-feather="upload" class="w-4 h-4"></i> Chọn nhiều ảnh
                                             </button>
-                                            <button type="button" onclick="event.stopPropagation(); document.getElementById('imgm-camera-input').click()" class="ava-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5">
-                                                <i data-feather="aperture" class="w-3.5 h-3.5 text-ava-pink"></i> Chụp ảnh
+                                            <button type="button" onclick="event.stopPropagation(); document.getElementById('imgm-camera-input').click()" class="ava-btn-secondary px-4 py-2 text-xs flex items-center gap-2">
+                                                <i data-feather="aperture" class="w-4 h-4 text-[var(--ava-pink)]"></i> Chụp ảnh
                                             </button>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div id="imgm-upload-errors" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 space-y-1"></div>
+                                <div id="imgm-upload-errors" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-[var(--ava-red)] space-y-1"></div>
                                 <div id="imgm-cors-notice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800"></div>
 
-                                <div id="imgm-progress-panel" class="hidden rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 space-y-2.5">
+                                <div id="imgm-progress-panel" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div id="imgm-status-line" class="text-xs font-bold text-slate-800">Sẵn sàng đối chiếu</div>
-                                        <div id="imgm-percent-badge" class="text-xs font-black text-ava-pink tabular-nums">0%</div>
+                                        <div id="imgm-percent-badge" class="text-xs font-bold text-[var(--ava-pink)] tabular-nums">0%</div>
                                     </div>
                                     <div class="imgm-progress-track">
                                         <div id="imgm-progress-fill" class="imgm-progress-fill"></div>
                                     </div>
-                                    <div id="imgm-stats-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold"></div>
-                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+                                    <div id="imgm-stats-pills" class="flex flex-wrap items-center gap-2 text-xs font-semibold"></div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <button type="button" id="imgm-btn-start" onclick="ImageBatchMatcher.startBatch()" class="ava-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5">
-                                                ▶ Đối chiếu ảnh chờ
+                                            <button type="button" id="imgm-btn-start" onclick="ImageBatchMatcher.startBatch()" class="ava-btn-primary px-4 py-2 text-xs flex items-center gap-2">
+                                                Đối chiếu ảnh chờ
                                             </button>
-                                            <button type="button" id="imgm-btn-cancel" onclick="ImageBatchMatcher.cancelBatch()" class="hidden ava-btn-secondary px-3 py-1.5 text-xs text-rose-600 border-rose-200 hover:bg-rose-50">
-                                                ⏹ Hủy lô đang chạy
+                                            <button type="button" id="imgm-btn-cancel" onclick="ImageBatchMatcher.cancelBatch()" class="hidden ava-btn-secondary px-3 py-2 text-xs text-[var(--ava-red)] border-rose-200 hover:bg-rose-50">
+                                                Hủy lô đang chạy
                                             </button>
-                                            <button type="button" id="imgm-btn-retry" onclick="ImageBatchMatcher.retryFailed()" class="hidden ava-btn-secondary px-3 py-1.5 text-xs">
-                                                ↺ Thử lại ảnh lỗi
+                                            <button type="button" id="imgm-btn-retry" onclick="ImageBatchMatcher.retryFailed()" class="hidden ava-btn-secondary px-3 py-2 text-xs">
+                                                Thử lại ảnh lỗi
                                             </button>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <button type="button" id="imgm-btn-apply-matched" onclick="ImageBatchMatcher.applyAllMatched()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                                            <button type="button" id="imgm-btn-apply-matched" onclick="ImageBatchMatcher.applyAllMatched()" class="hidden ava-btn-order px-4 py-2 text-xs">
                                                 + Áp dụng tất cả SP đã khớp
                                             </button>
-                                            <button type="button" id="imgm-btn-clear" onclick="ImageBatchMatcher.clearQueue()" class="ava-btn-secondary px-3 py-1.5 text-xs text-slate-600">
-                                                🗑 Xóa DS ảnh
+                                            <button type="button" id="imgm-btn-clear" onclick="ImageBatchMatcher.clearQueue()" class="ava-btn-secondary px-3 py-2 text-xs text-slate-600">
+                                                Xóa DS ảnh
                                             </button>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div id="imgm-results-wrap" class="space-y-4">
-                                    <div id="imgm-empty-hint" class="text-center py-6 text-xs text-slate-400">
+                                    <div id="imgm-empty-hint" class="text-center py-6 text-xs text-slate-500">
                                         Chưa có ảnh nào trong hàng đợi đối chiếu.
                                     </div>
                                 </div>
@@ -602,30 +649,30 @@
                 
                 <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW CO GIÃN CÂN ĐỐI THEO CỘT TRÁI -->
                 <div class="lg:col-span-4 flex flex-col">
-                    <div class="ava-card p-4 flex-1 flex flex-col gap-2.5">
+                    <div class="ava-card p-4 flex-1 flex flex-col gap-3">
                         <div class="shrink-0">
-                            <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5 mb-2.5">
-                                <h3 class="font-bold text-slate-800 text-xs uppercase flex items-center gap-1.5">
-                                    <i data-feather="eye" class="w-3.5 h-3.5 text-ava-pink"></i> Xem trước mẫu in
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-2.5">
+                                <h3 class="font-bold text-slate-800 text-xs flex items-center gap-2">
+                                    <i data-feather="eye" class="w-4 h-4 text-[var(--ava-pink)]"></i> Xem trước mẫu in
                                 </h3>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="preview-capacity-badge" class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">8 tem/A4</span>
-                                    <span id="preview-template-name" class="text-[11px] text-ava-pink font-extrabold uppercase truncate max-w-[130px]">POPUP BÁT GIÁC</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="preview-capacity-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">8 tem/A4</span>
+                                    <span id="preview-template-name" class="text-xs text-[var(--ava-pink)] font-bold truncate max-w-[130px]">POPUP BÁT GIÁC</span>
                                 </div>
                             </div>
                             
                             <!-- BẢNG ĐIỀU KHIỂN TRANG -->
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5">
-                                <span class="text-[11.5px] font-bold text-slate-600">Trang <span id="preview-current-page" class="text-ava-pink font-black">1</span> / <span id="preview-total-pages">1</span></span>
-                                <div class="flex gap-1.5">
-                                    <button onclick="TemplateEngine.changePreviewPage(-1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white hover:border-ava-pink text-slate-600 rounded-lg transition-colors"><i data-feather="chevron-left" class="w-3.5 h-3.5"></i></button>
-                                    <button onclick="TemplateEngine.changePreviewPage(1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 hover:bg-ava-pink hover:text-white hover:border-ava-pink text-slate-600 rounded-lg transition-colors"><i data-feather="chevron-right" class="w-3.5 h-3.5"></i></button>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+                                <span class="text-xs font-semibold text-slate-600">Trang <span id="preview-current-page" class="text-[var(--ava-pink)] font-bold">1</span> / <span id="preview-total-pages">1</span></span>
+                                <div class="flex gap-2">
+                                    <button onclick="TemplateEngine.changePreviewPage(-1)" class="ava-btn-secondary w-10 h-10 !p-0 flex items-center justify-center text-slate-600" title="Trang trước"><i data-feather="chevron-left" class="w-4 h-4"></i></button>
+                                    <button onclick="TemplateEngine.changePreviewPage(1)" class="ava-btn-secondary w-10 h-10 !p-0 flex items-center justify-center text-slate-600" title="Trang sau"><i data-feather="chevron-right" class="w-4 h-4"></i></button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO (CO GIÃN THEO CỘT TRÁI, KHÔNG THANH TRƯỢT) -->
-                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-3 flex-1 min-h-[340px] flex items-center justify-center shadow-[inset_0_2px_10px_rgba(0,0,0,0.05)] overflow-hidden">
+                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-3 flex-1 min-h-[340px] flex items-center justify-center overflow-hidden">
                             <div id="realtime-preview-scale-box" class="relative overflow-hidden shrink-0" style="width: 240px; height: 340px;">
                                 <div onmouseup="PrintEngine.saveSelection()" class="relative bg-white rounded shadow-xl border border-slate-300 flex flex-col items-center justify-start z-10 transition-transform duration-200 ease-out" id="realtime-preview-paper" style="transform: scale(0.3); transform-origin: top left; width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
                                     <div id="realtime-preview-content" class="w-full h-full" style="padding: 5mm 0; box-sizing: border-box;">
@@ -634,7 +681,7 @@
                             </div>
                             
                             <div class="absolute bottom-2 left-0 w-full flex justify-center z-10 pointer-events-none">
-                                <span class="bg-slate-900/80 backdrop-blur text-white text-[9.5px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider shadow flex items-center gap-1"><i data-feather="zap" class="w-2.5 h-2.5 text-ava-pink"></i> LIVE A4</span>
+                                <span class="bg-slate-900/80 text-white text-xs font-bold px-3 py-0.5 rounded-full tracking-wide flex items-center gap-1"><i data-feather="zap" class="w-3 h-3 text-[var(--ava-pink)]"></i> LIVE A4</span>
                             </div>
                         </div>
                     </div>
@@ -822,21 +869,21 @@
 
             <!-- KHỐI DƯỚI: BẢNG SẢN PHẨM CHỜ IN MỞ RỘNG FULL 100% CHIỀU NGANG -->
             <div class="ava-card overflow-hidden flex flex-col w-full">
-                <div class="p-4 border-b border-slate-200/80 bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                <div class="p-4 border-b border-slate-200 bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
                     <div class="flex items-center gap-3 flex-wrap">
                         <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-ava-light text-ava-pink flex items-center justify-center"><i data-feather="printer" class="w-4 h-4"></i></span>
-                            <h3 class="font-bold text-[15px] text-slate-900">Sản phẩm chờ in</h3>
+                            <span class="w-8 h-8 rounded-lg bg-[var(--ava-pink-soft)] text-[var(--ava-pink)] flex items-center justify-center"><i data-feather="printer" class="w-4 h-4"></i></span>
+                            <h3 class="font-bold text-base text-slate-900">Sản phẩm chờ in</h3>
                         </div>
-                        <div class="flex gap-1.5">
+                        <div class="flex gap-2">
                             <span id="badge-total-items" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-bold text-xs">0 SP</span>
-                            <span id="badge-total-prints" class="bg-ava-light text-ava-dark px-2.5 py-0.5 rounded-full font-bold text-xs">0 Bản in</span>
+                            <span id="badge-total-prints" class="bg-[var(--ava-pink-soft)] text-[var(--ava-pink)] px-2.5 py-0.5 rounded-full font-bold text-xs">0 Bản in</span>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end flex-1">
-                        <button onclick="ProductController.clearAllProducts()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 hover:text-rose-800 transition px-3.5 py-2 rounded-lg border border-rose-200 cursor-pointer">Xóa tất cả</button>
-                        <button onclick="PrintEngine.openPreviewModal()" class="ava-btn-primary px-5 py-2 flex items-center gap-2 shadow-md shadow-ava-pink/20 w-full sm:w-auto justify-center text-xs md:text-sm">
+                        <button onclick="ProductController.clearAllProducts()" class="ava-btn-danger-outline text-xs px-4 py-2">Xóa tất cả</button>
+                        <button onclick="PrintEngine.openPreviewModal()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 w-full sm:w-auto justify-center text-sm">
                             <i data-feather="printer" class="w-4 h-4"></i>
                             <span>Xem trước &amp; In A4</span>
                         </button>
