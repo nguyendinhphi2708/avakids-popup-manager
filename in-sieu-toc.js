@@ -503,7 +503,7 @@
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        padding: 12px 16px;
+        padding: 6px 14px;
         background: var(--ava-bg, #F8FAFC);
         border-bottom: 1px solid var(--ava-border, #E2E8F0);
       }
@@ -538,25 +538,31 @@
         background: #ffffff;
         border: none;
         border-radius: 0;
-        padding: 16px;
+        padding: 8px 14px;
         margin: 0;
         font-family: inherit;
       }
       .ist-grid-4 {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 12px;
+        grid-template-columns: minmax(220px, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-bottom: 6px;
+        align-items: end;
+      }
+      .ist-field {
+        min-width: 0;
       }
       .ist-grid-2 {
-        display: grid;
-        grid-template-columns: 1.5fr 1fr;
-        gap: 12px;
-        align-items: end;
-        margin-bottom: 12px;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
       }
       @media (max-width: 900px) {
-        .ist-grid-4, .ist-grid-2 { grid-template-columns: 1fr; }
+        .ist-grid-4 { grid-template-columns: 1fr; }
+        .ist-grid-2 { flex-direction: column; align-items: stretch; flex-wrap: wrap; }
       }
       .ist-field label {
         display: block;
@@ -705,11 +711,11 @@
       .ist-header-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 8px;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 12px;
-        margin-bottom: 12px;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
         border-bottom: 1px solid var(--ava-border, #E2E8F0);
       }
       .ist-status-pill {
@@ -721,23 +727,25 @@
         color: var(--ava-blue, #0369A1);
         background: #f0f9ff;
         border: 1px solid #bae6fd;
-        padding: 4px 12px;
+        padding: 4px 10px;
         border-radius: 999px;
+        white-space: nowrap;
       }
       .ist-toggle-chip {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         min-height: 40px;
         font-size: 12px;
         font-weight: 600;
         color: var(--ava-gray-700, #475569);
         background: #ffffff;
         border: 1px solid var(--ava-border, #E2E8F0);
-        padding: 8px 12px;
+        padding: 6px 10px;
         border-radius: var(--ava-radius-control, 8px);
         cursor: pointer;
         user-select: none;
+        white-space: nowrap;
         transition: background-color 0.16s ease, border-color 0.16s ease;
       }
       .ist-toggle-chip:hover {
@@ -751,16 +759,24 @@
       .ist-bulk-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
         align-items: center;
         justify-content: space-between;
-        padding: 8px 12px;
+        padding: 4px 10px;
         background: var(--ava-bg, #F8FAFC);
         border: 1px solid var(--ava-border, #E2E8F0);
         border-radius: var(--ava-radius-control, 8px);
-        margin-bottom: 12px;
+        margin-bottom: 8px;
         font-size: 12px;
         color: var(--ava-gray-700, #475569);
+      }
+      .ist-bulk-bar.ist-bulk-bar--empty {
+        color: var(--ava-gray-500, #64748B);
+      }
+      .ist-bulk-bar.ist-bulk-bar--active {
+        background: var(--ava-pink-soft, #FDF2F8);
+        border-color: #FBCFE8;
+        color: var(--ava-ink, #0F172A);
       }
       .ist-btn {
         min-height: 40px;
@@ -780,7 +796,10 @@
         border-color: #cbd5e1;
       }
       .ist-btn:disabled {
-        opacity: 0.45;
+        background: #F1F5F9;
+        color: var(--ava-gray-500, #64748B);
+        border-color: var(--ava-border, #E2E8F0);
+        opacity: 1;
         cursor: not-allowed;
       }
       .ist-btn-primary {
@@ -796,6 +815,8 @@
         background: var(--ava-pink, #D81B76);
         color: #ffffff;
         border-color: var(--ava-pink, #D81B76);
+        padding: 8px 14px;
+        font-size: 14px;
       }
       .ist-btn-pink:hover:not(:disabled) {
         background: var(--ava-pink-hover, #BE1566);
@@ -810,19 +831,40 @@
         background: var(--ava-green-hover, #065F46);
         border-color: var(--ava-green-hover, #065F46);
       }
+      .ist-btn-success:disabled {
+        background: #E2E8F0;
+        color: var(--ava-gray-500, #64748B);
+        border-color: #CBD5E1;
+      }
       .ist-results {
-        max-height: 315px;
+        max-height: calc(100vh - 260px);
         overflow-y: auto;
+        scrollbar-gutter: stable;
         border: 1px solid var(--ava-border, #E2E8F0);
         border-radius: var(--ava-radius-card, 12px);
         background: #ffffff;
+      }
+      .ist-results::-webkit-scrollbar {
+        width: 10px;
+      }
+      .ist-results::-webkit-scrollbar-track {
+        background: #F1F5F9;
+        border-radius: 8px;
+      }
+      .ist-results::-webkit-scrollbar-thumb {
+        background: #94A3B8;
+        border-radius: 8px;
+        border: 2px solid #F1F5F9;
+      }
+      .ist-results::-webkit-scrollbar-thumb:hover {
+        background: #64748B;
       }
       .ist-item {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 12px;
-        padding: 12px;
+        gap: 10px;
+        padding: 5px 12px;
         border-bottom: 1px solid var(--ava-border, #E2E8F0);
         font-size: 14px;
         transition: background-color 0.12s ease;
@@ -839,13 +881,13 @@
       .ist-item-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         flex: 1;
         min-width: 0;
       }
       .ist-thumb-box {
-        width: 48px;
-        height: 48px;
+        width: 42px;
+        height: 42px;
         border-radius: var(--ava-radius-control, 8px);
         border: 1px solid var(--ava-border, #E2E8F0);
         background: #ffffff;
@@ -853,7 +895,7 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        padding: 4px;
+        padding: 2px;
         cursor: zoom-in;
         transition: transform 0.14s ease, border-color 0.14s ease;
         overflow: hidden;
@@ -926,16 +968,16 @@
       .ist-item-title {
         font-weight: 700;
         color: var(--ava-ink, #0F172A);
-        font-size: 14px;
-        line-height: 1.35;
+        font-size: 15px;
+        line-height: 1.3;
         word-break: break-word;
       }
       .ist-item-meta {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        margin-top: 4px;
+        gap: 6px;
+        margin-top: 2px;
         font-size: 12px;
         color: var(--ava-gray-500, #64748B);
       }
@@ -1078,7 +1120,7 @@
     const refreshBtn = document.getElementById('ist-refresh-btn');
     if (forceRefresh && refreshBtn) {
       refreshBtn.disabled = true;
-      refreshBtn.textContent = '↻ Đang tải...';
+      refreshBtn.textContent = 'Đang làm mới...';
     }
     state.isRefreshing = true;
 
@@ -1147,7 +1189,7 @@
       state.isRefreshing = false;
       if (refreshBtn) {
         refreshBtn.disabled = false;
-        refreshBtn.textContent = '↻ Đồng bộ giá';
+        refreshBtn.textContent = 'Làm mới giá';
       }
     }
   }
@@ -1271,7 +1313,7 @@
 
     if (triggerText) {
       if (selectedSet.size === 0) {
-        triggerText.textContent = `-- Tất cả ${allLabel} (${options.length}) --`;
+        triggerText.textContent = `Tất cả (${options.length})`;
       } else if (selectedSet.size === 1) {
         triggerText.textContent = Array.from(selectedSet)[0];
       } else {
@@ -1280,6 +1322,7 @@
     }
     if (triggerBtn) {
       triggerBtn.classList.toggle('has-active', selectedSet.size > 0);
+      if (triggerText) triggerBtn.title = triggerText.textContent || '';
     }
     if (menuEl) {
       menuEl.classList.toggle('hidden', state.openDropdown !== key);
@@ -1297,7 +1340,7 @@
 
     if (listEl) {
       if (filteredOpts.length === 0) {
-        listEl.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:8px 0;">Không có mục phù hợp</div>';
+        listEl.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:8px 0;">Không có mục phù hợp</div>';
       } else {
         listEl.innerHTML = filteredOpts.map((val) => {
           const checked = selectedSet.has(val) ? 'checked' : '';
@@ -1365,7 +1408,8 @@
     });
 
     if (statusEl && state.loadedFrom) {
-      statusEl.textContent = state.loadedFrom;
+      statusEl.textContent = state.items.length > 0 ? `Kho: ${state.items.length.toLocaleString('vi-VN')} SP` : state.loadedFrom;
+      statusEl.title = state.loadedFrom;
     }
   }
 
@@ -1373,15 +1417,16 @@
     const bulkEl = document.getElementById('ist-bulk-bar');
     if (!bulkEl) return;
     const count = state.selectedCodes.size;
+    bulkEl.className = count === 0 ? 'ist-bulk-bar ist-bulk-bar--empty' : 'ist-bulk-bar ist-bulk-bar--active';
     bulkEl.innerHTML = `
-      <div>
-        Đã tích chọn: <strong>${count}</strong> sản phẩm
+      <div style="white-space:nowrap;">
+        Đã chọn: <strong>${count}</strong>
       </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <button type="button" id="ist-select-visible-btn" class="ist-btn">Chọn kết quả đang hiện</button>
-        <button type="button" id="ist-clear-sel-btn" class="ist-btn" ${count === 0 ? 'disabled' : ''}>Bỏ chọn</button>
-        <button type="button" id="ist-add-selected-btn" class="ist-btn ist-btn-success" ${count === 0 ? 'disabled' : ''}>
-          + Thêm ${count} SP đã chọn
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;">
+        <button type="button" id="ist-select-visible-btn" class="ist-btn" style="padding:6px 10px;">Chọn đang hiện</button>
+        <button type="button" id="ist-clear-sel-btn" class="ist-btn" style="padding:6px 10px;" ${count === 0 ? 'disabled' : ''}>Bỏ chọn</button>
+        <button type="button" id="ist-add-selected-btn" class="ist-btn ist-btn-success" style="padding:6px 10px;" ${count === 0 ? 'disabled' : ''}>
+          + Thêm ${count} SP
         </button>
       </div>
     `;
@@ -1413,8 +1458,12 @@
     if (countEl) {
       countEl.textContent =
         matched.length > 120
-          ? `Hiển thị 120 / ${matched.length.toLocaleString('vi-VN')} SP khớp (gõ thêm từ khóa để thu hẹp)`
+          ? `120 / ${matched.length.toLocaleString('vi-VN')} SP`
           : `${matched.length.toLocaleString('vi-VN')} SP khớp`;
+      countEl.title =
+        matched.length > 120
+          ? `Hiển thị tối đa 120 / ${matched.length.toLocaleString('vi-VN')} SP khớp (gõ thêm từ khóa để thu hẹp)`
+          : '';
     }
 
     if (rows.length === 0) {
@@ -1562,25 +1611,30 @@
     panel.id = 'ist-panel';
     panel.innerHTML = `
       <div class="ist-header-bar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;">
           <span id="ist-status" class="ist-status-pill">Đang tải danh mục...</span>
+          <span id="ist-filter-count" style="font-size:12px;color:#475569;font-weight:600;white-space:nowrap;">Đang chờ...</span>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;">
           <label class="ist-toggle-chip">
-            <input type="checkbox" id="ist-compact-promo" checked /> Tóm gọn KM
+            <input type="checkbox" id="ist-compact-promo" checked /> Rút gọn khuyến mãi
           </label>
           <label class="ist-toggle-chip">
             <input type="checkbox" id="ist-flash-only" /> Chỉ Flash Sale
           </label>
-          <button type="button" id="ist-reset-filter-btn" class="ist-btn">× Xóa lọc</button>
-          <button type="button" id="ist-refresh-btn" class="ist-btn ist-btn-primary">↻ Đồng bộ giá</button>
+          <button type="button" id="ist-reset-filter-btn" class="ist-btn" style="padding:6px 10px;">Xóa lọc</button>
+          <button type="button" id="ist-refresh-btn" class="ist-btn ist-btn-primary" style="padding:6px 10px;">Làm mới giá</button>
         </div>
       </div>
 
       <div class="ist-grid-4">
+        <div class="ist-field">
+          <label for="ist-search-input">Tìm nhanh sản phẩm</label>
+          <input id="ist-search-input" type="text" placeholder="Tên, mã SP (vd. friso 3)..." autocomplete="off" />
+        </div>
         <div class="ist-field ist-cb-dropdown" id="ist-group-wrap">
-          <label>Nhóm ngành hàng (tích chọn)</label>
-          <button type="button" class="ist-cb-trigger" data-ist-dd="group">
+          <label>Nhóm ngành</label>
+          <button type="button" class="ist-cb-trigger" data-ist-dd="group" title="Tất cả nhóm ngành">
             <span class="ist-cb-trigger-text">-- Tất cả nhóm ngành --</span>
             <span style="font-size:12px;opacity:0.65;">▼</span>
           </button>
@@ -1594,8 +1648,8 @@
           </div>
         </div>
         <div class="ist-field ist-cb-dropdown" id="ist-sub-wrap">
-          <label>Nhóm hàng (tích chọn)</label>
-          <button type="button" class="ist-cb-trigger" data-ist-dd="sub">
+          <label>Nhóm hàng</label>
+          <button type="button" class="ist-cb-trigger" data-ist-dd="sub" title="Tất cả nhóm hàng">
             <span class="ist-cb-trigger-text">-- Tất cả nhóm hàng --</span>
             <span style="font-size:12px;opacity:0.65;">▼</span>
           </button>
@@ -1609,8 +1663,8 @@
           </div>
         </div>
         <div class="ist-field ist-cb-dropdown" id="ist-brand-wrap">
-          <label>Hãng sản xuất (tích chọn)</label>
-          <button type="button" class="ist-cb-trigger" data-ist-dd="brand">
+          <label>Hãng</label>
+          <button type="button" class="ist-cb-trigger" data-ist-dd="brand" title="Tất cả hãng">
             <span class="ist-cb-trigger-text">-- Tất cả hãng --</span>
             <span style="font-size:12px;opacity:0.65;">▼</span>
           </button>
@@ -1623,23 +1677,16 @@
             <div class="ist-cb-list"></div>
           </div>
         </div>
-        <div class="ist-field">
-          <label for="ist-search-input">Tìm nhanh (tên, mã, từ khóa: vd. friso 3)</label>
-          <input id="ist-search-input" type="text" placeholder="Gõ từ khóa gần đúng..." autocomplete="off" />
-        </div>
       </div>
 
       <div class="ist-grid-2">
-        <div style="display:flex;align-items:center;font-size:12px;color:#475569;">
-          <span id="ist-filter-count">Đang chờ dữ liệu...</span>
+        <div class="ist-field" style="margin-bottom:0;display:flex;align-items:center;gap:8px;flex:0 1 300px;">
+          <label for="ist-apply-time" style="margin-bottom:0;white-space:nowrap;">Thời gian áp dụng</label>
+          <input id="ist-apply-time" type="text" placeholder="Vd: 20/11 - 30/11" style="flex:1;min-width:120px;" />
         </div>
-        <div class="ist-field" style="margin-bottom:0;">
-          <label for="ist-apply-time">TG áp dụng chung cho tem thêm mới (tùy chọn)</label>
-          <input id="ist-apply-time" type="text" placeholder="Vd: 20/11 - 30/11 hoặc để trống..." />
-        </div>
+        <div id="ist-bulk-bar" class="ist-bulk-bar ist-bulk-bar--empty" style="margin-bottom:0;flex:1 1 auto;"></div>
       </div>
 
-      <div id="ist-bulk-bar" class="ist-bulk-bar"></div>
       <div id="ist-results" class="ist-results"></div>
     `;
 
