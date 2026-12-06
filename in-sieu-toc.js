@@ -1453,7 +1453,7 @@
               <div style="min-width:0;flex:1;">
                 <div class="ist-item-title">
                   ${safeName}
-                  ${item.is_flash_sale ? '<span class="ist-badge">FLASH SALE</span>' : ''}
+                  ${item.is_flash_sale ? '<span class="ist-badge">Flash Sale</span>' : ''}
                   ${discountPct > 0 ? `<span class="ist-discount-pill">-${discountPct}%</span>` : ''}
                 </div>
                 <div class="ist-item-meta">
@@ -1529,30 +1529,32 @@
     tabBar.id = 'ist-tab-bar';
     tabBar.className = 'ist-tab-bar';
 
-    const btnManual = document.createElement('button');
-    btnManual.type = 'button';
-    btnManual.className = 'ist-tab-btn';
-    btnManual.textContent = 'Nhập tay';
+    const iconAttrs = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" style="flex-shrink:0;"';
 
     const btnSuper = document.createElement('button');
     btnSuper.type = 'button';
     btnSuper.id = 'ist-tab-btn';
     btnSuper.className = 'ist-tab-btn active';
-    btnSuper.textContent = '⚡ In siêu tốc';
+    btnSuper.innerHTML = `<svg ${iconAttrs}><rect x="3" y="5" width="4" height="4" rx="1"/><line x1="10" y1="7" x2="21" y2="7"/><rect x="3" y="11" width="4" height="4" rx="1"/><line x1="10" y1="13" x2="21" y2="13"/><rect x="3" y="17" width="4" height="4" rx="1"/><line x1="10" y1="19" x2="21" y2="19"/></svg><span>Chọn từ danh sách</span>`;
+
+    const btnManual = document.createElement('button');
+    btnManual.type = 'button';
+    btnManual.className = 'ist-tab-btn';
+    btnManual.innerHTML = `<svg ${iconAttrs}><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Nhập tay</span>`;
 
     const btnBatch = document.createElement('button');
     btnBatch.type = 'button';
     btnBatch.className = 'ist-tab-btn';
-    btnBatch.textContent = 'In đồng loạt';
+    btnBatch.innerHTML = `<svg ${iconAttrs}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Tải Excel</span>`;
 
     const btnImage = document.createElement('button');
     btnImage.type = 'button';
     btnImage.id = 'ist-tab-image-btn';
     btnImage.className = 'ist-tab-btn';
-    btnImage.textContent = '📷 In Theo Ảnh';
+    btnImage.innerHTML = `<svg ${iconAttrs}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>In từ ảnh</span>`;
 
-    tabBar.appendChild(btnManual);
     tabBar.appendChild(btnSuper);
+    tabBar.appendChild(btnManual);
     tabBar.appendChild(btnBatch);
     tabBar.appendChild(btnImage);
 
