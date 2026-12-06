@@ -326,10 +326,10 @@
             header button, #user-view button, .ava-input, .ist-field input, .ist-cb-trigger, .ist-btn, .ist-tab-btn { min-height: 44px !important; }
         }
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
+            header *, #user-view button, #user-view a, #user-view input, #user-view .ava-card, #user-view .tab-content, #ist-panel *, #ava-toast {
+                animation-duration: 0s !important;
                 animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
+                transition-duration: 0s !important;
                 scroll-behavior: auto !important;
             }
         }
@@ -351,6 +351,7 @@
         .ava-queue-thumb--empty { background-color: var(--ava-bg); color: var(--ava-gray-500); font-size: 12px; font-weight: 700; }
         .ava-queue-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
         .ava-table textarea.ava-queue-name-input { flex: 1 1 0%; width: auto; min-width: 160px; }
+        .ava-sticky-bar { position: sticky; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border: 1px solid var(--ava-border); border-radius: var(--ava-radius-card); padding: 4px 16px; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06); }
         .ava-table textarea.tbl-wrap-input:hover, .ava-table input[type="text"]:hover, .ava-table input[type="number"]:hover { border-color: var(--ava-border); background: var(--ava-surface); }
         .ava-table textarea.tbl-wrap-input:focus, .ava-table input[type="text"]:focus, .ava-table input[type="number"]:focus { border-color: var(--ava-blue); background: var(--ava-surface); outline: 2px solid var(--ava-blue); outline-offset: 0; }
         
@@ -890,10 +891,10 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end flex-1">
-                        <button onclick="ProductController.clearAllProducts()" class="ava-btn-danger-outline text-xs px-4 py-2">Xóa tất cả</button>
-                        <button onclick="PrintEngine.openPreviewModal()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 w-full sm:w-auto justify-center text-sm">
+                        <button onclick="ProductController.clearAllProducts()" class="ava-btn-danger-outline text-xs px-4 py-2">Xóa danh sách</button>
+                        <button id="home-open-preview-btn" onclick="PrintEngine.openPreviewModal()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 w-full sm:w-auto justify-center text-sm">
                             <i data-feather="printer" class="w-4 h-4"></i>
-                            <span>Xem trước &amp; In A4</span>
+                            <span>Xem trước &amp; in A4</span>
                         </button>
                     </div>
                 </div>
@@ -908,14 +909,26 @@
                                 <th class="w-36 min-w-[130px] text-right">Giá giảm</th>
                                 <th class="min-w-[210px]">Khuyến mãi</th>
                                 <th class="w-36 min-w-[130px]">TG áp dụng</th>
-                                <th class="w-20 text-center">SL</th>
-                                <th class="w-14 text-center">Xóa</th>
+                                <th class="w-24 min-w-[76px] text-center">SL</th>
+                                <th class="w-16 text-center">Xóa</th>
                             </tr>
                         </thead>
                         <tbody id="product-list-tbody" class="bg-slate-50 md:bg-white">
                         </tbody>
                     </table>
                 </div>
+            </div>
+
+            <!-- THANH CỐ ĐỊNH ĐÁY MÀN HÌNH CHỈ-ĐỌC -->
+            <div id="home-sticky-queue-bar" class="no-print ava-sticky-bar flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[var(--ava-pink)]"></span>
+                    <span id="sticky-queue-summary" class="text-sm font-bold text-slate-900 tabular-nums">Chờ in: 0 mục · 0 bản</span>
+                </div>
+                <button type="button" id="sticky-open-preview-btn" onclick="document.getElementById('home-open-preview-btn')?.click()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 text-sm">
+                    <i data-feather="printer" class="w-4 h-4"></i>
+                    <span>Xem trước &amp; in A4</span>
+                </button>
             </div>
         </section>
 
@@ -4479,10 +4492,10 @@
                             <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'date', this.value)" class="tbl-wrap-input text-slate-500 text-xs w-full">${Utils.escapeHTML(pDate)}</textarea>
                         </td>
                         <td class="text-center" data-label="Số lượng">
-                            <input type="number" min="1" max="99" value="${p.quantity || 1}" onchange="ProductController.updateField(${p.id}, 'quantity', parseInt(this.value)||1)" class="text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 !py-1 w-full md:w-auto">
+                            <input type="number" min="1" max="99" value="${p.quantity || 1}" onchange="ProductController.updateField(${p.id}, 'quantity', parseInt(this.value)||1)" class="text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 !py-1 min-w-[64px] w-full md:w-16">
                         </td>
                         <td class="text-center" data-label="Xóa">
-                            <button onclick="ProductController.deleteProduct(${p.id})" class="text-slate-400 hover:text-rose-500 hover:bg-rose-50 p-1.5 rounded transition w-full md:w-auto text-right md:text-center">
+                            <button type="button" onclick="ProductController.deleteProduct(${p.id})" title="Xóa mục này" aria-label="Xóa mục này" class="text-slate-500 hover:text-[var(--ava-red)] hover:bg-rose-50 p-2 rounded-lg transition w-full md:w-10 md:h-10 inline-flex items-center justify-center">
                                 <i data-feather="trash-2" class="w-4 h-4 inline"></i>
                             </button>
                         </td>
@@ -17608,6 +17621,8 @@
                 if (btnComms) btnComms.classList.toggle("ava-nav-active", Boolean(isComms));
                 if (btnOrder) btnOrder.classList.toggle("ava-nav-active", Boolean(isOrder));
                 if (btnAdmin) btnAdmin.classList.toggle("ava-nav-active", Boolean(isAdmin));
+                const stickyBar = document.getElementById("home-sticky-queue-bar");
+                if (stickyBar) stickyBar.classList.toggle("hidden", Boolean(isComms));
             };
 
             const viewObs = new MutationObserver(syncHeaderNavState);

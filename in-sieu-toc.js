@@ -864,7 +864,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        padding: 5px 12px;
+        padding: 4px 12px;
         border-bottom: 1px solid var(--ava-border, #E2E8F0);
         font-size: 14px;
         transition: background-color 0.12s ease;
@@ -886,8 +886,8 @@
         min-width: 0;
       }
       .ist-thumb-box {
-        width: 42px;
-        height: 42px;
+        width: 38px;
+        height: 38px;
         border-radius: var(--ava-radius-control, 8px);
         border: 1px solid var(--ava-border, #E2E8F0);
         background: #ffffff;
