@@ -308,6 +308,19 @@
             outline-offset: 2px !important;
         }
         #supabase-status-badge, #header-catalog-meta { font-size: 12px !important; }
+        .ava-dup-hidden { display: none !important; }
+        .ava-nav-tabs { display: inline-flex; align-items: center; gap: 4px; background-color: var(--ava-bg); border: 1px solid var(--ava-border); border-radius: var(--ava-radius-control); padding: 4px; }
+        .ava-nav-tab { min-height: 40px !important; padding: 8px 14px !important; border-radius: var(--ava-radius-control) !important; font-size: 14px !important; font-weight: 600 !important; color: var(--ava-gray-700) !important; background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background-color 0.16s ease, color 0.16s ease; }
+        .ava-nav-tab:hover:not(.ava-nav-active) { color: var(--ava-ink) !important; background-color: #FFFFFF !important; }
+        .ava-nav-tab.ava-nav-active { background-color: var(--ava-pink-soft) !important; color: #C2185B !important; border-color: #FBCFE8 !important; font-weight: 700 !important; }
+        .ava-nav-tab#home-btn-create-order.ava-nav-active { background-color: #ECFDF5 !important; color: var(--ava-green) !important; border-color: #A7F3D0 !important; }
+        .ava-header-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background-color: var(--ava-bg); border: 1px solid var(--ava-border); color: var(--ava-ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ava-help-menu { position: relative; }
+        .ava-help-menu > summary { list-style: none; min-height: 40px; padding: 8px 12px; border-radius: var(--ava-radius-control); border: 1px solid var(--ava-border); background: var(--ava-surface); color: var(--ava-ink); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+        .ava-help-menu > summary::-webkit-details-marker { display: none; }
+        .ava-help-menu[open] > summary { background: var(--ava-bg); border-color: #CBD5E1; }
+        .ava-help-popover { position: absolute; right: 0; top: calc(100% + 6px); min-width: 240px; padding: 8px; background: var(--ava-surface); border: 1px solid var(--ava-border); border-radius: var(--ava-radius-card); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12); z-index: 60; display: flex; flex-direction: column; gap: 4px; }
+        .ava-help-popover button { width: 100%; justify-content: flex-start !important; text-align: left; font-size: 12px !important; }
         header button, #user-view button { min-height: 40px; border-radius: var(--ava-radius-control); }
         @media (pointer: coarse) {
             header button, #user-view button, .ava-input, .ist-field input, .ist-cb-trigger, .ist-btn, .ist-tab-btn { min-height: 44px !important; }
@@ -427,29 +440,49 @@
                 <div class="flex flex-col gap-0.5">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-base font-bold tracking-tight text-slate-900">AVAKids <span class="text-[var(--ava-pink)]">Popup Pro</span></span>
-                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Supabase: Đang kiểm tra...</span>
+                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Dữ liệu: đang kiểm tra...</span>
+                        <span id="header-queue-chip" class="ava-header-chip">Chờ in: 0 mục · 0 bản</span>
                     </div>
                     <span id="header-catalog-meta" class="text-xs font-medium text-slate-500 mt-0.5 hidden">Đang tải danh mục...</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-                <button type="button" onclick="App.switchView('order')" id="btn-view-order" class="ava-btn-order px-4 py-2 text-xs flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <button type="button" onclick="App.switchView('order')" id="btn-view-order" class="ava-dup-hidden">
                     <i data-feather="file-plus" class="w-4 h-4"></i>
                     <span>TẠO ĐƠN HÀNG</span>
                 </button>
 
-                <div class="bg-slate-100 p-1 rounded-lg flex border border-slate-200">
-                    <button onclick="App.switchView('user')" id="btn-view-user" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-[var(--ava-pink)] transition">Trang Chủ</button>
-                    <button onclick="App.switchView('admin')" id="btn-view-admin" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Đăng Nhập</button>
-                </div>
+                <nav aria-label="Điều hướng chính" class="ava-nav-tabs flex-wrap">
+                    <button type="button" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('user')" id="btn-view-user" class="ava-nav-tab ava-nav-active">In popup</button>
+                    <button type="button" id="u-tab-TRUYENTHONG" onclick="App.switchView('user');HomeCommsManager.open()" class="ava-nav-tab">Tờ rơi</button>
+                    <button type="button" id="home-btn-create-order" onclick="App.switchView('order')" class="ava-nav-tab">Đơn hàng</button>
+                    <button type="button" onclick="App.switchView('admin')" id="btn-view-admin" class="ava-nav-tab">Quản trị</button>
+                </nav>
+
+                <details class="ava-help-menu" id="header-help-menu">
+                    <summary>
+                        <span>Trợ giúp &amp; cài đặt</span>
+                        <i data-feather="chevron-down" class="w-4 h-4"></i>
+                    </summary>
+                    <div class="ava-help-popover">
+                        <button type="button" id="home-btn-download-bridge" onclick="OrderManager.downloadUniversalBridgeInstaller();document.getElementById('header-help-menu')?.removeAttribute('open')" class="ava-btn-secondary px-3 py-2 flex items-center gap-2" title="Tải 1 file cài đặt Trạm In dùng chung cho cả 95 shop (tự nhận IP máy in & chạy ngầm)">
+                            <i data-feather="download" class="w-4 h-4 shrink-0"></i>
+                            <span>Tải Trạm In (.bat)</span>
+                        </button>
+                        <button type="button" onclick="OrderManager.openPrinterGuide();document.getElementById('header-help-menu')?.removeAttribute('open')" class="ava-btn-secondary px-3 py-2 flex items-center gap-2" title="Xem hướng dẫn cài đặt 95 shop">
+                            <i data-feather="help-circle" class="w-4 h-4 shrink-0"></i>
+                            <span>Hướng dẫn cài đặt (95 shop)</span>
+                        </button>
+                    </div>
+                </details>
                 
-                <div id="admin-user-info" class="hidden items-center gap-2.5 pl-3 border-l border-slate-200">
+                <div id="admin-user-info" class="hidden items-center gap-2 pl-2 border-l border-slate-200">
                     <div class="hidden sm:flex flex-col items-end">
                         <span class="text-xs text-slate-500 font-semibold">Quản trị viên</span>
                         <span id="admin-email-display" class="text-xs text-slate-700 font-bold"></span>
                     </div>
-                    <button onclick="AuthManager.logout()" class="w-10 h-10 rounded-lg bg-rose-50 text-[var(--ava-red)] border border-rose-200 flex items-center justify-center hover:bg-rose-100 transition" title="Đăng xuất">
+                    <button onclick="AuthManager.logout()" class="ava-btn-danger-outline w-10 h-10 !p-0 flex items-center justify-center" title="Đăng xuất">
                         <i data-feather="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -466,32 +499,7 @@
             <div id="user-popup-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 <!-- CỘT TRÁI (8 CỘT): HÀNG NGANG 3 CHỨC NĂNG CHÍNH + CHỌN MẪU + NHẬP LIỆU -->
                 <div class="lg:col-span-8 flex flex-col justify-between gap-3.5">
-                    <div class="ava-card p-3 flex flex-col gap-2.5 w-full">
-                        <!-- Hàng ngang: Chọn mẫu Popup - Truyền thông - Tạo đơn hàng + Tải trạm in -->
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-                            <div class="grid grid-cols-3 gap-2 flex-1">
-                                <button type="button" onclick="document.getElementById('template-selector')?.scrollIntoView({behavior:'smooth', block:'nearest'})" class="ava-btn-primary px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
-                                    <i data-feather="layers" class="w-4 h-4 shrink-0"></i>
-                                    <span class="truncate">Chọn mẫu Popup</span>
-                                </button>
-                                <button type="button" id="u-tab-TRUYENTHONG" onclick="HomeCommsManager.open()" class="ava-btn-secondary px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
-                                    <i data-feather="share-2" class="w-4 h-4 shrink-0 text-[var(--ava-blue)]"></i>
-                                    <span class="truncate">Truyền thông</span>
-                                </button>
-                                <button type="button" id="home-btn-create-order" onclick="App.switchView('order')" class="ava-btn-order px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
-                                    <i data-feather="file-plus" class="w-4 h-4 shrink-0"></i>
-                                    <span class="truncate">Tạo đơn hàng</span>
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" id="home-btn-download-bridge" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="ava-btn-secondary flex-1 sm:flex-initial px-3 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap" title="Tải 1 file cài đặt Trạm In dùng chung cho cả 95 shop (tự nhận IP máy in & chạy ngầm)">
-                                    <i data-feather="download" class="w-4 h-4 shrink-0"></i>
-                                    <span>Tải Trạm In (.bat)</span>
-                                </button>
-                                <button type="button" onclick="OrderManager.openPrinterGuide()" class="ava-btn-secondary px-3 py-2 text-xs font-bold" title="Xem hướng dẫn cài đặt 95 shop">?</button>
-                            </div>
-                        </div>
-
+                    <div class="ava-card p-3 flex flex-col gap-2 w-full">
                         <div class="segmented-control grid grid-cols-2 sm:grid-cols-5 w-full" id="template-selector">
                             <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn !px-2 text-center">POPUP A8</button>
                             <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn !px-2 text-center">POPUP A6</button>
@@ -3442,8 +3450,8 @@
                     // Nếu gọi data không bị lỗi (kể cả bảng chưa có dữ liệu - length = 0), thì xem như đã kết nối Trực Tuyến!
                     const statusBadge = document.getElementById("supabase-status-badge");
                     if (statusBadge) {
-                        statusBadge.innerText = "Supabase: Trực tuyến";
-                        statusBadge.className = "inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80";
+                        statusBadge.innerText = "Dữ liệu: đã kết nối";
+                        statusBadge.className = "inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
                     }
 
                     if (data && data.length > 0) {
@@ -11348,13 +11356,13 @@
                     userInfo.classList.remove("hidden");
                     userInfo.classList.add("flex");
                     document.getElementById("admin-email-display").innerText = this.user.email;
-                    if (btnAdmin) btnAdmin.innerText = "Quản Trị";
+                    if (btnAdmin) btnAdmin.innerText = "Quản trị";
                 } else {
                     loginBox.classList.remove("hidden");
                     panelBox.classList.add("hidden");
                     userInfo.classList.add("hidden");
                     userInfo.classList.remove("flex");
-                    if (btnAdmin) btnAdmin.innerText = "Đăng Nhập";
+                    if (btnAdmin) btnAdmin.innerText = "Quản trị";
                 }
             }
         };
@@ -17577,7 +17585,63 @@
             }
         };
 
-        window.addEventListener("DOMContentLoaded", () => App.init());
+        window.addEventListener("DOMContentLoaded", () => {
+            App.init();
+
+            // Read-only DOM observers for header nav active tab & queue chip (no state or core logic changes)
+            const syncHeaderNavState = () => {
+                const userView = document.getElementById("user-view");
+                const orderView = document.getElementById("order-view");
+                const adminView = document.getElementById("admin-view");
+                const commsWs = document.getElementById("home-comms-workspace");
+                const btnUser = document.getElementById("btn-view-user");
+                const btnComms = document.getElementById("u-tab-TRUYENTHONG");
+                const btnOrder = document.getElementById("home-btn-create-order");
+                const btnAdmin = document.getElementById("btn-view-admin");
+
+                const isOrder = orderView && !orderView.classList.contains("hidden");
+                const isAdmin = adminView && !adminView.classList.contains("hidden");
+                const isUser = userView && !userView.classList.contains("hidden");
+                const isComms = isUser && commsWs && !commsWs.classList.contains("hidden");
+
+                if (btnUser) btnUser.classList.toggle("ava-nav-active", Boolean(isUser && !isComms));
+                if (btnComms) btnComms.classList.toggle("ava-nav-active", Boolean(isComms));
+                if (btnOrder) btnOrder.classList.toggle("ava-nav-active", Boolean(isOrder));
+                if (btnAdmin) btnAdmin.classList.toggle("ava-nav-active", Boolean(isAdmin));
+            };
+
+            const viewObs = new MutationObserver(syncHeaderNavState);
+            ["user-view", "order-view", "admin-view", "home-comms-workspace"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) viewObs.observe(el, { attributes: true, attributeFilter: ["class"] });
+            });
+            syncHeaderNavState();
+
+            const syncHeaderQueueChip = () => {
+                const itemsText = document.getElementById("badge-total-items")?.textContent || "0";
+                const printsText = document.getElementById("badge-total-prints")?.textContent || "0";
+                const itemsN = parseInt(itemsText.replace(/[^\d]/g, ""), 10) || 0;
+                const printsM = parseInt(printsText.replace(/[^\d]/g, ""), 10) || 0;
+                const chip = document.getElementById("header-queue-chip");
+                if (chip) chip.textContent = `Chờ in: ${itemsN} mục · ${printsM} bản`;
+                const stickyChip = document.getElementById("sticky-queue-summary");
+                if (stickyChip) stickyChip.textContent = `Chờ in: ${itemsN} mục · ${printsM} bản`;
+            };
+
+            const queueObs = new MutationObserver(syncHeaderQueueChip);
+            ["badge-total-items", "badge-total-prints"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) queueObs.observe(el, { childList: true, characterData: true, subtree: true });
+            });
+            syncHeaderQueueChip();
+
+            document.addEventListener("click", (e) => {
+                const helpMenu = document.getElementById("header-help-menu");
+                if (helpMenu && helpMenu.hasAttribute("open") && !helpMenu.contains(e.target)) {
+                    helpMenu.removeAttribute("open");
+                }
+            });
+        });
     </script>
     <script src="in-sieu-toc.js"></script>
 </body>
