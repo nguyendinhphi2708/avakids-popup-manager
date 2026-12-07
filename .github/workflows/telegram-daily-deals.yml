@@ -2,31 +2,35 @@ name: AVAKids Telegram Daily Deals (4x3 Collages)
 
 on:
   schedule:
-    # 07:40 Asia/Ho_Chi_Minh (00:40 UTC) -> Deal Hot Hom Qua (giam hon hom qua & < TB 7 ngay, toi da 3 trang/nhom)
-    - cron: '40 0 * * *'
-    # 07:45 Asia/Ho_Chi_Minh (00:45 UTC) -> Deal Hot Hom Nay (3 tam anh/nhom gia giam nhieu & KM tot nhat)
-    - cron: '45 0 * * *'
+    # Kiểm tra lịch gửi từ cấu hình Quản trị mỗi 15 phút (theo giờ Việt Nam UTC+7)
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       scope:
-        description: 'Che do gui'
+        description: 'Chế độ gửi (config = đọc theo cài đặt trên trang Quản trị)'
         required: true
-        default: 'today'
+        default: 'config'
         type: choice
         options:
-          - yesterday
+          - config
           - today
-          - both
+          - yesterday
+          - flash
+          - all
       max_pages:
-        description: 'Toi da so trang anh 4x3 moi nganh hang'
+        description: 'Số trang ảnh 4x3/ngành (bỏ trống = theo trang Quản trị)'
         required: false
-        default: '3'
+        default: ''
       text_top_n:
-        description: 'So san pham Top N cho Tin 1'
+        description: 'Số sản phẩm Top N tin chữ (bỏ trống = theo trang Quản trị)'
         required: false
-        default: '20'
+        default: ''
   repository_dispatch:
     types: [send-telegram-deals]
+
+concurrency:
+  group: telegram-daily-deals-sender
+  cancel-in-progress: false
 
 jobs:
   send-telegram-deals:
@@ -41,40 +45,67 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Compute Vietnam Date
+        id: clock
+        run: |
+          VN_DATE=$(TZ='Asia/Ho_Chi_Minh' date +%Y-%m-%d)
+          echo "vn_date=$VN_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Telegram sent-slot cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tg-sent-state.json
+          key: tg-sent-${{ steps.clock.outputs.vn_date }}-${{ github.run_id }}
+          restore-keys: |
+            tg-sent-${{ steps.clock.outputs.vn_date }}-
+
+      - name: Check Telegram Schedule & Cloud Config
+        id: check
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: node scripts/send-telegram-daily.mjs --check-only
+
       - name: Install Playwright Chromium
+        if: steps.check.outputs.should_run == 'true'
         run: |
           npm install --no-save playwright
           npx playwright install chromium --with-deps
 
-      - name: Resolve report scope (07:40 yesterday vs 07:45 today)
+      - name: Resolve run inputs
         id: resolve_scope
+        if: steps.check.outputs.should_run == 'true'
         run: |
-          SCOPE="today"
-          MAX_PAGES="3"
-          TEXT_TOP_N="20"
+          SCOPE="config"
+          MAX_PAGES=""
+          TEXT_TOP_N=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            SCOPE="${{ inputs.scope }}"
-            MAX_PAGES="${{ inputs.max_pages || '3' }}"
-            TEXT_TOP_N="${{ inputs.text_top_n || '20' }}"
+            SCOPE="${{ inputs.scope || 'config' }}"
+            MAX_PAGES="${{ inputs.max_pages }}"
+            TEXT_TOP_N="${{ inputs.text_top_n }}"
           elif [ "${{ github.event_name }}" = "repository_dispatch" ]; then
-            SCOPE="${{ github.event.client_payload.scope || 'today' }}"
-            MAX_PAGES="${{ github.event.client_payload.max_pages || '3' }}"
-            TEXT_TOP_N="${{ github.event.client_payload.text_top_n || '20' }}"
-          elif [ "${{ github.event.schedule }}" = "40 0 * * *" ]; then
-            SCOPE="yesterday"
-          elif [ "${{ github.event.schedule }}" = "45 0 * * *" ]; then
-            SCOPE="today"
+            SCOPE="${{ github.event.client_payload.scope || 'config' }}"
+            MAX_PAGES="${{ github.event.client_payload.max_pages }}"
+            TEXT_TOP_N="${{ github.event.client_payload.text_top_n }}"
           fi
           echo "scope=$SCOPE" >> "$GITHUB_OUTPUT"
           echo "max_pages=$MAX_PAGES" >> "$GITHUB_OUTPUT"
           echo "text_top_n=$TEXT_TOP_N" >> "$GITHUB_OUTPUT"
-          echo "Selected scope: $SCOPE (max_pages=$MAX_PAGES, text_top_n=$TEXT_TOP_N)"
 
       - name: Render 4x3 Deal Flyers & Send to Telegram
+        id: send
+        if: steps.check.outputs.should_run == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           REPORT_SCOPE: ${{ steps.resolve_scope.outputs.scope }}
           MAX_PAGES_PER_CAT: ${{ steps.resolve_scope.outputs.max_pages }}
           TEXT_TOP_N: ${{ steps.resolve_scope.outputs.text_top_n }}
+          MATCHED_SLOTS: ${{ steps.check.outputs.matched_slots }}
         run: node scripts/send-telegram-daily.mjs
+
+      - name: Save Telegram sent-slot cache
+        if: steps.check.outputs.should_run == 'true' && steps.send.outcome == 'success' && steps.check.outputs.matched_slots != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .tg-sent-state.json
+          key: tg-sent-${{ steps.clock.outputs.vn_date }}-${{ github.run_id }}

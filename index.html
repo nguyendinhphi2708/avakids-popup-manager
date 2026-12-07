@@ -954,7 +954,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 09:15</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:15</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -994,7 +994,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 09:15</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:15</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1308,68 +1308,152 @@
                                         <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
                                             <i data-feather="send" class="w-4 h-4 text-emerald-600"></i> Telegram Bot (AVAKID_POPUP_BOT)
                                         </h3>
-                                        <p class="text-[11px] text-slate-400">Lịch sáng: <strong>07:40</strong> Deal Hôm Qua &amp; <strong>07:45</strong> Deal Hôm Nay (ảnh ghép 4×3, tối đa 3 trang/nhóm)</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Chọn nội dung, ngành hàng, số trang &amp; giờ gửi tự động • Token được giấu an toàn trong GitHub Secrets</p>
                                     </div>
-                                    <span id="tg-config-status" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Đang kiểm tra...</span>
+                                    <span id="tg-config-status" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Đang tải...</span>
                                 </div>
 
-                                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-                                    <span class="text-xs font-bold text-slate-700">Bật tự động gửi 07:40 &amp; 07:45</span>
-                                    <input type="checkbox" id="tg-auto-enabled" class="w-4 h-4 accent-emerald-600 cursor-pointer">
-                                </label>
+                                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                                    <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                                        <input type="checkbox" id="tg-auto-enabled" class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0">
+                                        <span class="text-xs font-bold text-slate-800">Bật tự động gửi theo lịch đã chọn</span>
+                                    </label>
+                                    <button type="button" onclick="AdminTelegramManager.openSetupGuide()" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-white border border-sky-200 hover:bg-sky-50 px-2.5 py-1 rounded-lg transition cursor-pointer shrink-0">
+                                        📖 Hướng dẫn kích hoạt
+                                    </button>
+                                </div>
 
-                                <div class="space-y-2 bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-2.5">
-                                    <div class="text-[10.5px] font-extrabold text-emerald-900 flex items-center justify-between gap-1">
-                                        <span>🔑 Kết nối Bot &amp; Chat ID (lưu bảo mật trình duyệt / Apps Script)</span>
+                                <!-- 1. CHỌN LOẠI TIN BOT SẼ GỬI -->
+                                <div class="space-y-1.5">
+                                    <span class="ava-label !mb-0 !text-[11px]">1. Nội dung Bot sẽ gửi (Chọn 1 hoặc nhiều)</span>
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        <label class="flex items-center justify-center gap-1.5 px-1.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 cursor-pointer select-none text-[11px] font-bold text-slate-700 transition">
+                                            <input type="checkbox" id="tg-scope-today" checked class="w-3.5 h-3.5 accent-emerald-600 cursor-pointer shrink-0">
+                                            <span class="whitespace-nowrap">Giá Hôm Nay</span>
+                                        </label>
+                                        <label class="flex items-center justify-center gap-1.5 px-1.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-pink-300 cursor-pointer select-none text-[11px] font-bold text-slate-700 transition">
+                                            <input type="checkbox" id="tg-scope-yesterday" checked class="w-3.5 h-3.5 accent-pink-600 cursor-pointer shrink-0">
+                                            <span class="whitespace-nowrap">Giá Hôm Qua</span>
+                                        </label>
+                                        <label class="flex items-center justify-center gap-1.5 px-1.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-rose-300 cursor-pointer select-none text-[11px] font-bold text-slate-700 transition">
+                                            <input type="checkbox" id="tg-scope-flash" checked class="w-3.5 h-3.5 accent-rose-600 cursor-pointer shrink-0">
+                                            <span class="whitespace-nowrap">Flash Sales</span>
+                                        </label>
                                     </div>
-                                    <div>
-                                        <input type="password" id="tg-bot-token" autocomplete="off" onchange="AdminTelegramManager.saveLocalCredentials()" placeholder="Dán Bot Token AVAKID_POPUP_BOT..." class="ava-input !py-1.5 !px-2.5 text-[11px] font-mono bg-white">
+                                </div>
+
+                                <!-- 2. CHỌN NGÀNH HÀNG NHẬN TIN -->
+                                <div class="relative space-y-1" id="tg-cat-dropdown-wrap">
+                                    <label class="ava-label !mb-0 !text-[11px]">2. Ngành hàng nhận tin</label>
+                                    <button type="button" id="tg-cat-dropdown-btn" onclick="AdminTelegramManager.toggleCategoryDropdown(event)" class="w-full flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+                                        <span class="flex items-center gap-1.5 truncate">
+                                            <i data-feather="filter" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                                            <span id="tg-cat-dropdown-label" class="truncate">Tất cả ngành hàng</span>
+                                        </span>
+                                        <span class="text-slate-400 text-[10px] shrink-0">▼</span>
+                                    </button>
+                                    <div id="tg-cat-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                                            <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng gửi Bot</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <button type="button" onclick="AdminTelegramManager.selectAllCategories(true)" class="text-[10.5px] font-bold text-sky-600 hover:text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-50 cursor-pointer">Chọn hết</button>
+                                                <button type="button" onclick="AdminTelegramManager.selectAllCategories(false)" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
+                                            </div>
+                                        </div>
+                                        <div id="tg-cat-checkbox-list" class="max-h-52 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                            <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. SỐ LƯỢNG TRANG & BỘ LỌC -->
+                                <div class="space-y-1.5">
+                                    <span class="ava-label !mb-0 !text-[11px]">3. Số lượng trang ảnh 4×3 &amp; Điều kiện lọc</span>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <div>
+                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Số trang/ngành</label>
+                                            <select id="tg-max-pages-select" class="ava-input !px-1.5 !py-1.5 text-[11px] font-bold bg-white">
+                                                <option value="1">1 trang</option>
+                                                <option value="2">2 trang</option>
+                                                <option value="3" selected>3 trang</option>
+                                                <option value="5">5 trang</option>
+                                                <option value="10">10 trang</option>
+                                                <option value="99">Tất cả trang</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Top N/Tin chữ</label>
+                                            <input type="number" id="tg-top-n" value="20" min="1" max="100" class="ava-input !px-1.5 !py-1.5 text-center font-bold bg-white text-[11px]">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Giảm ≥ (%)</label>
+                                            <input type="number" id="tg-min-pct" value="5" min="0" step="1" class="ava-input !px-1.5 !py-1.5 text-center font-bold bg-white text-[11px]">
+                                        </div>
+                                        <div>
+                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Hoặc ≥ (đ)</label>
+                                            <input type="number" id="tg-min-vnd" value="10000" min="0" step="5000" class="ava-input !px-1.5 !py-1.5 text-center font-bold bg-white text-[11px]">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 4. THỜI GIAN GỬI TỰ ĐỘNG (GIỜ VIỆT NAM) -->
+                                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-bold text-slate-800">4. Thời gian gửi tự động (Giờ VN)</span>
+                                        <span class="text-[10px] text-slate-500">Bấm chọn hoặc tự thêm giờ</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1" id="tg-preset-times">
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('07:40')" data-tg-time="07:40" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">07:40</button>
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('07:45')" data-tg-time="07:45" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">07:45</button>
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('09:00')" data-tg-time="09:00" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">09:00</button>
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('12:00')" data-tg-time="12:00" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">12:00</button>
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('15:15')" data-tg-time="15:15" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">15:15</button>
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('18:00')" data-tg-time="18:00" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">18:00</button>
+                                        <button type="button" onclick="AdminTelegramManager.toggleScheduleTime('20:00')" data-tg-time="20:00" class="px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition">20:00</button>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <input type="text" id="tg-chat-id" autocomplete="off" onchange="AdminTelegramManager.saveLocalCredentials()" placeholder="Chat ID / ID Nhóm (vd: 123456789)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-mono bg-white flex-1 min-w-0">
-                                        <button type="button" onclick="AdminTelegramManager.detectChatId()" id="btn-detect-tg-chatid" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold shrink-0 cursor-pointer transition" title="Nhắn /start vào @AVAKID_POPUP_BOT rồi bấm nút này để tự điền Chat ID">🔍 Lấy Chat ID</button>
+                                        <input type="time" id="tg-custom-time-input" value="08:00" class="ava-input !py-1 !px-2 text-xs bg-white font-mono !w-28">
+                                        <button type="button" onclick="AdminTelegramManager.addScheduleTime()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-emerald-700 text-[11px] font-bold cursor-pointer transition">+ Thêm giờ</button>
                                     </div>
+                                    <div id="tg-schedule-pills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
                                 </div>
 
-                                <div class="grid grid-cols-3 gap-2">
-                                    <div>
-                                        <label class="ava-label !text-[11px]">Giảm ≥ (%)</label>
-                                        <input type="number" id="tg-min-pct" value="5" min="0" step="1" class="ava-input !px-2 text-center font-bold bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="ava-label !text-[11px]">Hoặc ≥ (đ)</label>
-                                        <input type="number" id="tg-min-vnd" value="10000" min="0" step="5000" class="ava-input !px-2 text-center font-bold bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="ava-label !text-[11px]">Top N/Tin 1</label>
-                                        <input type="number" id="tg-top-n" value="20" min="1" max="100" class="ava-input !px-2 text-center font-bold bg-white">
-                                    </div>
-                                </div>
+                                <!-- NÚT LƯU CẤU HÌNH LÊN SUPABASE CLOUD -->
+                                <button type="button" onclick="AdminTelegramManager.saveConfig()" id="btn-save-tg" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                                    <i data-feather="save" class="w-4 h-4"></i> Lưu cấu hình lên Cloud (Không cần nhập Token)
+                                </button>
 
-                                <div class="grid grid-cols-2 gap-2 pt-0.5">
-                                    <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('yesterday')" id="btn-send-tg-yest" class="bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold py-2 px-2.5 rounded-lg text-[11px] flex items-center justify-center gap-1 shadow-sm transition cursor-pointer">
-                                        <span>📤 Hôm Qua (07:40)</span>
-                                    </button>
-                                    <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('today')" id="btn-send-tg-today" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2 px-2.5 rounded-lg text-[11px] flex items-center justify-center gap-1 shadow-sm transition cursor-pointer">
-                                        <span>📤 Hôm Nay (07:45)</span>
-                                    </button>
-                                </div>
+                                <!-- KẾT NỐI TOKEN CỤC BỘ (THU GỌN - CHỈ DÙNG KHI TEST TRỰC TIẾP TỪ TRÌNH DUYỆT) -->
+                                <details id="tg-local-creds-details" class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-2.5">
+                                    <summary class="text-[11px] font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between gap-2">
+                                        <span>🔐 Gửi test trực tiếp từ trình duyệt (Tùy chọn)</span>
+                                        <span class="text-[10px] font-semibold text-emerald-700">GitHub Secrets ưu tiên</span>
+                                    </summary>
+                                    <div class="space-y-2 mt-2.5 pt-2 border-t border-slate-200/70">
+                                        <p class="text-[10.5px] text-slate-500 leading-relaxed">
+                                            Khi chạy tự động theo lịch, hệ thống lấy Token &amp; Chat ID từ <strong>GitHub Secrets</strong> nên bạn <strong>không cần nhập gì ở đây</strong>. Chỉ nhập bên dưới nếu muốn bấm nút test gửi ngay từ máy này (chỉ lưu trên trình duyệt của bạn, không đẩy lên Cloud).
+                                        </p>
+                                        <div>
+                                            <input type="password" id="tg-bot-token" autocomplete="off" onchange="AdminTelegramManager.saveLocalCredentials()" placeholder="Bot Token cục bộ (chỉ dùng để test trên máy này)..." class="ava-input !py-1.5 !px-2.5 text-[11px] font-mono bg-white">
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <input type="text" id="tg-chat-id" autocomplete="off" onchange="AdminTelegramManager.saveLocalCredentials()" placeholder="Chat ID / ID Nhóm (vd: -100123456789)" class="ava-input !py-1.5 !px-2.5 text-[11px] font-mono bg-white flex-1 min-w-0">
+                                            <button type="button" onclick="AdminTelegramManager.detectChatId()" id="btn-detect-tg-chatid" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold shrink-0 cursor-pointer transition" title="Nhắn /start vào @AVAKID_POPUP_BOT rồi bấm nút này để tự điền Chat ID">🔍 Lấy Chat ID</button>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-1.5">
+                                            <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('today')" id="btn-send-tg-today" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-1.5 px-2 rounded-lg text-[10.5px] flex items-center justify-center gap-1 transition cursor-pointer">Hôm Nay</button>
+                                            <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('yesterday')" id="btn-send-tg-yest" class="bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold py-1.5 px-2 rounded-lg text-[10.5px] flex items-center justify-center gap-1 transition cursor-pointer">Hôm Qua</button>
+                                            <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('flash')" id="btn-send-tg-flash" class="bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold py-1.5 px-2 rounded-lg text-[10.5px] flex items-center justify-center gap-1 transition cursor-pointer">Flash Sale</button>
+                                        </div>
+                                        <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('config')" id="btn-send-tg-now" class="w-full ava-btn-secondary py-1.5 px-3 text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50 flex items-center justify-center gap-1">
+                                            <i data-feather="send" class="w-3.5 h-3.5"></i> Test gửi đúng cấu hình đang chọn
+                                        </button>
+                                    </div>
+                                </details>
 
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" onclick="AdminTelegramManager.saveConfig()" id="btn-save-tg" class="ava-btn-secondary py-1.5 px-3 text-xs flex items-center justify-center gap-1.5">
-                                        <i data-feather="save" class="w-3.5 h-3.5"></i> Lưu cấu hình
-                                    </button>
-                                    <button type="button" onclick="AdminTelegramManager.send4x3ReportNow('both')" id="btn-send-tg-now" class="ava-btn-secondary py-1.5 px-3 text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50 flex items-center justify-center gap-1">
-                                        <i data-feather="send" class="w-3.5 h-3.5"></i> Gửi cả 2 ngay
-                                    </button>
+                                <div id="tg-last-sent-info" class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
+                                    Đang chờ cấu hình hoặc đồng bộ từ Supabase...
                                 </div>
-
-                                <div id="tg-last-sent-info" class="text-[11px] text-slate-500 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200/70">
-                                    Chưa gửi báo cáo Telegram nào.
-                                </div>
-                                <p class="text-[10.5px] text-slate-400 leading-relaxed">
-                                    Bảo mật: Không đưa Token vào mã nguồn công khai GitHub. Điền tại đây để gửi trực tiếp/đẩy vào Apps Script Properties hoặc nạp GitHub Secrets cho lịch tự động 07:40 &amp; 07:45.
-                                </p>
                             </div>
                         </div>
                     </div>
@@ -3361,6 +3445,58 @@
         </div>
     </div>
 
+    <!-- MODAL HƯỚNG DẪN KÍCH HOẠT TELEGRAM BOT TỰ ĐỘNG & BẢO MẬT GITHUB SECRETS -->
+    <div id="tg-setup-guide-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4" onclick="if (event.target === this) AdminTelegramManager.closeSetupGuide()">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-start justify-between gap-3 p-5 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <i data-feather="shield" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Hướng dẫn kích hoạt Telegram Bot tự động</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Giấu Token &amp; Chat ID an toàn tuyệt đối trên GitHub Secrets (chỉ cài 1 lần)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="AdminTelegramManager.closeSetupGuide()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed custom-scrollbar">
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-extrabold text-emerald-900 text-sm">Bước 1: Tạo/lấy Bot Token &amp; Chat ID (Làm 1 lần)</div>
+                    <p>1. Mở Telegram, tìm <strong>@BotFather</strong> → gõ <code class="px-1.5 py-0.5 bg-white rounded border font-mono">/newbot</code> (hoặc lấy lại Token của bot <strong>@AVAKID_POPUP_BOT</strong> qua <code class="px-1.5 py-0.5 bg-white rounded border font-mono">/mybots</code>) → copy chuỗi Token dạng <code class="px-1 py-0.5 bg-white rounded border font-mono">123456:ABC...</code>.</p>
+                    <p>2. Nhắn 1 tin <code class="px-1.5 py-0.5 bg-white rounded border font-mono">/start</code> vào bot (hoặc thêm bot vào nhóm chat rồi nhắn 1 tin bất kỳ).</p>
+                    <p>3. Mở mục <strong>🔐 Gửi test trực tiếp từ trình duyệt</strong> ngay tại thẻ Telegram bên ngoài → dán Token → bấm <strong>🔍 Lấy Chat ID</strong> để xem số Chat ID (ví dụ <code class="font-mono">-100123456789</code>). Lấy xong có thể xoá trắng ô ở web đi cũng được.</p>
+                </div>
+
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-extrabold text-sky-900 text-sm">Bước 2: Giấu Token &amp; Chat ID vào GitHub Secrets (Không lộ ra web)</div>
+                    <p>1. Truy cập repo GitHub của bạn: <strong>github.com/nguyendinhphi2708/avakids-popup-manager</strong>.</p>
+                    <p>2. Vào <strong>Settings</strong> → menu trái chọn <strong>Secrets and variables</strong> → <strong>Actions</strong> → bấm <strong>New repository secret</strong> tạo đúng 2 dòng sau:</p>
+                    <ul class="list-disc pl-5 space-y-1 font-semibold text-slate-800">
+                        <li>Tên: <code class="px-1.5 py-0.5 bg-white rounded border font-mono text-rose-700">TELEGRAM_BOT_TOKEN</code> → Giá trị: dán Bot Token</li>
+                        <li>Tên: <code class="px-1.5 py-0.5 bg-white rounded border font-mono text-rose-700">TELEGRAM_CHAT_ID</code> → Giá trị: dán Chat ID</li>
+                    </ul>
+                    <p class="text-[11px] text-slate-500">Sau bước này, Token và Chat ID được GitHub mã hoá vĩnh viễn. Người khác vào trang Quản trị cũng không thấy được.</p>
+                </div>
+
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-extrabold text-amber-900 text-sm">Bước 3: Chọn lịch &amp; nội dung cần nhận ngay tại Web Quản trị</div>
+                    <p>Tích bật <strong>"Bật tự động gửi theo lịch đã chọn"</strong>, chọn các mục <strong>Giá Hôm Nay / Giá Hôm Qua / Flash Sales</strong>, chọn <strong>Ngành hàng</strong>, <strong>Số trang/ngành</strong>, <strong>Thời gian gửi</strong> rồi bấm <strong>💾 Lưu cấu hình lên Cloud</strong>. Cấu hình được lưu lên Supabase để GitHub Bot tự đọc.</p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-extrabold text-slate-900 text-sm">Bước 4: Kích hoạt &amp; Test thử trên GitHub Actions</div>
+                    <p>1. Trên GitHub, bấm tab <strong>Actions</strong> → chọn workflow <strong>AVAKids Telegram Daily Deals</strong> (nếu GitHub hỏi <em>Enable workflow</em> thì bấm bật).</p>
+                    <p>2. Bấm <strong>Run workflow</strong> (góc phải) để chạy thử ngay lập tức và kiểm tra Telegram nhận ảnh 4×3.</p>
+                    <p>3. Từ đó về sau, hệ thống tự kiểm tra lịch định kỳ mỗi 15 phút (giờ VN) và gửi đúng nội dung bạn đã lưu trên Quản trị.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end p-4 border-t border-slate-100 bg-slate-50">
+                <button type="button" onclick="AdminTelegramManager.closeSetupGuide()" class="ava-btn-primary px-5 py-2 text-xs">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ======================================================= -->
     <!-- LOGIC TOÀN DIỆN CỦA HỆ THỐNG (JAVASCRIPT MODULES) -->
     <!-- ======================================================= -->
@@ -3371,9 +3507,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '07/12/2026 09:15',
-            version: '2026.12.07-0915',
-            note: 'Khôi phục hộp thoại chọn trang khi bấm In (In 1 trang / In từ trang đến trang / In tất cả trang) cho Popup A4 & Tờ rơi Truyền thông + tối ưu tab thiết kế Quản trị'
+            updatedAt: '07/12/2026 18:15',
+            version: '2026.12.07-1815',
+            note: 'Cấu hình Telegram Bot tự động lưu Cloud Supabase (Giá Hôm Nay/Hôm Qua/Flash Sales, Ngành hàng, Số trang, Giờ gửi) + Giấu bảo mật Token/ChatID trong GitHub Secrets'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -5937,6 +6073,11 @@
                         if (dgWrap && dgMenu && !dgMenu.classList.contains('hidden') && !dgWrap.contains(evt.target)) {
                             dgMenu.classList.add('hidden');
                         }
+                        const tgWrap = document.getElementById('tg-cat-dropdown-wrap');
+                        const tgMenu = document.getElementById('tg-cat-dropdown-menu');
+                        if (tgWrap && tgMenu && !tgMenu.classList.contains('hidden') && !tgWrap.contains(evt.target)) {
+                            tgMenu.classList.add('hidden');
+                        }
                     });
                 }
                 if (!this.loadedOnce) {
@@ -6546,6 +6687,9 @@
                 this.renderAlbumCategoryCheckboxes('today');
                 this.renderAlbumCategoryCheckboxes('yesterday');
                 this.renderAlbumCategoryCheckboxes('flash');
+                if (typeof AdminTelegramManager !== 'undefined') {
+                    AdminTelegramManager.renderCategoryCheckboxes();
+                }
             },
 
             renderZaloMsgCategoryCheckboxes() {
@@ -8448,10 +8592,15 @@
 
             buildZaloSectionText(deals, dateStr, scope = 'today', selectedCats = []) {
                 const isYesterday = scope === 'yesterday';
+                const isFlash = scope === 'flash';
                 if (!deals || deals.length === 0) {
-                    return isYesterday
-                        ? `Chưa có sản phẩm nào giảm giá sâu hơn hôm qua & thấp hơn TB 7 ngày trong các ngành đang chọn (${dateStr}).`
-                        : `Chưa có dữ liệu Deal HOT Hôm Nay phù hợp trong các ngành đang chọn (${dateStr}).`;
+                    if (isYesterday) {
+                        return `Chưa có sản phẩm nào giảm giá sâu hơn hôm qua & thấp hơn TB 7 ngày trong các ngành đang chọn (${dateStr}).`;
+                    }
+                    if (isFlash) {
+                        return `Chưa có sản phẩm Flash Sales hôm nay trong các ngành đang chọn (${dateStr}).`;
+                    }
+                    return `Chưa có dữ liệu Deal HOT Hôm Nay phù hợp trong các ngành đang chọn (${dateStr}).`;
                 }
 
                 const tierFlash = [];
@@ -8463,7 +8612,7 @@
                         ? Math.round(((g.original_price - g.current_price) / g.original_price) * 100)
                         : 0;
                     const pct7 = Number(g.pct_vs_avg7d || 0);
-                    if (g.is_flash_sale || savePct >= 25 || pct7 <= -10) {
+                    if (isFlash || g.is_flash_sale || savePct >= 25 || pct7 <= -10) {
                         tierFlash.push(g);
                     } else if (g.cleanPromo && savePct < 15 && pct7 > -5) {
                         tierGift.push(g);
@@ -8472,7 +8621,7 @@
                     }
                 }
 
-                if (tierGift.length === 0 && tierGood.length > 2) {
+                if (!isFlash && tierGift.length === 0 && tierGood.length > 2) {
                     for (let i = tierGood.length - 1; i >= 0 && tierGift.length < 2; i--) {
                         if (tierGood[i].cleanPromo) {
                             tierGift.unshift(tierGood.splice(i, 1)[0]);
@@ -8482,7 +8631,9 @@
 
                 const heading = isYesterday
                     ? `📉 PHẦN 2: DEAL HOT HÔM QUA — GIẢM SÂU HƠN HÔM QUA & TB 7 NGÀY (${dateStr}) 📉`
-                    : `🌸 PHẦN 1: AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${dateStr}) 🌸`;
+                    : (isFlash
+                        ? `⚡ FLASH SALES AVAKIDS HÔM NAY — GIÁ SỐC GIỜ VÀNG (${dateStr}) ⚡`
+                        : `🌸 PHẦN 1: AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${dateStr}) 🌸`);
 
                 const lines = [heading, ''];
                 let seq = 1;
@@ -8510,6 +8661,8 @@
                     pushTier('📉 GIẢM SỐC HÔM QUA & ĐÁY 7 NGÀY', tierFlash);
                     pushTier('💛 DEAL RẺ HƠN HÔM QUA & TB 7 NGÀY', tierGood);
                     pushTier('🎁 GIẢM GIÁ HÔM QUA KÈM QUÀ TẶNG', tierGift);
+                } else if (isFlash) {
+                    pushTier('⚡ SĂN FLASH SALES HÔM NAY', tierFlash);
                 } else {
                     pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
                     pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
@@ -11212,35 +11365,66 @@
                 return chunks;
             },
 
-            buildTelegramReportPayload(scope = 'today', maxPagesPerCategory = 3, textTopN = 20) {
+            buildTelegramReportPayload(scope = 'today', maxPagesPerCategory = 3, textTopN = 20, options = {}) {
                 const isYesterday = scope === 'yesterday';
+                const isFlash = scope === 'flash';
                 const allCats = this.zaloAllCategories && this.zaloAllCategories.length > 0
                     ? this.zaloAllCategories
                     : Array.from(new Set((this.rows || []).map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
                 this.zaloAllCategories = allCats;
 
-                const todayStr = new Date().toLocaleDateString('vi-VN');
-                const sourceRows = isYesterday
-                    ? (this.rows || []).filter((r) => this.isRowCheaperThanPrev(r) && this.isRowCheaperThanAvg7(r))
-                    : (this.rows || []);
+                const requestedCats = Array.isArray(options?.categories)
+                    ? options.categories.map((c) => String(c || '').trim()).filter(Boolean)
+                    : [];
+                const activeCats = requestedCats.length > 0
+                    ? allCats.filter((c) => requestedCats.includes(c))
+                    : allCats;
 
-                const textPick = this.selectBalancedTopDealsByCategory(sourceRows, allCats, Math.max(1, Number(textTopN) || 20), scope);
-                const tin1Text = this.buildZaloSectionText(textPick.items, todayStr, scope, allCats);
+                const minDropPct = Number(options?.minDropPct ?? 0) || 0;
+                const minDropVnd = Number(options?.minDropVnd ?? 0) || 0;
+                const matchesMinDrop = (item) => {
+                    if (isFlash || (minDropPct <= 0 && minDropVnd <= 0)) return true;
+                    const orig = Number(item.original_price || 0);
+                    const cur = Number(item.current_price || 0);
+                    const saveVnd = orig > cur ? (orig - cur) : 0;
+                    const savePct = orig > cur && orig > 0 ? ((orig - cur) / orig) * 100 : Number(item.discount_pct || 0);
+                    const prevVnd = Math.abs(Math.min(0, Number(item.diff_vs_prev || 0)));
+                    const prevPct = Math.abs(Math.min(0, Number(item.pct_vs_prev || 0)));
+                    const avg7Vnd = Math.abs(Math.min(0, Number(item.diff_vs_avg7d || 0)));
+                    const avg7Pct = Math.abs(Math.min(0, Number(item.pct_vs_avg7d || 0)));
+                    return (minDropPct > 0 && (savePct >= minDropPct || prevPct >= minDropPct || avg7Pct >= minDropPct))
+                        || (minDropVnd > 0 && (saveVnd >= minDropVnd || prevVnd >= minDropVnd || avg7Vnd >= minDropVnd));
+                };
+
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                const activeCatSet = new Set(activeCats);
+                let sourceRows = (this.rows || []).filter((r) => !activeCatSet.size || activeCatSet.has(r.category_group));
+                if (isYesterday) {
+                    sourceRows = sourceRows.filter((r) => this.isRowCheaperThanPrev(r) && this.isRowCheaperThanAvg7(r));
+                } else if (isFlash) {
+                    sourceRows = sourceRows.filter((r) => Boolean(r.is_flash_sale));
+                }
+
+                const textPick = this.selectBalancedTopDealsByCategory(sourceRows, activeCats, Math.max(1, Number(textTopN) || 20), isFlash ? 'today' : scope);
+                const tin1Text = this.buildZaloSectionText(textPick.items, todayStr, scope, activeCats);
                 const textMessages = this.splitTelegramChunks(tin1Text, 3800);
 
-                // Tạo ảnh 4x3 (12 SP/trang) cho từng nhóm ngành hàng, lấy TỐI ĐA 3 trang/nhóm
+                // Tạo ảnh 4x3 (12 SP/trang) cho từng nhóm ngành hàng đã chọn
                 const pagesByCategory = [];
                 let fileCatOrder = 0;
                 const limitPages = Math.max(1, Number(maxPagesPerCategory) || 3);
 
-                allCats.forEach((catName) => {
+                activeCats.forEach((catName) => {
                     const catRows = sourceRows.filter((r) => r.category_group === catName);
                     if (catRows.length === 0) return;
 
                     const grouped = this.buildGroupedCustomerDeals(catRows);
-                    const eligible = isYesterday
+                    const eligible = (isYesterday
                         ? grouped
-                        : grouped.filter((g) => this.isEligiblePromotionalDeal(g));
+                        : (isFlash
+                            ? grouped.filter((g) => Boolean(g.is_flash_sale))
+                            : grouped.filter((g) => this.isEligiblePromotionalDeal(g))))
+                        .filter(matchesMinDrop);
 
                     eligible.sort((a, b) => this.scoreDealForBiggestDrop(b, scope) - this.scoreDealForBiggestDrop(a, scope));
 
@@ -11305,7 +11489,9 @@
                             rawTotalCatPages: rawPageCount,
                             fileName: isYesterday
                                 ? `TG_YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
-                                : `TG_TODAY_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`,
+                                : (isFlash
+                                    ? `TG_FLASH_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                    : `TG_TODAY_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`),
                             items: sliceItems,
                             canvas: null,
                             pngBlob: null,
@@ -11492,15 +11678,194 @@
         };
 
         const AdminTelegramManager = {
+            SUPABASE_ID: 'TELEGRAM_AUTO_CONFIG_V1',
             LOCAL_CREDS_KEY: 'avakids_tg_local_creds_v1',
+            LOCAL_PREF_KEY: 'avakids_tg_pref_config_v1',
             loadedOnce: false,
             isSending: false,
+            selectedCategories: null, // null = tất cả ngành hàng
+            scheduleTimes: ['07:40', '07:45'],
+            cloudSynced: false,
+            lastConfig: null,
 
             init() {
                 this.loadLocalCredentials();
+                this.renderScheduleTimesUI();
+                this.renderCategoryCheckboxes();
                 if (!this.loadedOnce) {
                     this.loadedOnce = true;
                     this.loadConfig(true);
+                }
+            },
+
+            openSetupGuide() {
+                const modal = document.getElementById('tg-setup-guide-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    if (typeof feather !== 'undefined') feather.replace();
+                }
+            },
+
+            closeSetupGuide() {
+                const modal = document.getElementById('tg-setup-guide-modal');
+                if (modal) modal.classList.add('hidden');
+            },
+
+            getDefaultPrefs() {
+                return {
+                    enabled: false,
+                    scopes: ['today', 'yesterday', 'flash'],
+                    categories: [],
+                    maxPagesPerCategory: 3,
+                    topN: 20,
+                    minDropPct: 5,
+                    minDropVnd: 10000,
+                    scheduleTimes: ['07:40', '07:45']
+                };
+            },
+
+            normalizeTimeList(times) {
+                const arr = Array.isArray(times) ? times : [];
+                const cleaned = new Set();
+                arr.forEach((raw) => {
+                    const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{1,2})$/);
+                    if (!m) return;
+                    const hh = Math.min(23, Math.max(0, parseInt(m[1], 10)));
+                    const mm = Math.min(59, Math.max(0, parseInt(m[2], 10)));
+                    cleaned.add(`${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`);
+                });
+                return Array.from(cleaned).sort();
+            },
+
+            toggleScheduleTime(hhmm) {
+                const norm = this.normalizeTimeList([hhmm])[0];
+                if (!norm) return;
+                const set = new Set(this.scheduleTimes || []);
+                if (set.has(norm)) {
+                    set.delete(norm);
+                } else {
+                    set.add(norm);
+                }
+                this.scheduleTimes = Array.from(set).sort();
+                this.renderScheduleTimesUI();
+            },
+
+            addScheduleTime() {
+                const inp = document.getElementById('tg-custom-time-input');
+                const val = String(inp?.value || '').trim();
+                const norm = this.normalizeTimeList([val])[0];
+                if (!norm) {
+                    alert('Vui lòng chọn giờ hợp lệ theo định dạng HH:MM (ví dụ 08:30).');
+                    return;
+                }
+                const set = new Set(this.scheduleTimes || []);
+                set.add(norm);
+                this.scheduleTimes = Array.from(set).sort();
+                this.renderScheduleTimesUI();
+                Utils.showToast(`Đã thêm giờ gửi: ${norm}`);
+            },
+
+            removeScheduleTime(hhmm) {
+                this.scheduleTimes = (this.scheduleTimes || []).filter((t) => t !== hhmm);
+                this.renderScheduleTimesUI();
+            },
+
+            renderScheduleTimesUI() {
+                const activeSet = new Set(this.scheduleTimes || []);
+                document.querySelectorAll('#tg-preset-times [data-tg-time]').forEach((btn) => {
+                    const t = btn.getAttribute('data-tg-time');
+                    const on = activeSet.has(t);
+                    btn.className = on
+                        ? 'px-2 py-0.5 rounded-md border border-emerald-600 bg-emerald-600 text-[10.5px] font-bold text-white cursor-pointer transition shadow-sm'
+                        : 'px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10.5px] font-bold text-slate-700 hover:border-emerald-400 cursor-pointer transition';
+                });
+
+                const pillsEl = document.getElementById('tg-schedule-pills');
+                if (!pillsEl) return;
+                if (activeSet.size === 0) {
+                    pillsEl.innerHTML = '<span class="text-[10.5px] text-amber-700 font-semibold">Chưa chọn khung giờ gửi nào (bấm giờ ở trên hoặc + Thêm giờ).</span>';
+                    return;
+                }
+                pillsEl.innerHTML = Array.from(activeSet).sort().map((t) => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-bold tabular-nums">
+                        <span>⏰ ${Utils.escapeHTML(t)}</span>
+                        <button type="button" onclick="AdminTelegramManager.removeScheduleTime('${Utils.escapeHTML(t)}')" class="text-emerald-700 hover:text-rose-700 font-black px-0.5 cursor-pointer" title="Xóa giờ ${Utils.escapeHTML(t)}">×</button>
+                    </span>
+                `).join('');
+            },
+
+            toggleCategoryDropdown(evt) {
+                if (evt) evt.stopPropagation();
+                const menu = document.getElementById('tg-cat-dropdown-menu');
+                if (menu) menu.classList.toggle('hidden');
+            },
+
+            selectAllCategories(selectAll) {
+                const allCats = (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.zaloAllCategories))
+                    ? AdminDealTracker.zaloAllCategories
+                    : [];
+                this.selectedCategories = selectAll ? null : new Set();
+                if (selectAll && allCats.length > 0) {
+                    // null = tất cả ngành hàng (tự nhận cả ngành mới)
+                    this.selectedCategories = null;
+                }
+                this.renderCategoryCheckboxes();
+            },
+
+            onCategoryCheckboxChange() {
+                const listEl = document.getElementById('tg-cat-checkbox-list');
+                const allCats = (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.zaloAllCategories))
+                    ? AdminDealTracker.zaloAllCategories
+                    : [];
+                if (!listEl) return;
+                const picked = new Set();
+                listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                    if (cb.checked) picked.add(cb.value);
+                });
+                if (allCats.length > 0 && picked.size === allCats.length) {
+                    this.selectedCategories = null;
+                } else {
+                    this.selectedCategories = picked;
+                }
+                this.renderCategoryCheckboxes();
+            },
+
+            renderCategoryCheckboxes() {
+                const listEl = document.getElementById('tg-cat-checkbox-list');
+                const labelEl = document.getElementById('tg-cat-dropdown-label');
+                const allCats = (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.zaloAllCategories))
+                    ? AdminDealTracker.zaloAllCategories
+                    : [];
+                const isAll = this.selectedCategories === null;
+                const selectedSet = isAll ? new Set(allCats) : (this.selectedCategories || new Set());
+
+                if (listEl) {
+                    if (allCats.length === 0) {
+                        listEl.innerHTML = '<div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải danh sách ngành hàng...</div>';
+                    } else {
+                        listEl.innerHTML = allCats.map((cat, idx) => {
+                            const checked = selectedSet.has(cat) ? 'checked' : '';
+                            return `
+                                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-emerald-50/70 cursor-pointer select-none">
+                                    <input type="checkbox" id="tg-cat-cb-${idx}" value="${Utils.escapeHTML(cat)}" ${checked} onchange="AdminTelegramManager.onCategoryCheckboxChange()" class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer shrink-0">
+                                    <span class="truncate font-medium text-slate-700">${Utils.escapeHTML(cat)}</span>
+                                </label>
+                            `;
+                        }).join('');
+                    }
+                }
+                if (labelEl) {
+                    if (isAll || (allCats.length > 0 && selectedSet.size === allCats.length)) {
+                        labelEl.textContent = allCats.length > 0
+                            ? `Tất cả ngành hàng (${allCats.length})`
+                            : 'Tất cả ngành hàng';
+                    } else if (selectedSet.size === 0) {
+                        labelEl.textContent = 'Chưa chọn ngành hàng nào (0)';
+                    } else if (selectedSet.size === 1) {
+                        labelEl.textContent = Array.from(selectedSet)[0];
+                    } else {
+                        labelEl.textContent = `Đã chọn ${selectedSet.size}/${allCats.length || selectedSet.size} ngành hàng`;
+                    }
                 }
             },
 
@@ -11546,29 +11911,33 @@
             refreshStatusBadge(serverTg = null) {
                 const statusEl = document.getElementById('tg-config-status');
                 if (!statusEl) return;
+                const enabled = Boolean(document.getElementById('tg-auto-enabled')?.checked);
+                if (this.cloudSynced) {
+                    statusEl.textContent = enabled ? 'Cloud OK • Đang bật lịch' : 'Cloud OK • Đang tắt lịch';
+                    statusEl.className = enabled
+                        ? 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0'
+                        : 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0';
+                    return;
+                }
                 const local = this.getLocalCredentials();
-                const hasLocal = Boolean(local.botToken && local.chatId);
                 const hasServer = Boolean(serverTg && serverTg.hasBotToken && serverTg.hasChatId);
-                if (hasLocal) {
+                if (local.botToken && local.chatId) {
                     const preview = local.chatId.length > 4 ? '***' + local.chatId.slice(-4) : local.chatId;
-                    statusEl.textContent = `Sẵn sàng 4×3 (${preview})`;
-                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+                    statusEl.textContent = `Test cục bộ (${preview})`;
+                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 shrink-0';
                 } else if (hasServer) {
-                    statusEl.textContent = `Apps Script (${serverTg.chatIdPreview || 'Chat OK'})`;
+                    statusEl.textContent = 'Apps Script OK';
                     statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
-                } else if (local.botToken && !local.chatId) {
-                    statusEl.textContent = 'Thiếu Chat ID';
-                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
                 } else {
-                    statusEl.textContent = 'Chưa đủ Token/ChatID';
-                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+                    statusEl.textContent = 'Dùng GitHub Secrets';
+                    statusEl.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 shrink-0';
                 }
             },
 
             async detectChatId() {
                 const { botToken } = this.getLocalCredentials();
                 if (!botToken) {
-                    alert('Vui lòng dán Bot Token của @AVAKID_POPUP_BOT vào ô Token trước nhé.');
+                    alert('Vui lòng dán Bot Token của @AVAKID_POPUP_BOT vào ô Token ở trên trước nhé.');
                     return;
                 }
                 const btn = document.getElementById('btn-detect-tg-chatid');
@@ -11609,87 +11978,222 @@
                 }
             },
 
+            collectConfigFromUI() {
+                const scopes = [];
+                if (document.getElementById('tg-scope-today')?.checked) scopes.push('today');
+                if (document.getElementById('tg-scope-yesterday')?.checked) scopes.push('yesterday');
+                if (document.getElementById('tg-scope-flash')?.checked) scopes.push('flash');
+
+                const allCats = (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.zaloAllCategories))
+                    ? AdminDealTracker.zaloAllCategories
+                    : [];
+                const categories = (this.selectedCategories === null || (allCats.length > 0 && this.selectedCategories.size === allCats.length))
+                    ? []
+                    : Array.from(this.selectedCategories || []);
+
+                const maxPagesRaw = parseInt(document.getElementById('tg-max-pages-select')?.value || '3', 10);
+                const maxPagesPerCategory = Math.min(99, Math.max(1, isNaN(maxPagesRaw) ? 3 : maxPagesRaw));
+                const topN = Math.min(100, Math.max(1, parseInt(document.getElementById('tg-top-n')?.value || '20', 10) || 20));
+                const minDropPct = Math.max(0, Number(document.getElementById('tg-min-pct')?.value || 0) || 0);
+                const minDropVnd = Math.max(0, Number(document.getElementById('tg-min-vnd')?.value || 0) || 0);
+                const scheduleTimes = this.normalizeTimeList(this.scheduleTimes);
+
+                return {
+                    enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
+                    scopes,
+                    categories,
+                    maxPagesPerCategory,
+                    topN,
+                    minDropPct,
+                    minDropVnd,
+                    scheduleTimes,
+                    updatedAt: new Date().toISOString()
+                };
+            },
+
             applyConfigUI(tg) {
                 if (!tg) return;
                 this._lastServerTg = tg;
+                this.lastConfig = tg;
                 const enabledEl = document.getElementById('tg-auto-enabled');
                 const pctEl = document.getElementById('tg-min-pct');
                 const vndEl = document.getElementById('tg-min-vnd');
                 const topEl = document.getElementById('tg-top-n');
+                const maxPgEl = document.getElementById('tg-max-pages-select');
                 const lastEl = document.getElementById('tg-last-sent-info');
 
                 if (enabledEl) enabledEl.checked = Boolean(tg.enabled);
                 if (pctEl) pctEl.value = tg.minDropPct ?? 5;
                 if (vndEl) vndEl.value = tg.minDropVnd ?? 10000;
                 if (topEl) topEl.value = tg.topN ?? 20;
+                if (maxPgEl) {
+                    const v = String(Math.min(99, Math.max(1, parseInt(tg.maxPagesPerCategory ?? 3, 10) || 3)));
+                    if (!Array.from(maxPgEl.options).some((o) => o.value === v)) {
+                        const opt = document.createElement('option');
+                        opt.value = v;
+                        opt.textContent = v === '99' ? 'Tất cả trang' : `${v} trang`;
+                        maxPgEl.appendChild(opt);
+                    }
+                    maxPgEl.value = v;
+                }
+
+                const scopes = Array.isArray(tg.scopes) && tg.scopes.length > 0
+                    ? new Set(tg.scopes)
+                    : new Set(['today', 'yesterday', 'flash']);
+                const cbToday = document.getElementById('tg-scope-today');
+                const cbYest = document.getElementById('tg-scope-yesterday');
+                const cbFlash = document.getElementById('tg-scope-flash');
+                if (cbToday) cbToday.checked = scopes.has('today');
+                if (cbYest) cbYest.checked = scopes.has('yesterday');
+                if (cbFlash) cbFlash.checked = scopes.has('flash');
+
+                const catsArr = Array.isArray(tg.categories) ? tg.categories.filter(Boolean) : [];
+                this.selectedCategories = catsArr.length === 0 ? null : new Set(catsArr);
+                this.renderCategoryCheckboxes();
+
+                const times = Array.isArray(tg.scheduleTimes) && tg.scheduleTimes.length > 0
+                    ? this.normalizeTimeList(tg.scheduleTimes)
+                    : ['07:40', '07:45'];
+                this.scheduleTimes = times;
+                this.renderScheduleTimesUI();
 
                 this.refreshStatusBadge(tg);
 
                 if (lastEl && !this.isSending) {
-                    if (tg.lastError) {
-                        lastEl.innerHTML = `<span class="text-rose-600 font-semibold">Lỗi gửi gần nhất:</span> ${Utils.escapeHTML(tg.lastError)}`;
-                    } else if (tg.lastSentAt) {
-                        lastEl.innerHTML = `Lần gửi gần nhất: <strong>${Utils.escapeHTML(tg.lastSentAt)}</strong> (${tg.lastSentCount || 0} deal)`;
-                    } else {
-                        lastEl.textContent = 'Lịch tự động: 07:40 (Hôm qua) & 07:45 (Hôm nay). Bấm nút trên để test gửi ngay.';
-                    }
+                    const scopeNames = { today: 'Giá Hôm Nay', yesterday: 'Giá Hôm Qua', flash: 'Flash Sales' };
+                    const chosenScopes = Array.from(scopes).map((s) => scopeNames[s] || s).join(' + ') || 'Chưa chọn';
+                    const catDesc = catsArr.length === 0 ? 'Tất cả ngành' : `${catsArr.length} ngành`;
+                    const timeDesc = times.length > 0 ? times.join(', ') : 'Chưa đặt giờ';
+                    const pageDesc = (tg.maxPagesPerCategory ?? 3) >= 99 ? 'Tất cả trang' : `${tg.maxPagesPerCategory ?? 3} trang/ngành`;
+                    const statusTag = tg.enabled ? '<span class="text-emerald-700 font-bold">ĐANG BẬT</span>' : '<span class="text-slate-500 font-bold">ĐANG TẮT</span>';
+                    lastEl.innerHTML = `${statusTag} • <strong>${Utils.escapeHTML(chosenScopes)}</strong> • ${Utils.escapeHTML(catDesc)} • ${Utils.escapeHTML(pageDesc)} • Giờ: <strong>${Utils.escapeHTML(timeDesc)}</strong>`;
                 }
             },
 
             async loadConfig(silent = true) {
-                const webAppUrl = AdminSyncManager.getWebAppUrl();
-                if (!webAppUrl) return;
+                // 1. Nạp bản lưu cục bộ ngay lập tức nếu có
                 try {
-                    const sep = webAppUrl.includes('?') ? '&' : '?';
-                    const res = await fetch(`${webAppUrl}${sep}action=telegram_config&t=${Date.now()}`, { cache: 'no-store' });
-                    const data = await res.json();
-                    if (data && data.ok && data.telegram) {
-                        this.applyConfigUI(data.telegram);
+                    const rawLocal = localStorage.getItem(this.LOCAL_PREF_KEY);
+                    if (rawLocal) {
+                        this.applyConfigUI(JSON.parse(rawLocal));
+                    } else {
+                        this.applyConfigUI(this.getDefaultPrefs());
                     }
-                } catch (err) {
-                    if (!silent) alert('Không tải được cấu hình Telegram: ' + err.message);
+                } catch (_) {
+                    this.applyConfigUI(this.getDefaultPrefs());
+                }
+
+                // 2. Đồng bộ từ Supabase bảng popup_templates (không chứa Token bảo mật)
+                if (supabaseClient) {
+                    try {
+                        const { data, error } = await supabaseClient.from('popup_templates').select('id, config');
+                        if (!error && Array.isArray(data)) {
+                            let cloudCfg = null;
+                            const dedicated = data.find((r) => r.id === this.SUPABASE_ID && r.config);
+                            if (dedicated) {
+                                cloudCfg = dedicated.config;
+                            } else {
+                                const fb = data.find((r) => r.config && r.config._telegramAutoConfigV1);
+                                if (fb) cloudCfg = fb.config._telegramAutoConfigV1;
+                            }
+                            if (cloudCfg) {
+                                this.cloudSynced = true;
+                                try { localStorage.setItem(this.LOCAL_PREF_KEY, JSON.stringify(cloudCfg)); } catch (_) {}
+                                this.applyConfigUI(cloudCfg);
+                            }
+                        }
+                    } catch (err) {
+                        if (!silent) alert('Không tải được cấu hình Telegram từ Supabase: ' + (err.message || err));
+                    }
+                }
+
+                // 3. Nếu Apps Script có cấu hình, đọc thông tin tham khảo im lặng
+                const webAppUrl = typeof AdminSyncManager !== 'undefined' ? AdminSyncManager.getWebAppUrl() : '';
+                if (webAppUrl && !this.cloudSynced) {
+                    try {
+                        const sep = webAppUrl.includes('?') ? '&' : '?';
+                        const res = await fetch(`${webAppUrl}${sep}action=telegram_config&t=${Date.now()}`, { cache: 'no-store' });
+                        const data = await res.json();
+                        if (data && data.ok && data.telegram) {
+                            this.refreshStatusBadge(data.telegram);
+                        }
+                    } catch (_) {}
                 }
             },
 
             async saveConfig() {
                 this.saveLocalCredentials();
-                const webAppUrl = AdminSyncManager.getWebAppUrl();
-                if (!webAppUrl || !supabaseClient) return;
-                const { data: sessionData } = await supabaseClient.auth.getSession();
-                const accessToken = sessionData?.session?.access_token || '';
-                if (!accessToken) {
-                    alert('Vui lòng đăng nhập lại Admin!');
+                const cfg = this.collectConfigFromUI();
+                if (cfg.scopes.length === 0) {
+                    alert('Vui lòng chọn ít nhất 1 loại nội dung cần gửi (Giá Hôm Nay / Giá Hôm Qua / Flash Sales).');
+                    return;
+                }
+                if (this.selectedCategories !== null && this.selectedCategories.size === 0) {
+                    alert('Bạn đang bỏ chọn hết Ngành hàng. Hãy chọn ít nhất 1 ngành hoặc bấm "Chọn hết".');
+                    return;
+                }
+                if (cfg.enabled && cfg.scheduleTimes.length === 0) {
+                    alert('Vui lòng chọn hoặc thêm ít nhất 1 khung giờ gửi tự động.');
                     return;
                 }
 
-                const local = this.getLocalCredentials();
+                try {
+                    localStorage.setItem(this.LOCAL_PREF_KEY, JSON.stringify(cfg));
+                } catch (_) {}
+
+                if (!supabaseClient) {
+                    alert('Chưa kết nối Supabase!');
+                    return;
+                }
+
+                let activeUser = AuthManager.user;
+                if (!activeUser) {
+                    const { data: sess } = await supabaseClient.auth.getSession();
+                    activeUser = sess?.session?.user || null;
+                }
+                if (!activeUser) {
+                    alert('Vui lòng đăng nhập tài khoản Quản trị trước khi lưu cấu hình lên Cloud!');
+                    return;
+                }
+
                 const btn = document.getElementById('btn-save-tg');
                 if (btn) btn.disabled = true;
                 try {
-                    const cfgPayload = {
-                        enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
-                        minDropPct: Number(document.getElementById('tg-min-pct')?.value || 5),
-                        minDropVnd: Number(document.getElementById('tg-min-vnd')?.value || 10000),
-                        topN: parseInt(document.getElementById('tg-top-n')?.value || '20', 10)
+                    const nowIso = new Date().toISOString();
+                    const payload = {
+                        id: this.SUPABASE_ID,
+                        name: 'Cấu hình Telegram Bot tự động',
+                        config: cfg,
+                        updated_at: nowIso,
+                        updated_by: activeUser.id
                     };
-                    if (local.botToken) cfgPayload.botToken = local.botToken;
-                    if (local.chatId) cfgPayload.chatId = local.chatId;
 
-                    const res = await fetch(webAppUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'save_telegram_config',
-                            accessToken,
-                            config: cfgPayload
-                        })
-                    });
-                    const data = await res.json();
-                    if (!data || !data.ok) throw new Error(data?.error || 'Lưu cấu hình thất bại');
-                    this.applyConfigUI(data.telegram);
-                    Utils.showToast('Đã lưu cấu hình Telegram & đồng bộ sang Apps Script!');
+                    const { error } = await supabaseClient.from('popup_templates').upsert(payload, { onConflict: 'id' });
+                    if (error) {
+                        // Fallback tương tự Form Đơn Hàng nếu bảng popup_templates giới hạn id cố định
+                        const tplStore = (typeof TemplateEngine !== 'undefined' && TemplateEngine.templates) ? TemplateEngine.templates : {};
+                        const fallbackId = ['A8', 'A6', 'NGANG', 'GIAMNGAY', 'TRON'].find((k) => tplStore[k]) || 'A8';
+                        const baseTpl = JSON.parse(JSON.stringify(tplStore[fallbackId] || {}));
+                        baseTpl._telegramAutoConfigV1 = cfg;
+                        const fbPayload = {
+                            id: fallbackId,
+                            name: baseTpl.name || `Mẫu ${fallbackId}`,
+                            config: baseTpl,
+                            updated_at: nowIso,
+                            updated_by: activeUser.id
+                        };
+                        const { error: fbErr } = await supabaseClient.from('popup_templates').upsert(fbPayload, { onConflict: 'id' });
+                        if (fbErr) throw error;
+                        if (typeof TemplateEngine !== 'undefined' && TemplateEngine.templates) {
+                            TemplateEngine.templates[fallbackId] = baseTpl;
+                        }
+                    }
+
+                    this.cloudSynced = true;
+                    this.applyConfigUI(cfg);
+                    Utils.showToast('Đã lưu cấu hình Telegram lên Cloud Supabase!');
                 } catch (err) {
-                    alert('Lỗi lưu cấu hình Telegram: ' + err.message);
+                    alert('Lỗi lưu cấu hình Telegram lên Supabase: ' + (err.message || err));
                 } finally {
                     if (btn) btn.disabled = false;
                 }
@@ -11712,7 +12216,9 @@
             async postTelegramCategoryPagesDirect(botToken, chatId, catBundle, scope) {
                 const pages = catBundle.pages || [];
                 if (pages.length === 0) return 0;
-                const labelPrefix = scope === 'yesterday' ? '📉 DEAL HOT HÔM QUA' : '🔥 DEAL HOT HÔM NAY';
+                const labelPrefix = scope === 'yesterday'
+                    ? '📉 DEAL HOT HÔM QUA'
+                    : (scope === 'flash' ? '⚡ FLASH SALES HÔM NAY' : '🔥 DEAL HOT HÔM NAY');
 
                 if (pages.length === 1) {
                     const pg = pages[0];
@@ -11750,15 +12256,18 @@
                 return pages.length;
             },
 
-            async send4x3ReportNow(mode = 'today') {
+            async send4x3ReportNow(mode = 'config') {
                 if (this.isSending) return;
                 this.saveLocalCredentials();
                 const local = this.getLocalCredentials();
                 const lastEl = document.getElementById('tg-last-sent-info');
+                const cfg = this.collectConfigFromUI();
 
-                // Nếu chưa nhập Token/ChatID trực tiếp tại Web Admin -> gọi fallback Apps Script
                 if (!local.botToken || !local.chatId) {
-                    return this.sendViaAppsScriptFallback(mode);
+                    const detailsEl = document.getElementById('tg-local-creds-details');
+                    if (detailsEl) detailsEl.open = true;
+                    alert('Để gửi test trực tiếp từ trình duyệt, vui lòng nhập Bot Token & Chat ID trong mục "🔐 Gửi test trực tiếp từ trình duyệt".\n\nNếu bạn đã lưu vào GitHub Secrets và chỉ muốn chạy tự động theo lịch, chỉ cần bấm "Lưu cấu hình lên Cloud" và chạy trên tab Actions của GitHub.');
+                    return;
                 }
 
                 if (!AdminDealTracker.rows || AdminDealTracker.rows.length === 0) {
@@ -11767,28 +12276,33 @@
                 }
 
                 this.isSending = true;
-                const btns = ['btn-send-tg-yest', 'btn-send-tg-today', 'btn-send-tg-now'].map((id) => document.getElementById(id)).filter(Boolean);
+                const btns = ['btn-send-tg-yest', 'btn-send-tg-today', 'btn-send-tg-flash', 'btn-send-tg-now'].map((id) => document.getElementById(id)).filter(Boolean);
                 btns.forEach((b) => { b.disabled = true; });
 
                 try {
-                    const topN = parseInt(document.getElementById('tg-top-n')?.value || '20', 10) || 20;
-                    const scopes = mode === 'both' ? ['yesterday', 'today'] : [mode];
+                    const scopes = mode === 'config'
+                        ? (cfg.scopes.length > 0 ? cfg.scopes : ['today'])
+                        : (mode === 'both' ? ['yesterday', 'today'] : [mode]);
                     let totalMsgs = 0;
                     let totalPhotos = 0;
 
                     for (const sc of scopes) {
-                        const titleLabel = sc === 'yesterday' ? '07:40 Deal Hot Hôm Qua' : '07:45 Deal Hot Hôm Nay';
+                        const titleLabel = sc === 'yesterday'
+                            ? 'Deal Hot Hôm Qua'
+                            : (sc === 'flash' ? 'Flash Sales Hôm Nay' : 'Deal Hot Hôm Nay');
                         if (lastEl) lastEl.textContent = `⏳ Đang dựng Tin 1 & ảnh 4×3 cho ${titleLabel}...`;
-                        const payload = AdminDealTracker.buildTelegramReportPayload(sc, 3, topN);
+                        const payload = AdminDealTracker.buildTelegramReportPayload(sc, cfg.maxPagesPerCategory, cfg.topN, {
+                            categories: cfg.categories,
+                            minDropPct: cfg.minDropPct,
+                            minDropVnd: cfg.minDropVnd
+                        });
 
-                        // TIN 1: Nội dung text
                         for (const msg of payload.textMessages) {
                             await this.postTelegramTextDirect(local.botToken, local.chatId, msg);
                             totalMsgs++;
                             await new Promise((r) => setTimeout(r, 350));
                         }
 
-                        // TIN 2: Tối đa 3 trang ảnh 4×3 mỗi nhóm ngành
                         for (let ci = 0; ci < payload.pagesByCategory.length; ci++) {
                             const catBundle = payload.pagesByCategory[ci];
                             if (lastEl) {
@@ -11802,7 +12316,7 @@
 
                     const nowStr = new Date().toLocaleString('vi-VN');
                     if (lastEl) {
-                        lastEl.innerHTML = `✅ Đã gửi trực tiếp lúc <strong>${nowStr}</strong>: ${totalMsgs} tin text + <strong>${totalPhotos} trang ảnh 4×3</strong>.`;
+                        lastEl.innerHTML = `✅ Đã gửi test thành công lúc <strong>${nowStr}</strong>: ${totalMsgs} tin text + <strong>${totalPhotos} trang ảnh 4×3</strong>.`;
                     }
                     Utils.showToast(`Đã gửi Telegram thành công (${totalPhotos} ảnh 4×3)!`);
                 } catch (err) {
@@ -11817,44 +12331,8 @@
                 }
             },
 
-            async sendViaAppsScriptFallback(mode = 'today') {
-                const webAppUrl = AdminSyncManager.getWebAppUrl();
-                if (!webAppUrl || !supabaseClient) {
-                    alert('Chưa có Bot Token/Chat ID và chưa cấu hình Apps Script Web App.');
-                    return;
-                }
-                const { data: sessionData } = await supabaseClient.auth.getSession();
-                const accessToken = sessionData?.session?.access_token || '';
-                if (!accessToken) {
-                    alert('Vui lòng đăng nhập lại Admin!');
-                    return;
-                }
-
-                const btns = ['btn-send-tg-yest', 'btn-send-tg-today', 'btn-send-tg-now'].map((id) => document.getElementById(id)).filter(Boolean);
-                btns.forEach((b) => { b.disabled = true; });
-                try {
-                    const res = await fetch(webAppUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'send_telegram_now',
-                            scope: mode,
-                            accessToken
-                        })
-                    });
-                    const data = await res.json();
-                    if (data && data.telegram) this.applyConfigUI(data.telegram);
-                    if (!data || !data.ok) throw new Error(data?.error || 'Gửi Telegram thất bại');
-                    Utils.showToast(`Đã gửi báo cáo Telegram qua Apps Script (${data.result?.sentCount || 0} deal)!`);
-                } catch (err) {
-                    alert('Lỗi gửi Telegram: ' + err.message);
-                } finally {
-                    btns.forEach((b) => { b.disabled = false; });
-                }
-            },
-
             async sendNow() {
-                return this.send4x3ReportNow('today');
+                return this.send4x3ReportNow('config');
             }
         };
 
