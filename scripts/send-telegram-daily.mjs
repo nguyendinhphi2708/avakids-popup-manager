@@ -86,10 +86,17 @@ function getDefaultCloudConfig() {
         enabled: true,
         scopes: ['yesterday', 'today'],
         categories: [],
+        packMode: 'fill',
+        applyTime: '',
         maxPagesPerCategory: 3,
         topN: 20,
         minDropPct: 5,
         minDropVnd: 10000,
+        templates: {
+            today: { headerStyle: 'shock2026', themeKey: 'pink' },
+            yesterday: { headerStyle: 'shock2026', themeKey: 'pink' },
+            flash: { headerStyle: 'flash_lightning', themeKey: 'red' }
+        },
         scheduleTimes: ['07:40', '07:45']
     };
 }
@@ -354,6 +361,9 @@ function resolveRunOptions(cloudCfg) {
         maxPages,
         topN,
         categories: Array.isArray(cloudCfg.categories) ? cloudCfg.categories : [],
+        packMode: cloudCfg.packMode === 'split' ? 'split' : 'fill',
+        applyTime: String(cloudCfg.applyTime || '').trim(),
+        templates: cloudCfg.templates || {},
         minDropPct: Number(cloudCfg.minDropPct ?? 0) || 0,
         minDropVnd: Number(cloudCfg.minDropVnd ?? 0) || 0
     };
@@ -370,7 +380,7 @@ async function runSend() {
     const runOpts = resolveRunOptions(cloudCfg);
     const clock = getVietnamClock();
 
-    console.log(`[CONFIG] Scopes: ${runOpts.scopes.join(', ')} | MaxPages: ${runOpts.maxPages} | TopN: ${runOpts.topN} | Categories: ${runOpts.categories.length || 'Tất cả'}`);
+    console.log(`[CONFIG] Scopes: ${runOpts.scopes.join(', ')} | PackMode: ${runOpts.packMode} | MaxPages: ${runOpts.maxPages} | TopN: ${runOpts.topN} | ApplyTime: "${runOpts.applyTime || 'Ngày tạo ảnh'}" | Categories: ${runOpts.categories.length || 'Tất cả'}`);
 
     const { server, port } = await startStaticServer(ROOT_DIR);
     let browser = null;
@@ -409,10 +419,15 @@ async function runSend() {
         }
 
         for (const sc of runOpts.scopes) {
-            console.log(`[3/4] Đang tạo Tin 1 & render ảnh ghép 4x3 cho chế độ: ${sc} (max ${runOpts.maxPages} trang/nhóm)...`);
-            const rendered = await page.evaluate(async ({ scope, maxPages, topN, categories, minDropPct, minDropVnd }) => {
+            const tplCfg = runOpts.templates?.[sc] || {};
+            console.log(`[3/4] Đang tạo Tin 1 & render ảnh ghép 4x3 cho chế độ: ${sc} (pack=${runOpts.packMode}, tpl=${tplCfg.headerStyle || 'default'}, max=${runOpts.maxPages})...`);
+            const rendered = await page.evaluate(async ({ scope, maxPages, topN, categories, packMode, applyTime, headerStyle, themeKey, minDropPct, minDropVnd }) => {
                 const payload = AdminDealTracker.buildTelegramReportPayload(scope, maxPages, topN, {
                     categories,
+                    packMode,
+                    applyTime,
+                    headerStyle,
+                    themeKey,
                     minDropPct,
                     minDropVnd
                 });
@@ -458,6 +473,10 @@ async function runSend() {
                 maxPages: runOpts.maxPages,
                 topN: runOpts.topN,
                 categories: runOpts.categories,
+                packMode: runOpts.packMode,
+                applyTime: runOpts.applyTime,
+                headerStyle: tplCfg.headerStyle || '',
+                themeKey: tplCfg.themeKey || '',
                 minDropPct: runOpts.minDropPct,
                 minDropVnd: runOpts.minDropVnd
             });

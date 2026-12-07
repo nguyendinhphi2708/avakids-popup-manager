@@ -798,8 +798,8 @@
                                     <input type="text" id="hcm-badge-input" value="ƯU ĐÃI ĐẶC BIỆT" oninput="HomeCommsManager.onSettingInput()" placeholder="VD: ĐƠN TỪ 199.000" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                 </div>
                                 <div>
-                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
-                                    <input type="text" id="hcm-apply-time-input" value="" oninput="HomeCommsManager.onSettingInput()" placeholder="VD: Từ 03/12 - 08/12" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                    <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng <span class="font-normal text-slate-400">(trống = ngày tạo ảnh)</span></label>
+                                    <input type="text" id="hcm-apply-time-input" value="" oninput="HomeCommsManager.onSettingInput()" placeholder="Mặc định: ngày tạo ảnh (hôm nay)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                 </div>
                             </div>
                             <div>
@@ -954,7 +954,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:15</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:55</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -994,7 +994,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:15</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:55</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1366,12 +1366,25 @@
                                     </div>
                                 </div>
 
-                                <!-- 3. SỐ LƯỢNG TRANG & BỘ LỌC -->
-                                <div class="space-y-1.5">
-                                    <span class="ava-label !mb-0 !text-[11px]">3. Số lượng trang ảnh 4×3 &amp; Điều kiện lọc</span>
+                                <!-- 3. CÁCH SẮP XẾP, SỐ TRANG & THỜI GIAN ÁP DỤNG -->
+                                <div class="space-y-2">
+                                    <span class="ava-label !mb-0 !text-[11px]">3. Cách sắp xếp, Số trang &amp; Thời gian áp dụng</span>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div>
+                                            <label for="tg-pack-mode" class="text-[10px] font-bold text-slate-500 block mb-0.5">📐 Cách sắp xếp (12 SP/trang)</label>
+                                            <select id="tg-pack-mode" class="ava-input !px-2 !py-1.5 text-[11px] font-bold bg-white">
+                                                <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục)</option>
+                                                <option value="split">📂 Tách riêng từng ngành hàng</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="tg-apply-time" class="text-[10px] font-bold text-slate-500 block mb-0.5">🗓️ Thời gian áp dụng (Trống = ngày tạo ảnh)</label>
+                                            <input type="text" id="tg-apply-time" value="" placeholder="Mặc định: ngày tạo ảnh (hôm nay)" class="ava-input !px-2 !py-1.5 text-[11px] font-semibold bg-white">
+                                        </div>
+                                    </div>
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                         <div>
-                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Số trang/ngành</label>
+                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Số trang tối đa</label>
                                             <select id="tg-max-pages-select" class="ava-input !px-1.5 !py-1.5 text-[11px] font-bold bg-white">
                                                 <option value="1">1 trang</option>
                                                 <option value="2">2 trang</option>
@@ -1396,10 +1409,16 @@
                                     </div>
                                 </div>
 
-                                <!-- 4. THỜI GIAN GỬI TỰ ĐỘNG (GIỜ VIỆT NAM) -->
+                                <!-- 4. TEMPLATE & MÀU SẮC CHO TỪNG LOẠI -->
+                                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-2">
+                                    <span class="text-[11px] font-bold text-slate-800 block">4. Chọn Template &amp; Màu sắc cho từng loại</span>
+                                    <div id="tg-templates-list" class="space-y-1.5"></div>
+                                </div>
+
+                                <!-- 5. THỜI GIAN GỬI TỰ ĐỘNG (GIỜ VIỆT NAM) -->
                                 <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-2">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-bold text-slate-800">4. Thời gian gửi tự động (Giờ VN)</span>
+                                        <span class="text-[11px] font-bold text-slate-800">5. Thời gian gửi tự động (Giờ VN)</span>
                                         <span class="text-[10px] text-slate-500">Bấm chọn hoặc tự thêm giờ</span>
                                     </div>
                                     <div class="flex flex-wrap gap-1" id="tg-preset-times">
@@ -1727,8 +1746,8 @@
                                             <input type="text" id="zalo-badge-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                         <div>
-                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
-                                            <input type="text" id="zalo-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="VD: Từ 03/12 - 08/12" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng <span class="font-normal text-slate-400">(trống = ngày tạo ảnh)</span></label>
+                                            <input type="text" id="zalo-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('today')" placeholder="Mặc định: ngày tạo ảnh (hôm nay)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                     </div>
                                     <div>
@@ -1956,8 +1975,8 @@
                                             <input type="text" id="yest-badge-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                         <div>
-                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
-                                            <input type="text" id="yest-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="VD: Từ 03/12 - 08/12" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng <span class="font-normal text-slate-400">(trống = ngày tạo ảnh)</span></label>
+                                            <input type="text" id="yest-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('yesterday')" placeholder="Mặc định: ngày tạo ảnh (hôm nay)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                     </div>
                                     <div>
@@ -2166,8 +2185,8 @@
                                             <input type="text" id="flash-badge-input" value="FLASH SALE HÔM NAY" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="Theo ngành (hoặc nhập)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                         <div>
-                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng</label>
-                                            <input type="text" id="flash-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="VD: Chỉ hôm nay" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
+                                            <label class="text-[10.5px] font-bold text-slate-600 block mb-1">Thời gian áp dụng <span class="font-normal text-slate-400">(trống = ngày tạo ảnh)</span></label>
+                                            <input type="text" id="flash-apply-time-input" value="" oninput="AdminDealTracker.onAlbumCustomSettingInput('flash')" placeholder="Mặc định: ngày tạo ảnh (hôm nay)" class="ava-input !py-1.5 !px-2.5 text-xs font-semibold">
                                         </div>
                                     </div>
                                     <div>
@@ -3507,9 +3526,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '07/12/2026 18:15',
-            version: '2026.12.07-1815',
-            note: 'Cấu hình Telegram Bot tự động lưu Cloud Supabase (Giá Hôm Nay/Hôm Qua/Flash Sales, Ngành hàng, Số trang, Giờ gửi) + Giấu bảo mật Token/ChatID trong GitHub Secrets'
+            updatedAt: '07/12/2026 18:55',
+            version: '2026.12.07-1855',
+            note: 'Thời gian áp dụng mặc định theo ngày tạo ảnh (hoặc theo chữ gõ tay) + Telegram Bot thêm Cách sắp xếp & chọn Template/Màu riêng cho từng loại'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -7447,10 +7466,9 @@
             },
 
             loadSavedAlbumCustomSettings() {
-                const todayStr = new Date().toLocaleDateString('vi-VN');
                 ['today', 'yesterday', 'flash'].forEach((sc) => {
                     const s = this.albumCustomSettings[sc];
-                    s.applyTime = `Áp dụng: ${todayStr}`;
+                    s.applyTime = '';
                     try {
                         const raw = localStorage.getItem(this.getAlbumCustomStorageKey(sc));
                         if (raw) {
@@ -7458,6 +7476,10 @@
                             if (parsed && typeof parsed === 'object') Object.assign(s, parsed);
                         }
                     } catch (_) {}
+                    // Nếu trước đó lưu tự động chuỗi ngày dạng "Áp dụng: DD/MM/YYYY", đưa về rỗng để luôn lấy ngày tạo ảnh hôm nay
+                    if (/^Áp dụng:\s*\d{1,2}\/\d{1,2}\/\d{4}$/i.test(String(s.applyTime || '').trim())) {
+                        s.applyTime = '';
+                    }
                     this.syncAlbumCustomInputs(sc);
                 });
             },
@@ -10170,11 +10192,9 @@
                 const catTxt = hasCustomCatPill
                     ? String(pageObj.customCategoryPill || '').trim()
                     : `NGÀNH: ${String(pageObj.categoryName || '').toUpperCase()}`;
-                const hasCustomApplyTime = Object.prototype.hasOwnProperty.call(pageObj, 'customApplyTime');
                 const todayStr = new Date().toLocaleDateString('vi-VN');
-                const dateTxt = hasCustomApplyTime
-                    ? String(pageObj.customApplyTime || '').trim()
-                    : `Áp dụng: ${todayStr}`;
+                const rawCustomApplyTime = String(pageObj.customApplyTime || '').trim();
+                const dateTxt = rawCustomApplyTime ? rawCustomApplyTime : `Áp dụng: ${todayStr}`;
                 const customMainTitle = String(pageObj.customTitle || '').trim();
                 const mainHeadline = customMainTitle
                     ? customMainTitle
@@ -11380,6 +11400,7 @@
                     ? allCats.filter((c) => requestedCats.includes(c))
                     : allCats;
 
+                const packMode = options?.packMode === 'fill' ? 'fill' : 'split';
                 const minDropPct = Number(options?.minDropPct ?? 0) || 0;
                 const minDropVnd = Number(options?.minDropVnd ?? 0) || 0;
                 const matchesMinDrop = (item) => {
@@ -11409,10 +11430,26 @@
                 const tin1Text = this.buildZaloSectionText(textPick.items, todayStr, scope, activeCats);
                 const textMessages = this.splitTelegramChunks(tin1Text, 3800);
 
-                // Tạo ảnh 4x3 (12 SP/trang) cho từng nhóm ngành hàng đã chọn
+                const applyPageStyleOverrides = (pagesArr) => {
+                    this.applyAlbumCustomSettingsToPages(scope, pagesArr);
+                    const customHeaderStyle = options?.headerStyle ? FlyerThemeUtils.normalizeHeaderStyle(options.headerStyle) : '';
+                    const customTheme = (options?.themeKey && FlyerThemeUtils.THEMES[options.themeKey])
+                        ? FlyerThemeUtils.resolveTheme({ themeKey: options.themeKey })
+                        : null;
+                    const hasApplyOverride = options && Object.prototype.hasOwnProperty.call(options, 'applyTime');
+                    const customApplyTime = hasApplyOverride ? String(options.applyTime || '').trim() : null;
+
+                    pagesArr.forEach((pg) => {
+                        if (customHeaderStyle) pg.headerStyle = customHeaderStyle;
+                        if (customTheme) pg.theme = customTheme;
+                        if (customApplyTime !== null) pg.customApplyTime = customApplyTime;
+                    });
+                };
+
                 const pagesByCategory = [];
-                let fileCatOrder = 0;
+                const pageSize = 12;
                 const limitPages = Math.max(1, Number(maxPagesPerCategory) || 3);
+                const catBuckets = [];
 
                 activeCats.forEach((catName) => {
                     const catRows = sourceRows.filter((r) => r.category_group === catName);
@@ -11441,76 +11478,105 @@
                         deduped.push(g);
                     }
                     if (deduped.length === 0) return;
+                    catBuckets.push({ catName, deduped });
+                });
 
-                    const pageSize = 12;
-                    const rawPageCount = Math.ceil(deduped.length / pageSize);
-                    const takePages = Math.min(limitPages, rawPageCount);
+                if (packMode === 'fill') {
+                    const combinedCards = [];
+                    const globalSeenSku = new Set();
+                    const globalSeenBase = new Set();
+                    catBuckets.forEach(({ catName, deduped }) => {
+                        deduped.forEach((g) => {
+                            const skuKey = String(g.sku || '').trim();
+                            const baseKey = this.stripDiacritics(`${g.baseName || ''}||${Math.round(Number(g.current_price || 0))}`);
+                            if (skuKey && globalSeenSku.has(skuKey)) return;
+                            if (baseKey && globalSeenBase.has(baseKey)) return;
+                            if (skuKey) globalSeenSku.add(skuKey);
+                            if (baseKey) globalSeenBase.add(baseKey);
+                            combinedCards.push(this.mapDealItemToFlyerCard(g, catName));
+                        });
+                    });
 
-                    fileCatOrder += 1;
-                    const catOrderStr = String(fileCatOrder).padStart(2, '0');
-                    const catSlug = this.toCategoryFileSlug(catName);
-                    const catPages = [];
+                    const rawFillPages = Math.ceil(combinedCards.length / pageSize);
+                    const takePages = Math.min(limitPages, rawFillPages);
+                    const fillPages = [];
+                    const scopePrefix = isYesterday ? 'TG_YEST' : (isFlash ? 'TG_FLASH' : 'TG_TODAY');
 
                     for (let p = 0; p < takePages; p++) {
-                        const pageInCat = p + 1;
-                        const pageStr = String(pageInCat).padStart(2, '0');
-                        const sliceItems = deduped.slice(p * pageSize, (p + 1) * pageSize).map((g) => {
-                            const sizes = this.sortSizesNatural(g.sizes || []);
-                            return {
-                                url: String(g.image_url || '').trim(),
-                                image_url: String(g.image_url || '').trim(),
-                                title: g.baseName || g.product_name || g.sku || 'Deal AVAKids',
-                                baseName: g.baseName || g.product_name || '',
-                                sizeText: sizes.length > 0 ? `Size ${sizes.join(' / ')}` : '',
-                                current_price: Number(g.current_price || 0),
-                                original_price: Number(g.original_price || 0),
-                                discount_pct: Number(g.discount_pct || 0),
-                                is_flash_sale: Boolean(g.is_flash_sale),
-                                is_cheaper_than_prev: Boolean(g.is_cheaper_than_prev),
-                                is_cheaper_than_avg7d: Boolean(g.is_cheaper_than_avg7d),
-                                pct_vs_prev: Number(g.pct_vs_prev || 0),
-                                diff_vs_prev: Number(g.diff_vs_prev || 0),
-                                pct_vs_avg7d: Number(g.pct_vs_avg7d || 0),
-                                diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
-                                cleanPromo: g.cleanPromo || '',
-                                sku: g.sku || '',
-                                category_group: g.category_group || catName,
-                                sub_category: g.sub_category || ''
-                            };
-                        });
-
-                        catPages.push({
+                        const sliceItems = combinedCards.slice(p * pageSize, (p + 1) * pageSize);
+                        const pageStr = String(p + 1).padStart(2, '0');
+                        fillPages.push({
                             globalIndex: p,
                             variant: scope,
-                            catOrder: fileCatOrder,
-                            categoryName: catName,
-                            pageInCat,
+                            catOrder: 1,
+                            categoryName: this.formatMixedPageCategoryLabel(sliceItems.map((it) => it.category_group)),
+                            pageInCat: p + 1,
                             totalCatPages: takePages,
-                            rawTotalCatPages: rawPageCount,
-                            fileName: isYesterday
-                                ? `TG_YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
-                                : (isFlash
-                                    ? `TG_FLASH_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
-                                    : `TG_TODAY_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`),
+                            rawTotalCatPages: rawFillPages,
+                            fileName: `${scopePrefix}_GOP_TRANG_${pageStr}.png`,
                             items: sliceItems,
                             canvas: null,
                             pngBlob: null,
                             dataUrl: ''
                         });
                     }
+                    if (fillPages.length > 0) {
+                        applyPageStyleOverrides(fillPages);
+                        pagesByCategory.push({
+                            categoryName: 'Tổng hợp (Lấp đầy 12 SP/trang)',
+                            totalEligible: combinedCards.length,
+                            rawTotalPages: rawFillPages,
+                            pages: fillPages
+                        });
+                    }
+                } else {
+                    let fileCatOrder = 0;
+                    catBuckets.forEach(({ catName, deduped }) => {
+                        const rawPageCount = Math.ceil(deduped.length / pageSize);
+                        const takePages = Math.min(limitPages, rawPageCount);
+                        fileCatOrder += 1;
+                        const catOrderStr = String(fileCatOrder).padStart(2, '0');
+                        const catSlug = this.toCategoryFileSlug(catName);
+                        const catPages = [];
 
-                    this.applyAlbumCustomSettingsToPages(scope, catPages);
-                    pagesByCategory.push({
-                        categoryName: catName,
-                        totalEligible: deduped.length,
-                        rawTotalPages: rawPageCount,
-                        pages: catPages
+                        for (let p = 0; p < takePages; p++) {
+                            const pageInCat = p + 1;
+                            const pageStr = String(pageInCat).padStart(2, '0');
+                            const sliceItems = deduped.slice(p * pageSize, (p + 1) * pageSize).map((g) => this.mapDealItemToFlyerCard(g, catName));
+                            catPages.push({
+                                globalIndex: p,
+                                variant: scope,
+                                catOrder: fileCatOrder,
+                                categoryName: catName,
+                                pageInCat,
+                                totalCatPages: takePages,
+                                rawTotalCatPages: rawPageCount,
+                                fileName: isYesterday
+                                    ? `TG_YEST_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                    : (isFlash
+                                        ? `TG_FLASH_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`
+                                        : `TG_TODAY_${catOrderStr}_${catSlug}_PAGE_${pageStr}.png`),
+                                items: sliceItems,
+                                canvas: null,
+                                pngBlob: null,
+                                dataUrl: ''
+                            });
+                        }
+
+                        applyPageStyleOverrides(catPages);
+                        pagesByCategory.push({
+                            categoryName: catName,
+                            totalEligible: deduped.length,
+                            rawTotalPages: rawPageCount,
+                            pages: catPages
+                        });
                     });
-                });
+                }
 
                 const totalPages = pagesByCategory.reduce((acc, c) => acc + c.pages.length, 0);
                 return {
                     scope,
+                    packMode,
                     dateStr: todayStr,
                     textMessages,
                     textDealsCount: textPick.items.length,
@@ -11690,12 +11756,62 @@
 
             init() {
                 this.loadLocalCredentials();
+                this.renderTemplateSelectors();
                 this.renderScheduleTimesUI();
                 this.renderCategoryCheckboxes();
                 if (!this.loadedOnce) {
                     this.loadedOnce = true;
                     this.loadConfig(true);
                 }
+            },
+
+            TEMPLATE_STYLE_OPTIONS: [
+                { value: 'shock2026', label: '🏷️ Mẫu 1: Giá Sốc 2026' },
+                { value: 'flash_lightning', label: '⚡ Mẫu 2: Flash Sale Tia Sét' },
+                { value: 'festival_bunting', label: '🎪 Mẫu 3: Lễ Hội Cờ Đuôi Nheo' },
+                { value: 'supermarket_ticket', label: '🎟️ Mẫu 4: Vé Coupon Siêu Thị' },
+                { value: 'vip_gold', label: '👑 Mẫu 5: VIP Hoàng Gia Ánh Kim' },
+                { value: 'classic', label: '🐾 Mẫu 6: Chuẩn AVAKids' }
+            ],
+
+            TEMPLATE_THEME_OPTIONS: [
+                { value: 'pink', label: '🌸 Hồng AVAKids' },
+                { value: 'red', label: '🔥 Đỏ Flash Sale' },
+                { value: 'blue', label: '💧 Xanh Dương' },
+                { value: 'purple', label: '💜 Tím Lễ Hội' },
+                { value: 'orange', label: '🧡 Cam Năng Động' }
+            ],
+
+            renderTemplateSelectors(templatesMap = null) {
+                const container = document.getElementById('tg-templates-list');
+                if (!container) return;
+                const defaults = this.getDefaultPrefs().templates;
+                const map = templatesMap || defaults;
+                const rows = [
+                    { scope: 'today', label: '🔥 Giá Hôm Nay', badgeCls: 'text-emerald-700' },
+                    { scope: 'yesterday', label: '📉 Giá Hôm Qua', badgeCls: 'text-pink-700' },
+                    { scope: 'flash', label: '⚡ Flash Sales', badgeCls: 'text-rose-700' }
+                ];
+                container.innerHTML = rows.map((r) => {
+                    const cur = map[r.scope] || defaults[r.scope];
+                    const styleVal = (typeof FlyerThemeUtils !== 'undefined') ? FlyerThemeUtils.normalizeHeaderStyle(cur.headerStyle) : cur.headerStyle;
+                    const themeVal = cur.themeKey || defaults[r.scope].themeKey;
+                    const styleOpts = this.TEMPLATE_STYLE_OPTIONS.map((o) =>
+                        `<option value="${o.value}" ${o.value === styleVal ? 'selected' : ''}>${o.label}</option>`
+                    ).join('');
+                    const themeOpts = this.TEMPLATE_THEME_OPTIONS.map((o) =>
+                        `<option value="${o.value}" ${o.value === themeVal ? 'selected' : ''}>${o.label}</option>`
+                    ).join('');
+                    return `
+                        <div class="bg-white border border-slate-200/80 rounded-lg p-2 space-y-1.5">
+                            <span class="text-[10.5px] font-extrabold ${r.badgeCls} block">${r.label}</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                <select id="tg-tpl-style-${r.scope}" class="ava-input !py-1 !px-2 text-[11px] font-semibold bg-white">${styleOpts}</select>
+                                <select id="tg-tpl-theme-${r.scope}" class="ava-input !py-1 !px-2 text-[11px] font-semibold bg-white">${themeOpts}</select>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             },
 
             openSetupGuide() {
@@ -11716,10 +11832,17 @@
                     enabled: false,
                     scopes: ['today', 'yesterday', 'flash'],
                     categories: [],
+                    packMode: 'fill',
+                    applyTime: '',
                     maxPagesPerCategory: 3,
                     topN: 20,
                     minDropPct: 5,
                     minDropVnd: 10000,
+                    templates: {
+                        today: { headerStyle: 'shock2026', themeKey: 'pink' },
+                        yesterday: { headerStyle: 'shock2026', themeKey: 'pink' },
+                        flash: { headerStyle: 'flash_lightning', themeKey: 'red' }
+                    },
                     scheduleTimes: ['07:40', '07:45']
                 };
             },
@@ -11991,6 +12114,8 @@
                     ? []
                     : Array.from(this.selectedCategories || []);
 
+                const packMode = document.getElementById('tg-pack-mode')?.value === 'split' ? 'split' : 'fill';
+                const applyTime = String(document.getElementById('tg-apply-time')?.value || '').trim();
                 const maxPagesRaw = parseInt(document.getElementById('tg-max-pages-select')?.value || '3', 10);
                 const maxPagesPerCategory = Math.min(99, Math.max(1, isNaN(maxPagesRaw) ? 3 : maxPagesRaw));
                 const topN = Math.min(100, Math.max(1, parseInt(document.getElementById('tg-top-n')?.value || '20', 10) || 20));
@@ -11998,14 +12123,28 @@
                 const minDropVnd = Math.max(0, Number(document.getElementById('tg-min-vnd')?.value || 0) || 0);
                 const scheduleTimes = this.normalizeTimeList(this.scheduleTimes);
 
+                const defTpls = this.getDefaultPrefs().templates;
+                const templates = {};
+                ['today', 'yesterday', 'flash'].forEach((sc) => {
+                    const styleVal = document.getElementById(`tg-tpl-style-${sc}`)?.value || defTpls[sc].headerStyle;
+                    const themeVal = document.getElementById(`tg-tpl-theme-${sc}`)?.value || defTpls[sc].themeKey;
+                    templates[sc] = {
+                        headerStyle: (typeof FlyerThemeUtils !== 'undefined') ? FlyerThemeUtils.normalizeHeaderStyle(styleVal) : styleVal,
+                        themeKey: (typeof FlyerThemeUtils !== 'undefined' && FlyerThemeUtils.THEMES[themeVal]) ? themeVal : defTpls[sc].themeKey
+                    };
+                });
+
                 return {
                     enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
                     scopes,
                     categories,
+                    packMode,
+                    applyTime,
                     maxPagesPerCategory,
                     topN,
                     minDropPct,
                     minDropVnd,
+                    templates,
                     scheduleTimes,
                     updatedAt: new Date().toISOString()
                 };
@@ -12016,6 +12155,8 @@
                 this._lastServerTg = tg;
                 this.lastConfig = tg;
                 const enabledEl = document.getElementById('tg-auto-enabled');
+                const packEl = document.getElementById('tg-pack-mode');
+                const applyTimeEl = document.getElementById('tg-apply-time');
                 const pctEl = document.getElementById('tg-min-pct');
                 const vndEl = document.getElementById('tg-min-vnd');
                 const topEl = document.getElementById('tg-top-n');
@@ -12023,6 +12164,8 @@
                 const lastEl = document.getElementById('tg-last-sent-info');
 
                 if (enabledEl) enabledEl.checked = Boolean(tg.enabled);
+                if (packEl) packEl.value = tg.packMode === 'split' ? 'split' : 'fill';
+                if (applyTimeEl) applyTimeEl.value = String(tg.applyTime || '').trim();
                 if (pctEl) pctEl.value = tg.minDropPct ?? 5;
                 if (vndEl) vndEl.value = tg.minDropVnd ?? 10000;
                 if (topEl) topEl.value = tg.topN ?? 20;
@@ -12036,6 +12179,14 @@
                     }
                     maxPgEl.value = v;
                 }
+
+                const defTpls = this.getDefaultPrefs().templates;
+                const mergedTpls = {
+                    today: { ...defTpls.today, ...(tg.templates?.today || {}) },
+                    yesterday: { ...defTpls.yesterday, ...(tg.templates?.yesterday || {}) },
+                    flash: { ...defTpls.flash, ...(tg.templates?.flash || {}) }
+                };
+                this.renderTemplateSelectors(mergedTpls);
 
                 const scopes = Array.isArray(tg.scopes) && tg.scopes.length > 0
                     ? new Set(tg.scopes)
@@ -12063,10 +12214,11 @@
                     const scopeNames = { today: 'Giá Hôm Nay', yesterday: 'Giá Hôm Qua', flash: 'Flash Sales' };
                     const chosenScopes = Array.from(scopes).map((s) => scopeNames[s] || s).join(' + ') || 'Chưa chọn';
                     const catDesc = catsArr.length === 0 ? 'Tất cả ngành' : `${catsArr.length} ngành`;
+                    const packDesc = (tg.packMode === 'split') ? 'Tách ngành' : 'Lấp đầy 12/trang';
                     const timeDesc = times.length > 0 ? times.join(', ') : 'Chưa đặt giờ';
-                    const pageDesc = (tg.maxPagesPerCategory ?? 3) >= 99 ? 'Tất cả trang' : `${tg.maxPagesPerCategory ?? 3} trang/ngành`;
+                    const pageDesc = (tg.maxPagesPerCategory ?? 3) >= 99 ? 'Tất cả trang' : `${tg.maxPagesPerCategory ?? 3} trang`;
                     const statusTag = tg.enabled ? '<span class="text-emerald-700 font-bold">ĐANG BẬT</span>' : '<span class="text-slate-500 font-bold">ĐANG TẮT</span>';
-                    lastEl.innerHTML = `${statusTag} • <strong>${Utils.escapeHTML(chosenScopes)}</strong> • ${Utils.escapeHTML(catDesc)} • ${Utils.escapeHTML(pageDesc)} • Giờ: <strong>${Utils.escapeHTML(timeDesc)}</strong>`;
+                    lastEl.innerHTML = `${statusTag} • <strong>${Utils.escapeHTML(chosenScopes)}</strong> • ${Utils.escapeHTML(packDesc)} • ${Utils.escapeHTML(catDesc)} • ${Utils.escapeHTML(pageDesc)} • Giờ: <strong>${Utils.escapeHTML(timeDesc)}</strong>`;
                 }
             },
 
@@ -12291,8 +12443,13 @@
                             ? 'Deal Hot Hôm Qua'
                             : (sc === 'flash' ? 'Flash Sales Hôm Nay' : 'Deal Hot Hôm Nay');
                         if (lastEl) lastEl.textContent = `⏳ Đang dựng Tin 1 & ảnh 4×3 cho ${titleLabel}...`;
+                        const tplCfg = cfg.templates?.[sc] || {};
                         const payload = AdminDealTracker.buildTelegramReportPayload(sc, cfg.maxPagesPerCategory, cfg.topN, {
                             categories: cfg.categories,
+                            packMode: cfg.packMode,
+                            applyTime: cfg.applyTime,
+                            headerStyle: tplCfg.headerStyle,
+                            themeKey: tplCfg.themeKey,
                             minDropPct: cfg.minDropPct,
                             minDropVnd: cfg.minDropVnd
                         });
@@ -15578,8 +15735,7 @@
             },
 
             loadSavedSettings() {
-                const todayStr = new Date().toLocaleDateString('vi-VN');
-                this.settings.applyTime = `Áp dụng: ${todayStr}`;
+                this.settings.applyTime = '';
                 try {
                     const raw = localStorage.getItem(this.SETTINGS_KEY);
                     if (raw) {
@@ -15587,6 +15743,9 @@
                         if (parsed && typeof parsed === 'object') {
                             Object.assign(this.settings, parsed);
                         }
+                    }
+                    if (/^Áp dụng:\s*\d{1,2}\/\d{1,2}\/\d{4}$/i.test(String(this.settings.applyTime || '').trim())) {
+                        this.settings.applyTime = '';
                     }
                     const s1 = localStorage.getItem('avakids_zalo_store_line1');
                     const s2 = localStorage.getItem('avakids_zalo_store_line2');
