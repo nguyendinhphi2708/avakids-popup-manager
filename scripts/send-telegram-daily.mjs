@@ -399,7 +399,7 @@ async function runSend() {
         console.log('[2/4] Đang tải dữ liệu biến động giá từ Supabase...');
         const rowCount = await page.evaluate(async () => {
             try { await document.fonts.ready; } catch (_) {}
-            await AdminDealTracker.loadData(false);
+            await AdminDealTracker.loadAnalytics(false);
             return (AdminDealTracker.rows || []).length;
         });
         console.log(`[2/4] Đã tải ${rowCount} sản phẩm từ Supabase.`);

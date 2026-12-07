@@ -12272,7 +12272,7 @@
 
                 if (!AdminDealTracker.rows || AdminDealTracker.rows.length === 0) {
                     Utils.showToast('Đang tải dữ liệu giá từ Supabase trước khi tạo ảnh...');
-                    await AdminDealTracker.loadData(false);
+                    await AdminDealTracker.loadAnalytics(false);
                 }
 
                 this.isSending = true;
