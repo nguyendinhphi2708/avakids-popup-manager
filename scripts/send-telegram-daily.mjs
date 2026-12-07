@@ -86,6 +86,7 @@ function getDefaultCloudConfig() {
         enabled: true,
         scopes: ['yesterday', 'today'],
         categories: [],
+        perCategoryPages: {},
         packMode: 'fill',
         applyTime: '',
         maxPagesPerCategory: 3,
@@ -361,6 +362,7 @@ function resolveRunOptions(cloudCfg) {
         maxPages,
         topN,
         categories: Array.isArray(cloudCfg.categories) ? cloudCfg.categories : [],
+        perCategoryPages: (cloudCfg.perCategoryPages && typeof cloudCfg.perCategoryPages === 'object') ? cloudCfg.perCategoryPages : {},
         packMode: cloudCfg.packMode === 'split' ? 'split' : 'fill',
         applyTime: String(cloudCfg.applyTime || '').trim(),
         templates: cloudCfg.templates || {},
@@ -421,9 +423,10 @@ async function runSend() {
         for (const sc of runOpts.scopes) {
             const tplCfg = runOpts.templates?.[sc] || {};
             console.log(`[3/4] Đang tạo Tin 1 & render ảnh ghép 4x3 cho chế độ: ${sc} (pack=${runOpts.packMode}, tpl=${tplCfg.headerStyle || 'default'}, max=${runOpts.maxPages})...`);
-            const rendered = await page.evaluate(async ({ scope, maxPages, topN, categories, packMode, applyTime, headerStyle, themeKey, minDropPct, minDropVnd }) => {
+            const rendered = await page.evaluate(async ({ scope, maxPages, topN, categories, perCategoryPages, packMode, applyTime, headerStyle, themeKey, minDropPct, minDropVnd }) => {
                 const payload = AdminDealTracker.buildTelegramReportPayload(scope, maxPages, topN, {
                     categories,
+                    perCategoryPages,
                     packMode,
                     applyTime,
                     headerStyle,
@@ -473,6 +476,7 @@ async function runSend() {
                 maxPages: runOpts.maxPages,
                 topN: runOpts.topN,
                 categories: runOpts.categories,
+                perCategoryPages: runOpts.perCategoryPages,
                 packMode: runOpts.packMode,
                 applyTime: runOpts.applyTime,
                 headerStyle: tplCfg.headerStyle || '',

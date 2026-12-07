@@ -954,7 +954,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:55</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 20:20</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -994,7 +994,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 18:55</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 20:20</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1352,15 +1352,15 @@
                                         </span>
                                         <span class="text-slate-400 text-[10px] shrink-0">▼</span>
                                     </button>
-                                    <div id="tg-cat-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5">
+                                    <div id="tg-cat-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1.5 min-w-[270px]">
                                         <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                                            <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành hàng gửi Bot</span>
+                                            <span class="text-[10.5px] font-bold text-slate-500">Chọn ngành &amp; số trang riêng</span>
                                             <div class="flex items-center gap-1.5">
                                                 <button type="button" onclick="AdminTelegramManager.selectAllCategories(true)" class="text-[10.5px] font-bold text-sky-600 hover:text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-50 cursor-pointer">Chọn hết</button>
                                                 <button type="button" onclick="AdminTelegramManager.selectAllCategories(false)" class="text-[10.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">Bỏ chọn</button>
                                             </div>
                                         </div>
-                                        <div id="tg-cat-checkbox-list" class="max-h-52 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
+                                        <div id="tg-cat-checkbox-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-700">
                                             <div class="text-slate-400 text-[10.5px] py-2 text-center">Đang tải ngành hàng...</div>
                                         </div>
                                     </div>
@@ -1384,13 +1384,14 @@
                                     </div>
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                         <div>
-                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Số trang tối đa</label>
+                                            <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Mỗi ngành mấy trang</label>
                                             <select id="tg-max-pages-select" class="ava-input !px-1.5 !py-1.5 text-[11px] font-bold bg-white">
-                                                <option value="1">1 trang</option>
-                                                <option value="2">2 trang</option>
-                                                <option value="3" selected>3 trang</option>
-                                                <option value="5">5 trang</option>
-                                                <option value="10">10 trang</option>
+                                                <option value="1">1 trang/ngành</option>
+                                                <option value="2">2 trang/ngành</option>
+                                                <option value="3" selected>3 trang/ngành</option>
+                                                <option value="4">4 trang/ngành</option>
+                                                <option value="5">5 trang/ngành</option>
+                                                <option value="10">10 trang/ngành</option>
                                                 <option value="99">Tất cả trang</option>
                                             </select>
                                         </div>
@@ -3526,9 +3527,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '07/12/2026 18:55',
-            version: '2026.12.07-1855',
-            note: 'Thời gian áp dụng mặc định theo ngày tạo ảnh (hoặc theo chữ gõ tay) + Telegram Bot thêm Cách sắp xếp & chọn Template/Màu riêng cho từng loại'
+            updatedAt: '07/12/2026 20:20',
+            version: '2026.12.07-2020',
+            note: 'Bổ sung cài đặt Mỗi ngành mấy trang (mặc định chung + tùy chỉnh riêng từng ngành hàng) cho Telegram Bot ở cả 2 chế độ Lấp đầy & Tách ngành'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -11448,7 +11449,14 @@
 
                 const pagesByCategory = [];
                 const pageSize = 12;
-                const limitPages = Math.max(1, Number(maxPagesPerCategory) || 3);
+                const defaultLimitPages = Math.max(1, Number(maxPagesPerCategory) || 3);
+                const perCatMap = (options?.perCategoryPages && typeof options.perCategoryPages === 'object')
+                    ? options.perCategoryPages
+                    : {};
+                const getCatLimitPages = (catName) => {
+                    const customVal = parseInt(perCatMap[catName], 10);
+                    return (!isNaN(customVal) && customVal > 0) ? Math.min(99, customVal) : defaultLimitPages;
+                };
                 const catBuckets = [];
 
                 activeCats.forEach((catName) => {
@@ -11486,23 +11494,27 @@
                     const globalSeenSku = new Set();
                     const globalSeenBase = new Set();
                     catBuckets.forEach(({ catName, deduped }) => {
-                        deduped.forEach((g) => {
+                        const catMaxPages = getCatLimitPages(catName);
+                        const catItemCap = catMaxPages >= 99 ? deduped.length : catMaxPages * pageSize;
+                        let takenForCat = 0;
+                        for (const g of deduped) {
+                            if (takenForCat >= catItemCap) break;
                             const skuKey = String(g.sku || '').trim();
                             const baseKey = this.stripDiacritics(`${g.baseName || ''}||${Math.round(Number(g.current_price || 0))}`);
-                            if (skuKey && globalSeenSku.has(skuKey)) return;
-                            if (baseKey && globalSeenBase.has(baseKey)) return;
+                            if (skuKey && globalSeenSku.has(skuKey)) continue;
+                            if (baseKey && globalSeenBase.has(baseKey)) continue;
                             if (skuKey) globalSeenSku.add(skuKey);
                             if (baseKey) globalSeenBase.add(baseKey);
                             combinedCards.push(this.mapDealItemToFlyerCard(g, catName));
-                        });
+                            takenForCat += 1;
+                        }
                     });
 
-                    const rawFillPages = Math.ceil(combinedCards.length / pageSize);
-                    const takePages = Math.min(limitPages, rawFillPages);
+                    const totalFillPages = Math.ceil(combinedCards.length / pageSize);
                     const fillPages = [];
                     const scopePrefix = isYesterday ? 'TG_YEST' : (isFlash ? 'TG_FLASH' : 'TG_TODAY');
 
-                    for (let p = 0; p < takePages; p++) {
+                    for (let p = 0; p < totalFillPages; p++) {
                         const sliceItems = combinedCards.slice(p * pageSize, (p + 1) * pageSize);
                         const pageStr = String(p + 1).padStart(2, '0');
                         fillPages.push({
@@ -11511,8 +11523,8 @@
                             catOrder: 1,
                             categoryName: this.formatMixedPageCategoryLabel(sliceItems.map((it) => it.category_group)),
                             pageInCat: p + 1,
-                            totalCatPages: takePages,
-                            rawTotalCatPages: rawFillPages,
+                            totalCatPages: totalFillPages,
+                            rawTotalCatPages: totalFillPages,
                             fileName: `${scopePrefix}_GOP_TRANG_${pageStr}.png`,
                             items: sliceItems,
                             canvas: null,
@@ -11525,7 +11537,7 @@
                         pagesByCategory.push({
                             categoryName: 'Tổng hợp (Lấp đầy 12 SP/trang)',
                             totalEligible: combinedCards.length,
-                            rawTotalPages: rawFillPages,
+                            rawTotalPages: totalFillPages,
                             pages: fillPages
                         });
                     }
@@ -11533,7 +11545,8 @@
                     let fileCatOrder = 0;
                     catBuckets.forEach(({ catName, deduped }) => {
                         const rawPageCount = Math.ceil(deduped.length / pageSize);
-                        const takePages = Math.min(limitPages, rawPageCount);
+                        const catMaxPages = getCatLimitPages(catName);
+                        const takePages = Math.min(catMaxPages, rawPageCount);
                         fileCatOrder += 1;
                         const catOrderStr = String(fileCatOrder).padStart(2, '0');
                         const catSlug = this.toCategoryFileSlug(catName);
@@ -11750,6 +11763,7 @@
             loadedOnce: false,
             isSending: false,
             selectedCategories: null, // null = tất cả ngành hàng
+            perCategoryPages: {},
             scheduleTimes: ['07:40', '07:45'],
             cloudSynced: false,
             lastConfig: null,
@@ -11832,6 +11846,7 @@
                     enabled: false,
                     scopes: ['today', 'yesterday', 'flash'],
                     categories: [],
+                    perCategoryPages: {},
                     packMode: 'fill',
                     applyTime: '',
                     maxPagesPerCategory: 3,
@@ -11953,6 +11968,24 @@
                 this.renderCategoryCheckboxes();
             },
 
+            onCategoryPagesChange(idx, val) {
+                const allCats = (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.zaloAllCategories))
+                    ? AdminDealTracker.zaloAllCategories
+                    : [];
+                const cat = allCats[idx];
+                if (!cat) return;
+                if (!this.perCategoryPages || typeof this.perCategoryPages !== 'object') {
+                    this.perCategoryPages = {};
+                }
+                const num = parseInt(val, 10);
+                if (!val || isNaN(num) || num <= 0) {
+                    delete this.perCategoryPages[cat];
+                } else {
+                    this.perCategoryPages[cat] = Math.min(99, num);
+                }
+                this.renderCategoryCheckboxes();
+            },
+
             renderCategoryCheckboxes() {
                 const listEl = document.getElementById('tg-cat-checkbox-list');
                 const labelEl = document.getElementById('tg-cat-dropdown-label');
@@ -11961,6 +11994,17 @@
                     : [];
                 const isAll = this.selectedCategories === null;
                 const selectedSet = isAll ? new Set(allCats) : (this.selectedCategories || new Set());
+                const perPages = (this.perCategoryPages && typeof this.perCategoryPages === 'object') ? this.perCategoryPages : {};
+                const pageChoices = [
+                    { v: '', l: 'Mặc định' },
+                    { v: '1', l: '1 tr' },
+                    { v: '2', l: '2 tr' },
+                    { v: '3', l: '3 tr' },
+                    { v: '4', l: '4 tr' },
+                    { v: '5', l: '5 tr' },
+                    { v: '10', l: '10 tr' },
+                    { v: '99', l: 'Tất cả' }
+                ];
 
                 if (listEl) {
                     if (allCats.length === 0) {
@@ -11968,26 +12012,35 @@
                     } else {
                         listEl.innerHTML = allCats.map((cat, idx) => {
                             const checked = selectedSet.has(cat) ? 'checked' : '';
+                            const curPg = perPages[cat] ? String(perPages[cat]) : '';
+                            const opts = pageChoices.map((c) =>
+                                `<option value="${c.v}" ${c.v === curPg ? 'selected' : ''}>${c.l}</option>`
+                            ).join('');
                             return `
-                                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-emerald-50/70 cursor-pointer select-none">
-                                    <input type="checkbox" id="tg-cat-cb-${idx}" value="${Utils.escapeHTML(cat)}" ${checked} onchange="AdminTelegramManager.onCategoryCheckboxChange()" class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer shrink-0">
-                                    <span class="truncate font-medium text-slate-700">${Utils.escapeHTML(cat)}</span>
-                                </label>
+                                <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-emerald-50/70">
+                                    <label class="flex items-center gap-2 cursor-pointer select-none flex-1 min-w-0">
+                                        <input type="checkbox" id="tg-cat-cb-${idx}" value="${Utils.escapeHTML(cat)}" ${checked} onchange="AdminTelegramManager.onCategoryCheckboxChange()" class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer shrink-0">
+                                        <span class="truncate font-medium text-slate-700">${Utils.escapeHTML(cat)}</span>
+                                    </label>
+                                    <select onchange="AdminTelegramManager.onCategoryPagesChange(${idx}, this.value)" onclick="event.stopPropagation()" class="text-[10px] font-bold border border-slate-200 rounded-md px-1 py-0.5 bg-white text-slate-700 shrink-0 cursor-pointer" title="Số trang riêng cho ngành ${Utils.escapeHTML(cat)}">${opts}</select>
+                                </div>
                             `;
                         }).join('');
                     }
                 }
+                const customPgCount = Object.keys(perPages).filter((k) => selectedSet.has(k) && perPages[k] > 0).length;
+                const customSuffix = customPgCount > 0 ? ` (${customPgCount} ngành chỉnh trang)` : '';
                 if (labelEl) {
                     if (isAll || (allCats.length > 0 && selectedSet.size === allCats.length)) {
-                        labelEl.textContent = allCats.length > 0
+                        labelEl.textContent = (allCats.length > 0
                             ? `Tất cả ngành hàng (${allCats.length})`
-                            : 'Tất cả ngành hàng';
+                            : 'Tất cả ngành hàng') + customSuffix;
                     } else if (selectedSet.size === 0) {
                         labelEl.textContent = 'Chưa chọn ngành hàng nào (0)';
                     } else if (selectedSet.size === 1) {
-                        labelEl.textContent = Array.from(selectedSet)[0];
+                        labelEl.textContent = Array.from(selectedSet)[0] + customSuffix;
                     } else {
-                        labelEl.textContent = `Đã chọn ${selectedSet.size}/${allCats.length || selectedSet.size} ngành hàng`;
+                        labelEl.textContent = `Đã chọn ${selectedSet.size}/${allCats.length || selectedSet.size} ngành hàng` + customSuffix;
                     }
                 }
             },
@@ -12134,10 +12187,20 @@
                     };
                 });
 
+                const cleanPerCat = {};
+                const activeSet = categories.length > 0 ? new Set(categories) : null;
+                Object.entries(this.perCategoryPages || {}).forEach(([k, v]) => {
+                    const n = parseInt(v, 10);
+                    if (!isNaN(n) && n > 0 && (!activeSet || activeSet.has(k))) {
+                        cleanPerCat[k] = Math.min(99, n);
+                    }
+                });
+
                 return {
                     enabled: Boolean(document.getElementById('tg-auto-enabled')?.checked),
                     scopes,
                     categories,
+                    perCategoryPages: cleanPerCat,
                     packMode,
                     applyTime,
                     maxPagesPerCategory,
@@ -12200,6 +12263,9 @@
 
                 const catsArr = Array.isArray(tg.categories) ? tg.categories.filter(Boolean) : [];
                 this.selectedCategories = catsArr.length === 0 ? null : new Set(catsArr);
+                this.perCategoryPages = (tg.perCategoryPages && typeof tg.perCategoryPages === 'object')
+                    ? { ...tg.perCategoryPages }
+                    : {};
                 this.renderCategoryCheckboxes();
 
                 const times = Array.isArray(tg.scheduleTimes) && tg.scheduleTimes.length > 0
@@ -12216,7 +12282,7 @@
                     const catDesc = catsArr.length === 0 ? 'Tất cả ngành' : `${catsArr.length} ngành`;
                     const packDesc = (tg.packMode === 'split') ? 'Tách ngành' : 'Lấp đầy 12/trang';
                     const timeDesc = times.length > 0 ? times.join(', ') : 'Chưa đặt giờ';
-                    const pageDesc = (tg.maxPagesPerCategory ?? 3) >= 99 ? 'Tất cả trang' : `${tg.maxPagesPerCategory ?? 3} trang`;
+                    const pageDesc = (tg.maxPagesPerCategory ?? 3) >= 99 ? 'Tất cả trang/ngành' : `${tg.maxPagesPerCategory ?? 3} trang/ngành`;
                     const statusTag = tg.enabled ? '<span class="text-emerald-700 font-bold">ĐANG BẬT</span>' : '<span class="text-slate-500 font-bold">ĐANG TẮT</span>';
                     lastEl.innerHTML = `${statusTag} • <strong>${Utils.escapeHTML(chosenScopes)}</strong> • ${Utils.escapeHTML(packDesc)} • ${Utils.escapeHTML(catDesc)} • ${Utils.escapeHTML(pageDesc)} • Giờ: <strong>${Utils.escapeHTML(timeDesc)}</strong>`;
                 }
@@ -12446,6 +12512,7 @@
                         const tplCfg = cfg.templates?.[sc] || {};
                         const payload = AdminDealTracker.buildTelegramReportPayload(sc, cfg.maxPagesPerCategory, cfg.topN, {
                             categories: cfg.categories,
+                            perCategoryPages: cfg.perCategoryPages,
                             packMode: cfg.packMode,
                             applyTime: cfg.applyTime,
                             headerStyle: tplCfg.headerStyle,
