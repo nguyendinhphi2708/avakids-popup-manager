@@ -954,7 +954,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 20:20</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">08/12/2026 22:10</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -994,7 +994,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">07/12/2026 20:20</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">08/12/2026 22:10</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -3527,9 +3527,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '07/12/2026 20:20',
-            version: '2026.12.07-2020',
-            note: 'Bổ sung cài đặt Mỗi ngành mấy trang (mặc định chung + tùy chỉnh riêng từng ngành hàng) cho Telegram Bot ở cả 2 chế độ Lấp đầy & Tách ngành'
+            updatedAt: '08/12/2026 22:10',
+            version: '2026.12.08-2210',
+            note: 'Viết lại mẫu copy Zalo Truyền thông tự nhiên không chữ thừa + làm rõ ngày áp dụng trên ảnh Flash Sales + mở rộng cửa sổ bù trễ Telegram Actions & hiện trạng thái chạy gần nhất'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -8422,20 +8422,28 @@
             formatCustomerDealLineBlock(g, numIdx) {
                 const sortedSizes = this.sortSizesNatural(g.sizes);
                 const sizeTxt = sortedSizes.length > 0 ? ` (Size ${sortedSizes.join(' / ')})` : '';
-                const saleStr = this.formatVnd(g.current_price);
-                const saveNum = g.original_price > g.current_price ? (g.original_price - g.current_price) : 0;
-                const savePct = g.original_price > g.current_price ? Math.round((saveNum / g.original_price) * 100) : 0;
+                const cur = Number(g.current_price || 0);
+                const orig = Number(g.original_price || 0);
+                const saleStr = this.formatVnd(cur);
+                const saveNum = (orig > cur && cur > 0) ? (orig - cur) : 0;
+                const savePct = (orig > cur && orig > 0)
+                    ? Math.round((saveNum / orig) * 100)
+                    : Math.max(0, Math.round(Number(g.discount_pct || 0)));
                 const flashTag = g.is_flash_sale ? ' ⚡ Flash Sale' : '';
+                const pctTag = savePct > 0 ? ` - ${savePct}%` : '';
 
-                const itemLines = [`${numIdx}. ${g.baseName}${sizeTxt}${flashTag}`];
+                const itemLines = [`${numIdx}. ${g.baseName}${sizeTxt}${flashTag}${pctTag}`];
                 if (saveNum > 0) {
-                    itemLines.push(`• Giá chỉ: ${saleStr} (Giá gốc ${this.formatVnd(g.original_price)} — Tiết kiệm ${this.formatVnd(saveNum)} | -${savePct}%)`);
+                    itemLines.push(`🔥${this.formatVnd(orig)} => ${saleStr}`);
                 } else {
-                    itemLines.push(`• Giá chỉ: ${saleStr}`);
+                    itemLines.push(`🔥${saleStr}`);
                 }
                 const promoSummary = g.printCompactPromo || this.formatZaloPromoFromPrintLogic(g);
                 if (promoSummary) {
-                    itemLines.push(`• 🎁 ${promoSummary}`);
+                    const promoNorm = this.stripDiacritics(promoSummary);
+                    if (/\b(tang|qua|pmh|voucher|coupon|combo|mien phi|freeship)\b/.test(promoNorm)) {
+                        itemLines.push(`🎁 ${promoSummary}`);
+                    }
                 }
                 return itemLines.join('\n');
             },
@@ -8618,82 +8626,40 @@
                 const isFlash = scope === 'flash';
                 if (!deals || deals.length === 0) {
                     if (isYesterday) {
-                        return `Chưa có sản phẩm nào giảm giá sâu hơn hôm qua & thấp hơn TB 7 ngày trong các ngành đang chọn (${dateStr}).`;
+                        return `Chưa có sản phẩm nào giảm giá hơn hôm qua (${dateStr}).`;
                     }
                     if (isFlash) {
-                        return `Chưa có sản phẩm Flash Sales hôm nay trong các ngành đang chọn (${dateStr}).`;
+                        return `Chưa có sản phẩm Flash Sales hôm nay (${dateStr}).`;
                     }
-                    return `Chưa có dữ liệu Deal HOT Hôm Nay phù hợp trong các ngành đang chọn (${dateStr}).`;
+                    return `Chưa có dữ liệu Deal HOT & Flash Sales hôm nay (${dateStr}).`;
                 }
 
-                const tierFlash = [];
-                const tierGood = [];
-                const tierGift = [];
-
-                for (const g of deals) {
-                    const savePct = g.original_price > g.current_price
-                        ? Math.round(((g.original_price - g.current_price) / g.original_price) * 100)
-                        : 0;
-                    const pct7 = Number(g.pct_vs_avg7d || 0);
-                    if (isFlash || g.is_flash_sale || savePct >= 25 || pct7 <= -10) {
-                        tierFlash.push(g);
-                    } else if (g.cleanPromo && savePct < 15 && pct7 > -5) {
-                        tierGift.push(g);
-                    } else {
-                        tierGood.push(g);
-                    }
-                }
-
-                if (!isFlash && tierGift.length === 0 && tierGood.length > 2) {
-                    for (let i = tierGood.length - 1; i >= 0 && tierGift.length < 2; i--) {
-                        if (tierGood[i].cleanPromo) {
-                            tierGift.unshift(tierGood.splice(i, 1)[0]);
+                let shopBrand = 'Avakids 02 Nguyễn Sơn';
+                try {
+                    const line1 = String(document.getElementById('zalo-store-line1')?.value || localStorage.getItem('avakids_zalo_store_line1') || '').trim();
+                    if (line1) {
+                        const firstSeg = line1.split(/\s+-\s+/)[0].trim();
+                        if (firstSeg) {
+                            shopBrand = firstSeg
+                                .toLowerCase()
+                                .split(/\s+/)
+                                .map((w) => w ? (w.charAt(0).toUpperCase() + w.slice(1)) : '')
+                                .join(' ');
                         }
                     }
-                }
+                } catch (_) {}
 
                 const heading = isYesterday
-                    ? `📉 PHẦN 2: DEAL HOT HÔM QUA — GIẢM SÂU HƠN HÔM QUA & TB 7 NGÀY (${dateStr}) 📉`
-                    : (isFlash
-                        ? `⚡ FLASH SALES AVAKIDS HÔM NAY — GIÁ SỐC GIỜ VÀNG (${dateStr}) ⚡`
-                        : `🌸 PHẦN 1: AVAKIDS GỬI BA MẸ DEAL HOT HÔM NAY (${dateStr}) 🌸`);
+                    ? 'Ba mẹ ơi ! Rất nhiều sản phẩm đang giảm giá hơn hôm qua  :'
+                    : `Ba mẹ ơi ! ${shopBrand} hôm nay đang Deal Giảm Sốc - Flash Sales theo suất các sản phẩm sau :`;
 
                 const lines = [heading, ''];
-                let seq = 1;
-                const pushTier = (tierTitle, arr) => {
-                    if (!arr || arr.length === 0) return;
-                    lines.push(tierTitle);
-                    arr.forEach((g) => {
-                        let block = this.formatCustomerDealLineBlock(g, seq++);
-                        if (isYesterday && (Number(g.diff_vs_prev || 0) < 0 || Number(g.diff_vs_avg7d || 0) < 0)) {
-                            const cmpParts = [];
-                            if (Number(g.diff_vs_prev || 0) < 0) {
-                                cmpParts.push(`rẻ hơn hôm qua ${this.formatVnd(Math.abs(g.diff_vs_prev))} (-${Math.abs(Number(g.pct_vs_prev || 0)).toFixed(1)}%)`);
-                            }
-                            if (Number(g.diff_vs_avg7d || 0) < 0) {
-                                cmpParts.push(`thấp hơn TB 7N ${this.formatVnd(Math.abs(g.diff_vs_avg7d))} (-${Math.abs(Number(g.pct_vs_avg7d || 0)).toFixed(1)}%)`);
-                            }
-                            if (cmpParts.length > 0) block += `\n• 📉 Đang ${cmpParts.join(' • ')}`;
-                        }
-                        lines.push(block);
-                        lines.push('');
-                    });
-                };
+                deals.forEach((g, idx) => {
+                    lines.push(this.formatCustomerDealLineBlock(g, idx + 1));
+                    lines.push('');
+                });
 
-                if (isYesterday) {
-                    pushTier('📉 GIẢM SỐC HÔM QUA & ĐÁY 7 NGÀY', tierFlash);
-                    pushTier('💛 DEAL RẺ HƠN HÔM QUA & TB 7 NGÀY', tierGood);
-                    pushTier('🎁 GIẢM GIÁ HÔM QUA KÈM QUÀ TẶNG', tierGift);
-                } else if (isFlash) {
-                    pushTier('⚡ SĂN FLASH SALES HÔM NAY', tierFlash);
-                } else {
-                    pushTier('🔥 SĂN FLASH SALE & GIẢM SỐC', tierFlash);
-                    pushTier('💚 DEAL GIÁ TỐT HÔM NAY', tierGood);
-                    pushTier('🎁 DEAL KÈM QUÀ TẶNG HẤP DẪN', tierGift);
-                }
-
-                const ctaCat = selectedCats.length === 1 ? selectedCats[0] : '';
-                lines.push(this.resolveCustomerClosingLine(deals, ctaCat));
+                lines.push('Ba mẹ quan tâm sản phẩm nào cứ inbox vào nhóm, shop sẽ inbox liền nha ^^');
                 return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
             },
 
@@ -10208,16 +10174,19 @@
                 const drawApplyDatePillTopRight = (yOffset = 4) => {
                     if (!dateTxt) return;
                     ctx.save();
-                    ctx.font = `700 18px ${FONT_FAMILY}`;
-                    const datePillW = Math.min(310, Math.ceil(ctx.measureText(dateTxt).width) + 32);
-                    const datePillX = hdrX + INNER_W - 10 - datePillW;
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
-                    this.drawRoundedRectPath(ctx, datePillX, hdrY + yOffset, datePillW, 36, 18);
+                    ctx.font = `800 19px ${FONT_FAMILY}`;
+                    const datePillW = Math.min(340, Math.ceil(ctx.measureText(dateTxt).width) + 38);
+                    const datePillX = hdrX + INNER_W - 12 - datePillW;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+                    this.drawRoundedRectPath(ctx, datePillX, hdrY + yOffset, datePillW, 38, 19);
                     ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
                     ctx.fillStyle = '#FFFFFF';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + yOffset + 19, datePillW - 16);
+                    ctx.fillText(dateTxt, datePillX + datePillW / 2, hdrY + yOffset + 20, datePillW - 18);
                     ctx.restore();
                 };
 
@@ -10291,20 +10260,18 @@
                     }
                     ctx.restore();
 
-                    this.drawLightningBoltIcon(ctx, textZoneX + 46, hdrY + 94, 1.15, -12, '#FACC15');
-                    this.drawLightningBoltIcon(ctx, hdrX + INNER_W - 62, hdrY + 110, 1.25, 14, '#FDE047');
-                    this.drawLightningBoltIcon(ctx, hdrX + INNER_W - 140, hdrY + 172, 0.8, -8, '#38BDF8');
-
-                    drawApplyDatePillTopRight(4);
+                    this.drawLightningBoltIcon(ctx, textZoneX + 46, hdrY + 104, 1.15, -12, '#FACC15');
+                    this.drawLightningBoltIcon(ctx, hdrX + INNER_W - 62, hdrY + 122, 1.25, 14, '#FDE047');
+                    this.drawLightningBoltIcon(ctx, hdrX + INNER_W - 140, hdrY + 182, 0.8, -8, '#38BDF8');
 
                     // Banner hình bình hành nghiêng nổi bật nhãn ngành / Flash Sale
                     const skewLabel = (catTxt || 'FLASH SALE SỐC').toUpperCase();
                     ctx.save();
-                    ctx.font = `900 28px ${FONT_FAMILY}`;
-                    const skewW = Math.min(720, Math.max(360, Math.ceil(ctx.measureText(skewLabel).width) + 96));
+                    ctx.font = `900 26px ${FONT_FAMILY}`;
+                    const skewW = Math.min(640, Math.max(340, Math.ceil(ctx.measureText(skewLabel).width) + 92));
                     const skX = textCx - skewW / 2;
-                    const skY = hdrY + 24;
-                    const skH = 54;
+                    const skY = hdrY + 46;
+                    const skH = 52;
                     ctx.shadowColor = 'rgba(250, 204, 21, 0.45)';
                     ctx.shadowBlur = 14;
                     ctx.fillStyle = '#FACC15';
@@ -10325,7 +10292,9 @@
                     ctx.fillText(`⚡ ${skewLabel} ⚡`, textCx, skY + skH / 2 + 1, skewW - 40);
                     ctx.restore();
 
-                    this.drawHeaderCenteredTypography(ctx, textCx, textZoneW - 64, hdrY + 102, hdrY + 194, mainHeadline, subHeadline, {
+                    drawApplyDatePillTopRight(6);
+
+                    this.drawHeaderCenteredTypography(ctx, textCx, textZoneW - 64, hdrY + 116, hdrY + 206, mainHeadline, subHeadline, {
                         mainColor: '#FFFFFF',
                         mainShadow: 'rgba(15, 23, 42, 0.72)',
                         subColor: '#FDE047',
@@ -12284,8 +12253,30 @@
                     const timeDesc = times.length > 0 ? times.join(', ') : 'Chưa đặt giờ';
                     const pageDesc = (tg.maxPagesPerCategory ?? 3) >= 99 ? 'Tất cả trang/ngành' : `${tg.maxPagesPerCategory ?? 3} trang/ngành`;
                     const statusTag = tg.enabled ? '<span class="text-emerald-700 font-bold">ĐANG BẬT</span>' : '<span class="text-slate-500 font-bold">ĐANG TẮT</span>';
-                    lastEl.innerHTML = `${statusTag} • <strong>${Utils.escapeHTML(chosenScopes)}</strong> • ${Utils.escapeHTML(packDesc)} • ${Utils.escapeHTML(catDesc)} • ${Utils.escapeHTML(pageDesc)} • Giờ: <strong>${Utils.escapeHTML(timeDesc)}</strong>`;
+                    lastEl.innerHTML = `${statusTag} • <strong>${Utils.escapeHTML(chosenScopes)}</strong> • ${Utils.escapeHTML(packDesc)} • ${Utils.escapeHTML(catDesc)} • ${Utils.escapeHTML(pageDesc)} • Giờ: <strong>${Utils.escapeHTML(timeDesc)}</strong><div id="tg-gh-run-status" class="mt-1 text-[10.5px] text-slate-500"></div>`;
+                    this.fetchLatestGithubRunStatus();
                 }
+            },
+
+            async fetchLatestGithubRunStatus() {
+                const el = document.getElementById('tg-gh-run-status');
+                if (!el) return;
+                try {
+                    const res = await fetch('https://api.github.com/repos/nguyendinhphi2708/avakids-popup-manager/actions/workflows/telegram-daily-deals.yml/runs?per_page=1', { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const run = Array.isArray(data?.workflow_runs) ? data.workflow_runs[0] : null;
+                    if (!run) {
+                        el.textContent = 'Bot GitHub chưa có lần chạy nào gần đây.';
+                        return;
+                    }
+                    const dt = new Date(run.updated_at || run.created_at).toLocaleString('vi-VN');
+                    const evLabel = run.event === 'schedule' ? 'Tự động' : 'Chạy tay';
+                    const stLabel = run.status !== 'completed'
+                        ? '⏳ Đang chạy'
+                        : (run.conclusion === 'success' ? '✅ Thành công' : `❌ Lỗi (${run.conclusion})`);
+                    el.innerHTML = `Bot GitHub gần nhất: <strong>${Utils.escapeHTML(dt)}</strong> (${evLabel}) • ${stLabel}`;
+                } catch (_) {}
             },
 
             async loadConfig(silent = true) {

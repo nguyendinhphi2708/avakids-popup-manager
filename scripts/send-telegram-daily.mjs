@@ -214,8 +214,9 @@ async function runCheckOnly() {
         if (sentToday.includes(normSlot)) continue;
         const slotMins = hh * 60 + mm;
         const diff = clock.totalMinutes - slotMins;
-        // Cửa sổ bù trễ 0..35 phút đề phòng GitHub Actions cron khởi động trễ
-        if (diff >= 0 && diff <= 35) {
+        // Cửa sổ bù trễ 0..300 phút (5 tiếng) đề phòng GitHub Actions cron giờ cao điểm chạy chậm;
+        // .tg-sent-state.json đã khóa mỗi khung giờ chỉ gửi 1 lần/ngày nên không bao giờ bị trùng
+        if (diff >= 0 && diff <= 300) {
             matched.push(normSlot);
         }
     }
