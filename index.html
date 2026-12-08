@@ -954,7 +954,7 @@
                 <p class="text-slate-500 text-xs mb-3">Đăng nhập tài khoản Supabase để cập nhật giá &amp; chỉnh mẫu</p>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 mb-5 js-app-update-badge">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Update: <span class="js-app-update-time tabular-nums">08/12/2026 22:10</span></span>
+                    <span>Update: <span class="js-app-update-time tabular-nums">08/12/2026 22:33</span></span>
                 </div>
                 
                 <div class="space-y-4 text-left">
@@ -994,7 +994,7 @@
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shrink-0 js-app-update-badge">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>Update: <span class="js-app-update-time tabular-nums">08/12/2026 22:10</span></span>
+                            <span>Update: <span class="js-app-update-time tabular-nums">08/12/2026 22:33</span></span>
                         </span>
                         <button type="button" onclick="AuthManager.toggleChangePasswordBox()" id="btn-toggle-change-password" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer shrink-0">
                             <i data-feather="key" class="w-3.5 h-3.5"></i> Đổi mật khẩu
@@ -1436,6 +1436,9 @@
                                         <button type="button" onclick="AdminTelegramManager.addScheduleTime()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-emerald-700 text-[11px] font-bold cursor-pointer transition">+ Thêm giờ</button>
                                     </div>
                                     <div id="tg-schedule-pills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+                                    <p class="text-[10px] text-slate-500 leading-snug">
+                                        Lưu ý: Chú ý chọn đúng <strong>SA (sáng) / CH (tối)</strong>. GitHub Bot kiểm tra định kỳ ~10–15 phút/lần nên có thể gửi trễ hơn giờ đặt vài phút.
+                                    </p>
                                 </div>
 
                                 <!-- NÚT LƯU CẤU HÌNH LÊN SUPABASE CLOUD -->
@@ -3527,9 +3530,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '08/12/2026 22:10',
-            version: '2026.12.08-2210',
-            note: 'Viết lại mẫu copy Zalo Truyền thông tự nhiên không chữ thừa + làm rõ ngày áp dụng trên ảnh Flash Sales + mở rộng cửa sổ bù trễ Telegram Actions & hiện trạng thái chạy gần nhất'
+            updatedAt: '08/12/2026 22:33',
+            version: '2026.12.08-2233',
+            note: 'Hiển thị rõ sáng/tối trên khung giờ gửi Telegram + rút chu kỳ kiểm tra GitHub Actions xuống mỗi 10 phút (:03/:13/:23/:33/:43/:53)'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -11893,12 +11896,16 @@
                     pillsEl.innerHTML = '<span class="text-[10.5px] text-amber-700 font-semibold">Chưa chọn khung giờ gửi nào (bấm giờ ở trên hoặc + Thêm giờ).</span>';
                     return;
                 }
-                pillsEl.innerHTML = Array.from(activeSet).sort().map((t) => `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-bold tabular-nums">
-                        <span>⏰ ${Utils.escapeHTML(t)}</span>
-                        <button type="button" onclick="AdminTelegramManager.removeScheduleTime('${Utils.escapeHTML(t)}')" class="text-emerald-700 hover:text-rose-700 font-black px-0.5 cursor-pointer" title="Xóa giờ ${Utils.escapeHTML(t)}">×</button>
-                    </span>
-                `).join('');
+                pillsEl.innerHTML = Array.from(activeSet).sort().map((t) => {
+                    const hh = parseInt(t.split(':')[0], 10);
+                    const periodHint = hh < 12 ? 'sáng' : (hh < 14 ? 'trưa' : (hh < 18 ? 'chiều' : 'tối'));
+                    return `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-bold tabular-nums">
+                            <span>⏰ ${Utils.escapeHTML(t)} <span class="font-normal text-emerald-700">(${periodHint})</span></span>
+                            <button type="button" onclick="AdminTelegramManager.removeScheduleTime('${Utils.escapeHTML(t)}')" class="text-emerald-700 hover:text-rose-700 font-black px-0.5 cursor-pointer" title="Xóa giờ ${Utils.escapeHTML(t)}">×</button>
+                        </span>
+                    `;
+                }).join('');
             },
 
             toggleCategoryDropdown(evt) {
@@ -12261,13 +12268,14 @@
             async fetchLatestGithubRunStatus() {
                 const el = document.getElementById('tg-gh-run-status');
                 if (!el) return;
+                const actionsUrl = 'https://github.com/nguyendinhphi2708/avakids-popup-manager/actions/workflows/telegram-daily-deals.yml';
                 try {
                     const res = await fetch('https://api.github.com/repos/nguyendinhphi2708/avakids-popup-manager/actions/workflows/telegram-daily-deals.yml/runs?per_page=1', { cache: 'no-store' });
                     if (!res.ok) return;
                     const data = await res.json();
                     const run = Array.isArray(data?.workflow_runs) ? data.workflow_runs[0] : null;
                     if (!run) {
-                        el.textContent = 'Bot GitHub chưa có lần chạy nào gần đây.';
+                        el.innerHTML = `Bot GitHub chưa có lần chạy nào. <a href="${actionsUrl}" target="_blank" rel="noopener" class="text-sky-700 underline font-semibold">Mở GitHub Actions ↗</a>`;
                         return;
                     }
                     const dt = new Date(run.updated_at || run.created_at).toLocaleString('vi-VN');
@@ -12275,7 +12283,7 @@
                     const stLabel = run.status !== 'completed'
                         ? '⏳ Đang chạy'
                         : (run.conclusion === 'success' ? '✅ Thành công' : `❌ Lỗi (${run.conclusion})`);
-                    el.innerHTML = `Bot GitHub gần nhất: <strong>${Utils.escapeHTML(dt)}</strong> (${evLabel}) • ${stLabel}`;
+                    el.innerHTML = `Bot GitHub gần nhất: <strong>${Utils.escapeHTML(dt)}</strong> (${evLabel}) • ${stLabel} • <a href="${Utils.escapeHTML(run.html_url || actionsUrl)}" target="_blank" rel="noopener" class="text-sky-700 underline font-semibold">Xem log ↗</a>`;
                 } catch (_) {}
             },
 

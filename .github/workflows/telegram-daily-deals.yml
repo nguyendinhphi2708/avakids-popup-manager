@@ -4,8 +4,8 @@ on:
   schedule:
     # Mốc chính 07:45 giờ VN (00:45 UTC)
     - cron: '45 0 * * *'
-    # Kiểm tra mỗi 30 phút lệch giờ cao điểm (:12, :42) + bù trễ tự động qua .tg-sent-state.json
-    - cron: '12,42 * * * *'
+    # Kiểm tra mỗi 10 phút ở các phút lẻ (:03, :13, :23, :33, :43, :53) để tránh kẹt giờ chẵn :00/:15/:30/:45 trên GitHub Actions
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
     inputs:
       scope:
