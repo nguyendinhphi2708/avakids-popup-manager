@@ -1923,6 +1923,10 @@
                                         <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
                                         <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
                                     </select>
+                                    <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                                        <input type="checkbox" id="zalo-show-web-id" checked onchange="AdminDealTracker.onAlbumShowWebIdChange('today', this.checked)" class="w-4 h-4 rounded accent-[#D81B76] cursor-pointer">
+                                        <span class="text-[11px] font-bold text-slate-700">Hiện mã web (#123456) góc phải mỗi SP</span>
+                                    </label>
                                 </div>
 
                                 <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
@@ -2152,6 +2156,10 @@
                                         <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
                                         <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
                                     </select>
+                                    <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                                        <input type="checkbox" id="yest-show-web-id" checked onchange="AdminDealTracker.onAlbumShowWebIdChange('yesterday', this.checked)" class="w-4 h-4 rounded accent-[#D81B76] cursor-pointer">
+                                        <span class="text-[11px] font-bold text-pink-900">Hiện mã web (#123456) góc phải mỗi SP</span>
+                                    </label>
                                 </div>
 
                                 <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
@@ -2362,6 +2370,10 @@
                                         <option value="fill">✨ Lấp đầy 12 ô/trang (Gom liên tục các ngành)</option>
                                         <option value="split">📂 Tách riêng từng ngành hàng (Mỗi trang 1 ngành)</option>
                                     </select>
+                                    <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                                        <input type="checkbox" id="flash-show-web-id" checked onchange="AdminDealTracker.onAlbumShowWebIdChange('flash', this.checked)" class="w-4 h-4 rounded accent-[#D81B76] cursor-pointer">
+                                        <span class="text-[11px] font-bold text-rose-900">Hiện mã web (#123456) góc phải mỗi SP</span>
+                                    </label>
                                 </div>
 
                                 <!-- THỐNG KÊ TỔNG QUAN & TRẠNG THÁI XỬ LÝ -->
@@ -7801,6 +7813,8 @@
                 setVal(`${cfg.prefix}-subtitle-input`, s.subTitleText);
                 setVal(`${cfg.prefix}-pack-mode-select`, s.packMode === 'split' ? 'split' : 'fill');
                 setVal(`${cfg.prefix}-header-style-select`, FlyerThemeUtils.normalizeHeaderStyle(s.headerStyle));
+                const showWebChk = document.getElementById(`${cfg.prefix}-show-web-id`);
+                if (showWebChk) showWebChk.checked = (s.showWebId !== false);
                 const baseTheme = FlyerThemeUtils.THEMES[s.themeKey] || FlyerThemeUtils.THEMES.pink;
                 setVal(`${cfg.prefix}-color-header`, s.useCustomHeader ? s.customHeaderColor : baseTheme.headerColor);
                 setVal(`${cfg.prefix}-color-footer`, s.useCustomFooter ? s.customFooterColor : baseTheme.footerColor);
@@ -7826,6 +7840,29 @@
                 }
                 this[cfg.pageIndexKey] = 0;
                 this.refreshAlbumImagesFromSelection(cfg.scope);
+            },
+
+            onAlbumShowWebIdChange(scope = 'today', checked = true) {
+                const cfg = this.getAlbumScopeConfig(scope);
+                const s = this.albumCustomSettings[cfg.scope];
+                if (s) {
+                    s.showWebId = Boolean(checked);
+                    this.saveAlbumCustomSettings(cfg.scope);
+                }
+                this.scheduleAlbumCustomRedraw(cfg.scope);
+            },
+
+            extractWebProductId(deal) {
+                if (!deal) return '';
+                const direct = String(deal.web_id || deal.web_product_id || '').trim();
+                if (/^\d{5,8}$/.test(direct)) return direct;
+                const imgUrl = String(deal.image_url || '').trim();
+                const mImg = imgUrl.match(/\/Products\/Images\/\d+\/(\d{5,8})\//i);
+                if (mImg && mImg[1]) return mImg[1];
+                const prodUrl = String(deal.product_url || '').trim();
+                const mUrl = prodUrl.match(/(?:[?&](?:id|productId)=|-)(\d{5,8})(?:[/?#&]|$)/i);
+                if (mUrl && mUrl[1]) return mUrl[1];
+                return '';
             },
 
             selectAlbumTheme(scope = 'today', key = 'pink') {
@@ -7900,6 +7937,7 @@
                     pg.customApplyTime = applyTime;
                     pg.customTitle = title;
                     pg.customSubTitle = subTitle;
+                    pg.showWebId = (s.showWebId !== false);
                     pg.canvas = null;
                     pg.pngBlob = null;
                     pg.dataUrl = '';
@@ -10061,7 +10099,7 @@
                 ctx.restore();
             },
 
-            drawProductMiniCardOnSheet(ctx, deal, imgObj, cellX, cellY, cellW, cellH, theme = null) {
+            drawProductMiniCardOnSheet(ctx, deal, imgObj, cellX, cellY, cellW, cellH, theme = null, opts = null) {
                 const FONT_FAMILY = '"Be Vietnam Pro", "Segoe UI", Arial, sans-serif';
                 const IN_PAD = 18;
                 const innerW = cellW - IN_PAD * 2; // 366px cho lưới 4 cột (cellW = 402)
@@ -10216,6 +10254,32 @@
                 if (origCore) {
                     const origBaseY = priceBaseY + 26;
                     this.drawPriceWithSuperDong(ctx, cellCenterX, origBaseY, origCore, '700', 19, FONT_FAMILY, '#64748B', true, false, false);
+                }
+
+                // Mã web 6 số (#132221) ở góc dưới bên phải mỗi ô sản phẩm (khi bật trong Admin)
+                if (opts && opts.showWebId) {
+                    const webId = this.extractWebProductId(deal);
+                    if (webId) {
+                        const codeTxt = `#${webId}`;
+                        ctx.save();
+                        ctx.font = `700 15px ${FONT_FAMILY}`;
+                        const padX = 7;
+                        const pillH = 22;
+                        const pillW = Math.ceil(ctx.measureText(codeTxt).width) + padX * 2;
+                        const pillX = cellX + cellW - IN_PAD - pillW + 2;
+                        const pillY = cellY + cellH - pillH - 12;
+                        ctx.fillStyle = '#F1F5F9';
+                        this.drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 6);
+                        ctx.fill();
+                        ctx.strokeStyle = '#CBD5E1';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                        ctx.fillStyle = '#475569';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(codeTxt, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+                        ctx.restore();
+                    }
                 }
             },
 
@@ -10942,7 +11006,7 @@
                     rowItems.forEach((item, cIdx) => {
                         const cellX = OUTER_PAD + rowOffsetX + cIdx * CELL_W;
                         const imgObj = imgObjs[rowStartIdx + cIdx] || null;
-                        this.drawProductMiniCardOnSheet(ctx, item, imgObj, cellX, rowY, CELL_W, CELL_H, theme);
+                        this.drawProductMiniCardOnSheet(ctx, item, imgObj, cellX, rowY, CELL_W, CELL_H, theme, { showWebId: pageObj.showWebId === true });
                     });
                 }
 
