@@ -765,20 +765,10 @@
                             <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn active !px-2 text-center col-span-2 sm:col-span-1">Bát giác</button>
                         </div>
 
-                        <div id="ava-step1-spec-card" class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5 flex-1">
+                        <div id="ava-step1-spec-card" class="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span id="ava-spec-title" class="text-sm font-bold text-slate-900">Mẫu Bát giác (Hình 8 cạnh)</span>
                                 <span id="ava-spec-capacity" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-[#C2185B] border border-pink-200">8 tem / trang A4</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
-                                <div class="bg-white rounded-lg border border-slate-200/80 px-3 py-2">
-                                    <span class="block text-[11px] text-slate-500">Kích thước tem</span>
-                                    <span id="ava-spec-size" class="font-bold text-slate-800">8,5 × 8,5 cm (vuông cắt góc)</span>
-                                </div>
-                                <div class="bg-white rounded-lg border border-slate-200/80 px-3 py-2">
-                                    <span class="block text-[11px] text-slate-500">Phù hợp trưng bày</span>
-                                    <span id="ava-spec-usage" class="font-bold text-slate-800">Móc treo, ụ khuyến mãi nổi bật</span>
-                                </div>
                             </div>
                         </div>
 
@@ -4281,22 +4271,18 @@
                 }
 
                 const specMap = {
-                    'A8': { title: 'Mẫu A8 (Khổ dọc nhỏ)', cap: '15 tem / trang A4', size: '5,2 × 7,4 cm', usage: 'Kệ nhỏ, phụ kiện, mỹ phẩm' },
-                    'A6': { title: 'Mẫu A6 (Khổ dọc chuẩn)', cap: '4 tem / trang A4', size: '10,5 × 14,8 cm', usage: 'Sữa bột, bỉm tã, sản phẩm chủ lực' },
-                    'NGANG': { title: 'Mẫu Ngang (Khổ ngang)', cap: '4 tem / trang A4', size: '14,8 × 10,5 cm', usage: 'Kệ dài, sản phẩm nhiều khuyến mãi' },
-                    'GIAMNGAY': { title: 'Mẫu Giảm ngay (Nhãn nổi bật)', cap: '4 tem / trang A4', size: '10,5 × 14,8 cm', usage: 'Nhấn mạnh nhãn giảm giá / khuyến mãi' },
-                    'TRON': { title: 'Mẫu Bát giác (Hình 8 cạnh)', cap: '8 tem / trang A4', size: '8,5 × 8,5 cm (cắt góc)', usage: 'Móc treo, ụ khuyến mãi nổi bật' }
+                    'A8': { title: 'Mẫu A8 (Khổ dọc nhỏ)', cap: '15 tem / trang A4' },
+                    'A6': { title: 'Mẫu A6 (Khổ dọc chuẩn)', cap: '4 tem / trang A4' },
+                    'NGANG': { title: 'Mẫu Ngang (Khổ ngang)', cap: '4 tem / trang A4' },
+                    'GIAMNGAY': { title: 'Mẫu Giảm ngay (Nhãn nổi bật)', cap: '4 tem / trang A4' },
+                    'TRON': { title: 'Mẫu Bát giác (Hình 8 cạnh)', cap: '8 tem / trang A4' }
                 };
                 const spec = specMap[format];
                 if (spec) {
                     const st = document.getElementById('ava-spec-title');
                     const sc = document.getElementById('ava-spec-capacity');
-                    const ss = document.getElementById('ava-spec-size');
-                    const su = document.getElementById('ava-spec-usage');
                     if (st) st.textContent = spec.title;
                     if (sc) sc.textContent = spec.cap;
-                    if (ss) ss.textContent = spec.size;
-                    if (su) su.textContent = spec.usage;
                 }
                 
                 const lblOrigPrice = document.getElementById('manual-lbl-orig-price');
