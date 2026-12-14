@@ -503,6 +503,15 @@
         .ava-nav-tabs {
             display: none !important;
         }
+        /* Tạm ẩn Tạo đơn hàng & Hướng dẫn cài đặt file .bat */
+        #header-help-menu,
+        #btn-view-order,
+        #home-btn-create-order,
+        #order-view,
+        #order-printer-guide-modal,
+        #adm-subtab-btn-order-designer {
+            display: none !important;
+        }
         /* Thanh tiến trình 3 bước cho In popup */
         .ava-stepper {
             display: grid;
@@ -619,13 +628,13 @@
             </div>
 
             <div class="ava-launcher-sections">
-                <!-- NHÓM 1: IN & BÁN HÀNG TẠI QUẦY -->
+                <!-- NHÓM 1: IN POPUP -->
                 <div>
                     <div class="ava-launcher-group-title">
                         <span class="w-2 h-2 rounded-full bg-[#D81B76]"></span>
-                        <span>1. In &amp; Bán hàng tại quầy</span>
+                        <span>1. In popup (Tem giá)</span>
                     </div>
-                    <div class="ava-launcher-grid">
+                    <div class="ava-launcher-grid cols-1">
                         <button type="button" class="ava-launcher-card" data-accent="pink" data-target-btn="btn-view-user">
                             <span class="ava-launcher-icon bg-pink-100 text-[#D81B76]">
                                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -636,7 +645,7 @@
                             </span>
                         </button>
 
-                        <button type="button" class="ava-launcher-card" data-accent="green" data-target-btn="home-btn-create-order">
+                        <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order">
                             <span class="ava-launcher-icon bg-emerald-100 text-[#047857]">
                                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>
                             </span>
