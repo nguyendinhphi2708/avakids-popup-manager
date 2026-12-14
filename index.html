@@ -503,6 +503,62 @@
         .ava-nav-tabs {
             display: none !important;
         }
+        /* Thanh tiến trình 3 bước cho In popup */
+        .ava-stepper {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 8px;
+        }
+        .ava-step-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: #F8FAFC;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.14s ease;
+        }
+        .ava-step-pill:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+        .ava-step-pill.active {
+            background: #FDF2F8;
+            border-color: #F9A8D4;
+            color: #C2185B;
+        }
+        .ava-step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            background: #E2E8F0;
+            color: #334155;
+            flex-shrink: 0;
+        }
+        .ava-step-pill.active .ava-step-num {
+            background: #D81B76;
+            color: #FFFFFF;
+        }
+        @media (max-width: 640px) {
+            .ava-stepper {
+                grid-template-columns: 1fr;
+            }
+        }
         .ava-launcher-card {
             display: flex;
             align-items: flex-start;
@@ -723,12 +779,42 @@
     <main class="flex-1 max-w-7xl w-full mx-auto p-3 space-y-3">
 
         <section id="user-view" class="space-y-3">
-            
+            <!-- THANH TIẾN TRÌNH 3 BƯỚC RÕ RÀNG -->
+            <div id="ava-popup-stepper" class="no-print ava-stepper" role="tablist" aria-label="Quy trình in popup 3 bước">
+                <button type="button" id="ava-step-btn-1" class="ava-step-pill active" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(1)">
+                    <span class="ava-step-num">1</span>
+                    <span>
+                        <span class="block leading-tight">Bước 1: Chọn khổ tem</span>
+                        <span class="block text-[11px] font-medium opacity-80 mt-0.5">A8, A6, Ngang, Giảm ngay, Bát giác</span>
+                    </span>
+                </button>
+                <button type="button" id="ava-step-btn-2" class="ava-step-pill" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(2)">
+                    <span class="ava-step-num">2</span>
+                    <span>
+                        <span class="block leading-tight">Bước 2: Thêm sản phẩm</span>
+                        <span class="block text-[11px] font-medium opacity-80 mt-0.5">Chọn từ kho, gõ tên hoặc tải file</span>
+                    </span>
+                </button>
+                <button type="button" id="ava-step-btn-3" class="ava-step-pill" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(3)">
+                    <span class="ava-step-num">3</span>
+                    <span>
+                        <span class="block leading-tight">Bước 3: Xem &amp; In A4</span>
+                        <span class="block text-[11px] font-medium opacity-80 mt-0.5">Kiểm tra danh sách chờ &amp; in</span>
+                    </span>
+                </button>
+            </div>
+
             <!-- KHỐI TRÊN: CỘT TRÁI (CHỌN MẪU POPUP + NHẬP LIỆU) & CỘT PHẢI (LIVE PREVIEW) -->
             <div id="user-popup-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                 <!-- CỘT TRÁI (8 CỘT): CHỌN MẪU + NHẬP LIỆU -->
-                <div class="lg:col-span-8 flex flex-col justify-between gap-2">
-                    <div class="ava-card p-1.5 flex flex-col gap-2 w-full">
+                <div id="ava-step-left-col" class="lg:col-span-8 flex flex-col justify-between gap-2">
+                    <div id="ava-step1-template-card" class="ava-card p-3 flex flex-col gap-3 w-full">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Chọn khổ tem popup cần in</h3>
+                                <p class="text-xs text-slate-500">Bấm chọn 1 mẫu bên dưới rồi chuyển sang Bước 2 để thêm sản phẩm.</p>
+                            </div>
+                        </div>
                         <div class="segmented-control grid grid-cols-2 sm:grid-cols-5 w-full" id="template-selector">
                             <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn !px-2 text-center">A8</button>
                             <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn !px-2 text-center">A6</button>
@@ -736,9 +822,15 @@
                             <button onclick="TemplateEngine.setUserFormat('GIAMNGAY')" id="u-tab-GIAMNGAY" class="segmented-btn !px-2 text-center">Giảm ngay</button>
                             <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn active !px-2 text-center col-span-2 sm:col-span-1">Bát giác</button>
                         </div>
+                        <div class="flex justify-end pt-2 border-t border-slate-100">
+                            <button type="button" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(2)" class="ava-btn-primary px-5 py-2 inline-flex items-center gap-2 text-sm">
+                                <span>Tiếp tục: Thêm sản phẩm (Bước 2)</span>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="ava-card overflow-hidden flex-1 flex flex-col">
+                    <div id="ava-step2-input-card" class="ava-card overflow-hidden flex-1 flex flex-col">
                         <div>
                             <div class="flex border-b border-slate-200 px-3 pt-2 bg-slate-50">
                                 <button class="tab-btn active" onclick="UITabs.switchTab('manual-input-tab', this)">
@@ -885,7 +977,7 @@
                 </div> <!-- End col-span-8 -->
                 
                 <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW CO GIÃN CÂN ĐỐI THEO CỘT TRÁI -->
-                <div class="lg:col-span-4 flex flex-col">
+                <div id="ava-live-preview-col" class="lg:col-span-4 flex flex-col">
                     <div class="ava-card p-4 flex-1 flex flex-col gap-3">
                         <div class="shrink-0">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-2.5">
@@ -951,6 +1043,24 @@
                             <span>Làm mới từ DS chờ in</span>
                         </button>
                     </div>
+                </div>
+
+                <!-- BẢNG HƯỚNG DẪN KHI DANH SÁCH CHỜ IN ĐANG TRỐNG -->
+                <div id="hcm-empty-guide-banner" class="hidden rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/90 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] text-xs font-bold">
+                            <span>Hướng dẫn tạo Tờ rơi 4×3</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Chưa có sản phẩm nào trong danh sách chờ in để tạo tờ rơi</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            <strong>Bước 1:</strong> Bấm nút bên phải để sang mục <strong>Thêm sản phẩm</strong> (chọn từ danh sách, nhập tay hoặc tải Excel).<br>
+                            <strong>Bước 2:</strong> Sau khi thêm sản phẩm vào danh sách chờ, quay lại <strong>Tờ rơi 4×3</strong> để tùy chỉnh màu, tiêu đề và tải ảnh gửi Zalo.
+                        </p>
+                    </div>
+                    <button type="button" onclick="HomeCommsManager.close(); if(window.AvaPopupStepper) AvaPopupStepper.goTo(2);" class="ava-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2 shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>Đi chọn sản phẩm ngay</span>
+                    </button>
                 </div>
 
                 <!-- Bố cục 2 cột: Cột trái tùy chỉnh (4 cột) + Cột phải xem trước tờ rơi lớn (8 cột) -->
@@ -1105,7 +1215,7 @@
             </div>
 
             <!-- KHỐI DƯỚI: BẢNG SẢN PHẨM CHỜ IN MỞ RỘNG FULL 100% CHIỀU NGANG -->
-            <div class="ava-card overflow-hidden flex flex-col w-full">
+            <div id="ava-step3-queue-card" class="ava-card overflow-hidden flex flex-col w-full">
                 <div class="p-4 border-b border-slate-200 bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
                     <div class="flex items-center gap-3 flex-wrap">
                         <div class="flex items-center gap-2">
@@ -1153,10 +1263,16 @@
                     <span class="w-2 h-2 rounded-full bg-[var(--ava-pink)]"></span>
                     <span id="sticky-queue-summary" class="text-sm font-bold text-slate-900 tabular-nums">Chờ in: 0 mục · 0 bản</span>
                 </div>
-                <button type="button" id="sticky-open-preview-btn" onclick="document.getElementById('home-open-preview-btn')?.click()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 text-sm">
-                    <i data-feather="printer" class="w-4 h-4"></i>
-                    <span>Xem trước &amp; in A4</span>
-                </button>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="sticky-next-step3-btn" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(3)" class="hidden ava-btn-primary px-5 py-2 flex items-center gap-2 text-sm">
+                        <span>Tiếp tục: Xem &amp; In A4 (Bước 3)</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                    <button type="button" id="sticky-open-preview-btn" onclick="document.getElementById('home-open-preview-btn')?.click()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 text-sm">
+                        <i data-feather="printer" class="w-4 h-4"></i>
+                        <span>Xem trước &amp; in A4</span>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -19215,7 +19331,12 @@
                     sectionPill.textContent = isAdmin ? "Quản trị hệ thống" : (isOrder ? "Tạo đơn hàng" : (isComms ? "Tờ rơi & Zalo" : "In popup"));
                 }
                 const stickyBar = document.getElementById("home-sticky-queue-bar");
-                if (stickyBar) stickyBar.classList.toggle("hidden", Boolean(isComms));
+                if (stickyBar) stickyBar.classList.toggle("hidden", Boolean(isComms) || (window.AvaPopupStepper && AvaPopupStepper.currentStep === 1));
+                const stepperEl = document.getElementById("ava-popup-stepper");
+                if (stepperEl) stepperEl.classList.toggle("hidden", Boolean(isComms));
+                if (isUser && !isComms && window.AvaPopupStepper) {
+                    AvaPopupStepper.goTo(AvaPopupStepper.currentStep);
+                }
             };
 
             const viewObs = new MutationObserver(syncHeaderNavState);
@@ -19234,6 +19355,8 @@
                 if (chip) chip.textContent = `Chờ in: ${itemsN} mục · ${printsM} bản`;
                 const stickyChip = document.getElementById("sticky-queue-summary");
                 if (stickyChip) stickyChip.textContent = `Chờ in: ${itemsN} mục · ${printsM} bản`;
+                const hcmGuide = document.getElementById("hcm-empty-guide-banner");
+                if (hcmGuide) hcmGuide.classList.toggle("hidden", itemsN > 0);
             };
 
             const queueObs = new MutationObserver(syncHeaderQueueChip);
@@ -19289,6 +19412,48 @@
                 try { dismissed = sessionStorage.getItem("ava_launcher_dismissed") === "1"; } catch (e) {}
                 if (!dismissed) openLauncher();
             }
+
+            // Quy trình 3 bước cho In popup (ẩn các khối thừa ở từng bước)
+            const AvaPopupStepper = {
+                currentStep: 1,
+                goTo(step) {
+                    const s = [1, 2, 3].includes(Number(step)) ? Number(step) : 1;
+                    this.currentStep = s;
+                    [1, 2, 3].forEach((n) => {
+                        document.getElementById(`ava-step-btn-${n}`)?.classList.toggle("active", n === s);
+                    });
+
+                    const topGrid = document.getElementById("user-popup-top-grid");
+                    const leftCol = document.getElementById("ava-step-left-col");
+                    const step1Card = document.getElementById("ava-step1-template-card");
+                    const step2Card = document.getElementById("ava-step2-input-card");
+                    const previewCol = document.getElementById("ava-live-preview-col");
+                    const step3Card = document.getElementById("ava-step3-queue-card");
+                    const stickyBar = document.getElementById("home-sticky-queue-bar");
+                    const nextStep3Btn = document.getElementById("sticky-next-step3-btn");
+                    const stickyPrintBtn = document.getElementById("sticky-open-preview-btn");
+                    const commsWs = document.getElementById("home-comms-workspace");
+                    const isComms = commsWs && !commsWs.classList.contains("hidden");
+
+                    if (topGrid) topGrid.classList.toggle("hidden", s === 3 || Boolean(isComms));
+                    if (step1Card) step1Card.classList.toggle("hidden", s !== 1);
+                    if (step2Card) step2Card.classList.toggle("hidden", s !== 2);
+                    if (previewCol) previewCol.classList.toggle("hidden", s === 2);
+                    if (leftCol) {
+                        leftCol.classList.toggle("lg:col-span-8", s === 1);
+                        leftCol.classList.toggle("lg:col-span-12", s === 2);
+                    }
+                    if (step3Card) step3Card.classList.toggle("hidden", s !== 3);
+                    if (stickyBar) stickyBar.classList.toggle("hidden", s === 1 || Boolean(isComms));
+                    if (nextStep3Btn) nextStep3Btn.classList.toggle("hidden", s !== 2);
+                    if (stickyPrintBtn) stickyPrintBtn.classList.toggle("hidden", s !== 3);
+                    if (s === 3 && window.TemplateEngine && typeof TemplateEngine.renderLivePreview === "function") {
+                        try { TemplateEngine.renderLivePreview(); } catch (e) {}
+                    }
+                }
+            };
+            window.AvaPopupStepper = AvaPopupStepper;
+            AvaPopupStepper.goTo(1);
         });
     </script>
     <script src="in-sieu-toc.js?v=20261206b"></script>
