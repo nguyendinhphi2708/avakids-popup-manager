@@ -509,8 +509,18 @@
         #home-btn-create-order,
         #order-view,
         #order-printer-guide-modal,
-        #adm-subtab-btn-order-designer {
+        #adm-subtab-btn-order-designer,
+        /* Ẩn các chỉ số kỹ thuật/đếm số thừa với người dùng */
+        #header-catalog-meta,
+        #header-queue-chip,
+        #supabase-status-badge,
+        #ist-status,
+        #ist-filter-count,
+        #sticky-queue-left {
             display: none !important;
+        }
+        #home-sticky-queue-bar {
+            justify-content: flex-end !important;
         }
         /* Thanh tiến trình 3 bước cho In popup */
         .ava-stepper {
@@ -676,8 +686,8 @@
                     </div>
                 </div>
 
-                <!-- NHÓM 3: QUẢN TRỊ & TỰ ĐỘNG HÓA -->
-                <div>
+                <!-- NHÓM 3: QUẢN TRỊ & TỰ ĐỘNG HÓA (ẩn khỏi popup người dùng, vào qua nút Admin) -->
+                <div class="hidden">
                     <div class="ava-launcher-group-title">
                         <span class="w-2 h-2 rounded-full bg-[#0F172A]"></span>
                         <span>3. Quản trị &amp; Tự động hóa</span>
@@ -753,6 +763,10 @@
                     <svg class="w-4 h-4 shrink-0 text-[#D81B76]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                     <span>Đổi chức năng</span>
                 </button>
+                <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="ava-btn-secondary px-3 h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900" title="Khu vực Quản trị (Admin)">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Admin</span>
+                </button>
 
                 <details class="ava-help-menu" id="header-help-menu">
                     <summary>
@@ -793,22 +807,19 @@
                 <button type="button" id="ava-step-btn-1" class="ava-step-pill active" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(1)">
                     <span class="ava-step-num">1</span>
                     <span>
-                        <span class="block leading-tight">Bước 1: Chọn khổ tem</span>
-                        <span class="block text-[11px] font-medium opacity-80 mt-0.5">A8, A6, Ngang, Giảm ngay, Bát giác</span>
+                        <span class="block leading-tight">Bước 1: Chọn Popup</span>
                     </span>
                 </button>
                 <button type="button" id="ava-step-btn-2" class="ava-step-pill" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(2)">
                     <span class="ava-step-num">2</span>
                     <span>
                         <span class="block leading-tight">Bước 2: Thêm sản phẩm</span>
-                        <span class="block text-[11px] font-medium opacity-80 mt-0.5">Chọn từ kho, gõ tên hoặc tải file</span>
                     </span>
                 </button>
                 <button type="button" id="ava-step-btn-3" class="ava-step-pill" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(3)">
                     <span class="ava-step-num">3</span>
                     <span>
-                        <span class="block leading-tight">Bước 3: Xem &amp; In A4</span>
-                        <span class="block text-[11px] font-medium opacity-80 mt-0.5">Kiểm tra danh sách chờ &amp; in</span>
+                        <span class="block leading-tight">Bước 3: In Popup</span>
                     </span>
                 </button>
             </div>
@@ -818,12 +829,6 @@
                 <!-- CỘT TRÁI (8 CỘT): CHỌN MẪU + NHẬP LIỆU -->
                 <div id="ava-step-left-col" class="lg:col-span-8 flex flex-col justify-between gap-2">
                     <div id="ava-step1-template-card" class="ava-card p-3 flex flex-col gap-3 w-full">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-900">Chọn khổ tem popup cần in</h3>
-                                <p class="text-xs text-slate-500">Bấm chọn 1 mẫu bên dưới rồi chuyển sang Bước 2 để thêm sản phẩm.</p>
-                            </div>
-                        </div>
                         <div class="segmented-control grid grid-cols-2 sm:grid-cols-5 w-full" id="template-selector">
                             <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn !px-2 text-center">A8</button>
                             <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn !px-2 text-center">A6</button>
@@ -833,7 +838,7 @@
                         </div>
                         <div class="flex justify-end pt-2 border-t border-slate-100">
                             <button type="button" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(2)" class="ava-btn-primary px-5 py-2 inline-flex items-center gap-2 text-sm">
-                                <span>Tiếp tục: Thêm sản phẩm (Bước 2)</span>
+                                <span>Tiếp tục</span>
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                             </button>
                         </div>
@@ -1268,13 +1273,13 @@
 
             <!-- THANH CỐ ĐỊNH ĐÁY MÀN HÌNH CHỈ-ĐỌC -->
             <div id="home-sticky-queue-bar" class="no-print ava-sticky-bar flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
+                <div id="sticky-queue-left" class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[var(--ava-pink)]"></span>
                     <span id="sticky-queue-summary" class="text-sm font-bold text-slate-900 tabular-nums">Chờ in: 0 mục · 0 bản</span>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <button type="button" id="sticky-next-step3-btn" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(3)" class="hidden ava-btn-primary px-5 py-2 flex items-center gap-2 text-sm">
-                        <span>Tiếp tục: Xem &amp; In A4 (Bước 3)</span>
+                        <span>Tiếp tục</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </button>
                     <button type="button" id="sticky-open-preview-btn" onclick="document.getElementById('home-open-preview-btn')?.click()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 text-sm">
