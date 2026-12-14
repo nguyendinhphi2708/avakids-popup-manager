@@ -352,7 +352,7 @@
         .ava-table tr:hover td { background-color: var(--ava-pink-soft); }
         .ava-table textarea.tbl-wrap-input,
         .ava-table input[type="text"], .ava-table input[type="number"] { border: 1px solid transparent; background: transparent; padding: 8px; border-radius: var(--ava-radius-control); width: 100%; transition: border-color 0.16s ease, background-color 0.16s ease; font-family: inherit; font-size: 14px; line-height: 1.4; }
-        .ava-table textarea.tbl-wrap-input { resize: none; overflow-y: hidden; display: block; }
+        .ava-table textarea.tbl-wrap-input { resize: none; overflow-y: hidden; display: block; field-sizing: content; }
         .ava-queue-name-cell { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
         .ava-queue-thumb { width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-width: 44px; max-height: 44px; border-radius: var(--ava-radius-control); border: 1px solid var(--ava-border); background-color: var(--ava-surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px; overflow: hidden; transition: transform 0.14s ease, border-color 0.14s ease; }
         .ava-queue-thumb--zoom { cursor: zoom-in; }
@@ -19447,8 +19447,15 @@
                     if (stickyBar) stickyBar.classList.toggle("hidden", s === 1 || Boolean(isComms));
                     if (nextStep3Btn) nextStep3Btn.classList.toggle("hidden", s !== 2);
                     if (stickyPrintBtn) stickyPrintBtn.classList.toggle("hidden", s !== 3);
-                    if (s === 3 && window.TemplateEngine && typeof TemplateEngine.renderLivePreview === "function") {
-                        try { TemplateEngine.renderLivePreview(); } catch (e) {}
+                    if (s === 3) {
+                        if (window.TemplateEngine && typeof TemplateEngine.renderLivePreview === "function") {
+                            try { TemplateEngine.renderLivePreview(); } catch (e) {}
+                        }
+                        requestAnimationFrame(() => {
+                            if (window.ProductController && typeof ProductController.resizeAllTextareas === "function") {
+                                try { ProductController.resizeAllTextareas(); } catch (e) {}
+                            }
+                        });
                     }
                 }
             };
