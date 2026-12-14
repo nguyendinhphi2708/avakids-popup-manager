@@ -638,14 +638,14 @@
                     <span class="ava-launcher-icon bg-pink-100 text-[#D81B76]">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                     </span>
-                    <span class="text-base font-extrabold text-slate-900 uppercase">IN POPUP</span>
+                    <span class="text-base font-bold text-slate-900">In Popup</span>
                 </button>
 
                 <button type="button" class="ava-launcher-card !items-center" data-accent="blue" data-target-btn="u-tab-TRUYENTHONG">
                     <span class="ava-launcher-icon bg-sky-100 text-[#0369A1]">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
                     </span>
-                    <span class="text-base font-extrabold text-slate-900 uppercase">TỜ RƠI ZALO</span>
+                    <span class="text-base font-bold text-slate-900">Tờ rơi Zalo</span>
                 </button>
 
                 <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order"></button>
@@ -686,14 +686,14 @@
                     <button type="button" onclick="App.switchView('admin')" id="btn-view-admin" class="ava-nav-tab">Quản trị</button>
                 </nav>
 
-                <span id="ava-current-section-pill" class="hidden sm:inline-flex items-center px-3 h-10 rounded-lg bg-pink-50 text-[#C2185B] border border-pink-200 text-xs font-bold">In popup</span>
-                <button type="button" id="btn-open-launcher" onclick="document.getElementById('u-tab-TRUYENTHONG')?.click()" class="ava-btn-secondary px-3.5 h-10 inline-flex items-center gap-2 text-xs font-bold text-slate-800" title="Mở Tờ rơi Zalo">
+                <span id="ava-current-section-pill" class="hidden sm:inline-flex items-center px-3 h-10 rounded-lg bg-pink-50 text-[#C2185B] border border-pink-200 text-xs font-bold">Đang mở: In Popup</span>
+                <button type="button" id="btn-open-launcher" onclick="document.getElementById('u-tab-TRUYENTHONG')?.click()" class="ava-btn-secondary px-3.5 h-10 inline-flex items-center gap-2 text-xs font-bold text-slate-800" title="Chuyển sang Tờ rơi Zalo">
                     <svg class="w-4 h-4 shrink-0 text-[#0369A1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-                    <span>TỜ RƠI ZALO</span>
+                    <span>Tờ rơi Zalo</span>
                 </button>
-                <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="ava-btn-secondary px-3 h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900" title="Khu vực Quản trị (Admin)">
+                <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="ava-btn-secondary px-3 h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <span>Admin</span>
+                    <span>Quản trị</span>
                 </button>
 
                 <details class="ava-help-menu" id="header-help-menu">
@@ -764,6 +764,24 @@
                             <button onclick="TemplateEngine.setUserFormat('GIAMNGAY')" id="u-tab-GIAMNGAY" class="segmented-btn !px-2 text-center">Giảm ngay</button>
                             <button onclick="TemplateEngine.setUserFormat('TRON')" id="u-tab-TRON" class="segmented-btn active !px-2 text-center col-span-2 sm:col-span-1">Bát giác</button>
                         </div>
+
+                        <div id="ava-step1-spec-card" class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5 flex-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="ava-spec-title" class="text-sm font-bold text-slate-900">Mẫu Bát giác (Hình 8 cạnh)</span>
+                                <span id="ava-spec-capacity" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-[#C2185B] border border-pink-200">8 tem / trang A4</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+                                <div class="bg-white rounded-lg border border-slate-200/80 px-3 py-2">
+                                    <span class="block text-[11px] text-slate-500">Kích thước tem</span>
+                                    <span id="ava-spec-size" class="font-bold text-slate-800">8,5 × 8,5 cm (vuông cắt góc)</span>
+                                </div>
+                                <div class="bg-white rounded-lg border border-slate-200/80 px-3 py-2">
+                                    <span class="block text-[11px] text-slate-500">Phù hợp trưng bày</span>
+                                    <span id="ava-spec-usage" class="font-bold text-slate-800">Móc treo, ụ khuyến mãi nổi bật</span>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="flex justify-end pt-2 border-t border-slate-100">
                             <button type="button" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(2)" class="ava-btn-primary px-5 py-2 inline-flex items-center gap-2 text-sm">
                                 <span>Tiếp tục</span>
@@ -793,7 +811,7 @@
                                         <input type="text" id="manual-name" placeholder="Ví dụ: Sữa non AVAKids 800g" class="ava-input text-sm font-medium">
                                     </div>
                                     <div class="md:col-span-3">
-                                        <label class="ava-label" id="manual-lbl-orig-price">Giá gốc <span class="text-slate-400 font-normal">(trống nếu ko có)</span></label>
+                                        <label class="ava-label" id="manual-lbl-orig-price">Giá gốc <span class="text-slate-400 font-normal">(bỏ trống nếu không có)</span></label>
                                         <input type="text" id="manual-original-price" placeholder="VD: 450.000" class="ava-input tabular-nums">
                                     </div>
                                     <div class="md:col-span-3">
@@ -802,7 +820,7 @@
                                     </div>
                                     <div class="md:col-span-4">
                                         <label class="ava-label">Khuyến mãi</label>
-                                        <input type="text" id="manual-promo" placeholder="Khuyến mãi (trống nếu ko có)" value="" class="ava-input">
+                                        <input type="text" id="manual-promo" placeholder="Khuyến mãi (bỏ trống nếu không có)" value="" class="ava-input">
                                     </div>
                                     <div class="md:col-span-2">
                                         <label class="ava-label">Thời gian áp dụng</label>
@@ -943,7 +961,7 @@
                         </div>
 
                         <!-- KHU VỰC BÀN LÀM VIỆC 3D CHỨA TỜ GIẤY ẢO (CO GIÃN THEO CỘT TRÁI, KHÔNG THANH TRƯỢT) -->
-                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-3 flex-1 min-h-[340px] flex items-center justify-center overflow-hidden">
+                        <div id="realtime-preview-viewport" class="relative bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-200/60 border border-slate-200 rounded-xl p-3 pb-7 flex-1 min-h-[340px] flex items-center justify-center overflow-hidden">
                             <div id="realtime-preview-scale-box" class="relative overflow-hidden shrink-0" style="width: 240px; height: 340px;">
                                 <div onmouseup="PrintEngine.saveSelection()" class="relative bg-white rounded shadow-xl border border-slate-300 flex flex-col items-center justify-start z-10 transition-transform duration-200 ease-out" id="realtime-preview-paper" style="transform: scale(0.3); transform-origin: top left; width: 210mm; min-width: 210mm; height: 297mm; min-height: 297mm; box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
                                     <div id="realtime-preview-content" class="w-full h-full" style="padding: 5mm 0; box-sizing: border-box;">
@@ -951,8 +969,8 @@
                                 </div>
                             </div>
                             
-                            <div class="absolute bottom-2 left-0 w-full flex justify-center z-10 pointer-events-none">
-                                <span class="bg-slate-900/80 text-white text-xs font-semibold px-3 py-0.5 rounded-full flex items-center gap-1"><i data-feather="zap" class="w-3 h-3 text-[var(--ava-pink)]"></i> Live A4</span>
+                            <div class="absolute bottom-1.5 left-0 w-full flex justify-center z-10 pointer-events-none">
+                                <span class="text-[11px] font-medium text-slate-500">Khổ giấy A4 (210 × 297 mm) • Xem trước trực tiếp</span>
                             </div>
                         </div>
                     </div>
@@ -973,7 +991,7 @@
                         <span id="hcm-queue-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-ava-light text-ava-pink">0 SP • 0 trang</span>
                         <button type="button" onclick="HomeCommsManager.refreshFromQueue(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs border border-sky-200 transition cursor-pointer">
                             <i data-feather="refresh-cw" class="w-3.5 h-3.5"></i>
-                            <span>Làm mới từ DS chờ in</span>
+                            <span>Cập nhật từ danh sách chờ</span>
                         </button>
                     </div>
                 </div>
@@ -982,12 +1000,12 @@
                 <div id="hcm-empty-guide-banner" class="hidden rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/90 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <div class="space-y-1.5">
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1] text-xs font-bold">
-                            <span>HƯỚNG DẪN TẠO TỜ RƠI GỞI ZALO &amp; FACEBOOK</span>
+                            <span>Hướng dẫn tạo Tờ rơi gửi Zalo &amp; Facebook</span>
                         </div>
                         <h3 class="text-base font-bold text-slate-900">Chưa có sản phẩm nào trong danh sách chờ in để tạo tờ rơi</h3>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            <strong>Bước 1:</strong> Bấm nút bên phải để sang mục <strong>Thêm sản phẩm</strong><br>
-                            <strong>Bước 2:</strong> Sau khi thêm sản phẩm vào danh sách chờ, quay lại <strong>TỜ RƠI ZALO</strong> để tùy chỉnh màu, tiêu đề và tải ảnh gửi Zalo.
+                            <strong>Bước 1:</strong> Bấm nút bên phải để sang mục <strong>Thêm sản phẩm</strong>.<br>
+                            <strong>Bước 2:</strong> Sau khi thêm sản phẩm vào danh sách chờ, quay lại <strong>Tờ rơi Zalo</strong> để tùy chỉnh màu, tiêu đề và tải ảnh gửi Zalo.
                         </p>
                     </div>
                     <button type="button" onclick="HomeCommsManager.close(); if(window.AvaPopupStepper) AvaPopupStepper.goTo(2);" class="ava-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2 shrink-0">
@@ -1003,7 +1021,7 @@
                         <!-- 1. BẢNG MÀU TEMPLATE -->
                         <div class="space-y-2 pb-2.5 border-b border-slate-100">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
                                 <span id="hcm-theme-name-label" class="text-[10.5px] font-bold text-ava-pink">Hồng AVAKids</span>
                             </div>
                             <div id="hcm-theme-presets" class="grid grid-cols-5 gap-1.5">
@@ -1203,7 +1221,7 @@
                     </button>
                     <button type="button" id="sticky-open-preview-btn" onclick="document.getElementById('home-open-preview-btn')?.click()" class="ava-btn-ink px-5 py-2 flex items-center gap-2 text-sm">
                         <i data-feather="printer" class="w-4 h-4"></i>
-                        <span>Xem trước &amp; in A4</span>
+                        <span>Xem trước &amp; In A4</span>
                     </button>
                 </div>
             </div>
@@ -1961,7 +1979,7 @@
                                 <!-- BẢNG MÀU TEMPLATE (HÔM NAY) -->
                                 <div class="space-y-2 pb-2.5 border-b border-slate-100">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                        <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
                                         <span id="zalo-theme-name-label" class="text-[10.5px] font-bold text-ava-pink">Hồng AVAKids</span>
                                     </div>
                                     <div id="zalo-theme-presets" class="grid grid-cols-5 gap-1.5">
@@ -2190,7 +2208,7 @@
                                 <!-- BẢNG MÀU TEMPLATE (HÔM QUA) -->
                                 <div class="space-y-2 pb-2.5 border-b border-pink-100">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                        <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
                                         <span id="yest-theme-name-label" class="text-[10.5px] font-bold text-pink-700">Hồng AVAKids</span>
                                     </div>
                                     <div id="yest-theme-presets" class="grid grid-cols-5 gap-1.5">
@@ -2400,7 +2418,7 @@
                                 <!-- BẢNG MÀU TEMPLATE (FLASH SALES) -->
                                 <div class="space-y-2 pb-2.5 border-b border-rose-100">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide">🎨 Bảng màu Template</span>
+                                        <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
                                         <span id="flash-theme-name-label" class="text-[10.5px] font-bold text-rose-700">Đỏ Flash Sale</span>
                                     </div>
                                     <div id="flash-theme-presets" class="grid grid-cols-5 gap-1.5">
@@ -4260,6 +4278,25 @@
                 if (capBadge && typeof PrintEngine !== 'undefined') {
                     const cap = PrintEngine.capacityMap[format] || 4;
                     capBadge.innerText = `${cap} tem/A4`;
+                }
+
+                const specMap = {
+                    'A8': { title: 'Mẫu A8 (Khổ dọc nhỏ)', cap: '15 tem / trang A4', size: '5,2 × 7,4 cm', usage: 'Kệ nhỏ, phụ kiện, mỹ phẩm' },
+                    'A6': { title: 'Mẫu A6 (Khổ dọc chuẩn)', cap: '4 tem / trang A4', size: '10,5 × 14,8 cm', usage: 'Sữa bột, bỉm tã, sản phẩm chủ lực' },
+                    'NGANG': { title: 'Mẫu Ngang (Khổ ngang)', cap: '4 tem / trang A4', size: '14,8 × 10,5 cm', usage: 'Kệ dài, sản phẩm nhiều khuyến mãi' },
+                    'GIAMNGAY': { title: 'Mẫu Giảm ngay (Nhãn nổi bật)', cap: '4 tem / trang A4', size: '10,5 × 14,8 cm', usage: 'Nhấn mạnh nhãn giảm giá / khuyến mãi' },
+                    'TRON': { title: 'Mẫu Bát giác (Hình 8 cạnh)', cap: '8 tem / trang A4', size: '8,5 × 8,5 cm (cắt góc)', usage: 'Móc treo, ụ khuyến mãi nổi bật' }
+                };
+                const spec = specMap[format];
+                if (spec) {
+                    const st = document.getElementById('ava-spec-title');
+                    const sc = document.getElementById('ava-spec-capacity');
+                    const ss = document.getElementById('ava-spec-size');
+                    const su = document.getElementById('ava-spec-usage');
+                    if (st) st.textContent = spec.title;
+                    if (sc) sc.textContent = spec.cap;
+                    if (ss) ss.textContent = spec.size;
+                    if (su) su.textContent = spec.usage;
                 }
                 
                 const lblOrigPrice = document.getElementById('manual-lbl-orig-price');
@@ -19261,8 +19298,12 @@
                 if (btnAdmin) btnAdmin.classList.toggle("ava-nav-active", Boolean(isAdmin));
                 const sectionPill = document.getElementById("ava-current-section-pill");
                 if (sectionPill) {
-                    sectionPill.textContent = isAdmin ? "Quản trị hệ thống" : (isOrder ? "Tạo đơn hàng" : (isComms ? "Tờ rơi & Zalo" : "In popup"));
+                    sectionPill.textContent = isAdmin ? "Đang mở: Quản trị" : (isOrder ? "Đang mở: Đơn hàng" : (isComms ? "Đang mở: Tờ rơi Zalo" : "Đang mở: In Popup"));
                 }
+                const headerCommsBtn = document.getElementById("btn-open-launcher");
+                if (headerCommsBtn) headerCommsBtn.classList.toggle("hidden", Boolean(isComms));
+                const headerAdminBtn = document.getElementById("header-admin-entry-btn");
+                if (headerAdminBtn) headerAdminBtn.classList.toggle("hidden", Boolean(isAdmin));
                 const stickyBar = document.getElementById("home-sticky-queue-bar");
                 if (stickyBar) stickyBar.classList.toggle("hidden", Boolean(isComms) || (window.AvaPopupStepper && AvaPopupStepper.currentStep === 1));
                 const stepperEl = document.getElementById("ava-popup-stepper");
