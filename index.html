@@ -6613,6 +6613,20 @@
                         this.rows = data;
                         this.usingFallbackCatalog = false;
                         if (noticeEl) noticeEl.classList.add('hidden');
+                        try {
+                            const webRows = await this.fetchPagedSupabase('product_catalog', 'product_code,web_product_id', 'id.asc');
+                            const map = {};
+                            (webRows || []).forEach((w) => {
+                                const code = String(w.product_code || '').trim();
+                                const wid = String(w.web_product_id || '').trim();
+                                if (code && wid) map[code] = wid;
+                            });
+                            this.webIdBySku = map;
+                            this.rows.forEach((r) => {
+                                const k = String(r.sku || '').trim();
+                                if (k && map[k]) r.web_id = map[k];
+                            });
+                        } catch (_) {}
                     } catch (err) {
                         // Fallback nhẹ nếu chưa chạy SQL migration v_price_analytics_today
                         try {
@@ -7256,6 +7270,8 @@
                     diff_vs_avg7d: Number(g.diff_vs_avg7d || 0),
                     cleanPromo: g.cleanPromo || '',
                     sku: g.sku || '',
+                    web_id: g.web_id || '',
+                    product_url: g.product_url || '',
                     category_group: g.category_group || fallbackCatName,
                     sub_category: g.sub_category || ''
                 };
@@ -7854,7 +7870,8 @@
 
             extractWebProductId(deal) {
                 if (!deal) return '';
-                const direct = String(deal.web_id || deal.web_product_id || '').trim();
+                const skuKey = String(deal.sku || deal.product_code || '').trim();
+                const direct = String(deal.web_id || deal.web_product_id || (skuKey && this.webIdBySku && this.webIdBySku[skuKey]) || '').trim();
                 if (/^\d{5,8}$/.test(direct)) return direct;
                 const imgUrl = String(deal.image_url || '').trim();
                 const mImg = imgUrl.match(/\/Products\/Images\/\d+\/(\d{5,8})\//i);
