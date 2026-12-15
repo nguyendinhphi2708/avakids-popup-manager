@@ -1779,35 +1779,43 @@
                 </div> <!-- End admin-subtab-sync -->
 
                 <!-- SUBTAB TRUNG TÂM TRUYỀN THÔNG: 4 TRANG (BẢNG TIN ZALO / DEAL HOT HÔM NAY / DEAL HOT HÔM QUA / FLASH SALES) -->
-                <div id="admin-subtab-comms" class="hidden space-y-5">
+                <div id="admin-subtab-comms" class="hidden space-y-4">
                     <!-- Thanh tiêu đề & chuyển 4 trang/chế độ Truyền Thông -->
-                    <div class="ava-card p-4 border-l-4 border-l-ava-pink flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                        <div class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-ava-light text-ava-pink flex items-center justify-center shrink-0">
-                                <i data-feather="share-2" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h2 class="text-sm md:text-base font-extrabold text-slate-900">Trung tâm Truyền Thông AVAKids</h2>
-                                    <span id="comms-data-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Đang chờ dữ liệu...</span>
+                    <div class="ava-card p-4 border-l-4 border-l-ava-pink space-y-3">
+                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-ava-light text-ava-pink flex items-center justify-center shrink-0">
+                                    <i data-feather="share-2" class="w-5 h-5"></i>
                                 </div>
-                                <p class="text-xs text-slate-500 mt-0.5">Không gian hiển thị rộng rãi để soạn bản tin Zalo và xuất/in tờ rơi Deal Hot Hôm Nay, Deal Hot Hôm Qua &amp; Flash Sales.</p>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h2 class="text-sm md:text-base font-extrabold text-slate-900">Truyền thông tự động</h2>
+                                        <span id="comms-data-status-pill" class="hidden">Đang chờ dữ liệu...</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-0.5">
+                                        Giá &amp; Khuyến mãi được cập nhật từ website <span class="font-semibold text-slate-800">avakids.com</span> lúc: <span id="comms-latest-updated-time" class="font-bold text-[#D81B76] tabular-nums">--</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200/80 shrink-0">
+                                <button type="button" onclick="AdminDealTracker.switchCommsPage('zalo-text')" id="btn-comms-page-zalo-text" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-feather="message-circle" class="w-3.5 h-3.5"></i> Tin nhắn Zalo (Copy)
+                                </button>
+                                <button type="button" onclick="AdminDealTracker.switchCommsPage('today')" id="btn-comms-page-today" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-feather="zap" class="w-3.5 h-3.5"></i> Ảnh Deal hôm nay
+                                </button>
+                                <button type="button" onclick="AdminDealTracker.switchCommsPage('yesterday')" id="btn-comms-page-yesterday" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-pink-700 transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-feather="trending-down" class="w-3.5 h-3.5"></i> Ảnh Rẻ hơn hôm qua
+                                </button>
+                                <button type="button" onclick="AdminDealTracker.switchCommsPage('flash')" id="btn-comms-page-flash" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-rose-700 transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-feather="tag" class="w-3.5 h-3.5"></i> Ảnh Flash Sale
+                                </button>
                             </div>
                         </div>
-
-                        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200/80 shrink-0">
-                            <button type="button" onclick="AdminDealTracker.switchCommsPage('zalo-text')" id="btn-comms-page-zalo-text" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-sky-700 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                                <i data-feather="message-circle" class="w-3.5 h-3.5"></i> BẢNG TIN ZALO
-                            </button>
-                            <button type="button" onclick="AdminDealTracker.switchCommsPage('today')" id="btn-comms-page-today" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer">
-                                <i data-feather="zap" class="w-3.5 h-3.5"></i> DEAL HOT HÔM NAY
-                            </button>
-                            <button type="button" onclick="AdminDealTracker.switchCommsPage('yesterday')" id="btn-comms-page-yesterday" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-pink-700 transition flex items-center gap-1.5 cursor-pointer">
-                                <i data-feather="trending-down" class="w-3.5 h-3.5"></i> DEAL HOT HÔM QUA
-                            </button>
-                            <button type="button" onclick="AdminDealTracker.switchCommsPage('flash')" id="btn-comms-page-flash" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-rose-700 transition flex items-center gap-1.5 cursor-pointer">
-                                <i data-feather="tag" class="w-3.5 h-3.5"></i> FLASH SALES
-                            </button>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs text-slate-700 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#D81B76] shrink-0"></span>
+                            <span id="comms-active-tab-desc" class="font-medium">Tin nhắn Zalo: Tổng hợp Deal Hot hôm nay &amp; sản phẩm rẻ hơn hôm qua để copy gửi nhóm.</span>
                         </div>
                     </div>
 
@@ -1820,7 +1828,6 @@
                                     <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
                                         <i data-feather="message-circle" class="w-4 h-4 text-sky-600"></i> Bản tin chuẩn Zalo
                                     </h3>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Chọn nhiều ngành hàng bằng checkbox, hệ thống tự chia đều Top N ưu tiên sản phẩm giảm giá sâu nhất và tách sẵn 2 phần Hôm nay &amp; Hôm qua.</p>
                                 </div>
 
                                 <div class="space-y-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
@@ -1908,7 +1915,6 @@
                                         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
                                             <span>📸 Deal Hot Hôm Nay (4×3)</span>
                                         </h3>
-                                        <span class="text-[10.5px] text-slate-500">Tự chọn Deal tốt theo từng ngành • 12 SP/trang • Chọn trang tải/in</span>
                                     </div>
                                 </div>
 
@@ -2122,7 +2128,6 @@
                                     <h3 class="text-sm font-extrabold text-pink-700 flex items-center gap-1.5">
                                         <span>🔥 Deal Hot Hôm Qua &amp; Rẻ Nhất 7N</span>
                                     </h3>
-                                    <span class="text-[10.5px] text-slate-500">Tổng hợp SP có giá thấp hơn hôm qua &amp;/hoặc TB 7 ngày • Khung viền hồng đậm nổi bật</span>
                                 </div>
 
                                 <!-- CHECKBOX TIÊU CHÍ SO SÁNH GIÁ -->
@@ -2354,7 +2359,6 @@
                                         <h3 class="text-sm font-extrabold text-rose-700 flex items-center gap-1.5">
                                             <span>⚡ Flash Sales Hôm Nay (4×3)</span>
                                         </h3>
-                                        <span class="text-[10.5px] text-slate-500">Tổng hợp toàn bộ sản phẩm đang Flash Sale hôm nay • 12 SP/trang • Tùy chỉnh &amp; in/tải</span>
                                     </div>
                                     <span id="flash-eligible-count-badge" class="text-[10.5px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full shrink-0 tabular-nums">0 SP</span>
                                 </div>
@@ -6857,6 +6861,15 @@
                     if (btn) btn.className = p === target ? btnStyles[p] : idleBtn;
                 });
 
+                const tabDescriptions = {
+                    'zalo-text': 'Tin nhắn Zalo: Tổng hợp Deal Hot hôm nay & sản phẩm rẻ hơn hôm qua để copy gửi nhóm.',
+                    today: 'Deal hot hôm nay: Giá & Khuyến mãi đang giảm sốc hôm nay.',
+                    yesterday: 'Deal hot hôm qua: Giá & Khuyến mãi đang giảm hơn hôm qua hoặc trung bình 7 ngày gần nhất.',
+                    flash: 'Deal Flash sales: Sản phẩm Flash sales hôm nay.'
+                };
+                const descEl = document.getElementById('comms-active-tab-desc');
+                if (descEl) descEl.textContent = tabDescriptions[target] || '';
+
                 if (target === 'today' && (this.zaloAlbumPages || []).length === 0 && (this.rows || []).length > 0) {
                     this.refreshAlbumImagesFromSelection('today');
                 } else if (target === 'yesterday') {
@@ -8155,6 +8168,7 @@
                 setEl('kpi-val-avg7', cheaperAvg7.toLocaleString('vi-VN'));
                 setEl('kpi-val-best', bestDeals.toLocaleString('vi-VN'));
                 setEl('deal-latest-updated', latestUpd);
+                setEl('comms-latest-updated-time', latestUpd);
 
                 const commsPill = document.getElementById('comms-data-status-pill');
                 if (commsPill) {
