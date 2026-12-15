@@ -988,12 +988,12 @@
 
             <!-- STUDIO TRUYỀN THÔNG TRANG CHỦ (GIAO DIỆN RỘNG 12 CỘT Y NHƯ ADMIN DEAL HOT HÔM NAY) -->
             <div id="home-comms-workspace" class="hidden space-y-4">
-                <!-- Thanh tiêu đề & nút quay lại -->
+                <!-- Thanh công cụ chọn sản phẩm & làm mới -->
                 <div class="ava-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3 flex-wrap">
-                        <button type="button" onclick="HomeCommsManager.close()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition cursor-pointer">
-                            <i data-feather="arrow-left" class="w-3.5 h-3.5"></i>
-                            <span>Quay lại In Popup</span>
+                        <button type="button" id="hcm-btn-pick-products" onclick="HomeCommsManager.close(); if(window.AvaPopupStepper) AvaPopupStepper.goTo(2);" class="ava-btn-primary px-4 py-2 text-xs inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                            <span>Đi chọn sản phẩm</span>
                         </button>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1792,9 +1792,16 @@
                                         <h2 class="text-sm md:text-base font-extrabold text-slate-900">Truyền thông tự động</h2>
                                         <span id="comms-data-status-pill" class="hidden">Đang chờ dữ liệu...</span>
                                     </div>
-                                    <p class="text-xs text-slate-600 mt-0.5">
-                                        Giá &amp; Khuyến mãi được cập nhật từ website <span class="font-semibold text-slate-800">avakids.com</span> lúc: <span id="comms-latest-updated-time" class="font-bold text-[#D81B76] tabular-nums">--</span>
-                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        <p class="text-xs text-slate-600">
+                                            Giá &amp; Khuyến mãi được cập nhật từ website <span class="font-semibold text-slate-800">avakids.com</span> lúc: <span id="comms-latest-updated-time" class="font-bold text-[#D81B76] tabular-nums">--</span>
+                                        </p>
+                                        <span id="comms-public-load-status" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Đang chờ dữ liệu...</span>
+                                        <button type="button" id="btn-comms-reload-data" onclick="AdminDealTracker.loadAnalytics(true)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-[11px] border border-sky-200 transition cursor-pointer">
+                                            <i data-feather="refresh-cw" class="w-3 h-3"></i>
+                                            <span>Tải lại giá</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -6519,6 +6526,27 @@
                         sampleBadge.textContent = `Đang tải dữ liệu (${pct}%)...`;
                     }
                     sampleBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+                }
+
+                const pubStatus = document.getElementById('comms-public-load-status');
+                const pubReloadBtn = document.getElementById('btn-comms-reload-data');
+                if (pubStatus) {
+                    if (state === 'loading') {
+                        const loadedStr = opts.loaded ? Number(opts.loaded).toLocaleString('vi-VN') : '';
+                        pubStatus.textContent = loadedStr ? `Đang tải giá (${loadedStr} SP • ${pct}%)...` : `Đang tải giá (${pct}%)...`;
+                        pubStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 animate-pulse';
+                    } else if (state === 'done') {
+                        pubStatus.textContent = 'Đã tải xong';
+                        pubStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    } else if (state === 'error') {
+                        pubStatus.textContent = 'Lỗi tải dữ liệu — bấm Tải lại giá';
+                        pubStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+                    }
+                }
+                if (pubReloadBtn) {
+                    pubReloadBtn.disabled = state === 'loading';
+                    const btnSpan = pubReloadBtn.querySelector('span');
+                    if (btnSpan) btnSpan.textContent = state === 'loading' ? 'Đang tải...' : 'Tải lại giá';
                 }
             },
 
