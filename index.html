@@ -967,6 +967,25 @@
                 </div> <!-- End col-span-4 -->
             </div> <!-- End Top Grid -->
 
+            <!-- THANH CHUYỂN CHẾ ĐỘ TỜ RƠI ZALO (AUTO DEAL HOT / CHỌN TAY) -->
+            <div id="ava-comms-mode-bar" class="hidden ava-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onclick="HomeCommsManager.close()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition cursor-pointer">
+                    <i data-feather="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Quay lại In Popup</span>
+                </button>
+                <div class="inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                    <button type="button" id="btn-comms-mode-auto" onclick="HomeCommsManager.setMode('auto')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#D81B76] shadow-sm transition cursor-pointer">
+                        Truyền thông (Auto)
+                    </button>
+                    <button type="button" id="btn-comms-mode-manual" onclick="HomeCommsManager.setMode('manual')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Tờ rơi chọn tay
+                    </button>
+                </div>
+            </div>
+
+            <!-- KHU VỰC TRUYỀN THÔNG AUTO PUBLIC CHO TẤT CẢ NGƯỜI DÙNG -->
+            <div id="public-comms-auto-host" class="hidden space-y-4"></div>
+
             <!-- STUDIO TRUYỀN THÔNG TRANG CHỦ (GIAO DIỆN RỘNG 12 CỘT Y NHƯ ADMIN DEAL HOT HÔM NAY) -->
             <div id="home-comms-workspace" class="hidden space-y-4">
                 <!-- Thanh tiêu đề & nút quay lại -->
@@ -6079,6 +6098,13 @@
                     const isActive = key === targetKey;
                     const panel = document.getElementById(cfg.panelId);
                     const btn = document.getElementById(cfg.btnId);
+                    if (key === 'comms' && isActive && panel) {
+                        const adminBox = document.getElementById('admin-panel-box');
+                        const designerPanel = document.getElementById('admin-subtab-designer');
+                        if (adminBox && panel.parentElement !== adminBox) {
+                            adminBox.insertBefore(panel, designerPanel || null);
+                        }
+                    }
                     if (panel) panel.classList.toggle('hidden', !isActive);
                     if (btn) btn.className = isActive ? activeBtnCls : idleBtnCls;
                 });
@@ -7008,8 +7034,31 @@
                 this.onFilterChange();
             },
 
+            getCategoryPriorityRank(catName) {
+                const norm = this.stripDiacritics(catName || '');
+                if (!norm) return 900;
+                if (norm.includes('sua')) return 1;
+                if (norm.includes('bim') || /\bta\b/.test(norm)) return 2;
+                if (norm.includes('thuc pham')) return 3;
+                if (norm.includes('cham soc me') || norm.includes('my pham')) return 4;
+                if (norm.includes('suc khoe') || norm.includes('vitamin')) return 5;
+                if (norm.includes('gia dung') || norm.includes('do dung')) return 6;
+                if (norm.includes('do choi')) return 7;
+                if (norm.includes('thoi trang')) return 999;
+                return 100;
+            },
+
+            sortCategoriesByPriority(list) {
+                return [...(list || [])].sort((a, b) => {
+                    const ra = this.getCategoryPriorityRank(a);
+                    const rb = this.getCategoryPriorityRank(b);
+                    if (ra !== rb) return ra - rb;
+                    return String(a || '').localeCompare(String(b || ''), 'vi');
+                });
+            },
+
             populateCategoryFilter() {
-                const groups = Array.from(new Set(this.rows.map((r) => r.category_group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+                const groups = this.sortCategoriesByPriority(Array.from(new Set(this.rows.map((r) => r.category_group).filter(Boolean))));
                 const prevAll = this.zaloAllCategories || [];
                 this.zaloAllCategories = groups;
                 const valid = new Set(groups);
@@ -16361,23 +16410,67 @@
                 this.refreshFromQueue(false);
             },
 
+            commsMode: 'auto',
+
+            setMode(mode = 'auto') {
+                const nextMode = mode === 'manual' ? 'manual' : 'auto';
+                this.commsMode = nextMode;
+
+                const modeBar = document.getElementById('ava-comms-mode-bar');
+                const autoHost = document.getElementById('public-comms-auto-host');
+                const manualWs = document.getElementById('home-comms-workspace');
+                const commsPanel = document.getElementById('admin-subtab-comms');
+                const btnAuto = document.getElementById('btn-comms-mode-auto');
+                const btnManual = document.getElementById('btn-comms-mode-manual');
+
+                const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#D81B76] shadow-sm transition cursor-pointer';
+                const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                if (btnAuto) btnAuto.className = nextMode === 'auto' ? activeCls : idleCls;
+                if (btnManual) btnManual.className = nextMode === 'manual' ? activeCls : idleCls;
+                if (modeBar) modeBar.classList.remove('hidden');
+
+                if (nextMode === 'auto') {
+                    if (manualWs) manualWs.classList.add('hidden');
+                    if (autoHost && commsPanel) {
+                        if (commsPanel.parentElement !== autoHost) {
+                            autoHost.appendChild(commsPanel);
+                        }
+                        commsPanel.classList.remove('hidden');
+                        autoHost.classList.remove('hidden');
+                    }
+                    if (typeof AdminDealTracker !== 'undefined') {
+                        if ((AdminDealTracker.rows || []).length === 0 && !AdminDealTracker._isLoadingAnalytics) {
+                            AdminDealTracker.loadAnalytics(false);
+                        } else if (typeof AdminDealTracker.onCommsTabActivated === 'function') {
+                            AdminDealTracker.onCommsTabActivated();
+                        }
+                    }
+                } else {
+                    if (autoHost) autoHost.classList.add('hidden');
+                    if (manualWs) manualWs.classList.remove('hidden');
+                    this.loadSavedSettings();
+                    this.syncInputsFromState();
+                    this.refreshFromQueue(false);
+                }
+                if (typeof feather !== 'undefined') feather.replace();
+            },
+
             open() {
                 this.isOpen = true;
                 const topGrid = document.getElementById('user-popup-top-grid');
-                const ws = document.getElementById('home-comms-workspace');
                 if (topGrid) topGrid.classList.add('hidden');
-                if (ws) ws.classList.remove('hidden');
-                this.loadSavedSettings();
-                this.syncInputsFromState();
-                this.refreshFromQueue(false);
-                if (typeof feather !== 'undefined') feather.replace();
+                this.setMode('auto');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             },
 
             close() {
                 this.isOpen = false;
                 const topGrid = document.getElementById('user-popup-top-grid');
+                const modeBar = document.getElementById('ava-comms-mode-bar');
+                const autoHost = document.getElementById('public-comms-auto-host');
                 const ws = document.getElementById('home-comms-workspace');
+                if (modeBar) modeBar.classList.add('hidden');
+                if (autoHost) autoHost.classList.add('hidden');
                 if (ws) ws.classList.add('hidden');
                 if (topGrid) topGrid.classList.remove('hidden');
                 TemplateEngine.updateLivePreview();
@@ -19365,6 +19458,7 @@
                 const orderView = document.getElementById("order-view");
                 const adminView = document.getElementById("admin-view");
                 const commsWs = document.getElementById("home-comms-workspace");
+                const commsAuto = document.getElementById("public-comms-auto-host");
                 const btnUser = document.getElementById("btn-view-user");
                 const btnComms = document.getElementById("u-tab-TRUYENTHONG");
                 const btnOrder = document.getElementById("home-btn-create-order");
@@ -19373,7 +19467,7 @@
                 const isOrder = orderView && !orderView.classList.contains("hidden");
                 const isAdmin = adminView && !adminView.classList.contains("hidden");
                 const isUser = userView && !userView.classList.contains("hidden");
-                const isComms = isUser && commsWs && !commsWs.classList.contains("hidden");
+                const isComms = isUser && ((commsWs && !commsWs.classList.contains("hidden")) || (commsAuto && !commsAuto.classList.contains("hidden")));
 
                 if (btnUser) btnUser.classList.toggle("ava-nav-active", Boolean(isUser && !isComms));
                 if (btnComms) btnComms.classList.toggle("ava-nav-active", Boolean(isComms));
@@ -19397,7 +19491,7 @@
             };
 
             const viewObs = new MutationObserver(syncHeaderNavState);
-            ["user-view", "order-view", "admin-view", "home-comms-workspace"].forEach((id) => {
+            ["user-view", "order-view", "admin-view", "home-comms-workspace", "public-comms-auto-host"].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) viewObs.observe(el, { attributes: true, attributeFilter: ["class"] });
             });
@@ -19490,7 +19584,8 @@
                     const nextStep3Btn = document.getElementById("sticky-next-step3-btn");
                     const stickyPrintBtn = document.getElementById("sticky-open-preview-btn");
                     const commsWs = document.getElementById("home-comms-workspace");
-                    const isComms = commsWs && !commsWs.classList.contains("hidden");
+                    const commsAuto = document.getElementById("public-comms-auto-host");
+                    const isComms = (commsWs && !commsWs.classList.contains("hidden")) || (commsAuto && !commsAuto.classList.contains("hidden"));
 
                     if (topGrid) topGrid.classList.toggle("hidden", s === 3 || Boolean(isComms));
                     if (step1Card) step1Card.classList.toggle("hidden", s !== 1);
