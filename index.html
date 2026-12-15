@@ -8345,12 +8345,13 @@
                     ? Math.round(origNum).toLocaleString('vi-VN') + ' Đ'
                     : '';
 
+                const safePromo = this.sanitizeFlashPromoText(item.promo_text || '', Boolean(item.is_flash_sale));
                 const promoParts = [];
-                if (item.is_flash_sale && !/flash\s*sale/i.test(item.promo_text || '')) {
+                if (item.is_flash_sale && !/flash\s*sale/i.test(safePromo)) {
                     promoParts.push('FLASH SALE');
                 }
-                if (item.promo_text && String(item.promo_text).trim().toLowerCase() !== 'không có') {
-                    promoParts.push(String(item.promo_text).trim());
+                if (safePromo) {
+                    promoParts.push(safePromo);
                 }
 
                 await DBManager.addProduct({
@@ -13299,7 +13300,9 @@
                 if (typeof window !== 'undefined' && window.AvakidsPromoHelper && typeof window.AvakidsPromoHelper.formatPromoDisplay === 'function') {
                     return window.AvakidsPromoHelper.formatPromoDisplay(item);
                 }
-                return String(item.promo_text || '').trim();
+                return (typeof AdminDealTracker !== 'undefined' && typeof AdminDealTracker.sanitizeFlashPromoText === 'function')
+                    ? AdminDealTracker.sanitizeFlashPromoText(item.promo_text || '', Boolean(item.is_flash_sale))
+                    : String(item.promo_text || '').trim();
             },
 
             updateCatalogBadge() {
@@ -17698,6 +17701,9 @@
                     const formatted = String(window.AvakidsCatalog.formatPromo(item) || '').trim();
                     // Loại bỏ dòng FLASH SALE lặp lại vì đã có badge riêng
                     return formatted.split('\n').filter((l) => !/^flash\s*sale$/i.test(l.trim())).join(' • ');
+                }
+                if (typeof AdminDealTracker !== 'undefined' && typeof AdminDealTracker.sanitizeFlashPromoText === 'function') {
+                    return AdminDealTracker.sanitizeFlashPromoText(item.promo_text || '', Boolean(item.is_flash_sale));
                 }
                 const raw = String(item.promo_text || '').trim();
                 return /^không có$/i.test(raw) ? '' : raw;
