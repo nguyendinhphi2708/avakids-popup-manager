@@ -6614,7 +6614,7 @@
                         this.usingFallbackCatalog = false;
                         if (noticeEl) noticeEl.classList.add('hidden');
                         try {
-                            const webRows = await this.fetchPagedSupabase('product_catalog', 'product_code,web_product_id', 'id.asc');
+                            const webRows = await this.fetchPagedSupabase('product_web_ids', 'product_code,web_product_id', 'product_code.asc');
                             const map = {};
                             (webRows || []).forEach((w) => {
                                 const code = String(w.product_code || '').trim();

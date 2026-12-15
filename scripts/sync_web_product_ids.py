@@ -90,18 +90,17 @@ def resolve_one(item: Dict[str, str]) -> Tuple[str, str, str]:
     return sku, web_id, "html" if web_id else "not_found"
 
 
-def patch_web_id(supabase_url: str, supabase_key: str, sku: str, web_id: str) -> None:
+def upsert_web_id(supabase_url: str, supabase_key: str, sku: str, web_id: str) -> None:
     base = supabase_url.rstrip("/")
-    resp = requests.patch(
-        f"{base}/rest/v1/product_catalog",
+    resp = requests.post(
+        f"{base}/rest/v1/product_web_ids?on_conflict=product_code",
         headers={
             "apikey": supabase_key,
             "Authorization": f"Bearer {supabase_key}",
             "Content-Type": "application/json",
-            "Prefer": "return=minimal",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
         },
-        params={"product_code": f"eq.{sku}"},
-        json={"web_product_id": web_id},
+        json={"product_code": sku, "web_product_id": web_id},
         timeout=20,
     )
     if not resp.ok:
@@ -132,14 +131,24 @@ def main() -> int:
     sb_headers = {"apikey": supabase_key, "Authorization": f"Bearer {supabase_key}"}
     base = supabase_url.rstrip("/")
 
-    select_cols = "product_code,product_url,web_product_id" if args.only_missing else "product_code,product_url"
-    cat_params: Dict[str, str] = {"select": select_cols}
+    cat_params: Dict[str, str] = {"select": "product_code,product_url"}
     if args.sku.strip():
         cat_params["product_code"] = f"eq.{args.sku.strip()}"
-    elif args.only_missing:
-        cat_params["web_product_id"] = "is.null"
 
     cat_rows = paginated_get(f"{base}/rest/v1/product_catalog", sb_headers, cat_params, args.limit)
+
+    existing_web_codes = set()
+    if args.only_missing and not args.sku.strip():
+        try:
+            existing_rows = paginated_get(
+                f"{base}/rest/v1/product_web_ids",
+                sb_headers,
+                {"select": "product_code"},
+                10000,
+            )
+            existing_web_codes = {str(r.get("product_code") or "").strip() for r in existing_rows}
+        except Exception:
+            existing_web_codes = set()
 
     # Bổ sung product_url/image_url mới nhất từ v_price_analytics_today nếu có
     url_map: Dict[str, Dict[str, str]] = {}
@@ -163,7 +172,7 @@ def main() -> int:
     tasks: List[Dict[str, str]] = []
     for r in cat_rows:
         sku = str(r.get("product_code") or "").strip()
-        if not sku:
+        if not sku or sku in existing_web_codes:
             continue
         extra = url_map.get(sku, {})
         prod_url = extra.get("product_url") or str(r.get("product_url") or "").strip()
@@ -193,7 +202,7 @@ def main() -> int:
                     if ok_count < 15:
                         print(f"[DRY-RUN] {sku} -> #{web_id} ({source})")
                 else:
-                    patch_web_id(supabase_url, supabase_key, sku, web_id)
+                    upsert_web_id(supabase_url, supabase_key, sku, web_id)
                 ok_count += 1
                 if not args.dry_run and ok_count % 100 == 0:
                     print(f"[PROGRESS] Đã cập nhật {ok_count}/{len(tasks)} mã...")
