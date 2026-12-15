@@ -442,13 +442,24 @@
     return lines.join('\n');
   }
 
+  function sanitizeFlashPromo(rawText, isFlash) {
+    const raw = String(rawText || '').trim();
+    if (!raw || /^không có$/i.test(raw)) return '';
+    if (!isFlash) return raw;
+    // Khi sản phẩm đang Flash Sale: chỉ giữ nhánh KM có ghi rõ "Flash Sale"
+    // để tránh dính quà tặng của giá thường khi web đã tắt quà thường.
+    const branches = raw.split('|').map((b) => b.trim()).filter(Boolean);
+    const flashBranches = branches.filter((b) => /flash\s*sale/i.test(b));
+    return flashBranches.join(' | ');
+  }
+
   function formatPromoDisplay(item) {
     const parts = [];
-    if (item.promo_text && String(item.promo_text).trim().toLowerCase() !== 'không có') {
-      const pText = String(item.promo_text).trim();
-      parts.push(state.compactPromo ? compactPromoText(pText) : pText);
+    const safePromo = sanitizeFlashPromo(item.promo_text, Boolean(item.is_flash_sale));
+    if (safePromo) {
+      parts.push(state.compactPromo ? compactPromoText(safePromo) : safePromo);
     }
-    if (item.is_flash_sale && !/flash\s*sale/i.test(item.promo_text || '')) {
+    if (item.is_flash_sale && !parts.some((p) => /flash\s*sale/i.test(p))) {
       parts.unshift('FLASH SALE');
     }
     return parts.join('\n');
@@ -459,6 +470,7 @@
     window.AvakidsPromoHelper = {
       compactPromoText,
       formatPromoDisplay,
+      sanitizeFlashPromo,
       compressPromoBranch,
       parseGiftItem
     };

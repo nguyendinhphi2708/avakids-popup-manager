@@ -8671,12 +8671,21 @@
                 return groups;
             },
 
+            sanitizeFlashPromoText(rawPromo, isFlash = false) {
+                const raw = String(rawPromo || '').trim();
+                if (!raw || /^không có$/i.test(raw)) return '';
+                if (!isFlash) return raw;
+                const branches = raw.split('|').map((b) => b.trim()).filter(Boolean);
+                return branches.filter((b) => /flash\s*sale/i.test(b)).join(' | ');
+            },
+
             formatZaloPromoFromPrintLogic(itemOrRaw) {
                 const rawPromo = typeof itemOrRaw === 'string'
                     ? itemOrRaw
                     : (itemOrRaw?.rawPromoText ?? itemOrRaw?.promo_text ?? '');
-                const rawClean = String(rawPromo || '').trim();
-                if (!rawClean || /^không có$/i.test(rawClean)) return '';
+                const isFlash = typeof itemOrRaw === 'object' && itemOrRaw !== null ? Boolean(itemOrRaw.is_flash_sale) : false;
+                const rawClean = this.sanitizeFlashPromoText(rawPromo, isFlash);
+                if (!rawClean) return '';
 
                 // Tái sử dụng trực tiếp logic rút gọn KM của phần In (in-sieu-toc.js -> window.AvakidsPromoHelper)
                 const helper = (typeof window !== 'undefined' && window.AvakidsPromoHelper)
@@ -8701,8 +8710,9 @@
                 const groupsMap = new Map();
                 for (const r of pool) {
                     const { baseName, sizeLabel, pieceCount } = this.cleanCustomerProductName(r.product_name || '');
-                    const cleanPromo = this.cleanCustomerPromoText(r.promo_text || '');
-                    const printCompactPromo = this.formatZaloPromoFromPrintLogic(r);
+                    const safePromoRaw = this.sanitizeFlashPromoText(r.promo_text || '', Boolean(r.is_flash_sale));
+                    const cleanPromo = this.cleanCustomerPromoText(safePromoRaw);
+                    const printCompactPromo = this.formatZaloPromoFromPrintLogic({ rawPromoText: safePromoRaw, is_flash_sale: Boolean(r.is_flash_sale) });
                     const priceKey = Math.round(Number(r.current_price || 0));
                     const key = `${this.stripDiacritics(baseName)}||${priceKey}||${this.stripDiacritics(cleanPromo)}`;
 
@@ -8728,7 +8738,7 @@
                             diff_vs_avg7d: r.diff_vs_avg7d !== null && r.diff_vs_avg7d !== undefined ? Number(r.diff_vs_avg7d) : 0,
                             cleanPromo,
                             printCompactPromo,
-                            rawPromoText: String(r.promo_text || ''),
+                            rawPromoText: safePromoRaw,
                             image_url: r.image_url || '',
                             sku: r.sku || '',
                             product_url: r.product_url || '',
@@ -19504,7 +19514,7 @@
             AvaPopupStepper.goTo(1);
         });
     </script>
-    <script src="in-sieu-toc.js?v=20261206b"></script>
+    <script src="in-sieu-toc.js?v=20261215a"></script>
 </body>
 </html>
 
