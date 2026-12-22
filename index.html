@@ -3250,6 +3250,21 @@
                                             Hàng Thừa (Số âm)
                                         </button>
                                     </div>
+                                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                                        <span class="text-xs font-bold text-slate-700">Sắp xếp từ cao tới thấp:</span>
+                                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer select-none">
+                                            <input type="checkbox" id="inv-sort-stock" onchange="AdminInventoryFlyer.toggleSort('stock', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                            <span>Tồn kho</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer select-none">
+                                            <input type="checkbox" id="inv-sort-checked" onchange="AdminInventoryFlyer.toggleSort('checked', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                            <span>SL Kiểm</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-indigo-400 cursor-pointer select-none">
+                                            <input type="checkbox" id="inv-sort-diff" onchange="AdminInventoryFlyer.toggleSort('diff', this.checked)" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                            <span>Chênh lệch</span>
+                                        </label>
+                                    </div>
                                 </div>
 
                                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
@@ -6720,6 +6735,7 @@
         const AdminInventoryFlyer = {
             allRows: [],
             filterMode: 'all', // 'all' | 'shortage' | 'surplus'
+            sortBy: 'none', // 'none' | 'stock' | 'checked' | 'diff'
             renderedPages: [], // [{ pageNum, dataUrl, count }]
             fileName: '',
             isRendering: false,
@@ -6827,9 +6843,30 @@
             },
 
             getFilteredRows() {
-                if (this.filterMode === 'shortage') return this.allRows.filter((r) => r.diff > 0);
-                if (this.filterMode === 'surplus') return this.allRows.filter((r) => r.diff < 0);
-                return this.allRows;
+                let list = this.allRows;
+                if (this.filterMode === 'shortage') list = list.filter((r) => r.diff > 0);
+                else if (this.filterMode === 'surplus') list = list.filter((r) => r.diff < 0);
+                else list = [...list];
+
+                if (this.sortBy === 'stock') {
+                    list.sort((a, b) => b.stock - a.stock);
+                } else if (this.sortBy === 'checked') {
+                    list.sort((a, b) => b.checked - a.checked);
+                } else if (this.sortBy === 'diff') {
+                    list.sort((a, b) => (Math.abs(b.diff) - Math.abs(a.diff)) || (b.diff - a.diff));
+                }
+                return list;
+            },
+
+            toggleSort(field, checked) {
+                this.sortBy = checked ? field : 'none';
+                ['stock', 'checked', 'diff'].forEach((f) => {
+                    const cb = document.getElementById(`inv-sort-${f}`);
+                    if (cb) cb.checked = (this.sortBy === f);
+                });
+                if (this.allRows.length > 0) {
+                    this.renderAllPages();
+                }
             },
 
             setFilter(mode, shouldRender = true) {
