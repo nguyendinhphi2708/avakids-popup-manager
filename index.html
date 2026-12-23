@@ -4168,9 +4168,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '23/12/2026 22:10',
-            version: '2026.12.23-2210',
-            note: 'Thêm chế độ Kho quà Web (hiển thị ảnh quà + mua sản phẩm gì được tặng) trong tab Quà Khuyến Mãi'
+            updatedAt: '23/12/2026 22:15',
+            version: '2026.12.23-2215',
+            note: 'Thêm phóng to ảnh siêu lớn (bự chảng) khi rê chuột vào ảnh quà tặng & ảnh xem trước'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -6460,6 +6460,46 @@
             }
         };
 
+        const AdminGiantImageZoom = {
+            el: null,
+            ensureEl() {
+                if (this.el) return this.el;
+                const div = document.createElement('div');
+                div.id = 'admin-giant-image-zoom';
+                div.className = 'fixed z-[9999] pointer-events-none hidden bg-white rounded-2xl border-2 border-amber-400 shadow-2xl p-3 flex flex-col items-center gap-2';
+                div.style.maxWidth = '85vw';
+                div.style.maxHeight = '88vh';
+                div.innerHTML = `
+                    <img id="admin-giant-zoom-img" src="" referrerpolicy="no-referrer" class="w-[480px] h-[480px] max-w-[80vw] max-h-[75vh] object-contain rounded-xl bg-white" alt="">
+                    <div id="admin-giant-zoom-caption" class="text-xs font-extrabold text-slate-800 text-center max-w-[460px] truncate px-2"></div>
+                `;
+                document.body.appendChild(div);
+                this.el = div;
+                return div;
+            },
+            show(target, customSrc, customTitle) {
+                const src = customSrc || target?.getAttribute('data-zoom-src') || '';
+                if (!src) return;
+                const title = customTitle || target?.getAttribute('data-zoom-title') || '';
+                const el = this.ensureEl();
+                const img = document.getElementById('admin-giant-zoom-img');
+                const cap = document.getElementById('admin-giant-zoom-caption');
+                if (img) img.src = src;
+                if (cap) {
+                    cap.textContent = title;
+                    cap.classList.toggle('hidden', !title);
+                }
+                el.classList.remove('hidden');
+                // Đặt cố định ở góc phải/giữa màn hình để ảnh bự chảng không bị cắt
+                el.style.left = '50%';
+                el.style.top = '50%';
+                el.style.transform = 'translate(-50%, -50%)';
+            },
+            hide() {
+                if (this.el) this.el.classList.add('hidden');
+            }
+        };
+
         const AdminExcelImageTool = {
             rawBuffer: null,
             fileName: '',
@@ -6673,7 +6713,7 @@
                         <td class="px-3 py-2 text-slate-400 font-mono">${pr.rowNum}</td>
                         <td class="px-3 py-2">
                             ${pr.imgUrl
-                                ? `<img src="${Utils.escapeHTML(pr.imgUrl)}" referrerpolicy="no-referrer" class="w-14 h-14 object-contain rounded-lg border border-slate-200 bg-white" alt="">`
+                                ? `<img src="${Utils.escapeHTML(pr.imgUrl)}" referrerpolicy="no-referrer" data-zoom-src="${Utils.escapeHTML(pr.imgUrl)}" data-zoom-title="${Utils.escapeHTML(pr.msp)}" onmouseenter="AdminGiantImageZoom.show(this)" onmouseleave="AdminGiantImageZoom.hide()" class="w-14 h-14 object-contain rounded-lg border border-slate-200 bg-white cursor-zoom-in" alt="">`
                                 : `<span class="inline-block px-2 py-1 rounded bg-slate-100 text-slate-400 text-[10px] font-bold">Chưa có</span>`
                             }
                         </td>
@@ -7514,7 +7554,7 @@
 
                 tbody.innerHTML = filtered.map(({ gift, parents }) => {
                     const imgHtml = gift.image_url
-                        ? `<img src="${Utils.escapeHTML(gift.image_url)}" referrerpolicy="no-referrer" loading="lazy" class="w-16 h-16 object-contain rounded-xl border border-slate-200 bg-white mx-auto" alt="">`
+                        ? `<img src="${Utils.escapeHTML(gift.image_url)}" referrerpolicy="no-referrer" loading="lazy" data-zoom-src="${Utils.escapeHTML(gift.image_url)}" data-zoom-title="${Utils.escapeHTML(`${gift.product_code} — ${gift.gift_name}`)}" onmouseenter="AdminGiantImageZoom.show(this)" onmouseleave="AdminGiantImageZoom.hide()" class="w-16 h-16 object-contain rounded-xl border border-slate-200 bg-white mx-auto cursor-zoom-in hover:border-amber-400 transition" alt="">`
                         : `<div class="w-16 h-16 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-[10px] font-bold mx-auto">No IMG</div>`;
 
                     const condHtml = gift.promo_title
