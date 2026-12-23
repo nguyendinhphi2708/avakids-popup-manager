@@ -7315,15 +7315,15 @@
 
             async init() {
                 await AdminExcelImageTool.init();
-                await this.loadGiftCatalog();
-                this.updateCatalogStatus();
+                const ok = await this.loadGiftCatalog();
+                if (ok) this.updateCatalogStatus();
                 if (this.allRows.length > 0) {
                     this.renderBillFilterButtons();
                 }
             },
 
             async loadGiftCatalog(force = false) {
-                if (this.loadedGiftCatalog && !force) return;
+                if (this.loadedGiftCatalog && !force) return true;
                 try {
                     const url = `${SUPABASE_URL}/rest/v1/gift_catalog?select=product_code,gift_name,image_url&limit=5000`;
                     const res = await fetch(url, {
@@ -7334,7 +7334,7 @@
                     });
                     if (!res.ok) {
                         this.updateCatalogStatus('Chưa có bảng gift_catalog (cần chạy SQL & đồng bộ)');
-                        return;
+                        return false;
                     }
                     const data = await res.json();
                     if (Array.isArray(data)) {
@@ -7349,8 +7349,10 @@
                             }
                         });
                         this.loadedGiftCatalog = true;
+                        return true;
                     }
                 } catch (_) {}
+                return false;
             },
 
             updateCatalogStatus(customMsg) {
