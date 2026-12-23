@@ -3311,14 +3311,26 @@
                                     <i data-feather="gift" class="w-5 h-5"></i>
                                 </div>
                                 <div>
-                                    <h2 class="text-sm md:text-base font-extrabold text-slate-900">Xuất Ảnh Quà Khuyến Mãi (12 Quà / Ảnh)</h2>
-                                    <p class="text-xs text-slate-500 mt-0.5">Upload file <code class="font-mono">.xlsx</code> / <code class="font-mono">.csv</code> (Mã SP, Tên SP, Qui cách, Mức Bill, Tồn) → tự lấy ảnh quà từ kho đã đồng bộ, xuất lưới 3×4 tiêu đề <strong>QUÀ KHUYẾN MÃI</strong>.</p>
+                                    <h2 class="text-sm md:text-base font-extrabold text-slate-900">Quà Khuyến Mãi &amp; Kho Quà Web</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Xuất ảnh 3×4 từ file Excel/CSV hoặc tra cứu trực tiếp danh sách quà đang có trên web kèm sản phẩm cần mua để được tặng.</p>
                                 </div>
                             </div>
-                            <span id="gift-flyer-catalog-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">
-                                Đang tải kho ảnh quà...
-                            </span>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                                    <button type="button" id="gift-tab-btn-excel" onclick="AdminGiftFlyer.switchSubMode('excel')" class="px-3 py-1.5 rounded-lg bg-white text-amber-700 shadow-sm cursor-pointer">
+                                        Xuất ảnh từ Excel
+                                    </button>
+                                    <button type="button" id="gift-tab-btn-catalog" onclick="AdminGiftFlyer.switchSubMode('catalog')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+                                        Kho quà Web
+                                    </button>
+                                </div>
+                                <span id="gift-flyer-catalog-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">
+                                    Đang tải kho ảnh quà...
+                                </span>
+                            </div>
                         </div>
+
+                        <div id="gift-mode-excel-wrap" class="space-y-5">
 
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                             <div class="lg:col-span-5">
@@ -3377,6 +3389,35 @@
                         </div>
 
                         <div id="gift-flyer-pages-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                        </div> <!-- End gift-mode-excel-wrap -->
+
+                        <!-- CHẾ ĐỘ 2: DANH SÁCH KHO QUÀ WEB + MUA GÌ ĐƯỢC TẶNG -->
+                        <div id="gift-mode-catalog-wrap" class="hidden space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="relative flex-1 max-w-md">
+                                    <input type="text" id="gift-catalog-search" oninput="AdminGiftFlyer.renderGiftCatalogList()" placeholder="Tìm theo mã quà, tên quà, hoặc tên sản phẩm mua (VD: Similac, Friso, Balo...)" class="ava-input text-xs pl-3 pr-8 py-2">
+                                </div>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span id="gift-catalog-list-count" class="font-bold text-slate-600">0 quà</span>
+                                    <button type="button" onclick="AdminGiftFlyer.refreshGiftCatalog()" class="ava-btn-secondary px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <i data-feather="refresh-cw" class="w-3.5 h-3.5"></i> Tải lại
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead class="bg-slate-100 text-slate-700 font-extrabold uppercase text-[11px]">
+                                        <tr>
+                                            <th class="px-3.5 py-2.5 border-b border-slate-200 w-24 text-center">Hình ảnh</th>
+                                            <th class="px-3.5 py-2.5 border-b border-slate-200 min-w-[220px]">Quà tặng khuyến mãi</th>
+                                            <th class="px-3.5 py-2.5 border-b border-slate-200 min-w-[300px]">Mua sản phẩm gì được tặng?</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="gift-catalog-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div> <!-- End admin-subtab-gift-flyer -->
             </div>
@@ -4127,9 +4168,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '23/12/2026 21:35',
-            version: '2026.12.23-2135',
-            note: 'Thêm tab Quà Khuyến Mãi (3x4, lọc Mức Bill, sắp xếp tồn) & đồng bộ kho gift_catalog'
+            updatedAt: '23/12/2026 22:10',
+            version: '2026.12.23-2210',
+            note: 'Thêm chế độ Kho quà Web (hiển thị ảnh quà + mua sản phẩm gì được tặng) trong tab Quà Khuyến Mãi'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -7304,7 +7345,9 @@
         };
 
         const AdminGiftFlyer = {
-            giftMap: new Map(), // product_code -> { gift_name, image_url }
+            giftMap: new Map(), // product_code -> { product_code, gift_name, image_url, sample_parent_sku, sample_parent_name, promo_title }
+            giftList: [],
+            subMode: 'excel', // 'excel' | 'catalog'
             allRows: [],
             billFilter: 'all', // 'all' | '__NO_BILL__' | '__HAS_IMG__' | '__NO_IMG__' | 'BILL ...'
             sortStockDesc: false,
@@ -7320,12 +7363,41 @@
                 if (this.allRows.length > 0) {
                     this.renderBillFilterButtons();
                 }
+                if (this.subMode === 'catalog') {
+                    this.renderGiftCatalogList();
+                }
+            },
+
+            switchSubMode(mode) {
+                this.subMode = mode === 'catalog' ? 'catalog' : 'excel';
+                const excelWrap = document.getElementById('gift-mode-excel-wrap');
+                const catalogWrap = document.getElementById('gift-mode-catalog-wrap');
+                const btnExcel = document.getElementById('gift-tab-btn-excel');
+                const btnCatalog = document.getElementById('gift-tab-btn-catalog');
+
+                const activeCls = 'px-3 py-1.5 rounded-lg bg-white text-amber-700 shadow-sm cursor-pointer';
+                const idleCls = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+
+                if (excelWrap) excelWrap.classList.toggle('hidden', this.subMode !== 'excel');
+                if (catalogWrap) catalogWrap.classList.toggle('hidden', this.subMode !== 'catalog');
+                if (btnExcel) btnExcel.className = this.subMode === 'excel' ? activeCls : idleCls;
+                if (btnCatalog) btnCatalog.className = this.subMode === 'catalog' ? activeCls : idleCls;
+
+                if (this.subMode === 'catalog') {
+                    this.renderGiftCatalogList();
+                }
+            },
+
+            async refreshGiftCatalog() {
+                await this.loadGiftCatalog(true);
+                this.updateCatalogStatus();
+                this.renderGiftCatalogList();
             },
 
             async loadGiftCatalog(force = false) {
                 if (this.loadedGiftCatalog && !force) return true;
                 try {
-                    const url = `${SUPABASE_URL}/rest/v1/gift_catalog?select=product_code,gift_name,image_url&limit=5000`;
+                    const url = `${SUPABASE_URL}/rest/v1/gift_catalog?select=product_code,gift_name,image_url,sample_parent_sku,sample_parent_name,promo_title&order=gift_name.asc&limit=5000`;
                     const res = await fetch(url, {
                         headers: {
                             apikey: SUPABASE_ANON_KEY,
@@ -7339,20 +7411,146 @@
                     const data = await res.json();
                     if (Array.isArray(data)) {
                         this.giftMap.clear();
+                        this.giftList = [];
                         data.forEach((row) => {
                             const code = String(row.product_code || '').trim();
                             if (code) {
-                                this.giftMap.set(code, {
+                                const item = {
+                                    product_code: code,
                                     gift_name: String(row.gift_name || '').trim(),
-                                    image_url: String(row.image_url || '').trim()
-                                });
+                                    image_url: String(row.image_url || '').trim(),
+                                    sample_parent_sku: String(row.sample_parent_sku || '').trim(),
+                                    sample_parent_name: String(row.sample_parent_name || '').trim(),
+                                    promo_title: String(row.promo_title || '').trim()
+                                };
+                                this.giftMap.set(code, item);
+                                this.giftList.push(item);
                             }
                         });
                         this.loadedGiftCatalog = true;
+                        const btnCatalog = document.getElementById('gift-tab-btn-catalog');
+                        if (btnCatalog) btnCatalog.textContent = `Kho quà Web (${this.giftList.length})`;
                         return true;
                     }
                 } catch (_) {}
                 return false;
+            },
+
+            findParentProductsForGift(gift) {
+                const results = [];
+                const seen = new Set();
+                const addParent = (sku, name, price, promo) => {
+                    const s = String(sku || '').trim();
+                    const n = String(name || '').trim();
+                    if (!s && !n) return;
+                    const key = s || n;
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    results.push({ sku: s, name: n, price: Number(price || 0), promo: String(promo || '').trim() });
+                };
+
+                const gNameNorm = AdminInventoryFlyer.normalizeHeaderKey(gift.gift_name);
+                const pool = [];
+                if (typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.rows) && AdminDealTracker.rows.length > 0) {
+                    AdminDealTracker.rows.forEach((r) => {
+                        pool.push({
+                            sku: r.sku,
+                            name: r.product_name,
+                            price: r.current_price,
+                            promo: r.promo_text
+                        });
+                    });
+                } else if (Array.isArray(AdminExcelImageTool.cachedProducts) && AdminExcelImageTool.cachedProducts.length > 0) {
+                    AdminExcelImageTool.cachedProducts.forEach((p) => {
+                        pool.push({
+                            sku: p.product_code || p.sku,
+                            name: p.name || p.product_name,
+                            price: p.sale_price,
+                            promo: p.promo_text || p.promotions
+                        });
+                    });
+                }
+
+                if (gNameNorm && pool.length > 0) {
+                    pool.forEach((p) => {
+                        if (!p.promo || p.promo === 'Không có') return;
+                        const pNorm = AdminInventoryFlyer.normalizeHeaderKey(p.promo);
+                        if (pNorm.includes(gNameNorm)) {
+                            addParent(p.sku, p.name, p.price, p.promo);
+                        }
+                    });
+                }
+
+                if (gift.sample_parent_sku || gift.sample_parent_name) {
+                    addParent(gift.sample_parent_sku, gift.sample_parent_name, 0, gift.promo_title);
+                }
+                return results;
+            },
+
+            renderGiftCatalogList() {
+                const tbody = document.getElementById('gift-catalog-tbody');
+                const countEl = document.getElementById('gift-catalog-list-count');
+                if (!tbody) return;
+
+                const q = AdminInventoryFlyer.normalizeHeaderKey(document.getElementById('gift-catalog-search')?.value || '');
+                const rowsWithParents = this.giftList.map((g) => ({
+                    gift: g,
+                    parents: this.findParentProductsForGift(g)
+                }));
+
+                const filtered = q ? rowsWithParents.filter(({ gift, parents }) => {
+                    const hay = AdminInventoryFlyer.normalizeHeaderKey(
+                        `${gift.product_code} ${gift.gift_name} ${gift.promo_title} ${parents.map((p) => `${p.sku} ${p.name}`).join(' ')}`
+                    );
+                    return hay.includes(q);
+                }) : rowsWithParents;
+
+                if (countEl) countEl.textContent = `${filtered.length} / ${this.giftList.length} quà`;
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-slate-400">Không tìm thấy quà tặng phù hợp.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(({ gift, parents }) => {
+                    const imgHtml = gift.image_url
+                        ? `<img src="${Utils.escapeHTML(gift.image_url)}" referrerpolicy="no-referrer" loading="lazy" class="w-16 h-16 object-contain rounded-xl border border-slate-200 bg-white mx-auto" alt="">`
+                        : `<div class="w-16 h-16 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-[10px] font-bold mx-auto">No IMG</div>`;
+
+                    const condHtml = gift.promo_title
+                        ? `<div class="inline-block px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold mb-1.5">${Utils.escapeHTML(gift.promo_title)}</div>`
+                        : '';
+
+                    const maxShow = 4;
+                    const shownParents = parents.slice(0, maxShow);
+                    const hiddenCount = parents.length - shownParents.length;
+                    const parentsHtml = shownParents.length > 0
+                        ? `<ul class="space-y-1">
+                            ${shownParents.map((p) => `
+                                <li class="text-xs text-slate-700 flex flex-wrap items-center gap-1.5">
+                                    <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${Utils.escapeHTML(p.sku)}</span>
+                                    <span class="font-semibold">${Utils.escapeHTML(p.name)}</span>
+                                    ${p.price > 0 ? `<span class="text-rose-600 font-bold">(${Number(p.price).toLocaleString('vi-VN')}đ)</span>` : ''}
+                                </li>
+                            `).join('')}
+                            ${hiddenCount > 0 ? `<li class="text-[11px] text-slate-400 font-semibold">+ và ${hiddenCount} sản phẩm khác cũng tặng quà này</li>` : ''}
+                           </ul>`
+                        : `<span class="text-slate-400 italic">Chưa rõ sản phẩm áp dụng</span>`;
+
+                    return `
+                        <tr class="hover:bg-amber-50/30 transition">
+                            <td class="px-3.5 py-2.5 align-top">${imgHtml}</td>
+                            <td class="px-3.5 py-2.5 align-top space-y-1">
+                                <div class="font-mono text-[11px] font-bold text-slate-500">${Utils.escapeHTML(gift.product_code)}</div>
+                                <div class="font-bold text-slate-900">${Utils.escapeHTML(gift.gift_name)}</div>
+                            </td>
+                            <td class="px-3.5 py-2.5 align-top">
+                                ${condHtml}
+                                ${parentsHtml}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             },
 
             updateCatalogStatus(customMsg) {
