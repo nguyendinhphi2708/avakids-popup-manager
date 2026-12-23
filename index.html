@@ -1288,6 +1288,9 @@
                         <button type="button" onclick="AdminSubTabs.switchTab('inventory-flyer')" id="adm-subtab-btn-inventory-flyer" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
                             <i data-feather="grid" class="w-4 h-4"></i> Ảnh Kiểm Kê
                         </button>
+                        <button type="button" onclick="AdminSubTabs.switchTab('gift-flyer')" id="adm-subtab-btn-gift-flyer" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+                            <i data-feather="gift" class="w-4 h-4"></i> Quà Khuyến Mãi
+                        </button>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 px-1">
                         <span class="text-[11px] text-slate-500 hidden xl:inline">
@@ -3298,6 +3301,84 @@
                         <div id="inv-flyer-pages-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
                     </div>
                 </div> <!-- End admin-subtab-inventory-flyer -->
+
+                <!-- SUBTAB 7: QUÀ KHUYẾN MÃI (LƯỚI 3x4) -->
+                <div id="admin-subtab-gift-flyer" class="hidden space-y-5">
+                    <div class="ava-card p-5 space-y-5 border-l-4 border-l-amber-500">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i data-feather="gift" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-sm md:text-base font-extrabold text-slate-900">Xuất Ảnh Quà Khuyến Mãi (12 Quà / Ảnh)</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Upload file <code class="font-mono">.xlsx</code> / <code class="font-mono">.csv</code> (Mã SP, Tên SP, Qui cách, Mức Bill, Tồn) → tự lấy ảnh quà từ kho đã đồng bộ, xuất lưới 3×4 tiêu đề <strong>QUÀ KHUYẾN MÃI</strong>.</p>
+                                </div>
+                            </div>
+                            <span id="gift-flyer-catalog-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">
+                                Đang tải kho ảnh quà...
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <div class="lg:col-span-5">
+                                <label for="gift-flyer-file-input" class="h-full flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-amber-500 bg-slate-50/70 hover:bg-amber-50/30 transition cursor-pointer text-center">
+                                    <i data-feather="upload-cloud" class="w-7 h-7 text-amber-600"></i>
+                                    <div class="text-xs font-bold text-slate-700" id="gift-flyer-file-name">Bấm để chọn file quà khuyến mãi (.xlsx hoặc .csv)</div>
+                                    <div class="text-[11px] text-slate-400">Giữ nguyên thứ tự file upload · Cột 4: Mức Bill · Cột 5: SL Tồn</div>
+                                    <input type="file" id="gift-flyer-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="AdminGiftFlyer.onFileSelected(this.files[0])">
+                                </label>
+                            </div>
+
+                            <div class="lg:col-span-7 bg-slate-50/80 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-4">
+                                <div class="space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-slate-700">Lọc theo Mức Bill &amp; Trạng thái ảnh:</span>
+                                        <span id="gift-flyer-stats" class="text-[11px] font-semibold text-slate-500">Chưa có dữ liệu</span>
+                                    </div>
+                                    <div id="gift-flyer-bill-filters" class="flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="AdminGiftFlyer.setFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white shadow-sm cursor-pointer">
+                                            Tất cả (Theo thứ tự file)
+                                        </button>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                                        <span class="text-xs font-bold text-slate-700">Sắp xếp:</span>
+                                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-amber-400 cursor-pointer select-none">
+                                            <input type="checkbox" id="gift-sort-stock" onchange="AdminGiftFlyer.toggleSortStock(this.checked)" class="rounded text-amber-600 focus:ring-amber-500">
+                                            <span>Tồn từ cao tới thấp</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                                    <div class="text-[11px] text-slate-500">
+                                        Tiêu đề ảnh: <strong class="text-slate-800">QUÀ KHUYẾN MÃI</strong> · 12 SP/trang (3×4)
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" id="gift-flyer-btn-render" onclick="AdminGiftFlyer.renderAllPages()" disabled class="ava-btn-secondary px-4 py-2 text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                                            <i data-feather="refresh-cw" class="w-3.5 h-3.5"></i> Tạo lại ảnh
+                                        </button>
+                                        <button type="button" id="gift-flyer-btn-zip" onclick="AdminGiftFlyer.downloadAllZip()" disabled class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                            <i data-feather="archive" class="w-4 h-4"></i> Tải tất cả ảnh (.ZIP)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="gift-flyer-progress-wrap" class="hidden space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                                <span id="gift-flyer-progress-label">Đang tải ảnh quà và vẽ trang...</span>
+                                <span id="gift-flyer-progress-pct" class="tabular-nums">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                                <div id="gift-flyer-progress-bar" class="h-full bg-amber-500 transition-all duration-150" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div id="gift-flyer-pages-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                    </div>
+                </div> <!-- End admin-subtab-gift-flyer -->
             </div>
         </section>
 
@@ -4046,9 +4127,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '22/12/2026 17:14',
-            version: '2026.12.22-1714',
-            note: 'Thêm tab Gắn ảnh vào Excel, tab Ảnh Kiểm Kê (3x4, lọc Thiếu/Thừa, sắp xếp cao tới thấp) & hiển thị thời gian cập nhật web'
+            updatedAt: '23/12/2026 21:35',
+            version: '2026.12.23-2135',
+            note: 'Thêm tab Quà Khuyến Mãi (3x4, lọc Mức Bill, sắp xếp tồn) & đồng bộ kho gift_catalog'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -6297,7 +6378,8 @@
                     designer: { panelId: 'admin-subtab-designer', btnId: 'adm-subtab-btn-designer' },
                     'order-designer': { panelId: 'admin-subtab-order-designer', btnId: 'adm-subtab-btn-order-designer' },
                     'excel-images': { panelId: 'admin-subtab-excel-images', btnId: 'adm-subtab-btn-excel-images' },
-                    'inventory-flyer': { panelId: 'admin-subtab-inventory-flyer', btnId: 'adm-subtab-btn-inventory-flyer' }
+                    'inventory-flyer': { panelId: 'admin-subtab-inventory-flyer', btnId: 'adm-subtab-btn-inventory-flyer' },
+                    'gift-flyer': { panelId: 'admin-subtab-gift-flyer', btnId: 'adm-subtab-btn-gift-flyer' }
                 };
                 const targetKey = map[tabName] ? tabName : 'sync-deals';
                 this.active = targetKey;
@@ -6330,6 +6412,8 @@
                     AdminExcelImageTool.init();
                 } else if (targetKey === 'inventory-flyer' && typeof AdminInventoryFlyer !== 'undefined') {
                     AdminInventoryFlyer.init();
+                } else if (targetKey === 'gift-flyer' && typeof AdminGiftFlyer !== 'undefined') {
+                    AdminGiftFlyer.init();
                 }
                 if (typeof feather !== 'undefined') feather.replace();
             }
@@ -7215,6 +7299,446 @@
                 URL.revokeObjectURL(a.href);
                 if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
                     Utils.showToast(`Đã tải xuống ${this.renderedPages.length} ảnh kiểm kê (.ZIP)!`);
+                }
+            }
+        };
+
+        const AdminGiftFlyer = {
+            giftMap: new Map(), // product_code -> { gift_name, image_url }
+            allRows: [],
+            billFilter: 'all', // 'all' | '__NO_BILL__' | '__HAS_IMG__' | '__NO_IMG__' | 'BILL ...'
+            sortStockDesc: false,
+            renderedPages: [],
+            fileName: '',
+            isRendering: false,
+            loadedGiftCatalog: false,
+
+            async init() {
+                await AdminExcelImageTool.init();
+                await this.loadGiftCatalog();
+                this.updateCatalogStatus();
+                if (this.allRows.length > 0) {
+                    this.renderBillFilterButtons();
+                }
+            },
+
+            async loadGiftCatalog(force = false) {
+                if (this.loadedGiftCatalog && !force) return;
+                try {
+                    const url = `${SUPABASE_URL}/rest/v1/gift_catalog?select=product_code,gift_name,image_url&limit=5000`;
+                    const res = await fetch(url, {
+                        headers: {
+                            apikey: SUPABASE_ANON_KEY,
+                            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+                        }
+                    });
+                    if (!res.ok) {
+                        this.updateCatalogStatus('Chưa có bảng gift_catalog (cần chạy SQL & đồng bộ)');
+                        return;
+                    }
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        this.giftMap.clear();
+                        data.forEach((row) => {
+                            const code = String(row.product_code || '').trim();
+                            if (code) {
+                                this.giftMap.set(code, {
+                                    gift_name: String(row.gift_name || '').trim(),
+                                    image_url: String(row.image_url || '').trim()
+                                });
+                            }
+                        });
+                        this.loadedGiftCatalog = true;
+                    }
+                } catch (_) {}
+            },
+
+            updateCatalogStatus(customMsg) {
+                const badge = document.getElementById('gift-flyer-catalog-status');
+                if (!badge) return;
+                if (customMsg) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold shrink-0';
+                    badge.textContent = customMsg;
+                    return;
+                }
+                if (this.giftMap.size > 0) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold shrink-0';
+                    badge.textContent = `✓ Kho quà: ${this.giftMap.size.toLocaleString('vi-VN')} mã có dữ liệu`;
+                } else {
+                    badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold shrink-0';
+                    badge.textContent = 'Kho quà trống (hãy chạy đồng bộ giá)';
+                }
+            },
+
+            resolveGiftImage(msp) {
+                const code = String(msp || '').trim();
+                if (!code) return '';
+                const hit = this.giftMap.get(code) || this.giftMap.get(code.replace(/^0+/, ''));
+                if (hit && /^https?:\/\//i.test(hit.image_url || '')) return hit.image_url;
+                return AdminExcelImageTool.resolveImageByMsp(code);
+            },
+
+            async onFileSelected(file) {
+                if (!file) return;
+                if (typeof XLSX === 'undefined') {
+                    alert('Thư viện SheetJS (XLSX) chưa sẵn sàng.');
+                    return;
+                }
+                await this.loadGiftCatalog();
+                this.fileName = file.name;
+                document.getElementById('gift-flyer-file-name').textContent = file.name;
+
+                let wb;
+                if (/\.csv$/i.test(file.name)) {
+                    const text = await file.text();
+                    wb = XLSX.read(text, { type: 'string', raw: false });
+                } else {
+                    const buf = await file.arrayBuffer();
+                    wb = XLSX.read(buf, { type: 'array', raw: false });
+                }
+
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                if (!ws) {
+                    alert('File không có dữ liệu.');
+                    return;
+                }
+
+                // Đọc dạng mảng 2 chiều để tránh ghi đè khi 2 cột cuối cùng đều tên "TỒN CRM" / "Tồn CRM"
+                const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                if (matrix.length < 2) {
+                    alert('File không có dòng dữ liệu nào.');
+                    return;
+                }
+
+                const header = matrix[0].map((h) => AdminInventoryFlyer.normalizeHeaderKey(h));
+                const mspIdx = header.findIndex((h) => /^(ma san pham|ma sp|msp|sku)/.test(h));
+                const nameIdx = header.findIndex((h) => /^(ten san pham|ten sp)/.test(h));
+                const specIdx = header.findIndex((h) => /^(qui cach|quy cach)/.test(h));
+
+                const cMsp = mspIdx >= 0 ? mspIdx : 0;
+                const cName = nameIdx >= 0 ? nameIdx : 1;
+                const cSpec = specIdx >= 0 ? specIdx : 2;
+                const cBill = cSpec + 1 < matrix[0].length ? cSpec + 1 : 3;
+                const cStock = cBill + 1 < matrix[0].length ? cBill + 1 : 4;
+
+                this.allRows = matrix.slice(1).map((row) => {
+                    const msp = String(row[cMsp] || '').trim();
+                    if (!msp) return null;
+                    const name = String(row[cName] || '').trim() || `Quà tặng ${msp}`;
+                    const bill = String(row[cBill] || '').trim();
+                    const stock = AdminInventoryFlyer.parseNumber(row[cStock]);
+                    return { msp, name, bill, stock };
+                }).filter(Boolean);
+
+                this.billFilter = 'all';
+                this.renderBillFilterButtons();
+                document.getElementById('gift-flyer-btn-render').disabled = this.allRows.length === 0;
+                await this.renderAllPages();
+            },
+
+            renderBillFilterButtons() {
+                const wrap = document.getElementById('gift-flyer-bill-filters');
+                if (!wrap) return;
+
+                const bills = [];
+                let hasNoBill = false;
+                this.allRows.forEach((r) => {
+                    if (r.bill) {
+                        if (!bills.includes(r.bill)) bills.push(r.bill);
+                    } else {
+                        hasNoBill = true;
+                    }
+                });
+
+                const btnList = [
+                    { key: 'all', label: `Tất cả (${this.allRows.length})` },
+                    ...bills.map((b) => ({
+                        key: b,
+                        label: `${b} (${this.allRows.filter((r) => r.bill === b).length})`
+                    }))
+                ];
+                if (hasNoBill) {
+                    btnList.push({
+                        key: '__NO_BILL__',
+                        label: `Chưa có Bill (${this.allRows.filter((r) => !r.bill).length})`
+                    });
+                }
+                const withImg = this.allRows.filter((r) => Boolean(this.resolveGiftImage(r.msp))).length;
+                btnList.push({ key: '__HAS_IMG__', label: `Có ảnh (${withImg})` });
+                btnList.push({ key: '__NO_IMG__', label: `Chưa có ảnh (${this.allRows.length - withImg})` });
+
+                wrap.innerHTML = btnList.map((b) => {
+                    const isActive = this.billFilter === b.key;
+                    const cls = isActive
+                        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white shadow-sm cursor-pointer'
+                        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-amber-50 hover:text-amber-700 cursor-pointer';
+                    return `<button type="button" onclick="AdminGiftFlyer.setFilter(${JSON.stringify(b.key).replace(/"/g, '&quot;')})" class="${cls}">${Utils.escapeHTML(b.label)}</button>`;
+                }).join('');
+
+                this.updateStats();
+            },
+
+            updateStats() {
+                const shown = this.getFilteredRows().length;
+                const pages = Math.max(1, Math.ceil(shown / 12));
+                const withImg = this.allRows.filter((r) => Boolean(this.resolveGiftImage(r.msp))).length;
+                document.getElementById('gift-flyer-stats').innerHTML =
+                    `Tổng: <strong>${this.allRows.length}</strong> quà · Có ảnh: <strong class="text-emerald-600">${withImg}</strong> · Đang hiện: <strong>${shown}</strong> (${pages} ảnh)`;
+            },
+
+            getFilteredRows() {
+                let list = this.allRows;
+                if (this.billFilter === '__NO_BILL__') {
+                    list = list.filter((r) => !r.bill);
+                } else if (this.billFilter === '__HAS_IMG__') {
+                    list = list.filter((r) => Boolean(this.resolveGiftImage(r.msp)));
+                } else if (this.billFilter === '__NO_IMG__') {
+                    list = list.filter((r) => !this.resolveGiftImage(r.msp));
+                } else if (this.billFilter !== 'all') {
+                    list = list.filter((r) => r.bill === this.billFilter);
+                } else {
+                    list = [...list];
+                }
+
+                if (this.sortStockDesc) {
+                    list.sort((a, b) => b.stock - a.stock);
+                }
+                return list;
+            },
+
+            setFilter(key) {
+                this.billFilter = key;
+                this.renderBillFilterButtons();
+                if (this.allRows.length > 0) this.renderAllPages();
+            },
+
+            toggleSortStock(checked) {
+                this.sortStockDesc = Boolean(checked);
+                if (this.allRows.length > 0) this.renderAllPages();
+            },
+
+            async renderAllPages() {
+                if (this.isRendering) return;
+                const rows = this.getFilteredRows();
+                const container = document.getElementById('gift-flyer-pages-container');
+                const btnZip = document.getElementById('gift-flyer-btn-zip');
+                const progressWrap = document.getElementById('gift-flyer-progress-wrap');
+                const progressBar = document.getElementById('gift-flyer-progress-bar');
+                const progressPct = document.getElementById('gift-flyer-progress-pct');
+                const progressLabel = document.getElementById('gift-flyer-progress-label');
+
+                this.updateStats();
+                if (!rows.length) {
+                    container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-500 border border-dashed border-slate-200 rounded-2xl">Không có quà tặng nào trong bộ lọc này.</div>`;
+                    btnZip.disabled = true;
+                    return;
+                }
+
+                this.isRendering = true;
+                this.renderedPages = [];
+                btnZip.disabled = true;
+                progressWrap.classList.remove('hidden');
+                container.innerHTML = '';
+
+                try {
+                    const imgCache = new Map();
+                    const uniqueUrls = Array.from(new Set(rows.map((r) => this.resolveGiftImage(r.msp)).filter(Boolean)));
+                    let loaded = 0;
+
+                    for (let i = 0; i < uniqueUrls.length; i += 8) {
+                        const batch = uniqueUrls.slice(i, i + 8);
+                        await Promise.all(batch.map(async (u) => {
+                            await AdminInventoryFlyer.loadImageBitmap(u, imgCache);
+                            loaded++;
+                            const pct = Math.round((loaded / Math.max(1, uniqueUrls.length)) * 75);
+                            progressBar.style.width = `${pct}%`;
+                            progressPct.textContent = `${pct}%`;
+                            progressLabel.textContent = `Đang tải ảnh quà tặng (${loaded}/${uniqueUrls.length})...`;
+                        }));
+                    }
+
+                    const pageSize = 12;
+                    const totalPages = Math.ceil(rows.length / pageSize);
+                    const filterLabel = this.billFilter === 'all'
+                        ? 'Tất cả'
+                        : (this.billFilter === '__NO_BILL__' ? 'Chưa có Bill'
+                            : (this.billFilter === '__HAS_IMG__' ? 'Có ảnh'
+                                : (this.billFilter === '__NO_IMG__' ? 'Chưa có ảnh' : this.billFilter)));
+
+                    for (let p = 0; p < totalPages; p++) {
+                        const slice = rows.slice(p * pageSize, (p + 1) * pageSize);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 1200;
+                        canvas.height = 1780;
+                        const ctx = canvas.getContext('2d');
+
+                        ctx.fillStyle = '#FFFBEB';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        const grad = ctx.createLinearGradient(0, 0, canvas.width, 140);
+                        grad.addColorStop(0, '#B45309');
+                        grad.addColorStop(0.55, '#D97706');
+                        grad.addColorStop(1, '#E11D48');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, canvas.width, 144);
+
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '900 48px Inter, Arial, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('QUÀ KHUYẾN MÃI', canvas.width / 2, 74);
+
+                        ctx.fillStyle = '#FEF3C7';
+                        ctx.font = '700 22px Inter, Arial, sans-serif';
+                        const dateStr = new Date().toLocaleDateString('vi-VN');
+                        ctx.fillText(`Trang ${p + 1}/${totalPages}  ·  ${filterLabel}  ·  ${slice.length} quà  ·  ${dateStr}`, canvas.width / 2, 114);
+
+                        const cols = 3;
+                        const padX = 28;
+                        const padTop = 168;
+                        const gapX = 20;
+                        const gapY = 20;
+                        const cardW = Math.floor((canvas.width - padX * 2 - gapX * (cols - 1)) / cols);
+                        const cardH = 382;
+
+                        slice.forEach((item, idx) => {
+                            const col = idx % cols;
+                            const row = Math.floor(idx / cols);
+                            const x = padX + col * (cardW + gapX);
+                            const y = padTop + row * (cardH + gapY);
+
+                            ctx.save();
+                            AdminInventoryFlyer.drawRoundRect(ctx, x, y, cardW, cardH, 18);
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fill();
+                            ctx.lineWidth = 2;
+                            ctx.strokeStyle = '#FDE68A';
+                            ctx.stroke();
+                            ctx.restore();
+
+                            // MSP (góc trên trái)
+                            ctx.fillStyle = '#F1F5F9';
+                            AdminInventoryFlyer.drawRoundRect(ctx, x + 12, y + 12, 175, 28, 8);
+                            ctx.fill();
+                            ctx.fillStyle = '#0F172A';
+                            ctx.font = '700 15px Consolas, monospace';
+                            ctx.textAlign = 'left';
+                            ctx.fillText(item.msp.slice(0, 16), x + 20, y + 31);
+
+                            // Mức Bill (góc trên phải - nếu chưa có thì ẨN)
+                            if (item.bill) {
+                                ctx.fillStyle = '#FEF3C7';
+                                AdminInventoryFlyer.drawRoundRect(ctx, x + cardW - 148, y + 12, 136, 28, 8);
+                                ctx.fill();
+                                ctx.fillStyle = '#B45309';
+                                ctx.font = '800 13px Inter, Arial, sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.fillText(item.bill.slice(0, 16), x + cardW - 80, y + 31);
+                            }
+
+                            // Hình ảnh
+                            const imgBoxX = x + (cardW - 176) / 2;
+                            const imgBoxY = y + 48;
+                            const url = this.resolveGiftImage(item.msp);
+                            const bmp = url ? imgCache.get(url) : null;
+                            if (bmp) {
+                                const ratio = Math.min(170 / bmp.width, 170 / bmp.height);
+                                const dw = bmp.width * ratio;
+                                const dh = bmp.height * ratio;
+                                ctx.drawImage(bmp, imgBoxX + (176 - dw) / 2, imgBoxY + (170 - dh) / 2, dw, dh);
+                            } else {
+                                ctx.fillStyle = '#F8FAFC';
+                                AdminInventoryFlyer.drawRoundRect(ctx, imgBoxX + 18, imgBoxY + 12, 140, 140, 12);
+                                ctx.fill();
+                                ctx.fillStyle = '#94A3B8';
+                                ctx.font = '700 14px Inter, Arial, sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.fillText('Chưa có ảnh', x + cardW / 2, imgBoxY + 88);
+                            }
+
+                            // Tên quà tặng (2 dòng)
+                            ctx.fillStyle = '#0F172A';
+                            ctx.font = '700 16px Inter, Arial, sans-serif';
+                            ctx.textAlign = 'center';
+                            const lines = AdminInventoryFlyer.wrapTextLines(ctx, item.name, cardW - 28, 2);
+                            lines.forEach((ln, li) => {
+                                ctx.fillText(ln, x + cardW / 2, y + 246 + li * 21);
+                            });
+
+                            // Đáy thẻ: Số lượng tồn
+                            const footerY = y + 298;
+                            ctx.fillStyle = '#FFF7ED';
+                            AdminInventoryFlyer.drawRoundRect(ctx, x + 16, footerY, cardW - 32, 64, 12);
+                            ctx.fill();
+                            ctx.fillStyle = '#C2410C';
+                            ctx.font = '900 24px Inter, Arial, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(`SL TỒN: ${item.stock}`, x + cardW / 2, footerY + 41);
+                        });
+
+                        const dataUrl = canvas.toDataURL('image/png');
+                        this.renderedPages.push({ pageNum: p + 1, dataUrl, count: slice.length });
+
+                        const cardEl = document.createElement('div');
+                        cardEl.className = 'rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm flex flex-col';
+                        cardEl.innerHTML = `
+                            <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-slate-800">Trang ${p + 1}/${totalPages} (${slice.length} quà)</span>
+                                <button type="button" onclick="AdminGiftFlyer.downloadPage(${p})" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer">
+                                    Tải ảnh PNG
+                                </button>
+                            </div>
+                            <div class="p-2 bg-slate-100 flex justify-center">
+                                <img src="${dataUrl}" class="w-full h-auto rounded-lg border border-slate-200" alt="Quà KM Trang ${p + 1}">
+                            </div>
+                        `;
+                        container.appendChild(cardEl);
+
+                        const pct = 75 + Math.round(((p + 1) / totalPages) * 25);
+                        progressBar.style.width = `${pct}%`;
+                        progressPct.textContent = `${pct}%`;
+                        progressLabel.textContent = `Đang vẽ trang ${p + 1}/${totalPages}...`;
+                    }
+
+                    imgCache.forEach((bmp) => { if (bmp && typeof bmp.close === 'function') bmp.close(); });
+                    btnZip.disabled = this.renderedPages.length === 0;
+                    progressLabel.textContent = `Hoàn tất ${totalPages} ảnh Quà Khuyến Mãi (3×4)!`;
+                } finally {
+                    this.isRendering = false;
+                }
+            },
+
+            downloadPage(idx) {
+                const pg = this.renderedPages[idx];
+                if (!pg) return;
+                const a = document.createElement('a');
+                a.href = pg.dataUrl;
+                a.download = `QUA_KHUYEN_MAI_Trang_${pg.pageNum}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            },
+
+            async downloadAllZip() {
+                if (!this.renderedPages.length) return;
+                if (typeof JSZip === 'undefined') {
+                    alert('Thư viện JSZip chưa sẵn sàng.');
+                    return;
+                }
+                const zip = new JSZip();
+                this.renderedPages.forEach((pg) => {
+                    const base64 = pg.dataUrl.split(',')[1];
+                    zip.file(`QUA_KHUYEN_MAI_Trang_${String(pg.pageNum).padStart(2, '0')}.png`, base64, { base64: true });
+                });
+                const blob = await zip.generateAsync({ type: 'blob' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `QUA_KHUYEN_MAI_${new Date().toISOString().slice(0, 10)}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    Utils.showToast(`Đã tải xuống ${this.renderedPages.length} ảnh Quà Khuyến Mãi (.ZIP)!`);
                 }
             }
         };
