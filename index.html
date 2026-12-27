@@ -1450,6 +1450,9 @@
                                 <button type="button" id="btn-refresh-deal-analytics" onclick="AdminDealTracker.loadAnalytics(true)" class="ava-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                                     <i data-feather="rotate-cw" id="deal-refresh-icon" class="w-3.5 h-3.5"></i> <span>Làm mới</span>
                                 </button>
+                                <button type="button" onclick="AdminDealTracker.exportSkuNameExcel()" id="btn-export-deal-sku-name" class="bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-bold px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-md shadow-sky-600/20 transition cursor-pointer" title="Tải file Excel 2 cột (Mã sản phẩm & Tên sản phẩm) theo các ngành hàng đã tích chọn">
+                                    <i data-feather="file-text" class="w-4 h-4"></i> Tải Excel (Mã SP + Tên SP)
+                                </button>
                                 <button type="button" onclick="AdminDealTracker.exportToExcel()" id="btn-export-deal-excel" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition cursor-pointer">
                                     <i data-feather="download" class="w-4 h-4"></i> Xuất Excel theo mẫu
                                 </button>
@@ -4168,9 +4171,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '23/12/2026 22:15',
-            version: '2026.12.23-2215',
-            note: 'Thêm phóng to ảnh siêu lớn (bự chảng) khi rê chuột vào ảnh quà tặng & ảnh xem trước'
+            updatedAt: '27/12/2026 08:27',
+            version: '2026.12.27-0827',
+            note: 'Thêm nút Tải Excel 2 cột (Mã sản phẩm & Tên sản phẩm) theo ngành hàng đã tích chọn'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -13993,6 +13996,100 @@
                 });
 
                 ws.autoFilter = `A3:U${Math.max(4, 3 + items.length)}`;
+            },
+
+            async exportSkuNameExcel() {
+                if (!Array.isArray(this.rows) || this.rows.length === 0) {
+                    alert('Chưa có dữ liệu sản phẩm để tải Excel!');
+                    return;
+                }
+                if (typeof ExcelJS === 'undefined') {
+                    alert('Thư viện ExcelJS đang tải hoặc không khả dụng. Vui lòng thử lại sau vài giây.');
+                    return;
+                }
+
+                const btn = document.getElementById('btn-export-deal-sku-name');
+                if (btn) btn.disabled = true;
+
+                try {
+                    const selected = (this.dealSelectedGroups instanceof Set && this.dealSelectedGroups.size > 0)
+                        ? this.dealSelectedGroups
+                        : null;
+
+                    const items = this.rows.filter((r) => {
+                        if (!r || !r.sku) return false;
+                        if (selected && !selected.has(r.category_group)) return false;
+                        return true;
+                    });
+
+                    if (items.length === 0) {
+                        alert('Không có sản phẩm nào thuộc các ngành hàng đã chọn.');
+                        return;
+                    }
+
+                    const wb = new ExcelJS.Workbook();
+                    const ws = wb.addWorksheet('Danh sach SP');
+
+                    ws.columns = [
+                        { header: 'Mã sản phẩm', key: 'sku', width: 22 },
+                        { header: 'Tên sản phẩm', key: 'name', width: 60 }
+                    ];
+
+                    // Định dạng dòng tiêu đề
+                    const headerRow = ws.getRow(1);
+                    headerRow.height = 24;
+                    headerRow.eachCell((cell) => {
+                        cell.font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                        cell.border = {
+                            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+                        };
+                    });
+
+                    // Ép cột A dạng Text (@) để giữ nguyên toàn bộ chữ số của Mã sản phẩm
+                    ws.getColumn(1).numFmt = '@';
+
+                    items.forEach((r) => {
+                        const row = ws.addRow({
+                            sku: String(r.sku || '').trim(),
+                            name: String(r.product_name || '').trim()
+                        });
+                        const skuCell = row.getCell(1);
+                        skuCell.value = String(r.sku || '').trim();
+                        skuCell.numFmt = '@';
+                        skuCell.alignment = { vertical: 'middle', horizontal: 'left' };
+                        row.getCell(2).alignment = { vertical: 'middle', horizontal: 'left' };
+                    });
+
+                    ws.autoFilter = `A1:B${items.length + 1}`;
+
+                    const outBuffer = await wb.xlsx.writeBuffer();
+                    const blob = new Blob([outBuffer], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+                    const now = new Date();
+                    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `AVAKids_MaSP_TenSP_${stamp}.xlsx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+
+                    const catNote = selected ? `${selected.size} ngành hàng đã chọn` : 'tất cả ngành hàng';
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã tải Excel ${items.length.toLocaleString('vi-VN')} SP (${catNote})!`);
+                    }
+                } catch (err) {
+                    alert('Lỗi xuất Excel (Mã SP + Tên SP): ' + err.message);
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
             },
 
             async exportToExcel() {
