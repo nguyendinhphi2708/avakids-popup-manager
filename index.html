@@ -769,7 +769,7 @@
     <!-- TOPBAR / NAVIGATION (NO-PRINT) -->
     <header class="no-print sticky top-0 z-50 border-b border-pink-700/30 shadow-md" style="background: linear-gradient(105deg, #b9055f 0%, #e0086f 55%, #ff3f9b 100%);">
         <div class="w-full px-3 sm:px-6 min-h-[58px] py-2 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('user')" title="Về trang In Popup">
                 <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#e0086f] font-black text-lg leading-none overflow-hidden shrink-0 shadow-sm">
                     <img src="LOGO.jpg" alt="AVAKids" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='A';">
                 </div>
@@ -796,12 +796,15 @@
                     <button type="button" onclick="App.switchView('admin')" id="btn-view-admin" class="ava-nav-tab">Quản trị</button>
                 </nav>
 
-                <span id="ava-current-section-pill" class="hidden sm:inline-flex items-center px-3 h-10 rounded-lg bg-pink-50 text-[#C2185B] border border-pink-200 text-xs font-bold">Đang mở: In Popup</span>
-                <button type="button" id="btn-open-launcher" onclick="document.getElementById('u-tab-TRUYENTHONG')?.click()" class="ava-btn-secondary px-3.5 h-10 inline-flex items-center gap-2 text-xs font-bold text-slate-800" title="Chuyển sang Tờ rơi Zalo">
-                    <svg class="w-4 h-4 shrink-0 text-[#0369A1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                <button type="button" id="header-home-entry-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('user')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-white text-[#e0086f] shadow-sm transition cursor-pointer" title="Mở trang In Popup">
+                    <i data-feather="printer" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>In Popup</span>
+                </button>
+                <button type="button" id="btn-open-launcher" onclick="document.getElementById('u-tab-TRUYENTHONG')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-2 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Chuyển sang Tờ rơi Zalo">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
                     <span>Tờ rơi Zalo</span>
                 </button>
-                <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="ava-btn-secondary px-3 h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900" title="Khu vực Quản trị">
+                <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <span>Quản trị</span>
                 </button>
@@ -4380,9 +4383,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '31/12/2026 22:10',
-            version: '2026.12.31-2210',
-            note: 'Cập nhật Popup A8 mới (A8 Cao 50x70,5mm + A8 Thấp 52,5x50mm khung mica HOT! 20 tem/A4) & hỗ trợ dải Điều kiện'
+            updatedAt: '31/12/2026 22:25',
+            version: '2026.12.31-2225',
+            note: 'Sửa lỗi điều hướng Quản trị & Mẫu cũ HTML, ẩn thanh Popup khi mở Tờ rơi Zalo, tối ưu lưới 6 cột A8'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -18661,22 +18664,35 @@
 
             open() {
                 this.isOpen = true;
+                const kindBar = document.getElementById('svg-popup-kind-bar');
                 const topGrid = document.getElementById('user-popup-top-grid');
+                const qCard = document.getElementById('ava-step3-queue-card');
+                const stepper = document.getElementById('ava-popup-stepper');
+                if (kindBar) kindBar.classList.add('hidden');
                 if (topGrid) topGrid.classList.add('hidden');
+                if (qCard) qCard.classList.add('hidden');
+                if (stepper) stepper.classList.add('hidden');
+                if (typeof App !== 'undefined' && typeof App.syncHeaderNavButtons === 'function') App.syncHeaderNavButtons('comms');
                 this.setMode('auto');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             },
 
             close() {
                 this.isOpen = false;
+                const kindBar = document.getElementById('svg-popup-kind-bar');
                 const topGrid = document.getElementById('user-popup-top-grid');
+                const qCard = document.getElementById('ava-step3-queue-card');
                 const modeBar = document.getElementById('ava-comms-mode-bar');
                 const autoHost = document.getElementById('public-comms-auto-host');
                 const ws = document.getElementById('home-comms-workspace');
                 if (modeBar) modeBar.classList.add('hidden');
                 if (autoHost) autoHost.classList.add('hidden');
                 if (ws) ws.classList.add('hidden');
+                if (kindBar) kindBar.classList.remove('hidden');
                 if (topGrid) topGrid.classList.remove('hidden');
+                if (qCard) qCard.classList.remove('hidden');
+                if (typeof App !== 'undefined' && typeof App.syncHeaderNavButtons === 'function') App.syncHeaderNavButtons('user');
+                if (window.SvgPopupStudio) SvgPopupStudio.setKind(SvgPopupStudio.kind);
                 TemplateEngine.updateLivePreview();
                 ProductController.resizeAllTextareas();
                 if (typeof feather !== 'undefined') feather.replace();
@@ -21592,7 +21608,18 @@
                     if (previewVp) ro.observe(previewVp);
                 }
             },
+            syncHeaderNavButtons(activeKey) {
+                const homeBtn = document.getElementById('header-home-entry-btn');
+                const commsBtn = document.getElementById('btn-open-launcher');
+                const adminBtn = document.getElementById('header-admin-entry-btn');
+                const onCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-white text-[#e0086f] shadow-sm transition cursor-pointer';
+                const offCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer';
+                if (homeBtn) homeBtn.className = activeKey === 'user' ? onCls : offCls;
+                if (commsBtn) commsBtn.className = activeKey === 'comms' ? onCls : offCls;
+                if (adminBtn) adminBtn.className = activeKey === 'admin' ? onCls : offCls;
+            },
             switchView(viewName) {
+                this.syncHeaderNavButtons(viewName === 'admin' ? 'admin' : (window.HomeCommsManager && HomeCommsManager.isOpen ? 'comms' : 'user'));
                 const userView = document.getElementById("user-view");
                 const orderView = document.getElementById("order-view");
                 const adminView = document.getElementById("admin-view");
@@ -22226,22 +22253,35 @@
                 const oldPreviewCol = document.getElementById('ava-live-preview-col');
                 const step2Card = document.getElementById('ava-step2-input-card');
                 const step3Card = document.getElementById('ava-step3-queue-card');
+                const stepper = document.getElementById('ava-popup-stepper');
+                const leftCol = document.getElementById('ava-step-left-col');
+                const stickyBar = document.getElementById('home-sticky-queue-bar');
                 const a8Bar = document.getElementById('svg-a8-size-bar');
 
                 if (svgCard) svgCard.classList.toggle('hidden', isLegacy);
                 if (svgPreviewCol) svgPreviewCol.classList.toggle('hidden', isLegacy);
                 if (oldStep1) oldStep1.classList.toggle('hidden', !isLegacy);
                 if (oldPreviewCol) oldPreviewCol.classList.toggle('hidden', !isLegacy);
-                if (step2Card) step2Card.classList.remove('hidden');
-                if (step3Card) step3Card.classList.remove('hidden');
+                if (stepper) stepper.classList.toggle('hidden', !isLegacy);
                 if (a8Bar) a8Bar.classList.toggle('hidden', this.kind !== 'a8');
 
                 if (isLegacy) {
+                    if (window.AvaPopupStepper && typeof AvaPopupStepper.goTo === 'function') {
+                        AvaPopupStepper.goTo(1);
+                    }
                     if (window.TemplateEngine && typeof TemplateEngine.renderLivePreview === 'function') {
                         TemplateEngine.renderLivePreview();
                     }
                     return;
                 }
+
+                if (leftCol) {
+                    leftCol.classList.remove('lg:col-span-12');
+                    leftCol.classList.add('lg:col-span-8', 'xl:col-span-9');
+                }
+                if (step2Card) step2Card.classList.remove('hidden');
+                if (step3Card) step3Card.classList.remove('hidden');
+                if (stickyBar) stickyBar.classList.add('hidden');
 
                 const rk = this.activeRenderKind();
                 const cfg = this.KINDS[rk];
@@ -22322,6 +22362,9 @@
                 if (this.kind === 'legacy') return;
                 const grid = document.getElementById('svg-template-grid');
                 if (!grid) return;
+                grid.className = this.kind === 'a8'
+                    ? 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5'
+                    : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5';
                 const rk = this.activeRenderKind();
                 const names = MAUIN.names(rk);
                 const sample = this.getSampleItem();
