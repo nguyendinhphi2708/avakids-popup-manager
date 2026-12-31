@@ -19,7 +19,7 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['Be Vietnam Pro', 'sans-serif'],
+                        sans: ['Lexend', 'Be Vietnam Pro', 'sans-serif'],
                     }
                 }
             }
@@ -33,12 +33,14 @@
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <!-- JSZip (Đóng gói toàn bộ bộ ảnh Deal theo ngành hàng thành 1 file ZIP) -->
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <!-- jsPDF (Xuất PDF chuẩn A4/A5 cho 28 mẫu SVG) -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <!-- QRCode Generator (Tạo mã QR trên biên nhận đơn hàng) -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <!-- Google Fonts Hỗ trợ đầy đủ tiếng Việt -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;900&family=Lato:wght@400;700;900&family=Montserrat:wght@400;500;600;700;900&family=Noto+Sans:wght@400;500;700;900&family=Open+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;700&family=Roboto+Condensed:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Passion+One&family=Russo+One&family=Paytone+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;900&family=Lato:wght@400;700;900&family=Montserrat:wght@400;500;600;700;900&family=Noto+Sans:wght@400;500;700;900&family=Open+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;700&family=Roboto+Condensed:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Passion+One&family=Russo+One&family=Paytone+One&display=swap" rel="stylesheet">
     <!-- Feather Icons -->
     <script src="https://unpkg.com/feather-icons"></script>
 
@@ -614,6 +616,114 @@
             justify-content: center;
             flex-shrink: 0;
         }
+
+        /* === AVAKIDS BLUSH THEME & 2-COLUMN SVG POPUP STUDIO === */
+        body {
+            background-color: #fdf1f8 !important;
+            color: #3a0c29;
+            font-family: 'Lexend', 'Be Vietnam Pro', sans-serif !important;
+        }
+        .svg-kind-tab {
+            border: 1.5px solid #f5d0e2;
+            background: #ffffff;
+            color: #6b2149;
+            border-radius: 14px;
+            padding: 10px 12px;
+            text-align: left;
+            transition: all 0.16s ease;
+            cursor: pointer;
+        }
+        .svg-kind-tab:hover {
+            border-color: #e0086f;
+            background: #fff5fa;
+        }
+        .svg-kind-tab.active {
+            background: linear-gradient(135deg, #e0086f 0%, #ff3f9b 100%);
+            color: #ffffff;
+            border-color: #e0086f;
+            box-shadow: 0 6px 16px -4px rgba(224, 8, 111, 0.35);
+        }
+        .svg-kind-tab.active .svg-kind-sub {
+            color: #ffe3f1;
+        }
+        .svg-tpl-card {
+            border: 2px solid #f5d0e2;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .svg-tpl-card:hover {
+            border-color: #ff3f9b;
+            transform: translateY(-1px);
+        }
+        .svg-tpl-card.active {
+            border-color: #e0086f;
+            background: #fff0f7;
+            box-shadow: 0 0 0 3px rgba(224, 8, 111, 0.18);
+        }
+        .svg-tpl-thumb {
+            background: #ffe45c;
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .svg-tpl-thumb svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .svg-sheet-paper {
+            background: #ffe45c;
+            border: 1.5px solid #e5c63b;
+            box-shadow: 0 10px 25px -8px rgba(58, 12, 41, 0.22);
+            border-radius: 6px;
+            width: 100%;
+            aspect-ratio: 210 / 297;
+            padding: 10px;
+            display: grid;
+            gap: 6px;
+            align-content: start;
+        }
+        .svg-sheet-paper svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #svg-print-host {
+            display: none;
+        }
+        @media print {
+            body.printing-svg-studio > *:not(#svg-print-host) {
+                display: none !important;
+            }
+            body.printing-svg-studio #svg-print-host {
+                display: block !important;
+                background: #ffffff !important;
+            }
+            .svg-print-page {
+                page-break-after: always;
+                break-after: page;
+                background: #ffffff;
+                padding: 5mm;
+                box-sizing: border-box;
+                display: grid;
+                justify-content: center;
+                align-content: start;
+                gap: 4mm;
+            }
+            .svg-print-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
     </style>
 </head>
 <body class="text-[14px] flex flex-col min-h-screen font-sans">
@@ -657,19 +767,19 @@
     </div>
 
     <!-- TOPBAR / NAVIGATION (NO-PRINT) -->
-    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 md:px-6 min-h-[56px] py-1.5 flex flex-wrap items-center justify-between gap-3">
+    <header class="no-print sticky top-0 z-50 border-b border-pink-700/30 shadow-md" style="background: linear-gradient(105deg, #b9055f 0%, #e0086f 55%, #ff3f9b 100%);">
+        <div class="w-full px-3 sm:px-6 min-h-[58px] py-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-[var(--ava-pink)] rounded-lg flex items-center justify-center text-white font-bold text-lg leading-none overflow-hidden shrink-0">
+                <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#e0086f] font-black text-lg leading-none overflow-hidden shrink-0 shadow-sm">
                     <img src="LOGO.jpg" alt="AVAKids" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='A';">
                 </div>
                 <div class="flex flex-col gap-0.5">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-base font-bold tracking-tight text-slate-900">AVAKids <span class="text-[var(--ava-pink)]">Popup Pro</span></span>
-                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Dữ liệu: đang kiểm tra...</span>
-                        <span id="header-queue-chip" class="ava-header-chip">Chờ in: 0 mục · 0 bản</span>
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-white">In Popup <span class="text-pink-100">AVAKids Pro</span></span>
+                        <span id="supabase-status-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/90 text-slate-700">Dữ liệu: đang kiểm tra...</span>
+                        <span id="header-queue-chip" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30">Chờ in: 0 mục · 0 bản</span>
                     </div>
-                    <span id="header-catalog-meta" class="text-xs font-medium text-slate-500 mt-0.5 hidden">Đang tải danh mục...</span>
+                    <span id="header-catalog-meta" class="text-xs font-medium text-pink-100/90 mt-0.5 hidden">Đang tải danh mục...</span>
                 </div>
             </div>
 
@@ -726,12 +836,12 @@
         </div>
     </header>
 
-    <!-- CONTAINER NỘI DUNG CHÍNH -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-3 space-y-3">
+    <!-- CONTAINER NỘI DUNG CHÍNH (TRÀN MÀN HÌNH) -->
+    <main class="flex-1 w-full px-3 sm:px-6 py-4 space-y-4">
 
-        <section id="user-view" class="space-y-3">
-            <!-- THANH TIẾN TRÌNH 3 BƯỚC RÕ RÀNG -->
-            <div id="ava-popup-stepper" class="no-print ava-stepper" role="tablist" aria-label="Quy trình in popup 3 bước">
+        <section id="user-view" class="space-y-4">
+            <!-- THANH TIẾN TRÌNH CŨ (GIỮ TƯƠNG THÍCH NGƯỢC, ẨN KHI DÙNG GIAO DIỆN 2 CỘT MỚI) -->
+            <div id="ava-popup-stepper" class="hidden no-print ava-stepper" role="tablist" aria-label="Quy trình in popup 3 bước">
                 <button type="button" id="ava-step-btn-1" class="ava-step-pill active" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(1)">
                     <span class="ava-step-num">1</span>
                     <span>
@@ -752,11 +862,60 @@
                 </button>
             </div>
 
-            <!-- KHỐI TRÊN: CỘT TRÁI (CHỌN MẪU POPUP + NHẬP LIỆU) & CỘT PHẢI (LIVE PREVIEW) -->
-            <div id="user-popup-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-                <!-- CỘT TRÁI (8 CỘT): CHỌN MẪU + NHẬP LIỆU -->
-                <div id="ava-step-left-col" class="lg:col-span-8 flex flex-col justify-between gap-2">
-                    <div id="ava-step1-template-card" class="ava-card p-3 flex flex-col gap-3 w-full">
+            <!-- THANH CHỌN LOẠI POPUP (4 NHÓM MẪU MỚI 28 MẪU SVG + NHÓM MẪU CŨ HTML) -->
+            <div id="svg-popup-kind-bar" class="no-print grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                <button type="button" onclick="SvgPopupStudio.setKind('lucgiac')" id="svg-kind-btn-lucgiac" class="svg-kind-tab">
+                    <div class="text-xs sm:text-sm font-extrabold">Popup Lục Giác</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Cận Date · 66×57,4mm (5 mẫu)</div>
+                </button>
+                <button type="button" onclick="SvgPopupStudio.setKind('ngang')" id="svg-kind-btn-ngang" class="svg-kind-tab active">
+                    <div class="text-xs sm:text-sm font-extrabold">Popup Ngang</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Sữa, Tã · 100×46mm (9 mẫu)</div>
+                </button>
+                <button type="button" onclick="SvgPopupStudio.setKind('muatang')" id="svg-kind-btn-muatang" class="svg-kind-tab">
+                    <div class="text-xs sm:text-sm font-extrabold">Mua gì tặng gì</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Mua có quà · 100×46mm (8 mẫu)</div>
+                </button>
+                <button type="button" onclick="SvgPopupStudio.setKind('a8')" id="svg-kind-btn-a8" class="svg-kind-tab">
+                    <div class="text-xs sm:text-sm font-extrabold">In Popup A8</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Bán kèm, Lãi gộp · 50×70,5mm (6 mẫu)</div>
+                </button>
+                <button type="button" onclick="SvgPopupStudio.setKind('legacy')" id="svg-kind-btn-legacy" class="svg-kind-tab col-span-2 sm:col-span-1">
+                    <div class="text-xs sm:text-sm font-extrabold">Mẫu cũ (HTML)</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Giữ nguyên 5 mẫu cũ của bạn</div>
+                </button>
+            </div>
+
+            <!-- KHỐI TRÊN: BỐ CỤC 2 CỘT TRÀN MÀN HÌNH -->
+            <div id="user-popup-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- CỘT TRÁI (8-9 CỘT): CHỌN MẪU SVG + NHẬP LIỆU + BẢNG -->
+                <div id="ava-step-left-col" class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3">
+                    <!-- LƯỚI CHỌN MẪU SVG (28 MẪU) -->
+                    <div id="svg-template-selector-card" class="ava-card p-4 space-y-3 border border-pink-200/80">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-pink-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-[#3a0c29]">Chọn mẫu thiết kế</span>
+                                <span id="svg-kind-spec-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-50 text-[#e0086f] border border-pink-200">100 × 46 mm · 9 mẫu</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 text-xs">
+                                <span class="text-[11px] font-bold text-slate-500">Hiện trên popup:</span>
+                                <label id="svg-opt-pct-wrap" class="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer select-none">
+                                    <input type="checkbox" id="svg-opt-show-pct" checked onchange="SvgPopupStudio.onOptionChange()" class="w-4 h-4 rounded accent-[#e0086f] cursor-pointer">
+                                    <span>% giảm</span>
+                                </label>
+                                <label id="svg-opt-gift-wrap" class="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer select-none">
+                                    <input type="checkbox" id="svg-opt-show-gift" checked onchange="SvgPopupStudio.onOptionChange()" class="w-4 h-4 rounded accent-[#e0086f] cursor-pointer">
+                                    <span>Quà tặng</span>
+                                </label>
+                                <button type="button" id="svg-btn-toggle-qty" onclick="SvgPopupStudio.toggleAllQuantities()" class="px-3 py-1 rounded-lg border border-pink-200 bg-pink-50/70 hover:bg-pink-100 text-[#e0086f] font-bold text-[11px] transition cursor-pointer">
+                                    Bỏ chọn hết
+                                </button>
+                            </div>
+                        </div>
+                        <div id="svg-template-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
+                    </div>
+
+                    <div id="ava-step1-template-card" class="hidden ava-card p-3 flex flex-col gap-3 w-full">
                         <div class="segmented-control grid grid-cols-2 sm:grid-cols-5 w-full" id="template-selector">
                             <button onclick="TemplateEngine.setUserFormat('A8')" id="u-tab-A8" class="segmented-btn !px-2 text-center">A8</button>
                             <button onclick="TemplateEngine.setUserFormat('A6')" id="u-tab-A6" class="segmented-btn !px-2 text-center">A6</button>
@@ -836,7 +995,7 @@
                                     </div>
                                     
                                     <div class="w-full border-2 border-dashed border-slate-300 hover:border-[var(--ava-pink)] hover:bg-[var(--ava-pink-soft)] rounded-xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2" onclick="ExcelImporter.showWarningModal()">
-                                        <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="ExcelImporter.handleFileSelected(event)">
+                                        <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" multiple class="hidden" onchange="ExcelImporter.handleFileSelected(event)">
                                         <div class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                                             <i data-feather="upload-cloud" class="w-5 h-5"></i>
                                         </div>
@@ -926,8 +1085,43 @@
                     </div>
                 </div> <!-- End col-span-8 -->
                 
-                <!-- CỘT PHẢI (4 CỘT): LIVE PREVIEW CO GIÃN CÂN ĐỐI THEO CỘT TRÁI -->
-                <div id="ava-live-preview-col" class="lg:col-span-4 flex flex-col">
+                <!-- CỘT PHẢI DÍNH (3-4 CỘT): XEM TRƯỚC TỜ GIẤY VÀNG SVG (A4/A5) & IN/TẢI PDF -->
+                <div id="svg-sticky-preview-col" class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 flex flex-col gap-3">
+                    <div class="ava-card p-4 border border-pink-200/80 space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-pink-100">
+                            <span class="text-xs font-extrabold text-[#3a0c29] uppercase tracking-tight">Xem trước tờ in</span>
+                            <div class="inline-flex rounded-lg bg-pink-50 p-0.5 border border-pink-200 text-[11px] font-bold">
+                                <button type="button" id="svg-paper-A4" onclick="SvgPopupStudio.setPaper('A4')" class="px-2.5 py-1 rounded-md bg-[#e0086f] text-white cursor-pointer">A4</button>
+                                <button type="button" id="svg-paper-A5" onclick="SvgPopupStudio.setPaper('A5')" class="px-2.5 py-1 rounded-md text-[#6b2149] hover:text-[#e0086f] cursor-pointer">A5</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs bg-pink-50/70 border border-pink-200/80 rounded-xl px-3 py-1.5">
+                            <button type="button" onclick="SvgPopupStudio.changePage(-1)" class="w-7 h-7 rounded-lg bg-white border border-pink-200 text-[#6b2149] hover:border-[#e0086f] flex items-center justify-center font-bold cursor-pointer" title="Tờ trước">‹</button>
+                            <span id="svg-page-indicator" class="font-bold text-[#3a0c29] tabular-nums">Tờ 1 trên 1</span>
+                            <button type="button" onclick="SvgPopupStudio.changePage(1)" class="w-7 h-7 rounded-lg bg-white border border-pink-200 text-[#6b2149] hover:border-[#e0086f] flex items-center justify-center font-bold cursor-pointer" title="Tờ sau">›</button>
+                        </div>
+
+                        <!-- Tờ giấy vàng in mực đen -->
+                        <div id="svg-sheet-paper" class="svg-sheet-paper"></div>
+
+                        <div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] text-amber-900 font-semibold leading-snug">
+                            💡 <strong>In mực đen trên giấy vàng:</strong> Bản xem trước hiển thị nền vàng để bạn hình dung thực tế khi gắn giấy vàng vào máy in. Khi in ra giấy vàng, máy chỉ phun mực đen.
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <button type="button" id="svg-btn-print" onclick="SvgPopupStudio.printSheets()" disabled class="w-full py-2.5 px-4 rounded-xl bg-[#e0086f] hover:bg-[#b9055f] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-pink-600/20 transition cursor-pointer">
+                                Nhập số lượng để in
+                            </button>
+                            <button type="button" id="svg-btn-pdf" onclick="SvgPopupStudio.downloadPdf()" disabled class="w-full py-2 px-4 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 disabled:opacity-50 disabled:cursor-not-allowed text-[#e0086f] font-bold text-xs transition cursor-pointer">
+                                📄 Tải file PDF (nếu máy không hiện bảng in)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI CŨ (CHỈ HIỆN KHI CHỌN "MẪU CŨ HTML") -->
+                <div id="ava-live-preview-col" class="hidden lg:col-span-4 xl:col-span-3 flex flex-col">
                     <div class="ava-card p-4 flex-1 flex flex-col gap-3">
                         <div class="shrink-0">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-2.5">
@@ -4171,9 +4365,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '27/12/2026 08:27',
-            version: '2026.12.27-0827',
-            note: 'Thêm nút Tải Excel 2 cột (Mã sản phẩm & Tên sản phẩm) theo ngành hàng đã tích chọn'
+            updatedAt: '31/12/2026 15:45',
+            version: '2026.12.31-1545',
+            note: 'Nâng cấp giao diện AVAKids tràn màn hình (Lexend) + 28 mẫu in SVG (Lục Giác, Ngang, Mua gì tặng gì, A8) & xuất PDF A4/A5'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -4530,6 +4724,7 @@
                 // Chạy autofit cho chữ trên màn hình Live
                 setTimeout(() => { TemplateEngine.autoScaleTextToFitNode(previewContainer); }, 50);
                 feather.replace();
+                if (window.SvgPopupStudio) SvgPopupStudio.syncFromProducts();
             },
             
             autoScaleTextToFitNode: function(node) {
@@ -4905,6 +5100,7 @@
                     container.appendChild(item);
                 });
                 feather.replace();
+                if (window.SvgPopupStudio) SvgPopupStudio.syncFromProducts();
             },
 
             // KHU VỰC 2: DÙNG CHO MÀN HÌNH ADMIN THIẾT KẾ (CÓ EVENT KÉO THẢ MƯỢT MÀ)
@@ -5580,6 +5776,7 @@
                         </div>
                     </td></tr>`;
                     feather.replace();
+                    if (window.SvgPopupStudio) SvgPopupStudio.syncFromProducts();
                     return;
                 }
 
@@ -5611,7 +5808,7 @@
                             <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'date', this.value)" class="tbl-wrap-input text-slate-500 text-xs w-full">${Utils.escapeHTML(pDate)}</textarea>
                         </td>
                         <td class="text-center" data-label="Số lượng">
-                            <input type="number" min="1" max="99" value="${p.quantity || 1}" onchange="ProductController.updateField(${p.id}, 'quantity', parseInt(this.value)||1)" class="text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 !py-1 min-w-[64px] w-full md:w-16">
+                            <input type="number" min="0" max="999" value="${p.quantity ?? 1}" onchange="ProductController.updateField(${p.id}, 'quantity', Math.max(0, parseInt(this.value, 10) || 0))" class="text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 !py-1 min-w-[64px] w-full md:w-16">
                         </td>
                         <td class="text-center" data-label="Xóa">
                             <button type="button" onclick="ProductController.deleteProduct(${p.id})" title="Xóa mục này" aria-label="Xóa mục này" class="text-slate-500 hover:text-[var(--ava-red)] hover:bg-rose-50 p-2 rounded-lg transition w-full md:w-10 md:h-10 inline-flex items-center justify-center">
@@ -5624,6 +5821,7 @@
                 this.resizeAllTextareas();
                 requestAnimationFrame(() => this.resizeAllTextareas());
                 feather.replace();
+                if (window.SvgPopupStudio) SvgPopupStudio.syncFromProducts();
             },
 
             resizeAllTextareas() {
@@ -21579,6 +21777,14 @@
                     const isComms = (commsWs && !commsWs.classList.contains("hidden")) || (commsAuto && !commsAuto.classList.contains("hidden"));
 
                     if (topGrid) topGrid.classList.toggle("hidden", s === 3 || Boolean(isComms));
+                    if (window.SvgPopupStudio && SvgPopupStudio.kind !== "legacy") {
+                        if (step1Card) step1Card.classList.add("hidden");
+                        if (step2Card) step2Card.classList.remove("hidden");
+                        if (previewCol) previewCol.classList.add("hidden");
+                        if (step3Card) step3Card.classList.remove("hidden");
+                        if (stickyBar) stickyBar.classList.add("hidden");
+                        return;
+                    }
                     if (step1Card) step1Card.classList.toggle("hidden", s !== 1);
                     if (step2Card) step2Card.classList.toggle("hidden", s !== 2);
                     if (previewCol) previewCol.classList.toggle("hidden", s === 2);
@@ -21605,8 +21811,831 @@
             window.AvaPopupStepper = AvaPopupStepper;
             AvaPopupStepper.goTo(1);
         });
+
+        const SvgPopupStudio = {
+            kind: 'ngang', // 'lucgiac' | 'ngang' | 'muatang' | 'a8' | 'legacy'
+            tplIndex: 0,
+            paper: 'A4', // 'A4' | 'A5'
+            page: 1,
+            showPct: true,
+            showGift: true,
+
+            KINDS: {
+                lucgiac: {
+                    label: 'Popup Lục Giác',
+                    wMm: 66,
+                    hMm: 57.4,
+                    vbW: 264,
+                    vbH: 230,
+                    perPage: { A4: 12, A5: 6 },
+                    cols: { A4: 3, A5: 2 },
+                    templates: ['Đường may', 'Cột phần trăm', 'Cổ điển viền đôi', 'Ruy băng gập', 'Giá khổng lồ']
+                },
+                ngang: {
+                    label: 'Popup Ngang',
+                    wMm: 100,
+                    hMm: 46,
+                    vbW: 400,
+                    vbH: 184,
+                    perPage: { A4: 12, A5: 6 },
+                    cols: { A4: 2, A5: 2 },
+                    templates: ['Vé giá', 'Hai ô', 'Dải quà', 'Cộng quà', 'Tem nổ', 'Khung giá đậm', 'Thẻ treo', 'Ruy băng gập', 'Chéo quà']
+                },
+                muatang: {
+                    label: 'Mua gì tặng gì',
+                    wMm: 100,
+                    hMm: 46,
+                    vbW: 400,
+                    vbH: 184,
+                    perPage: { A4: 12, A5: 6 },
+                    cols: { A4: 2, A5: 2 },
+                    templates: ['Hai nửa', 'Vé quà', 'Cộng quà', 'Mũi tên lớn', 'Nơ gói quà', 'Quà chính giữa', 'Thẻ treo', 'TẶNG khổng lồ']
+                },
+                a8: {
+                    label: 'In Popup A8',
+                    wMm: 50,
+                    hMm: 70.5,
+                    vbW: 200,
+                    vbH: 282,
+                    perPage: { A4: 16, A5: 8 },
+                    cols: { A4: 4, A5: 4 },
+                    templates: ['Vé quà', 'Cộng quà', 'Tem nổ', 'Thẻ treo', 'Ruy băng gập', 'Quà bên hông']
+                }
+            },
+
+            init() {
+                this.setKind('ngang');
+            },
+
+            esc(s) {
+                return String(s || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            },
+
+            parseNum(val) {
+                const digits = String(val || '').replace(/[^\d]/g, '');
+                return digits ? Number(digits) : 0;
+            },
+
+            fmtPrice(val) {
+                const n = this.parseNum(val);
+                return n > 0 ? n.toLocaleString('vi-VN') : String(val || '').trim();
+            },
+
+            calcPct(orig, sale) {
+                const o = this.parseNum(orig);
+                const s = this.parseNum(sale);
+                if (o > 0 && s > 0 && o > s) {
+                    return Math.round(((o - s) / o) * 100);
+                }
+                return 0;
+            },
+
+            wrapLines(text, maxChars, maxLines) {
+                const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+                const lines = [];
+                let cur = '';
+                for (let i = 0; i < words.length; i++) {
+                    const next = cur ? `${cur} ${words[i]}` : words[i];
+                    if (next.length <= maxChars) {
+                        cur = next;
+                    } else {
+                        if (cur) lines.push(cur);
+                        cur = words[i];
+                        if (lines.length === maxLines - 1) {
+                            const rest = [cur, ...words.slice(i + 1)].join(' ');
+                            lines.push(rest.length > maxChars ? rest.slice(0, maxChars - 1) + '…' : rest);
+                            return lines;
+                        }
+                    }
+                }
+                if (cur && lines.length < maxLines) lines.push(cur);
+                return lines.length ? lines : [''];
+            },
+
+            getSampleItem() {
+                const list = (typeof ProductController !== 'undefined' && Array.isArray(ProductController.products)) ? ProductController.products : [];
+                const first = list.find((p) => Number(p.quantity ?? 1) > 0) || list[0];
+                if (first) {
+                    const pct = this.calcPct(first.originalPrice, first.price);
+                    return {
+                        name: first.name || 'Sữa bột Similac 5G 850g',
+                        orig: this.fmtPrice(first.originalPrice) || '',
+                        sale: this.fmtPrice(first.price) || '517.000',
+                        pct: pct > 0 ? pct : 15,
+                        gift: first.promo || 'Tặng Balo khủng long',
+                        date: first.date || '01/01 - 31/01',
+                        hsd: first.date || 'HSD: 15/02/2027',
+                        buyText: first.name || '5 lon sữa Nan',
+                        giftText: first.promo || 'Nồi chiên không dầu'
+                    };
+                }
+                return {
+                    name: 'Sữa bột Similac 5G 2+ 850g',
+                    orig: '575.000',
+                    sale: '489.000',
+                    pct: 15,
+                    gift: 'Tặng Đèn bàn LED',
+                    date: '01/01 - 31/01',
+                    hsd: 'HSD: 15/02/2027',
+                    buyText: '5 lon sữa Nan',
+                    giftText: 'Nồi chiên không dầu'
+                };
+            },
+
+            getActiveQueueItems() {
+                const list = (typeof ProductController !== 'undefined' && Array.isArray(ProductController.products)) ? ProductController.products : [];
+                const expanded = [];
+                list.forEach((p) => {
+                    const qty = Math.max(0, parseInt(p.quantity ?? 1, 10) || 0);
+                    if (qty <= 0) return;
+                    const pct = this.calcPct(p.originalPrice, p.price);
+                    const item = {
+                        name: p.name || 'Sản phẩm',
+                        orig: this.fmtPrice(p.originalPrice),
+                        sale: this.fmtPrice(p.price) || '0',
+                        pct,
+                        gift: String(p.promo || '').trim(),
+                        date: String(p.date || '').trim(),
+                        hsd: String(p.date || '').trim(),
+                        buyText: p.name || '',
+                        giftText: String(p.promo || '').trim() || 'Quà tặng hấp dẫn'
+                    };
+                    for (let q = 0; q < qty; q++) expanded.push(item);
+                });
+                return expanded;
+            },
+
+            setKind(kind) {
+                this.kind = this.KINDS[kind] || kind === 'legacy' ? kind : 'ngang';
+                this.tplIndex = 0;
+                this.page = 1;
+
+                ['lucgiac', 'ngang', 'muatang', 'a8', 'legacy'].forEach((k) => {
+                    const btn = document.getElementById(`svg-kind-btn-${k}`);
+                    if (btn) btn.classList.toggle('active', k === this.kind);
+                });
+
+                const isLegacy = this.kind === 'legacy';
+                const svgCard = document.getElementById('svg-template-selector-card');
+                const oldStep1 = document.getElementById('ava-step1-template-card');
+                const svgPreviewCol = document.getElementById('svg-sticky-preview-col');
+                const oldPreviewCol = document.getElementById('ava-live-preview-col');
+                const step2Card = document.getElementById('ava-step2-input-card');
+                const step3Card = document.getElementById('ava-step3-queue-card');
+
+                if (svgCard) svgCard.classList.toggle('hidden', isLegacy);
+                if (svgPreviewCol) svgPreviewCol.classList.toggle('hidden', isLegacy);
+                if (oldStep1) oldStep1.classList.toggle('hidden', !isLegacy);
+                if (oldPreviewCol) oldPreviewCol.classList.toggle('hidden', !isLegacy);
+                if (step2Card) step2Card.classList.remove('hidden');
+                if (step3Card) step3Card.classList.remove('hidden');
+
+                if (isLegacy) {
+                    if (window.TemplateEngine && typeof TemplateEngine.renderLivePreview === 'function') {
+                        TemplateEngine.renderLivePreview();
+                    }
+                    return;
+                }
+
+                const cfg = this.KINDS[this.kind];
+                const badge = document.getElementById('svg-kind-spec-badge');
+                if (badge) badge.textContent = `${cfg.wMm} × ${cfg.hMm} mm · ${cfg.templates.length} mẫu`;
+
+                const pctWrap = document.getElementById('svg-opt-pct-wrap');
+                const giftWrap = document.getElementById('svg-opt-gift-wrap');
+                if (pctWrap) pctWrap.classList.toggle('hidden', this.kind === 'muatang');
+                if (giftWrap) giftWrap.classList.toggle('hidden', this.kind === 'lucgiac' || this.kind === 'muatang');
+
+                this.renderTemplateGrid();
+                this.renderSheetPreview();
+            },
+
+            selectTemplate(idx) {
+                this.tplIndex = idx;
+                this.renderTemplateGrid();
+                this.renderSheetPreview();
+            },
+
+            setPaper(paper) {
+                this.paper = paper === 'A5' ? 'A5' : 'A4';
+                this.page = 1;
+                const b4 = document.getElementById('svg-paper-A4');
+                const b5 = document.getElementById('svg-paper-A5');
+                const onCls = 'px-2.5 py-1 rounded-md bg-[#e0086f] text-white cursor-pointer';
+                const offCls = 'px-2.5 py-1 rounded-md text-[#6b2149] hover:text-[#e0086f] cursor-pointer';
+                if (b4) b4.className = this.paper === 'A4' ? onCls : offCls;
+                if (b5) b5.className = this.paper === 'A5' ? onCls : offCls;
+                this.renderSheetPreview();
+            },
+
+            onOptionChange() {
+                this.showPct = Boolean(document.getElementById('svg-opt-show-pct')?.checked);
+                this.showGift = Boolean(document.getElementById('svg-opt-show-gift')?.checked);
+                this.renderTemplateGrid();
+                this.renderSheetPreview();
+            },
+
+            async toggleAllQuantities() {
+                if (typeof ProductController === 'undefined' || !Array.isArray(ProductController.products)) return;
+                const hasAny = ProductController.products.some((p) => Number(p.quantity ?? 1) > 0);
+                const nextQty = hasAny ? 0 : 1;
+                ProductController.products.forEach((p) => { p.quantity = nextQty; });
+                const btn = document.getElementById('svg-btn-toggle-qty');
+                if (btn) btn.textContent = nextQty === 0 ? 'Mỗi món 1 tem' : 'Bỏ chọn hết';
+                ProductController.renderTable(ProductController.products);
+                ProductController.updateCounters();
+            },
+
+            syncFromProducts() {
+                if (this.kind === 'legacy') return;
+                const btn = document.getElementById('svg-btn-toggle-qty');
+                if (btn && typeof ProductController !== 'undefined') {
+                    const hasAny = ProductController.products.some((p) => Number(p.quantity ?? 1) > 0);
+                    btn.textContent = hasAny ? 'Bỏ chọn hết' : 'Mỗi món 1 tem';
+                }
+                this.renderTemplateGrid();
+                this.renderSheetPreview();
+            },
+
+            changePage(delta) {
+                const items = this.getActiveQueueItems();
+                const cfg = this.KINDS[this.kind];
+                if (!cfg) return;
+                const perPage = cfg.perPage[this.paper] || 12;
+                const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+                this.page = Math.min(totalPages, Math.max(1, this.page + delta));
+                this.renderSheetPreview();
+            },
+
+            giftIconSvg(x, y, size, color = '#ffe45c') {
+                return `<g transform="translate(${x},${y}) scale(${size / 24})" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="8" width="18" height="4" rx="1"/>
+                    <path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+                    <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+                </g>`;
+            },
+
+            starburstPoints(cx, cy, rOut, rIn, spikes = 12) {
+                const pts = [];
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = i % 2 === 0 ? rOut : rIn;
+                    const a = (Math.PI * i) / spikes - Math.PI / 2;
+                    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+                }
+                return pts.join(' ');
+            },
+
+            buildSvg(kind, tplIdx, item, paperBg = '#ffe45c') {
+                const e = (s) => this.esc(s);
+                const showPct = this.showPct && item.pct > 0;
+                const showGift = this.showGift && Boolean(item.gift);
+                const origTxt = item.orig ? `${item.orig}đ` : '';
+                const saleTxt = `${item.sale}đ`;
+                const pctTxt = `-${item.pct}%`;
+                const f = `font-family="Lexend, Arial, sans-serif"`;
+
+                // === 1. POPUP LỤC GIÁC (5 MẪU) ===
+                if (kind === 'lucgiac') {
+                    const outer = '66,4 198,4 260,115 198,226 66,226 4,115';
+                    const inner = '72,12 192,12 250,115 192,218 72,218 14,115';
+                    const nLines = this.wrapLines(item.name, 22, 2);
+                    const nameSvg = nLines.map((ln, i) => `<text x="132" y="${46 + i * 16}" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('');
+                    const hsdTxt = item.hsd ? item.hsd : '';
+
+                    if (tplIdx === 0) { // Đường may
+                        return `<svg viewBox="0 0 264 230" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="${outer}" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <polygon points="${inner}" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="6,4"/>
+                            ${nameSvg}
+                            <rect x="26" y="88" width="212" height="56" rx="28" fill="#000"/>
+                            <text x="132" y="128" text-anchor="middle" font-size="34" font-weight="900" fill="${paperBg}" ${f}>${e(saleTxt)}</text>
+                            <text x="132" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `Gốc: ${e(origTxt)}` : ''} ${showPct ? `(${e(pctTxt)})` : ''}</text>
+                            <text x="132" y="192" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(hsdTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 1) { // Cột phần trăm
+                        return `<svg viewBox="0 0 264 230" xmlns="http://www.w3.org/2000/svg">
+                            <defs><clipPath id="hx1"><polygon points="${outer}"/></clipPath></defs>
+                            <polygon points="${outer}" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <g clip-path="url(#hx1)">
+                                <rect x="0" y="0" width="96" height="230" fill="#000"/>
+                                <text x="52" y="102" text-anchor="middle" font-size="14" font-weight="800" fill="${paperBg}" ${f}>GIẢM</text>
+                                <text x="52" y="138" text-anchor="middle" font-size="28" font-weight="900" fill="${paperBg}" ${f}>${showPct ? e(pctTxt) : 'HOT'}</text>
+                            </g>
+                            <polygon points="${outer}" fill="none" stroke="#000" stroke-width="4"/>
+                            ${this.wrapLines(item.name, 16, 2).map((ln, i) => `<text x="172" y="${54 + i * 16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="172" y="128" text-anchor="middle" font-size="28" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <text x="172" y="156" text-anchor="middle" font-size="12" font-weight="700" text-decoration="line-through" fill="#000" ${f}>${e(origTxt)}</text>
+                            <text x="172" y="186" text-anchor="middle" font-size="12" font-weight="800" fill="#000" ${f}>${e(hsdTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 2) { // Cổ điển viền đôi
+                        return `<svg viewBox="0 0 264 230" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="${outer}" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <polygon points="${inner}" fill="none" stroke="#000" stroke-width="2"/>
+                            ${nameSvg}
+                            <line x1="42" y1="78" x2="222" y2="78" stroke="#000" stroke-width="2"/>
+                            <text x="132" y="130" text-anchor="middle" font-size="36" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <line x1="42" y1="148" x2="222" y2="148" stroke="#000" stroke-width="2"/>
+                            <text x="132" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                            <text x="132" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(hsdTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 3) { // Ruy băng gập
+                        return `<svg viewBox="0 0 264 230" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="${outer}" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            ${nameSvg}
+                            <polygon points="10,92 254,92 242,118 254,144 10,144 22,118" fill="#000"/>
+                            <text x="132" y="130" text-anchor="middle" font-size="32" font-weight="900" fill="${paperBg}" ${f}>${e(saleTxt)}</text>
+                            <text x="132" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `Gốc ${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                            <text x="132" y="194" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(hsdTxt)}</text>
+                        </svg>`;
+                    }
+                    // Giá khổng lồ
+                    return `<svg viewBox="0 0 264 230" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="${outer}" fill="${paperBg}" stroke="#000" stroke-width="6"/>
+                        ${nameSvg}
+                        <text x="132" y="132" text-anchor="middle" font-size="40" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="132" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(hsdTxt)} ${showPct ? `· ${e(pctTxt)}` : ''}</text>
+                    </svg>`;
+                }
+
+                // === 2. POPUP NGANG (9 MẪU) ===
+                if (kind === 'ngang') {
+                    const nLines = this.wrapLines(item.name, 28, 2);
+                    const giftTxt = showGift ? `TẶNG: ${item.gift}` : '';
+                    const dateTxt = item.date || '';
+
+                    if (tplIdx === 0) { // Vé giá
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <line x1="286" y1="8" x2="286" y2="176" stroke="#000" stroke-width="2.5" stroke-dasharray="6,5"/>
+                            ${nLines.map((ln, i) => `<text x="20" y="${32 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="20" y="114" font-size="44" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            ${showGift ? `<rect x="16" y="134" width="256" height="34" rx="8" fill="#000"/>
+                            <text x="144" y="156" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(giftTxt.slice(0, 32))}</text>` : ''}
+                            ${showPct ? `<circle cx="342" cy="54" r="32" fill="#000"/>
+                            <text x="342" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="${paperBg}" ${f}>${e(pctTxt)}</text>` : ''}
+                            <text x="342" y="114" text-anchor="middle" font-size="14" font-weight="700" text-decoration="line-through" fill="#000" ${f}>${e(origTxt)}</text>
+                            <text x="342" y="156" text-anchor="middle" font-size="12" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 1) { // Hai ô
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <rect x="252" y="4" width="144" height="176" rx="10" fill="#000"/>
+                            ${this.wrapLines(item.name, 22, 2).map((ln, i) => `<text x="18" y="${32 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="18" y="116" font-size="42" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <text x="18" y="154" font-size="14" font-weight="700" fill="#000" ${f}>${origTxt ? `Gốc: ${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                            ${this.giftIconSvg(306, 28, 36, paperBg)}
+                            ${this.wrapLines(showGift ? item.gift : (dateTxt || 'GIÁ SỐC'), 14, 3).map((ln, i) => `<text x="324" y="${96 + i * 18}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="324" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="${paperBg}" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 2) { // Dải quà
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="12" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            ${nLines.map((ln, i) => `<text x="18" y="${32 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="18" y="112" font-size="44" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <text x="380" y="74" text-anchor="end" font-size="14" font-weight="700" text-decoration="line-through" fill="#000" ${f}>${e(origTxt)}</text>
+                            ${showPct ? `<text x="380" y="98" text-anchor="end" font-size="16" font-weight="900" fill="#000" ${f}>Giảm ${item.pct}%</text>` : ''}
+                            <text x="380" y="120" text-anchor="end" font-size="12" font-weight="700" fill="#000" ${f}>${e(dateTxt)}</text>
+                            <rect x="4" y="136" width="392" height="44" rx="8" fill="#000"/>
+                            <text x="200" y="164" text-anchor="middle" font-size="15" font-weight="800" fill="${paperBg}" ${f}>${e(showGift ? giftTxt.slice(0, 42) : 'ƯU ĐÃI GIÁ SỐC TẠI AVAKIDS')}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 3) { // Cộng quà
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="3.5"/>
+                            <text x="200" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(item.name.slice(0, 44))}</text>
+                            <rect x="16" y="46" width="174" height="92" rx="12" fill="none" stroke="#000" stroke-width="3"/>
+                            <text x="103" y="98" text-anchor="middle" font-size="30" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <text x="103" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                            <rect x="210" y="46" width="174" height="92" rx="12" fill="#000"/>
+                            ${this.wrapLines(showGift ? item.gift : 'QUÀ TẶNG', 16, 3).map((ln, i) => `<text x="297" y="${80 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            <circle cx="200" cy="92" r="16" fill="${paperBg}" stroke="#000" stroke-width="3"/>
+                            <text x="200" y="98" text-anchor="middle" font-size="22" font-weight="900" fill="#000" ${f}>+</text>
+                            <text x="200" y="164" text-anchor="middle" font-size="12.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 4) { // Tem nổ
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            ${this.wrapLines(item.name, 26, 2).map((ln, i) => `<text x="18" y="${32 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="18" y="116" font-size="44" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <polygon points="${this.starburstPoints(340, 56, 42, 30, 12)}" fill="#000"/>
+                            <text x="340" y="54" text-anchor="middle" font-size="18" font-weight="900" fill="${paperBg}" ${f}>${showPct ? e(pctTxt) : 'HOT'}</text>
+                            <text x="340" y="72" text-anchor="middle" font-size="10.5" font-weight="700" text-decoration="line-through" fill="${paperBg}" ${f}>${e(origTxt)}</text>
+                            <text x="340" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                            ${showGift ? `<rect x="14" y="136" width="372" height="34" rx="8" fill="#000"/>
+                            <text x="200" y="158" text-anchor="middle" font-size="13.5" font-weight="800" fill="${paperBg}" ${f}>${e(giftTxt.slice(0, 42))}</text>` : ''}
+                        </svg>`;
+                    }
+                    if (tplIdx === 5) { // Khung giá đậm
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" fill="${paperBg}" stroke="#000" stroke-width="5"/>
+                            <rect x="11" y="11" width="378" height="162" fill="none" stroke="#000" stroke-width="2"/>
+                            ${this.wrapLines(item.name, 22, 2).map((ln, i) => `<text x="22" y="${38 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="22" y="118" font-size="40" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <text x="22" y="152" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''} · ${e(dateTxt)}</text>
+                            <rect x="254" y="20" width="126" height="144" rx="10" fill="#000"/>
+                            ${this.wrapLines(showGift ? giftTxt : 'GIÁ CỰC SỐC', 13, 4).map((ln, i) => `<text x="317" y="${66 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        </svg>`;
+                    }
+                    if (tplIdx === 6) { // Thẻ treo
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="36,4 396,4 396,180 36,180 4,148 4,36" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <circle cx="28" cy="92" r="9" fill="#fff" stroke="#000" stroke-width="3"/>
+                            ${this.wrapLines(item.name, 26, 2).map((ln, i) => `<text x="52" y="${34 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="52" y="112" font-size="42" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            ${showGift ? `<rect x="52" y="132" width="228" height="32" rx="16" fill="#000"/>
+                            <text x="166" y="153" text-anchor="middle" font-size="12.5" font-weight="800" fill="${paperBg}" ${f}>${e(giftTxt.slice(0, 28))}</text>` : ''}
+                            <text x="380" y="76" text-anchor="end" font-size="14" font-weight="700" text-decoration="line-through" fill="#000" ${f}>${e(origTxt)}</text>
+                            ${showPct ? `<text x="380" y="104" text-anchor="end" font-size="18" font-weight="900" fill="#000" ${f}>${e(pctTxt)}</text>` : ''}
+                            <text x="380" y="154" text-anchor="end" font-size="12" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 7) { // Ruy băng gập
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="12" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <text x="200" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#000" ${f}>${e(item.name.slice(0, 44))}</text>
+                            <text x="200" y="98" text-anchor="middle" font-size="48" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                            <text x="200" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `Gốc: ${e(origTxt)} ` : ''}${showPct ? `(${e(pctTxt)}) ` : ''}${dateTxt ? `· ${e(dateTxt)}` : ''}</text>
+                            <polygon points="10,132 390,132 378,154 390,174 10,174 22,154" fill="#000"/>
+                            <text x="200" y="159" text-anchor="middle" font-size="14" font-weight="800" fill="${paperBg}" ${f}>${e(showGift ? giftTxt.slice(0, 40) : 'KHUYẾN MÃI HẤP DẪN')}</text>
+                        </svg>`;
+                    }
+                    // Chéo quà
+                    return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                        <defs><clipPath id="ng9"><rect x="4" y="4" width="392" height="176" rx="12"/></clipPath></defs>
+                        <rect x="4" y="4" width="392" height="176" rx="12" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        <g clip-path="url(#ng9)"><polygon points="260,4 396,4 396,180 220,180" fill="#000"/></g>
+                        <rect x="4" y="4" width="392" height="176" rx="12" fill="none" stroke="#000" stroke-width="4"/>
+                        ${this.wrapLines(item.name, 22, 2).map((ln, i) => `<text x="18" y="${34 + i * 18}" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="18" y="114" font-size="40" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="18" y="152" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                        ${this.wrapLines(showGift ? giftTxt : 'QUÀ TẶNG', 13, 3).map((ln, i) => `<text x="320" y="${78 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="320" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="${paperBg}" ${f}>${e(dateTxt)}</text>
+                    </svg>`;
+                }
+
+                // === 3. MUA GÌ TẶNG GÌ (8 MẪU) ===
+                if (kind === 'muatang') {
+                    const buyLines = this.wrapLines(item.buyText, 16, 3);
+                    const giftLines = this.wrapLines(item.giftText, 16, 3);
+                    const dateTxt = item.date || '';
+
+                    if (tplIdx === 0) { // Hai nửa
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <rect x="200" y="4" width="196" height="176" rx="10" fill="#000"/>
+                            <text x="100" y="34" text-anchor="middle" font-size="15" font-weight="900" fill="#000" ${f}>MUA</text>
+                            ${buyLines.map((ln, i) => `<text x="100" y="${66 + i * 20}" text-anchor="middle" font-size="15" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="100" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#000" ${f}>${e(dateTxt)}</text>
+                            ${this.giftIconSvg(284, 20, 32, paperBg)}
+                            <text x="300" y="76" text-anchor="middle" font-size="15" font-weight="900" fill="${paperBg}" ${f}>TẶNG</text>
+                            ${giftLines.map((ln, i) => `<text x="300" y="${104 + i * 20}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            <circle cx="200" cy="92" r="18" fill="${paperBg}" stroke="#000" stroke-width="3"/>
+                            <text x="200" y="98" text-anchor="middle" font-size="20" font-weight="900" fill="#000" ${f}>→</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 1) { // Vé quà
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <line x1="290" y1="8" x2="290" y2="176" stroke="#000" stroke-width="2.5" stroke-dasharray="6,5"/>
+                            <text x="20" y="34" font-size="14" font-weight="900" fill="#000" ${f}>MUA: ${e(item.buyText.slice(0, 26))}</text>
+                            <rect x="18" y="54" width="256" height="72" rx="12" fill="#000"/>
+                            ${this.wrapLines(`TẶNG: ${item.giftText}`, 24, 2).map((ln, i) => `<text x="146" y="${84 + i * 22}" text-anchor="middle" font-size="16" font-weight="900" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="20" y="158" font-size="12.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                            ${this.giftIconSvg(318, 56, 54, '#000')}
+                        </svg>`;
+                    }
+                    if (tplIdx === 2) { // Cộng quà
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="3.5"/>
+                            <rect x="16" y="20" width="174" height="114" rx="12" fill="none" stroke="#000" stroke-width="3"/>
+                            <text x="103" y="46" text-anchor="middle" font-size="14" font-weight="900" fill="#000" ${f}>MUA</text>
+                            ${buyLines.map((ln, i) => `<text x="103" y="${72 + i * 19}" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <rect x="210" y="20" width="174" height="114" rx="12" fill="#000"/>
+                            <text x="297" y="46" text-anchor="middle" font-size="14" font-weight="900" fill="${paperBg}" ${f}>TẶNG</text>
+                            ${giftLines.map((ln, i) => `<text x="297" y="${72 + i * 19}" text-anchor="middle" font-size="14" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            <circle cx="200" cy="77" r="16" fill="${paperBg}" stroke="#000" stroke-width="3"/>
+                            <text x="200" y="83" text-anchor="middle" font-size="22" font-weight="900" fill="#000" ${f}>+</text>
+                            <text x="200" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 3) { // Mũi tên lớn
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="12" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <polygon points="4,4 190,4 226,92 190,180 4,180" fill="#000"/>
+                            <text x="100" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="${paperBg}" ${f}>MUA</text>
+                            ${buyLines.map((ln, i) => `<text x="100" y="${72 + i * 20}" text-anchor="middle" font-size="14" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            ${this.giftIconSvg(294, 20, 32, '#000')}
+                            <text x="310" y="76" text-anchor="middle" font-size="15" font-weight="900" fill="#000" ${f}>TẶNG</text>
+                            ${giftLines.map((ln, i) => `<text x="310" y="${102 + i * 20}" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="310" y="164" text-anchor="middle" font-size="11.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 4) { // Nơ gói quà
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="12" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <rect x="190" y="4" width="20" height="176" fill="#000"/>
+                            <circle cx="200" cy="36" r="16" fill="#000"/>
+                            <text x="95" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#000" ${f}>MUA</text>
+                            ${buyLines.map((ln, i) => `<text x="95" y="${72 + i * 20}" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="305" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#000" ${f}>TẶNG</text>
+                            ${giftLines.map((ln, i) => `<text x="305" y="${72 + i * 20}" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="95" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 5) { // Quà chính giữa
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <text x="200" y="40" text-anchor="middle" font-size="17" font-weight="900" fill="#000" ${f}>MUA: ${e(item.buyText.slice(0, 34))}</text>
+                            <rect x="24" y="58" width="352" height="72" rx="36" fill="#000"/>
+                            ${this.wrapLines(`TẶNG: ${item.giftText}`, 30, 2).map((ln, i) => `<text x="200" y="${88 + i * 22}" text-anchor="middle" font-size="17" font-weight="900" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="200" y="160" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                        </svg>`;
+                    }
+                    if (tplIdx === 6) { // Thẻ treo
+                        return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="4,4 364,4 396,36 396,148 364,180 4,180" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                            <circle cx="372" cy="92" r="9" fill="#fff" stroke="#000" stroke-width="3"/>
+                            <text x="100" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#000" ${f}>MUA</text>
+                            ${buyLines.map((ln, i) => `<text x="100" y="${72 + i * 20}" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                            <text x="100" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                            <rect x="196" y="24" width="154" height="136" rx="14" fill="#000"/>
+                            ${this.giftIconSvg(257, 34, 30, paperBg)}
+                            ${giftLines.map((ln, i) => `<text x="273" y="${88 + i * 20}" text-anchor="middle" font-size="14" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        </svg>`;
+                    }
+                    // TẶNG khổng lồ
+                    return `<svg viewBox="0 0 400 184" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="392" height="176" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        <text x="20" y="36" font-size="15" font-weight="900" fill="#000" ${f}>MUA: ${e(item.buyText.slice(0, 36))}</text>
+                        <line x1="16" y1="50" x2="384" y2="50" stroke="#000" stroke-width="2"/>
+                        <text x="22" y="128" font-size="50" font-weight="900" fill="#000" ${f}>TẶNG</text>
+                        <rect x="176" y="64" width="206" height="82" rx="14" fill="#000"/>
+                        ${giftLines.map((ln, i) => `<text x="279" y="${96 + i * 20}" text-anchor="middle" font-size="15" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="200" y="168" text-anchor="middle" font-size="12" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                    </svg>`;
+                }
+
+                // === 4. IN POPUP A8 (6 MẪU - 200x282) ===
+                const a8Name = this.wrapLines(item.name, 16, 3);
+                const a8Gift = this.wrapLines(showGift ? `TẶNG: ${item.gift}` : 'GIÁ SỐC', 16, 2);
+                const dateTxt = item.date || '';
+
+                if (tplIdx === 0) { // Vé quà
+                    return `<svg viewBox="0 0 200 282" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="192" height="274" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        <line x1="8" y1="184" x2="192" y2="184" stroke="#000" stroke-width="2.5" stroke-dasharray="6,5"/>
+                        ${a8Name.map((ln, i) => `<text x="100" y="${36 + i * 18}" text-anchor="middle" font-size="14" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="132" text-anchor="middle" font-size="32" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="100" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                        <rect x="12" y="196" width="176" height="72" rx="10" fill="#000"/>
+                        ${a8Gift.map((ln, i) => `<text x="100" y="${224 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="${paperBg}" ${f}>${e(dateTxt)}</text>
+                    </svg>`;
+                }
+                if (tplIdx === 1) { // Cộng quà
+                    return `<svg viewBox="0 0 200 282" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="192" height="274" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        ${a8Name.map((ln, i) => `<text x="100" y="${30 + i * 17}" text-anchor="middle" font-size="13" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                        <rect x="16" y="76" width="168" height="74" rx="12" fill="none" stroke="#000" stroke-width="3"/>
+                        <text x="100" y="118" text-anchor="middle" font-size="28" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="100" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                        <rect x="16" y="168" width="168" height="74" rx="12" fill="#000"/>
+                        ${a8Gift.map((ln, i) => `<text x="100" y="${200 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        <circle cx="100" cy="159" r="14" fill="${paperBg}" stroke="#000" stroke-width="3"/>
+                        <text x="100" y="165" text-anchor="middle" font-size="20" font-weight="900" fill="#000" ${f}>+</text>
+                        <text x="100" y="264" text-anchor="middle" font-size="11.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                    </svg>`;
+                }
+                if (tplIdx === 2) { // Tem nổ
+                    return `<svg viewBox="0 0 200 282" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="192" height="274" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        <polygon points="${this.starburstPoints(156, 48, 34, 24, 12)}" fill="#000"/>
+                        <text x="156" y="54" text-anchor="middle" font-size="15" font-weight="900" fill="${paperBg}" ${f}>${showPct ? e(pctTxt) : 'HOT'}</text>
+                        ${this.wrapLines(item.name, 12, 3).map((ln, i) => `<text x="16" y="${36 + i * 18}" font-size="13" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="156" text-anchor="middle" font-size="34" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="100" y="184" text-anchor="middle" font-size="13" font-weight="700" text-decoration="line-through" fill="#000" ${f}>${e(origTxt)}</text>
+                        <rect x="12" y="204" width="176" height="62" rx="10" fill="#000"/>
+                        ${a8Gift.map((ln, i) => `<text x="100" y="${230 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                    </svg>`;
+                }
+                if (tplIdx === 3) { // Thẻ treo
+                    return `<svg viewBox="0 0 200 282" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="34,4 166,4 196,34 196,278 4,278 4,34" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        <circle cx="100" cy="24" r="8" fill="#fff" stroke="#000" stroke-width="3"/>
+                        ${a8Name.map((ln, i) => `<text x="100" y="${58 + i * 18}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="154" text-anchor="middle" font-size="34" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="100" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                        <rect x="16" y="198" width="168" height="48" rx="24" fill="#000"/>
+                        ${a8Gift.map((ln, i) => `<text x="100" y="${218 + i * 16}" text-anchor="middle" font-size="12" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="266" text-anchor="middle" font-size="11.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                    </svg>`;
+                }
+                if (tplIdx === 4) { // Ruy băng gập
+                    return `<svg viewBox="0 0 200 282" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="192" height="274" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                        <rect x="11" y="11" width="178" height="260" fill="none" stroke="#000" stroke-width="2"/>
+                        ${a8Name.map((ln, i) => `<text x="100" y="${38 + i * 18}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="138" text-anchor="middle" font-size="34" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                        <text x="100" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                        <polygon points="8,186 192,186 182,212 192,238 8,238 18,212" fill="#000"/>
+                        ${a8Gift.map((ln, i) => `<text x="100" y="${208 + i * 16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                        <text x="100" y="260" text-anchor="middle" font-size="11.5" font-weight="800" fill="#000" ${f}>${e(dateTxt)}</text>
+                    </svg>`;
+                }
+                // Quà bên hông (chéo)
+                return `<svg viewBox="0 0 200 282" xmlns="http://www.w3.org/2000/svg">
+                    <defs><clipPath id="a8c6"><rect x="4" y="4" width="192" height="274" rx="14"/></clipPath></defs>
+                    <rect x="4" y="4" width="192" height="274" rx="14" fill="${paperBg}" stroke="#000" stroke-width="4"/>
+                    <g clip-path="url(#a8c6)"><polygon points="4,176 196,154 196,278 4,278" fill="#000"/></g>
+                    <rect x="4" y="4" width="192" height="274" rx="14" fill="none" stroke="#000" stroke-width="4"/>
+                    ${a8Name.map((ln, i) => `<text x="100" y="${34 + i * 18}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#000" ${f}>${e(ln)}</text>`).join('')}
+                    <text x="100" y="124" text-anchor="middle" font-size="34" font-weight="900" fill="#000" ${f}>${e(saleTxt)}</text>
+                    <text x="100" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#000" ${f}>${origTxt ? `${e(origTxt)} ` : ''}${showPct ? e(pctTxt) : ''}</text>
+                    ${this.giftIconSvg(86, 174, 28, paperBg)}
+                    ${a8Gift.map((ln, i) => `<text x="100" y="${224 + i * 18}" text-anchor="middle" font-size="13" font-weight="800" fill="${paperBg}" ${f}>${e(ln)}</text>`).join('')}
+                    <text x="100" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="${paperBg}" ${f}>${e(dateTxt)}</text>
+                </svg>`;
+            },
+
+            renderTemplateGrid() {
+                if (this.kind === 'legacy') return;
+                const grid = document.getElementById('svg-template-grid');
+                const cfg = this.KINDS[this.kind];
+                if (!grid || !cfg) return;
+                const sample = this.getSampleItem();
+                grid.innerHTML = cfg.templates.map((tplName, idx) => {
+                    const active = idx === this.tplIndex;
+                    return `
+                        <button type="button" onclick="SvgPopupStudio.selectTemplate(${idx})" class="svg-tpl-card ${active ? 'active' : ''}">
+                            <div class="svg-tpl-thumb">${this.buildSvg(this.kind, idx, sample, '#ffe45c')}</div>
+                            <div class="text-[11px] font-extrabold text-center ${active ? 'text-[#e0086f]' : 'text-slate-700'} truncate">
+                                Mẫu ${idx + 1}: ${this.esc(tplName)}
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            },
+
+            renderSheetPreview() {
+                if (this.kind === 'legacy') return;
+                const cfg = this.KINDS[this.kind];
+                const paperEl = document.getElementById('svg-sheet-paper');
+                const indEl = document.getElementById('svg-page-indicator');
+                const btnPrint = document.getElementById('svg-btn-print');
+                const btnPdf = document.getElementById('svg-btn-pdf');
+                if (!cfg || !paperEl) return;
+
+                const items = this.getActiveQueueItems();
+                const perPage = cfg.perPage[this.paper] || 12;
+                const cols = cfg.cols[this.paper] || 2;
+                const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+                if (this.page > totalPages) this.page = totalPages;
+
+                if (indEl) indEl.textContent = `Tờ ${this.page} trên ${totalPages}`;
+                paperEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                paperEl.style.aspectRatio = this.paper === 'A5' ? '148 / 210' : '210 / 297';
+
+                if (items.length === 0) {
+                    const sample = this.getSampleItem();
+                    paperEl.innerHTML = `<div class="col-span-full opacity-55">${this.buildSvg(this.kind, this.tplIndex, sample, '#ffe45c')}</div>`;
+                    if (btnPrint) { btnPrint.disabled = true; btnPrint.textContent = 'Nhập số lượng để in'; }
+                    if (btnPdf) btnPdf.disabled = true;
+                    return;
+                }
+
+                const slice = items.slice((this.page - 1) * perPage, this.page * perPage);
+                paperEl.innerHTML = slice.map((it) => `<div>${this.buildSvg(this.kind, this.tplIndex, it, '#ffe45c')}</div>`).join('');
+
+                if (btnPrint) {
+                    btnPrint.disabled = false;
+                    btnPrint.textContent = `In ${items.length} tem, ${totalPages} tờ ${this.paper}`;
+                }
+                if (btnPdf) btnPdf.disabled = false;
+            },
+
+            printSheets() {
+                const items = this.getActiveQueueItems();
+                const cfg = this.KINDS[this.kind];
+                if (!cfg || items.length === 0) return;
+
+                const host = document.getElementById('svg-print-host');
+                if (!host) return;
+                const perPage = cfg.perPage[this.paper] || 12;
+                const cols = cfg.cols[this.paper] || 2;
+                const totalPages = Math.ceil(items.length / perPage);
+
+                const pageHtml = [];
+                for (let p = 0; p < totalPages; p++) {
+                    const slice = items.slice(p * perPage, (p + 1) * perPage);
+                    const cards = slice.map((it) => `<div style="width:${cfg.wMm}mm;height:${cfg.hMm}mm;">${this.buildSvg(this.kind, this.tplIndex, it, '#ffffff')}</div>`).join('');
+                    pageHtml.push(`<div class="svg-print-page" style="grid-template-columns:repeat(${cols},${cfg.wMm}mm);width:${this.paper === 'A5' ? '148mm' : '210mm'};">${cards}</div>`);
+                }
+                host.innerHTML = pageHtml.join('');
+
+                document.body.classList.add('printing-svg-studio');
+                const cleanup = () => {
+                    document.body.classList.remove('printing-svg-studio');
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
+                setTimeout(() => window.print(), 120);
+            },
+
+            async svgToPngDataUrl(svgMarkup, pxW, pxH) {
+                const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                try {
+                    const img = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.onload = () => resolve(el);
+                        el.onerror = reject;
+                        el.src = url;
+                    });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = pxW;
+                    canvas.height = pxH;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, pxW, pxH);
+                    ctx.drawImage(img, 0, 0, pxW, pxH);
+                    return canvas.toDataURL('image/png');
+                } finally {
+                    URL.revokeObjectURL(url);
+                }
+            },
+
+            async downloadPdf() {
+                const items = this.getActiveQueueItems();
+                const cfg = this.KINDS[this.kind];
+                if (!cfg || items.length === 0) return;
+                if (typeof window.jspdf === 'undefined' || !window.jspdf.jsPDF) {
+                    alert('Thư viện jsPDF đang tải. Vui lòng thử lại sau vài giây.');
+                    return;
+                }
+
+                const btn = document.getElementById('svg-btn-pdf');
+                if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo file PDF...'; }
+
+                try {
+                    const doc = new window.jspdf.jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: this.paper.toLowerCase()
+                    });
+                    const perPage = cfg.perPage[this.paper] || 12;
+                    const cols = cfg.cols[this.paper] || 2;
+                    const totalPages = Math.ceil(items.length / perPage);
+                    const pageW = this.paper === 'A5' ? 148 : 210;
+                    const gapMm = 3;
+                    const totalGridW = cols * cfg.wMm + (cols - 1) * gapMm;
+                    const startX = Math.max(4, (pageW - totalGridW) / 2);
+                    const startY = 8;
+
+                    const pxW = Math.round(cfg.wMm * 8);
+                    const pxH = Math.round(cfg.hMm * 8);
+
+                    for (let p = 0; p < totalPages; p++) {
+                        if (p > 0) doc.addPage(this.paper.toLowerCase(), 'portrait');
+                        const slice = items.slice(p * perPage, (p + 1) * perPage);
+                        for (let i = 0; i < slice.length; i++) {
+                            const c = i % cols;
+                            const r = Math.floor(i / cols);
+                            const x = startX + c * (cfg.wMm + gapMm);
+                            const y = startY + r * (cfg.hMm + gapMm);
+                            const svg = this.buildSvg(this.kind, this.tplIndex, slice[i], '#ffffff');
+                            const png = await this.svgToPngDataUrl(svg, pxW, pxH);
+                            doc.addImage(png, 'PNG', x, y, cfg.wMm, cfg.hMm);
+                        }
+                    }
+                    doc.save(`AVAKids_Popup_${this.kind}_${this.paper}.pdf`);
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã tải PDF (${items.length} tem, ${totalPages} tờ ${this.paper})!`);
+                    }
+                } catch (err) {
+                    alert('Lỗi tạo PDF: ' + err.message);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = '📄 Tải file PDF (nếu máy không hiện bảng in)';
+                    }
+                }
+            }
+        };
+        window.SvgPopupStudio = SvgPopupStudio;
+        document.addEventListener('DOMContentLoaded', () => SvgPopupStudio.init());
     </script>
     <script src="in-sieu-toc.js?v=20261215a"></script>
+    <div id="svg-print-host"></div>
 </body>
 </html>
 
