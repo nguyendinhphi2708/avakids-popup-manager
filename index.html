@@ -4493,8 +4493,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 00:15',
-            version: '2027.01.01-0015',
+            updatedAt: '01/01/2027 00:18',
+            version: '2027.01.01-0018',
             note: 'Triển khai trọn bộ 4 tính năng: Lưu bộ tem hay in, Link chia sẻ 95 shop, Đẩy Kho quà sang Mua gì tặng gì, QR Zalo trên tờ rơi + cột Điều kiện & nhãn động'
         };
         (function syncAppBuildBadges() {
@@ -7730,6 +7730,7 @@
             fileName: '',
             isRendering: false,
             loadedGiftCatalog: false,
+            expandedGiftCodes: new Set(),
 
             async init() {
                 await AdminExcelImageTool.init();
@@ -7883,6 +7884,12 @@
                 return results;
             },
 
+            toggleExpandGift(code) {
+                if (this.expandedGiftCodes.has(code)) this.expandedGiftCodes.delete(code);
+                else this.expandedGiftCodes.add(code);
+                this.renderGiftCatalogList();
+            },
+
             renderGiftCatalogList() {
                 const tbody = document.getElementById('gift-catalog-tbody');
                 const countEl = document.getElementById('gift-catalog-list-count');
@@ -7917,9 +7924,11 @@
                         ? `<div class="inline-block px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold mb-1.5">${Utils.escapeHTML(gift.promo_title)}</div>`
                         : '';
 
+                    const isExpanded = this.expandedGiftCodes.has(gift.product_code);
                     const maxShow = 4;
-                    const shownParents = parents.slice(0, maxShow);
-                    const hiddenCount = parents.length - shownParents.length;
+                    const shownParents = isExpanded ? parents : parents.slice(0, maxShow);
+                    const hiddenCount = parents.length - maxShow;
+                    const safeCodeArg = JSON.stringify(gift.product_code).replace(/"/g, '&quot;');
                     const parentsHtml = shownParents.length > 0
                         ? `<ul class="space-y-1">
                             ${shownParents.map((p) => `
@@ -7929,7 +7938,7 @@
                                     ${p.price > 0 ? `<span class="text-rose-600 font-bold">(${Number(p.price).toLocaleString('vi-VN')}đ)</span>` : ''}
                                 </li>
                             `).join('')}
-                            ${hiddenCount > 0 ? `<li class="text-[11px] text-slate-400 font-semibold">+ và ${hiddenCount} sản phẩm khác cũng tặng quà này</li>` : ''}
+                            ${hiddenCount > 0 ? `<li><button type="button" onclick="AdminGiftFlyer.toggleExpandGift(${safeCodeArg})" class="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold cursor-pointer transition">${isExpanded ? '▴ Thu gọn danh sách' : `▾ + Xem thêm ${hiddenCount} sản phẩm khác cũng tặng quà này`}</button></li>` : ''}
                            </ul>`
                         : `<span class="text-slate-400 italic">Chưa rõ sản phẩm áp dụng</span>`;
 
