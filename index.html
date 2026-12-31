@@ -844,7 +844,7 @@
 
         <section id="user-view" class="space-y-4">
             <!-- THANH TIẾN TRÌNH CŨ (GIỮ TƯƠNG THÍCH NGƯỢC, ẨN KHI DÙNG GIAO DIỆN 2 CỘT MỚI) -->
-            <div id="ava-popup-stepper" class="hidden no-print ava-stepper" role="tablist" aria-label="Quy trình in popup 3 bước">
+            <div id="ava-popup-stepper" style="display:none !important;" class="hidden no-print ava-stepper" role="tablist" aria-label="Quy trình in popup 3 bước">
                 <button type="button" id="ava-step-btn-1" class="ava-step-pill active" onclick="window.AvaPopupStepper && AvaPopupStepper.goTo(1)">
                     <span class="ava-step-num">1</span>
                     <span>
@@ -866,12 +866,12 @@
             </div>
 
             <!-- TIÊU ĐỀ BƯỚC 1 (XANH AN KHANG) -->
-            <div id="ava-step1-banner" class="no-print rounded-2xl px-4 py-2.5 text-white flex items-center justify-between gap-3 shadow-sm" style="background: linear-gradient(90deg, #056b3c 0%, #12a862 100%);">
+            <div id="ava-step1-banner" class="no-print rounded-2xl px-4 py-2.5 text-white flex items-center justify-between gap-3 shadow-sm" style="background: linear-gradient(90deg, #E60067 0%, #F97316 100%);">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-6 h-6 rounded-full bg-white text-[#056b3c] text-xs font-black inline-flex items-center justify-center shrink-0">1</span>
+                    <span class="w-6 h-6 rounded-full bg-white text-[#E60067] text-xs font-black inline-flex items-center justify-center shrink-0">1</span>
                     <span class="text-sm font-extrabold tracking-tight">Bước 1: Chọn Popup</span>
                 </div>
-                <span class="text-[11px] font-semibold text-emerald-100 hidden sm:inline">Chọn kích thước &amp; mẫu thiết kế bên dưới</span>
+                <span class="text-[11px] font-semibold text-pink-50 hidden sm:inline">Chọn kích thước &amp; mẫu thiết kế bên dưới</span>
             </div>
 
             <!-- THANH CHỌN LOẠI POPUP (4 NHÓM MẪU MỚI 28 MẪU SVG + MẪU A8 CŨ) -->
@@ -962,12 +962,12 @@
                     </div>
 
                     <div id="ava-step2-input-card" class="ava-card overflow-hidden flex-1 flex flex-col">
-                        <div class="px-4 py-2.5 text-white flex items-center justify-between gap-3" style="background: linear-gradient(90deg, #056b3c 0%, #12a862 100%);">
+                        <div class="px-4 py-2.5 text-white flex items-center justify-between gap-3" style="background: linear-gradient(90deg, #E60067 0%, #F97316 100%);">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-6 h-6 rounded-full bg-white text-[#056b3c] text-xs font-black inline-flex items-center justify-center shrink-0">2</span>
+                                <span class="w-6 h-6 rounded-full bg-white text-[#E60067] text-xs font-black inline-flex items-center justify-center shrink-0">2</span>
                                 <span class="text-sm font-extrabold tracking-tight">Bước 2: Thêm sản phẩm</span>
                             </div>
-                            <span class="text-[11px] font-semibold text-emerald-100 hidden sm:inline">Chọn từ danh sách · Nhập tay · Tải Excel · In từ ảnh</span>
+                            <span class="text-[11px] font-semibold text-pink-50 hidden sm:inline">Chọn từ danh sách · Nhập tay · Tải Excel · In từ ảnh</span>
                         </div>
                         <div>
                             <div class="flex border-b border-slate-200 px-3 pt-2 bg-slate-50">
@@ -1399,21 +1399,21 @@
 
             <!-- KHỐI DƯỚI: BẢNG SẢN PHẨM CHỜ IN MỞ RỘNG FULL 100% CHIỀU NGANG -->
             <div id="ava-step3-queue-card" class="ava-card overflow-hidden flex flex-col w-full">
-                <div class="px-4 py-3 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3" style="background: linear-gradient(90deg, #056b3c 0%, #12a862 100%);">
+                <div class="px-4 py-3 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-3" style="background: linear-gradient(90deg, #E60067 0%, #F97316 100%);">
                     <div class="flex items-center gap-3 flex-wrap">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-full bg-white text-[#056b3c] text-xs font-black inline-flex items-center justify-center shrink-0">3</span>
+                            <span class="w-6 h-6 rounded-full bg-white text-[#E60067] text-xs font-black inline-flex items-center justify-center shrink-0">3</span>
                             <h3 class="font-extrabold text-sm md:text-base text-white tracking-tight">Bước 3: Danh sách chờ in</h3>
                         </div>
                         <div class="flex gap-2">
                             <span id="badge-total-items" class="bg-white/20 text-white border border-white/30 px-2.5 py-0.5 rounded-full font-bold text-xs">0 SP</span>
-                            <span id="badge-total-prints" class="bg-white text-[#056b3c] px-2.5 py-0.5 rounded-full font-extrabold text-xs">0 Bản in</span>
+                            <span id="badge-total-prints" class="bg-white text-[#E60067] px-2.5 py-0.5 rounded-full font-extrabold text-xs">0 Bản in</span>
                         </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end flex-1">
-                        <button onclick="ProductController.clearAllProducts()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-rose-600 text-white border border-white/30 font-bold text-xs transition cursor-pointer">Xóa danh sách</button>
-                        <button id="home-open-preview-btn" onclick="PrintEngine.openPreviewModal()" class="hidden px-4 py-1.5 rounded-xl bg-white text-[#056b3c] hover:bg-emerald-50 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                        <button onclick="ProductController.clearAllProducts()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-rose-700 text-white border border-white/30 font-bold text-xs transition cursor-pointer">Xóa danh sách</button>
+                        <button id="home-open-preview-btn" onclick="PrintEngine.openPreviewModal()" class="hidden px-4 py-1.5 rounded-xl bg-white text-[#E60067] hover:bg-pink-50 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                             <i data-feather="printer" class="w-4 h-4"></i>
                             <span>Xem trước &amp; in A4 (Mẫu A8)</span>
                         </button>
@@ -4394,9 +4394,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '31/12/2026 23:10',
-            version: '2026.12.31-2310',
-            note: 'Nút Tờ rơi Zalo xanh An Khang, tiêu đề Bước 1/2/3 xanh An Khang, đổi Mẫu cũ thành Mẫu A8 hiển thị liền mạch 2 cột'
+            updatedAt: '31/12/2026 23:20',
+            version: '2026.12.31-2320',
+            note: 'Đổi thanh tiêu đề Bước 1/2/3 sang Hồng -> Cam san hô (#E60067 -> #F97316) & ẩn hẳn stepper cũ'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
