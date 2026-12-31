@@ -804,6 +804,10 @@
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
                     <span>Tờ rơi Zalo</span>
                 </button>
+                <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Chọn nhóm ngành hàng &amp; tải Excel Xin Dự Trù (Mã SP + Tên SP)">
+                    <i data-feather="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Xin Dự Trù</span>
+                </button>
                 <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <span>Quản trị</span>
@@ -1455,6 +1459,60 @@
                         <i data-feather="printer" class="w-4 h-4"></i>
                         <span>Xem trước &amp; In A4</span>
                     </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 1B. XIN DỰ TRÙ (ĐỘC LẬP - CHỌN NHÓM NGÀNH & TẢI EXCEL) -->
+        <!-- ======================================================= -->
+        <section id="forecast-view" class="hidden space-y-4">
+            <div class="ava-card overflow-hidden border border-pink-200/80">
+                <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3" style="background: linear-gradient(90deg, #F97316 0%, #E60067 100%);">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-white text-[#F97316] inline-flex items-center justify-center shrink-0">
+                            <i data-feather="file-text" class="w-4 h-4"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm md:text-base font-extrabold tracking-tight">Xin Dự Trù — Tải danh sách Mã SP &amp; Tên SP</h2>
+                            <p class="text-[11px] text-pink-50">Tích chọn các nhóm ngành hàng cần xin dự trù rồi bấm Tải Excel (2 cột: Mã sản phẩm &amp; Tên sản phẩm)</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
+                        ← Quay lại In Popup
+                    </button>
+                </div>
+
+                <div class="p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-800">Chọn Nhóm Ngành Hàng:</span>
+                            <span id="forecast-summary-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-[#E60067] border border-pink-200">Đang tải danh mục...</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="PublicForecastExport.selectAll(true)" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#E60067] border border-pink-200 text-xs font-bold transition cursor-pointer">
+                                Chọn hết
+                            </button>
+                            <button type="button" onclick="PublicForecastExport.selectAll(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                                Bỏ chọn hết
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách checkbox Nhóm Ngành Hàng -->
+                    <div id="forecast-category-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                        <div class="col-span-full text-center py-8 text-xs text-slate-400">Đang tải danh sách nhóm ngành hàng từ kho...</div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div class="text-xs text-slate-500">
+                            File xuất ra định dạng <code class="font-mono font-bold text-slate-700">.xlsx</code> gồm 2 cột: <strong>Mã sản phẩm</strong> (định dạng Text rõ đủ số) &amp; <strong>Tên sản phẩm</strong>.
+                        </div>
+                        <button type="button" id="forecast-btn-download" onclick="PublicForecastExport.downloadExcel()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition cursor-pointer">
+                            <i data-feather="download" class="w-4 h-4"></i>
+                            <span id="forecast-btn-label">Tải Excel</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -4394,9 +4452,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '31/12/2026 23:25',
-            version: '2026.12.31-2325',
-            note: 'Đổi thanh tiêu đề Bước 1/2/3 sang Hồng -> Cam san hô (#E60067 -> #F97316) & ẩn hẳn stepper cũ'
+            updatedAt: '31/12/2026 23:36',
+            version: '2026.12.31-2336',
+            note: 'Thêm tính năng độc lập Xin Dự Trù (nút kế bên Tờ rơi Zalo, chọn Nhóm ngành hàng checkbox & tải Excel Mã SP + Tên SP)'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -21626,6 +21684,7 @@
             syncHeaderNavButtons(activeKey) {
                 const homeBtn = document.getElementById('header-home-entry-btn');
                 const commsBtn = document.getElementById('btn-open-launcher');
+                const forecastBtn = document.getElementById('header-forecast-btn');
                 const adminBtn = document.getElementById('header-admin-entry-btn');
                 const onCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-white text-[#e0086f] shadow-sm transition cursor-pointer';
                 const offCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer';
@@ -21633,13 +21692,17 @@
                 const zaloOffCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-2 text-xs font-extrabold bg-gradient-to-r from-[#12a862] to-[#056b3c] hover:brightness-110 text-white border border-emerald-200/70 shadow-sm transition cursor-pointer';
                 if (homeBtn) homeBtn.className = activeKey === 'user' ? onCls : offCls;
                 if (commsBtn) commsBtn.className = activeKey === 'comms' ? zaloOnCls : zaloOffCls;
+                if (forecastBtn) forecastBtn.className = activeKey === 'forecast' ? onCls : offCls;
                 if (adminBtn) adminBtn.className = activeKey === 'admin' ? onCls : offCls;
             },
             switchView(viewName) {
-                this.syncHeaderNavButtons(viewName === 'admin' ? 'admin' : (window.HomeCommsManager && HomeCommsManager.isOpen ? 'comms' : 'user'));
+                const navKey = viewName === 'admin' ? 'admin' : (viewName === 'forecast' ? 'forecast' : (viewName === 'order' ? 'order' : (window.HomeCommsManager && HomeCommsManager.isOpen ? 'comms' : 'user')));
+                this.syncHeaderNavButtons(navKey);
                 const userView = document.getElementById("user-view");
+                const forecastView = document.getElementById("forecast-view");
                 const orderView = document.getElementById("order-view");
                 const adminView = document.getElementById("admin-view");
+                if (forecastView) forecastView.classList.toggle("hidden", viewName !== 'forecast');
                 const btnUser = document.getElementById("btn-view-user");
                 const btnOrder = document.getElementById("btn-view-order");
                 const btnAdmin = document.getElementById("btn-view-admin");
@@ -21661,6 +21724,12 @@
                         TemplateEngine.updateLivePreview();
                         ProductController.resizeAllTextareas();
                     }, 30);
+                } else if (viewName === 'forecast') {
+                    userView.classList.add("hidden");
+                    adminView.classList.add("hidden");
+                    if (orderView) orderView.classList.add("hidden");
+                    if (typeof PublicForecastExport !== 'undefined') PublicForecastExport.init();
+                    if (typeof feather !== 'undefined') feather.replace();
                 } else if (viewName === 'order') {
                     userView.classList.add("hidden");
                     adminView.classList.add("hidden");
@@ -22154,7 +22223,176 @@
             };
         })();
 
-        const SvgPopupStudio = {
+        const PublicForecastExport = {
+            selectedGroups: new Set(),
+            items: [],
+            groups: [],
+
+            async init() {
+                if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
+                    const cur = window.AvakidsCatalog.getItems ? window.AvakidsCatalog.getItems() : [];
+                    if (!cur || cur.length === 0) {
+                        try { await window.AvakidsCatalog.refresh(false); } catch (_) {}
+                    }
+                }
+                this.loadItems();
+                this.renderCategories();
+            },
+
+            loadItems() {
+                let list = [];
+                if (window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function') {
+                    list = window.AvakidsCatalog.getItems() || [];
+                }
+                if ((!list || list.length === 0) && typeof AdminDealTracker !== 'undefined' && Array.isArray(AdminDealTracker.rows)) {
+                    list = AdminDealTracker.rows.map((r) => ({
+                        product_code: r.sku || '',
+                        product_name: r.product_name || '',
+                        category_group: r.category_group || ''
+                    }));
+                }
+                this.items = (list || []).filter((x) => x && String(x.product_code || '').trim());
+                const gSet = new Set();
+                this.items.forEach((it) => {
+                    const g = String(it.category_group || '').trim() || 'Khác';
+                    gSet.add(g);
+                });
+                this.groups = Array.from(gSet).sort((a, b) => a.localeCompare(b, 'vi'));
+            },
+
+            renderCategories() {
+                const grid = document.getElementById('forecast-category-grid');
+                if (!grid) return;
+                if (this.groups.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-400">Chưa có dữ liệu nhóm ngành hàng từ kho.</div>';
+                    this.updateSummary();
+                    return;
+                }
+
+                grid.innerHTML = this.groups.map((g, i) => {
+                    const count = this.items.filter((it) => (String(it.category_group || '').trim() || 'Khác') === g).length;
+                    const checked = this.selectedGroups.has(g);
+                    return `
+                        <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${checked ? 'border-[#E60067] bg-pink-50/70' : 'border-slate-200 bg-white hover:border-pink-300'} cursor-pointer select-none transition">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <input type="checkbox" id="forecast-cb-${i}" value="${Utils.escapeHTML(g)}" ${checked ? 'checked' : ''} onchange="PublicForecastExport.onToggle(this.value, this.checked)" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer shrink-0">
+                                <span class="text-xs font-bold text-slate-800 truncate">${Utils.escapeHTML(g)}</span>
+                            </span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0 tabular-nums">${count} SP</span>
+                        </label>
+                    `;
+                }).join('');
+                this.updateSummary();
+            },
+
+            onToggle(groupName, isChecked) {
+                if (isChecked) this.selectedGroups.add(groupName);
+                else this.selectedGroups.delete(groupName);
+                this.renderCategories();
+            },
+
+            selectAll(flag) {
+                this.selectedGroups = flag ? new Set(this.groups) : new Set();
+                this.renderCategories();
+            },
+
+            getSelectedItems() {
+                if (this.selectedGroups.size === 0) return [];
+                return this.items.filter((it) => {
+                    const g = String(it.category_group || '').trim() || 'Khác';
+                    return this.selectedGroups.has(g);
+                });
+            },
+
+            updateSummary() {
+                const badge = document.getElementById('forecast-summary-badge');
+                const btn = document.getElementById('forecast-btn-download');
+                const btnLbl = document.getElementById('forecast-btn-label');
+                const chosen = this.getSelectedItems();
+                if (badge) {
+                    badge.textContent = `Đã chọn ${this.selectedGroups.size}/${this.groups.length} nhóm ngành · ${chosen.length.toLocaleString('vi-VN')} SP`;
+                }
+                if (btn) btn.disabled = chosen.length === 0;
+                if (btnLbl) {
+                    btnLbl.textContent = chosen.length > 0
+                        ? `Tải Excel (${chosen.length.toLocaleString('vi-VN')} SP)`
+                        : 'Chọn ít nhất 1 nhóm ngành để tải Excel';
+                }
+            },
+
+            async downloadExcel() {
+                const chosen = this.getSelectedItems();
+                if (chosen.length === 0) {
+                    alert('Vui lòng tích chọn ít nhất 1 nhóm ngành hàng!');
+                    return;
+                }
+                if (typeof ExcelJS === 'undefined') {
+                    alert('Thư viện ExcelJS đang tải hoặc không khả dụng. Vui lòng thử lại sau vài giây.');
+                    return;
+                }
+                const btn = document.getElementById('forecast-btn-download');
+                if (btn) btn.disabled = true;
+
+                try {
+                    const wb = new ExcelJS.Workbook();
+                    const ws = wb.addWorksheet('Xin Du Tru');
+                    ws.columns = [
+                        { header: 'Mã sản phẩm', key: 'sku', width: 22 },
+                        { header: 'Tên sản phẩm', key: 'name', width: 62 }
+                    ];
+                    const headerRow = ws.getRow(1);
+                    headerRow.height = 24;
+                    headerRow.eachCell((cell) => {
+                        cell.font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                        cell.border = {
+                            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+                        };
+                    });
+                    ws.getColumn(1).numFmt = '@';
+
+                    chosen.forEach((it) => {
+                        const sku = String(it.product_code || '').trim();
+                        const name = String(it.product_name || '').trim();
+                        const row = ws.addRow({ sku, name });
+                        const c1 = row.getCell(1);
+                        c1.value = sku;
+                        c1.numFmt = '@';
+                        c1.alignment = { vertical: 'middle', horizontal: 'left' };
+                        row.getCell(2).alignment = { vertical: 'middle', horizontal: 'left' };
+                    });
+                    ws.autoFilter = `A1:B${chosen.length + 1}`;
+
+                    const outBuffer = await wb.xlsx.writeBuffer();
+                    const blob = new Blob([outBuffer], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+                    const now = new Date();
+                    const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `AVAKids_Xin_Du_Tru_${stamp}.xlsx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã tải Excel Xin Dự Trù (${chosen.length.toLocaleString('vi-VN')} SP)!`);
+                    }
+                } catch (err) {
+                    alert('Lỗi tải Excel Xin Dự Trù: ' + err.message);
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            }
+        };
+        window.PublicForecastExport = PublicForecastExport;
+
+                const SvgPopupStudio = {
             kind: 'ngang', // 'lucgiac' | 'ngang' | 'muatang' | 'a8' | 'legacy'
             a8Variant: 'tall', // 'tall' (50x70.5) | 'short' (52.5x50)
             tplIndex: 0,
