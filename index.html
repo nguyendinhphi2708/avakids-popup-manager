@@ -4466,9 +4466,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '31/12/2026 23:40',
-            version: '2026.12.31-2340',
-            note: 'Nút Xin Dự Trù màu Cam nổi bật hài hòa & bổ sung đủ 3 lựa chọn (In Popup, Tờ rơi Zalo, Xin Dự Trù) ở màn hình chọn chức năng'
+            updatedAt: '31/12/2026 23:46',
+            version: '2026.12.31-2346',
+            note: 'Fix triệt để lỗi font tiếng Việt trên cả 6 font mẫu in SVG (nhúng base64 woff2 vào PDF & preload bộ ký tự tiếng Việt)'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -22430,8 +22430,67 @@
                 return (this.kind === 'a8' && this.a8Variant === 'short') ? 'a8t' : this.kind;
             },
 
+            embeddedFontCssPromise: null,
+
+            async ensureBrowserFontsLoaded() {
+                if (!document.fonts || typeof document.fonts.load !== 'function') return;
+                const specs = [
+                    "800 40px 'Lexend'",
+                    "400 40px 'Anton'",
+                    "800 40px 'Barlow Condensed'",
+                    "800 40px 'Baloo 2'",
+                    "400 40px 'Alfa Slab One'",
+                    "900 40px 'Saira Extra Condensed'"
+                ];
+                try {
+                    await Promise.all(specs.flatMap((sp) => [
+                        document.fonts.load(sp, 'A9'),
+                        document.fonts.load(sp, 'ĐẢƯĂƠÊÔ')
+                    ]));
+                } catch (_) {}
+            },
+
+            async getEmbeddedFontCss() {
+                if (this.embeddedFontCssPromise) return this.embeddedFontCssPromise;
+                this.embeddedFontCssPromise = (async () => {
+                    try {
+                        const cssUrl = 'https://fonts.googleapis.com/css2?family=Lexend:wght@800&family=Barlow+Condensed:wght@800&family=Baloo+2:wght@800&family=Alfa+Slab+One&family=Saira+Extra+Condensed:wght@900&family=Anton&display=swap';
+                        const res = await fetch(cssUrl);
+                        if (!res.ok) return '';
+                        let cssText = await res.text();
+                        const urls = Array.from(new Set(cssText.match(/https:\/\/fonts\.gstatic\.com\/[^)]+\.woff2/g) || []));
+                        const map = new Map();
+                        await Promise.all(urls.map(async (u) => {
+                            try {
+                                const r = await fetch(u);
+                                if (!r.ok) return;
+                                const blob = await r.blob();
+                                const b64 = await new Promise((resolve) => {
+                                    const fr = new FileReader();
+                                    fr.onload = () => resolve(fr.result);
+                                    fr.readAsDataURL(blob);
+                                });
+                                map.set(u, b64);
+                            } catch (_) {}
+                        }));
+                        map.forEach((b64, u) => {
+                            cssText = cssText.split(u).join(b64);
+                        });
+                        return cssText;
+                    } catch (_) {
+                        return '';
+                    }
+                })();
+                return this.embeddedFontCssPromise;
+            },
+
             init() {
                 this.setKind('ngang');
+                this.ensureBrowserFontsLoaded().then(() => {
+                    MAUIN.clearMetrics();
+                    this.renderTemplateGrid();
+                    this.renderSheetPreview();
+                });
                 if (document.fonts && document.fonts.ready) {
                     document.fonts.ready.then(() => {
                         MAUIN.clearMetrics();
@@ -22692,7 +22751,9 @@
                 if (btnPdf) btnPdf.disabled = false;
             },
 
-            printSheets() {
+            async printSheets() {
+                await this.ensureBrowserFontsLoaded();
+                MAUIN.clearMetrics();
                 const items = this.getActiveQueueItems();
                 const rk = this.activeRenderKind();
                 const cfg = this.KINDS[rk];
@@ -22732,7 +22793,12 @@
             },
 
             async svgToPngDataUrl(svgMarkup, pxW, pxH) {
-                const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                const fontCss = await this.getEmbeddedFontCss();
+                const enrichedSvg = svgMarkup.replace(
+                    /^<svg ([^>]*)>/,
+                    (m, attrs) => `<svg ${attrs} width="${pxW}" height="${pxH}" preserveAspectRatio="none">${fontCss ? `<style>${fontCss}</style>` : ''}`
+                );
+                const blob = new Blob([enrichedSvg], { type: 'image/svg+xml;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 try {
                     const img = await new Promise((resolve, reject) => {
@@ -22768,6 +22834,9 @@
                 if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo file PDF...'; }
 
                 try {
+                    await this.ensureBrowserFontsLoaded();
+                    MAUIN.clearMetrics();
+                    await this.getEmbeddedFontCss();
                     const sw = cfg.sheetW[this.paper] || 210;
                     const sh = cfg.sheetH[this.paper] || 297;
                     const isLand = sw > sh;
