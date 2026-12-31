@@ -466,10 +466,17 @@
         }
         .ava-launcher-sections {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
             margin-top: 16px;
         }
+        @media (max-width: 640px) {
+            .ava-launcher-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+        .ava-launcher-card[data-accent="orange"]:hover,
+        .ava-launcher-card[data-accent="orange"]:focus-visible { border-color: #F97316; background: #FFF7ED; }
         .ava-launcher-group-title {
             font-size: 12px;
             font-weight: 800;
@@ -758,6 +765,13 @@
                     <span class="text-base font-bold text-slate-900">Tờ rơi Zalo</span>
                 </button>
 
+                <button type="button" class="ava-launcher-card !items-center" data-accent="orange" data-target-btn="header-forecast-btn">
+                    <span class="ava-launcher-icon bg-orange-100 text-[#EA580C]">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <span class="text-base font-bold text-slate-900">Xin Dự Trù</span>
+                </button>
+
                 <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order"></button>
                 <button type="button" class="ava-launcher-card hidden" data-accent="slate" data-target-btn="btn-view-admin" data-admin-subtab="sync-deals"></button>
                 <button type="button" class="ava-launcher-card hidden" data-accent="slate" data-target-btn="btn-view-admin" data-admin-subtab="comms"></button>
@@ -769,7 +783,7 @@
     <!-- TOPBAR / NAVIGATION (NO-PRINT) -->
     <header class="no-print sticky top-0 z-50 border-b border-pink-700/30 shadow-md" style="background: linear-gradient(105deg, #b9055f 0%, #e0086f 55%, #ff3f9b 100%);">
         <div class="w-full px-3 sm:px-6 min-h-[58px] py-2 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('user')" title="Về trang In Popup">
+            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="document.getElementById('ava-welcome-launcher')?.classList.remove('hidden')" title="Trang chủ: Chọn chức năng (In Popup · Tờ rơi Zalo · Xin Dự Trù)">
                 <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#e0086f] font-black text-lg leading-none overflow-hidden shrink-0 shadow-sm">
                     <img src="LOGO.png?v=20261231" alt="AVAKids" class="w-full h-full object-contain p-0.5" onerror="this.style.display='none'; this.parentElement.textContent='A';">
                 </div>
@@ -804,7 +818,7 @@
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
                     <span>Tờ rơi Zalo</span>
                 </button>
-                <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Chọn nhóm ngành hàng &amp; tải Excel Xin Dự Trù (Mã SP + Tên SP)">
+                <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer" title="Chọn nhóm ngành hàng &amp; tải Excel Xin Dự Trù (Mã SP + Tên SP)">
                     <i data-feather="file-text" class="w-3.5 h-3.5 shrink-0"></i>
                     <span>Xin Dự Trù</span>
                 </button>
@@ -4452,9 +4466,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '31/12/2026 23:36',
-            version: '2026.12.31-2336',
-            note: 'Thêm tính năng độc lập Xin Dự Trù (nút kế bên Tờ rơi Zalo, chọn Nhóm ngành hàng checkbox & tải Excel Mã SP + Tên SP)'
+            updatedAt: '31/12/2026 23:40',
+            version: '2026.12.31-2340',
+            note: 'Nút Xin Dự Trù màu Cam nổi bật hài hòa & bổ sung đủ 3 lựa chọn (In Popup, Tờ rơi Zalo, Xin Dự Trù) ở màn hình chọn chức năng'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -21692,7 +21706,9 @@
                 const zaloOffCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-2 text-xs font-extrabold bg-gradient-to-r from-[#12a862] to-[#056b3c] hover:brightness-110 text-white border border-emerald-200/70 shadow-sm transition cursor-pointer';
                 if (homeBtn) homeBtn.className = activeKey === 'user' ? onCls : offCls;
                 if (commsBtn) commsBtn.className = activeKey === 'comms' ? zaloOnCls : zaloOffCls;
-                if (forecastBtn) forecastBtn.className = activeKey === 'forecast' ? onCls : offCls;
+                const forecastOnCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-white text-[#EA580C] ring-2 ring-orange-300 shadow-sm transition cursor-pointer';
+                const forecastOffCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer';
+                if (forecastBtn) forecastBtn.className = activeKey === 'forecast' ? forecastOnCls : forecastOffCls;
                 if (adminBtn) adminBtn.className = activeKey === 'admin' ? onCls : offCls;
             },
             switchView(viewName) {
