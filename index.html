@@ -1392,7 +1392,6 @@
                             <option value="">-- Chọn bộ tem đã lưu (0) --</option>
                         </select>
                         <button type="button" onclick="SavedPopupSets.loadSelected()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-pink-100 border border-pink-200 text-[#E60067] text-xs font-bold transition cursor-pointer">Nạp bộ này</button>
-                        <button type="button" onclick="SavedPopupSets.clearLoadedQueue()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition cursor-pointer" title="Xóa danh sách sản phẩm đã nạp vào hàng chờ in">✕ Xóa DS đã nạp</button>
                         <button type="button" onclick="SavedPopupSets.saveCurrent()" class="px-3 py-1.5 rounded-lg bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-bold transition cursor-pointer">+ Lưu bộ hiện tại</button>
                         <button type="button" onclick="SavedPopupSets.deleteSelected()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 text-xs font-bold transition cursor-pointer" title="Xóa bộ đã chọn">Xóa bộ</button>
                     </div>
@@ -4633,8 +4632,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 15:32',
-            version: '2027.01.01-1532',
+            updatedAt: '01/01/2027 15:52',
+            version: '2027.01.01-1552',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -24401,21 +24400,6 @@
                 if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
                     const note = updatedCount > 0 ? ` (đã cập nhật giá mới cho ${updatedCount}/${freshItems.length} SP)` : '';
                     Utils.showToast(`Đã nạp bộ tem "${found.name}"${note}!`);
-                }
-            },
-            async clearLoadedQueue() {
-                const list = (typeof ProductController !== 'undefined' && Array.isArray(ProductController.products)) ? ProductController.products : [];
-                if (list.length === 0) {
-                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                        Utils.showToast('Danh sách chờ in hiện đang trống.');
-                    }
-                    return;
-                }
-                if (!confirm(`Xóa toàn bộ ${list.length} sản phẩm đã nạp khỏi danh sách chờ in?`)) return;
-                await DBManager.clearAll();
-                await ProductController.loadProducts();
-                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                    Utils.showToast('Đã xóa danh sách sản phẩm đã nạp!');
                 }
             },
             deleteSelected() {
