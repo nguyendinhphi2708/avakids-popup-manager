@@ -1640,23 +1640,23 @@
     const btnManual = document.createElement('button');
     btnManual.type = 'button';
     btnManual.className = 'ist-tab-btn';
-    btnManual.innerHTML = `<svg ${iconAttrs}><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Nhập tay</span>`;
+    btnManual.innerHTML = `<svg ${iconAttrs}><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Gõ tay</span>`;
 
     const btnBatch = document.createElement('button');
     btnBatch.type = 'button';
     btnBatch.className = 'ist-tab-btn';
-    btnBatch.innerHTML = `<svg ${iconAttrs}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Tải Excel</span>`;
+    btnBatch.innerHTML = `<svg ${iconAttrs}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Nhập Excel</span>`;
 
     const btnImage = document.createElement('button');
     btnImage.type = 'button';
     btnImage.id = 'ist-tab-mobile-btn';
     btnImage.className = 'ist-tab-btn';
-    btnImage.innerHTML = `<svg ${iconAttrs}><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>IN ĐT</span>`;
+    btnImage.innerHTML = `<svg ${iconAttrs}><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Scan Mã Sản Phẩm</span>`;
 
     tabBar.appendChild(btnSuper);
-    tabBar.appendChild(btnManual);
-    tabBar.appendChild(btnBatch);
     tabBar.appendChild(btnImage);
+    tabBar.appendChild(btnBatch);
+    tabBar.appendChild(btnManual);
 
     const panel = document.createElement('div');
     panel.id = 'ist-panel';

@@ -974,7 +974,6 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-pink-100">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs sm:text-sm font-extrabold text-[#3a0c29]">Chọn mẫu thiết kế</span>
-                                <span id="svg-kind-spec-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-50 text-[#e0086f] border border-pink-200">100 × 46 mm · 9 mẫu</span>
                             </div>
                             <div class="flex flex-wrap items-center gap-3 text-xs">
                                 <span class="text-[11px] font-bold text-slate-500">Hiện trên popup:</span>
@@ -999,10 +998,10 @@
                             <span class="text-xs font-extrabold text-[#3a0c29]">Khung treo ở shop:</span>
                             <div class="inline-flex flex-wrap gap-1.5 text-xs font-bold">
                                 <button type="button" id="svg-a8-btn-tall" onclick="SvgPopupStudio.setA8Variant('tall')" class="px-3 py-1.5 rounded-lg bg-[#e0086f] text-white shadow-sm cursor-pointer">
-                                    A8 Cao (50 × 70,5 mm · 16 tem A4)
+                                    A8 Cao
                                 </button>
                                 <button type="button" id="svg-a8-btn-short" onclick="SvgPopupStudio.setA8Variant('short')" class="px-3 py-1.5 rounded-lg bg-white border border-pink-200 text-[#6b2149] hover:border-[#e0086f] cursor-pointer">
-                                    A8 Thấp — Mica HOT! (52,5 × 50 mm · 20 tem A4)
+                                    A8 Thấp — Mica HOT!
                                 </button>
                             </div>
                         </div>
@@ -1037,14 +1036,14 @@
                         </div>
                         <div>
                             <div class="flex border-b border-slate-200 px-3 pt-2 bg-slate-50">
-                                <button class="tab-btn active" onclick="UITabs.switchTab('manual-input-tab', this)">
-                                    <span class="flex items-center gap-2"><i data-feather="edit-3" class="w-4 h-4"></i> Nhập tay</span>
+                                <button id="tab-btn-mobile-scan" class="tab-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('mobile-scan')">
+                                    <span class="flex items-center gap-2"><i data-feather="smartphone" class="w-4 h-4"></i> Scan Mã Sản Phẩm</span>
                                 </button>
                                 <button class="tab-btn" onclick="UITabs.switchTab('excel-import-tab', this)">
-                                    <span class="flex items-center gap-2"><i data-feather="file-text" class="w-4 h-4"></i> Tải Excel</span>
+                                    <span class="flex items-center gap-2"><i data-feather="file-text" class="w-4 h-4"></i> Nhập Excel</span>
                                 </button>
-                                <button id="tab-btn-mobile-scan" class="tab-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('mobile-scan')">
-                                    <span class="flex items-center gap-2"><i data-feather="smartphone" class="w-4 h-4"></i> IN ĐT</span>
+                                <button class="tab-btn active" onclick="UITabs.switchTab('manual-input-tab', this)">
+                                    <span class="flex items-center gap-2"><i data-feather="edit-3" class="w-4 h-4"></i> Gõ tay</span>
                                 </button>
                             </div>
 
@@ -4670,8 +4669,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 17:06',
-            version: '2027.01.01-1706',
+            updatedAt: '01/01/2027 17:12',
+            version: '2027.01.01-1712',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -23982,7 +23981,7 @@
                 const rk = this.activeRenderKind();
                 const cfg = this.KINDS[rk];
                 const badge = document.getElementById('svg-kind-spec-badge');
-                if (badge && cfg) badge.textContent = `${cfg.wMm} × ${cfg.hMm} mm · ${MAUIN.names(rk).length} mẫu`;
+                if (badge) badge.classList.add('hidden');
 
                 this.renderTemplateGrid();
                 this.renderSheetPreview();
@@ -24037,7 +24036,7 @@
                 const cfg = this.KINDS[rk];
                 const names = MAUIN.names(rk);
                 const badge = document.getElementById('svg-kind-spec-badge');
-                if (badge) badge.textContent = `${cfg.wMm} × ${cfg.hMm} mm · ${names.length} mẫu`;
+                if (badge) badge.classList.add('hidden');
 
                 const pctWrap = document.getElementById('svg-opt-pct-wrap');
                 const giftWrap = document.getElementById('svg-opt-gift-wrap');
@@ -24992,7 +24991,7 @@
             setTimeout(() => SharePopupLink.checkUrlAndImport(), 350);
         });
     </script>
-    <script src="in-sieu-toc.js?v=20270101e"></script>
+    <script src="in-sieu-toc.js?v=20270101f"></script>
     <div id="svg-print-host"></div>
 </body>
 </html>
