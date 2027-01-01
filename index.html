@@ -708,23 +708,34 @@
             display: none;
         }
         @media print {
+            body.printing-svg-studio {
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
             body.printing-svg-studio > *:not(#svg-print-host) {
                 display: none !important;
             }
             body.printing-svg-studio #svg-print-host {
                 display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 background: #ffffff !important;
             }
             .svg-print-page {
                 page-break-after: always;
                 break-after: page;
+                page-break-inside: avoid;
+                break-inside: avoid;
                 background: #ffffff;
-                padding: 5mm;
                 box-sizing: border-box;
                 display: grid;
                 justify-content: center;
-                align-content: start;
-                gap: 4mm;
+                align-content: center;
+                overflow: hidden;
+                margin: 0;
             }
             .svg-print-page:last-child {
                 page-break-after: auto;
@@ -4626,8 +4637,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 10:48',
-            version: '2027.01.01-1048',
+            updatedAt: '01/01/2027 10:52',
+            version: '2027.01.01-1052',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -23693,14 +23704,14 @@
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
                 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Lexend:wght@700;800;900&display=swap" rel="stylesheet">
                 <style>
-                    @page { size: A4 portrait; margin: 6mm; }
+                    @page { size: A4 portrait; margin: 0; }
                     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                    body { margin: 0; background: #f1f5f9; font-family: 'Be Vietnam Pro', 'Lexend', Arial, sans-serif; }
-                    .a4-sheet { width: 198mm; min-height: 280mm; margin: 6mm auto; background: #fff; display: grid; grid-template-columns: repeat(2, 97mm); grid-auto-rows: 58mm; gap: 3.5mm; justify-content: center; align-content: start; padding: 3mm; page-break-after: always; }
-                    .a4-sheet:last-child { page-break-after: auto; }
+                    body { margin: 0; padding: 0; background: #f1f5f9; font-family: 'Be Vietnam Pro', 'Lexend', Arial, sans-serif; }
+                    .a4-sheet { width: 210mm; height: 296.4mm; margin: 6mm auto; background: #fff; display: grid; grid-template-columns: repeat(2, 97mm); grid-auto-rows: 58mm; gap: 3.5mm; justify-content: center; align-content: center; padding: 5mm; overflow: hidden; page-break-after: always; break-after: page; }
+                    .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
                     .promo-slot { width: 97mm; height: 58mm; overflow: hidden; }
                     .promo-slot svg { width: 100%; height: 100%; display: block; }
-                    @media print { body { background: #fff; } .a4-sheet { margin: 0; padding: 0; min-height: auto; } }
+                    @media print { body { background: #fff; } .a4-sheet { margin: 0; } }
                 </style></head><body>${pagesHtml}<script>window.onload=function(){ var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(); ready.then(function(){ setTimeout(function(){ window.print(); }, 250); }); };<\/script></body></html>`);
                 w.document.close();
             }
@@ -24094,11 +24105,34 @@
                 }
                 styleEl.textContent = `@media print { @page { size: ${sw}mm ${sh}mm; margin: 0; } }`;
 
+                // Tính chính xác padding & gap cho từng khổ tem để tổng kích thước luôn nhỏ hơn khổ giấy (chống nhảy trang)
+                let padCss = '3mm 2mm';
+                let colGap = 3;
+                let rowGap = 2.5;
+                if (rk === 'ngang' || rk === 'muatang') {
+                    padCss = this.paper === 'A5' ? '1.5mm 2mm' : '2.5mm 2mm';
+                    colGap = 3;
+                    rowGap = this.paper === 'A5' ? 1.8 : 2.5;
+                } else if (rk === 'lucgiac') {
+                    padCss = '3mm 2mm';
+                    colGap = 2.5;
+                    rowGap = 3.5;
+                } else if (rk === 'a8') {
+                    padCss = this.paper === 'A5' ? '1.5mm 2mm' : '2.5mm 2mm';
+                    colGap = 1.6;
+                    rowGap = this.paper === 'A5' ? 1.8 : 2.2;
+                } else if (rk === 'a8t') {
+                    padCss = '1.5mm 3mm';
+                    colGap = 3;
+                    rowGap = 1.5;
+                }
+                const safePageH = Number((sh - 0.6).toFixed(1));
+
                 const pageHtml = [];
                 for (let p = 0; p < totalPages; p++) {
                     const slice = items.slice(p * perPage, (p + 1) * perPage);
-                    const cards = slice.map((it) => `<div style="width:${cfg.wMm}mm;height:${cfg.hMm}mm;">${MAUIN.render(rk, this.tplIndex, it, false)}</div>`).join('');
-                    pageHtml.push(`<div class="svg-print-page" style="grid-template-columns:repeat(${cols},${cfg.wMm}mm);width:${sw}mm;">${cards}</div>`);
+                    const cards = slice.map((it) => `<div style="width:${cfg.wMm}mm;height:${cfg.hMm}mm;overflow:hidden;">${MAUIN.render(rk, this.tplIndex, it, false)}</div>`).join('');
+                    pageHtml.push(`<div class="svg-print-page" style="grid-template-columns:repeat(${cols},${cfg.wMm}mm);grid-auto-rows:${cfg.hMm}mm;column-gap:${colGap}mm;row-gap:${rowGap}mm;padding:${padCss};width:${sw}mm;height:${safePageH}mm;">${cards}</div>`);
                 }
                 host.innerHTML = pageHtml.join('');
 
