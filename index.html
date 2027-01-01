@@ -2308,6 +2308,13 @@
                                             <span>Tải lại giá</span>
                                         </button>
                                     </div>
+                                    <!-- Thanh load giá 10 ô Hồng - Trắng -->
+                                    <div id="comms-pink-block-loader" class="hidden mt-3 flex flex-col items-center justify-center py-3 px-4 rounded-2xl bg-pink-50/80 border border-pink-200">
+                                        <div id="comms-pink-blocks" class="inline-flex items-center gap-1.5 p-1.5 rounded-xl bg-[#E60067] border border-pink-400 shadow-md">
+                                            <span data-block-idx="0" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="1" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="2" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="3" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="4" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="5" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="6" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="7" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="8" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span><span data-block-idx="9" class="w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150"></span>
+                                        </div>
+                                        <div id="comms-pink-block-pct" class="text-xs font-extrabold text-[#E60067] mt-1.5 tabular-nums">0 %</div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -4669,8 +4676,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 17:15',
-            version: '2027.01.01-1715',
+            updatedAt: '01/01/2027 22:45',
+            version: '2027.01.01-2245',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -8942,6 +8949,23 @@
 
                 const state = opts.state || 'loading'; // 'loading' | 'done' | 'error'
                 const pct = Math.min(100, Math.max(0, Math.round(Number(opts.pct ?? 0))));
+
+                const pinkLoader = document.getElementById('comms-pink-block-loader');
+                const pinkBlocks = document.querySelectorAll('#comms-pink-blocks [data-block-idx]');
+                const pinkPct = document.getElementById('comms-pink-block-pct');
+                if (pinkLoader) {
+                    const showPink = opts.visible !== false && state === 'loading';
+                    pinkLoader.classList.toggle('hidden', !showPink);
+                    if (showPink) {
+                        const filled = Math.max(1, Math.min(10, Math.round(pct / 10)));
+                        pinkBlocks.forEach((b, i) => {
+                            b.className = i < filled
+                                ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white shadow-sm transition-colors duration-150'
+                                : 'w-5 h-5 sm:w-6 sm:h-6 rounded-[3px] bg-white/25 transition-colors duration-150';
+                        });
+                        if (pinkPct) pinkPct.textContent = `${pct} %`;
+                    }
+                }
                 if (pctEl) {
                     pctEl.textContent = `${pct}%`;
                     pctEl.className = state === 'error'
@@ -9244,6 +9268,10 @@
 
                     this.populateCategoryFilter();
                     this.updateKPIsAndMeta();
+                    const latestLoadedUpd = this.rows.find((r) => r.updated_at)?.updated_at || new Date().toLocaleString('vi-VN');
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Giá & Khuyến mãi được cập nhật từ website avakids.com lúc: ${latestLoadedUpd}`);
+                    }
                     this.applyFiltersAndRender();
 
                     const totalSec = getElapsed();
@@ -9353,11 +9381,11 @@
                 const tabDescriptions = {
                     'zalo-text': 'Tin nhắn Zalo: Tổng hợp Deal Hot hôm nay & sản phẩm rẻ hơn hôm qua để copy gửi nhóm.',
                     today: 'Deal hot hôm nay: Giá & Khuyến mãi đang giảm sốc hôm nay.',
-                    yesterday: 'Deal hot hôm qua: Giá & Khuyến mãi đang giảm hơn hôm qua hoặc trung bình 7 ngày gần nhất.',
+                    yesterday: '',
                     flash: 'Deal Flash sales: Sản phẩm Flash sales hôm nay.'
                 };
                 const descEl = document.getElementById('comms-active-tab-desc');
-                if (descEl) descEl.textContent = tabDescriptions[target] || '';
+                if (descEl) { const dt = tabDescriptions[target] || ''; descEl.textContent = dt; descEl.classList.toggle('hidden', !dt); }
 
                 if (target === 'today' && (this.zaloAlbumPages || []).length === 0 && (this.rows || []).length > 0) {
                     this.refreshAlbumImagesFromSelection('today');
