@@ -517,7 +517,7 @@
 
   function findTabContainer() {
     const candidates = Array.from(document.querySelectorAll('button, [role="tab"], a'));
-    const manualTab = candidates.find((el) => /nhập\s*tay|thủ\s*công/i.test(el.textContent || ''));
+    const manualTab = candidates.find((el) => /gõ\s*tay|nhập\s*tay|thủ\s*công/i.test(el.textContent || ''));
     const batchTab = candidates.find((el) => /đồng\s*loạt|tự\s*động|excel/i.test(el.textContent || ''));
     const imageTab =
       document.getElementById('tab-btn-mobile-scan') ||
