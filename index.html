@@ -1465,6 +1465,7 @@
                             <option value="">-- Chọn bộ tem đã lưu (0) --</option>
                         </select>
                         <button type="button" onclick="SavedPopupSets.loadSelected()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-pink-100 border border-pink-200 text-[#E60067] text-xs font-bold transition cursor-pointer">Nạp bộ này</button>
+                        <button type="button" onclick="SavedPopupSets.clearLoadedQueue()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition cursor-pointer" title="Xóa danh sách sản phẩm đã nạp vào hàng chờ in">✕ Xóa DS đã nạp</button>
                         <button type="button" onclick="SavedPopupSets.saveCurrent()" class="px-3 py-1.5 rounded-lg bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-bold transition cursor-pointer">+ Lưu bộ hiện tại</button>
                         <button type="button" onclick="SavedPopupSets.deleteSelected()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 text-xs font-bold transition cursor-pointer" title="Xóa bộ đã chọn">Xóa bộ</button>
                     </div>
@@ -4637,8 +4638,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 11:48',
-            version: '2027.01.01-1148',
+            updatedAt: '01/01/2027 12:08',
+            version: '2027.01.01-1208',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -24296,6 +24297,7 @@
                     tplIndex: SvgPopupStudio.tplIndex,
                     paper: SvgPopupStudio.paper,
                     items: list.map((p) => ({
+                        product_code: p.product_code || p.sku || '',
                         name: p.name || '',
                         price: p.price || '',
                         originalPrice: p.originalPrice || '',
@@ -24319,9 +24321,54 @@
                 }
                 const found = this.getAll().find((s) => s.id === id);
                 if (!found) return;
+
+                // Luôn lấy dữ liệu giá & KM mới nhất từ kho AvakidsCatalog
+                if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
+                    const cur = window.AvakidsCatalog.getItems ? window.AvakidsCatalog.getItems() : [];
+                    if (!cur || cur.length === 0) {
+                        try { await window.AvakidsCatalog.refresh(false); } catch (_) {}
+                    }
+                }
+                const catalog = (window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function')
+                    ? (window.AvakidsCatalog.getItems() || [])
+                    : [];
+                const byCode = new Map();
+                const byName = new Map();
+                const normName = (s) => (typeof AdminInventoryFlyer !== 'undefined' && AdminInventoryFlyer.normalizeHeaderKey)
+                    ? AdminInventoryFlyer.normalizeHeaderKey(s)
+                    : String(s || '').toLowerCase().trim();
+                catalog.forEach((c) => {
+                    const code = String(c.product_code || c.sku || '').trim();
+                    const nm = normName(c.product_name || c.name || '');
+                    if (code) byCode.set(code, c);
+                    if (nm && !byName.has(nm)) byName.set(nm, c);
+                });
+
+                let updatedCount = 0;
+                const freshItems = (Array.isArray(found.items) ? found.items : []).map((it) => {
+                    const code = String(it.product_code || it.sku || '').trim();
+                    const nm = normName(it.name || '');
+                    const live = (code && byCode.get(code)) || (nm && byName.get(nm)) || null;
+                    if (!live) return { ...it };
+
+                    updatedCount += 1;
+                    const saleNum = Number(live.sale_price || live.original_price || 0);
+                    const origNum = Number(live.original_price || 0);
+                    const rawPromo = String(live.promo_text || '').trim();
+                    const cleanPromo = (rawPromo && rawPromo !== 'Không có') ? rawPromo : '';
+                    return {
+                        ...it,
+                        product_code: String(live.product_code || code).trim(),
+                        name: String(live.product_name || it.name || '').trim(),
+                        price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : (it.price || ''),
+                        originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                        promo: cleanPromo
+                    };
+                });
+
                 await DBManager.clearAll();
-                if (Array.isArray(found.items) && found.items.length > 0) {
-                    await DBManager.addProductsBatch(found.items);
+                if (freshItems.length > 0) {
+                    await DBManager.addProductsBatch(freshItems);
                 }
                 await ProductController.loadProducts();
                 if (found.kind) SvgPopupStudio.setKind(found.kind);
@@ -24329,7 +24376,23 @@
                 if (typeof found.tplIndex === 'number') SvgPopupStudio.selectTemplate(found.tplIndex);
                 if (found.paper) SvgPopupStudio.setPaper(found.paper);
                 if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                    Utils.showToast(`Đã nạp bộ tem "${found.name}" (${(found.items || []).length} SP)!`);
+                    const note = updatedCount > 0 ? ` (đã cập nhật giá mới cho ${updatedCount}/${freshItems.length} SP)` : '';
+                    Utils.showToast(`Đã nạp bộ tem "${found.name}"${note}!`);
+                }
+            },
+            async clearLoadedQueue() {
+                const list = (typeof ProductController !== 'undefined' && Array.isArray(ProductController.products)) ? ProductController.products : [];
+                if (list.length === 0) {
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast('Danh sách chờ in hiện đang trống.');
+                    }
+                    return;
+                }
+                if (!confirm(`Xóa toàn bộ ${list.length} sản phẩm đã nạp khỏi danh sách chờ in?`)) return;
+                await DBManager.clearAll();
+                await ProductController.loadProducts();
+                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    Utils.showToast('Đã xóa danh sách sản phẩm đã nạp!');
                 }
             },
             deleteSelected() {
