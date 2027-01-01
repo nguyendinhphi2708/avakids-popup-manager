@@ -259,21 +259,27 @@
   function compactProductName(raw) {
     let s = String(raw || '').trim();
     if (!s) return '';
+    // Bỏ ghi chú giao ngẫu nhiên / họa tiết ngẫu nhiên / cộng miếng
     s = s.replace(/\s*[-–(]\s*(?:giao\s+)?(?:bao\s*bì|màu|mẫu|hình|họa\s*tiết)[^)]*ngẫu\s+nhiên\)?.*$/gi, '');
     s = s.replace(/\s*[-–]\s*họa\s*tiết\s+ngẫu\s+nhiên.*$/gi, '');
     s = s.replace(/\s*\(?\s*giao\s+(?:bao\s*bì|màu|mẫu|hình).*?\)?\s*$/gi, '');
     s = s.replace(/\s+cộng\s+miếng\s+ngẫu\s+nhiên/gi, '');
     s = s.replace(/\s+ngẫu\s+nhiên\s*$/gi, '');
-    // Bỏ ngoặc (hoặc ngoặc thiếu đóng) chứa tuổi/cân nặng (kể cả số thập phân như 4 - 8.5 kg, Dưới 5.5 kg) & combo/bịch
+    // Bỏ ngoặc (hoặc ngoặc thiếu đóng) chứa tuổi/cân nặng/combo/quy cách lặp lại ở sữa & tã
     s = s.replace(/\s*[-–]?\(\s*(?:cho\s+)?(?:trẻ|bé|từ)?\s*\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*(?:tháng|tuổi|kg|m|y)[^)]*\)?/gi, '');
     s = s.replace(/\s*[-–]?\(\s*(?:trên|từ|dưới)\s*\d+(?:[.,]\d+)?\s*(?:tháng|tuổi|kg)[^)]*\)?/gi, '');
-    s = s.replace(/\(\s*(?:combo\s*\d+|\d+\s*(?:bịch|gói|lốc|hộp|lon|chai|túi|miếng))[^)]*\)/gi, '');
-    // Bỏ từ nối / mô tả dài dòng ở tã & sản phẩm
-    s = s.replace(/\b(?:platinum\s+nature\s+made|platinum|nature\s+made|siêu\s+cao\s+cấp)\b/gi, '');
-    s = s.replace(/\b(?:dành\s+cho\s+bé|dành\s+cho\s+trẻ|cho\s+bé|cho\s+trẻ)\b/gi, '');
+    s = s.replace(/\(\s*(?:combo\s*\d+|\d+\s*(?:bịch|gói|lốc|hộp|lon|chai|túi|miếng)|\d+(?:[.,]\d+)?\s*(?:g|gr|kg|ml|l)|sữa\s+non|đạm\s+quý\s+a2|dạng\s+bột[^)]*|dạng\s+thanh[^)]*)[^)]*\)/gi, '');
+    // Bỏ mô tả đối tượng / công dụng dài dòng ở sữa
+    s = s.replace(/\b(?:dành\s+)?cho\s+(?:trẻ|bé)\s+(?:suy\s+dinh\s+dưỡng[^,\-–(]*|biếng\s+ăn|táo\s+bón|nhẹ\s+cân|tiêu\s+hóa\s+kém)(?:,\s*thấp\s+còi)?/gi, '');
+    s = s.replace(/\b(?:dành\s+cho\s+người\s+lớn|cho\s+người\s+lớn|dành\s+cho\s+mẹ\s+bầu|cho\s+mẹ\s+bầu|dành\s+cho\s+bé|dành\s+cho\s+trẻ|cho\s+bé|cho\s+trẻ)\b/gi, '');
+    // Bỏ từ mô tả dài dòng ở tã & sữa
+    s = s.replace(/\b(?:platinum\s+nature\s+made|platinum|nature\s+made|siêu\s+cao\s+cấp|cực\s+đại|xua\s+muỗi|nội\s+địa\s+nhật|có\s+muỗng|dạng\s+thanh|tiệt\s+trùng|thanh\s+trùng)\b/gi, '');
+    s = s.replace(/\bhương\s+kem\s+vanilla\s+tự\s+nhiên\b/gi, 'vani');
+    s = s.replace(/\bhương\s+(vani|dâu|cam|socola|ngũ\s+cốc)\b/gi, '$1');
     s = s.replace(/\s*\/\s*(?:bịch|gói|túi)\b/gi, '');
-    // Rút gọn size + số miếng (+ tặng thêm): "size L 48 + 4 miếng" -> "L48+4"
+    // Rút gọn size + số miếng (+ tặng thêm) và khoảng trắng đơn vị (110 ml -> 110ml)
     s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL)\s+(\d{1,3})(?:\s*\+\s*(\d{1,3}))?\s*(?:miếng|tã)?\b/gi, (_, sz, cnt, bonus) => `${sz.toUpperCase()}${cnt}${bonus ? '+' + bonus : ''}`);
+    s = s.replace(/\b(\d+(?:[.,]\d+)?)\s+(ml|g|gr|kg)\b/gi, '$1$2');
     s = s.replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,\-–/]+$/g, '').trim();
     return s || String(raw || '').trim();
   }
