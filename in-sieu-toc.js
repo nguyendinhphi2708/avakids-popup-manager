@@ -1740,7 +1740,8 @@
     btnBatch.addEventListener('click', () => switchMode('batch'));
     btnImage.addEventListener('click', () => {
       if (window.HomeCommsManager && HomeCommsManager.isOpen) HomeCommsManager.close();
-      if (window.App && typeof App.switchView === 'function') App.switchView('mobile-scan');
+      const appObj = window.App || (typeof App !== 'undefined' ? App : null);
+      if (appObj && typeof appObj.switchView === 'function') appObj.switchView('mobile-scan');
     });
 
     const setMap = {

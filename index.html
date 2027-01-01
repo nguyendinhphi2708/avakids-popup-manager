@@ -785,12 +785,6 @@
                     <span class="text-base font-bold text-slate-900">Hàng hóa</span>
                 </button>
 
-                <button type="button" class="ava-launcher-card !items-center" data-accent="indigo" data-target-btn="header-mobile-scan-btn">
-                    <span class="ava-launcher-icon bg-indigo-100 text-indigo-700">
-                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    </span>
-                    <span class="text-base font-bold text-slate-900">IN ĐT (Quét mã)</span>
-                </button>
 
                 <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order"></button>
                 <button type="button" class="ava-launcher-card hidden" data-accent="slate" data-target-btn="btn-view-admin" data-admin-subtab="sync-deals"></button>
@@ -841,10 +835,6 @@
                 <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer" title="Hàng hóa: Xin Dự Trù &amp; Khuyến Mãi (Kho quà Web)">
                     <i data-feather="package" class="w-3.5 h-3.5 shrink-0"></i>
                     <span>Hàng hóa</span>
-                </button>
-                <button type="button" id="header-mobile-scan-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('mobile-scan')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 text-white border border-indigo-200/80 shadow-sm transition cursor-pointer" title="Quét mã NCC trên điện thoại &amp; tạo link in">
-                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    <span>IN ĐT</span>
                 </button>
                 <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -4659,8 +4649,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 14:10',
-            version: '2027.01.01-1410',
+            updatedAt: '01/01/2027 14:22',
+            version: '2027.01.01-1422',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -22107,6 +22097,8 @@
             }
         };
 
+        window.App = App;
+
         window.addEventListener("DOMContentLoaded", () => {
             App.init();
 
@@ -24835,6 +24827,11 @@
             },
             async checkUrlAndImport() {
                 const hash = window.location.hash || '';
+                if (hash === '#mobile-scan') {
+                    document.getElementById('ava-welcome-launcher')?.classList.add('hidden');
+                    App.switchView('mobile-scan');
+                    return;
+                }
                 const search = window.location.search || '';
 
                 // Hỗ trợ link từ IN ĐT (#mprint=...) -> luôn tra giá & KM mới nhất tại thời điểm mở
