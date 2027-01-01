@@ -83,7 +83,43 @@
         ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
         ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
-        #print-sheet-wrapper .print-page { background: #FFE600 !important; }
+        #print-sheet-wrapper .print-page {
+            background: #FFE600 !important;
+            width: 210mm !important;
+            min-height: 297mm !important;
+            margin: 0 auto 16px auto !important;
+            padding: 4mm 0 !important;
+            box-sizing: border-box !important;
+        }
+        #print-sheet-wrapper .print-page.layout-NGANG,
+        #print-sheet-wrapper .print-page.layout-GIAMNGAY {
+            display: grid !important;
+            grid-template-columns: 120mm !important;
+            justify-content: center !important;
+            align-content: start !important;
+            gap: 5mm !important;
+        }
+        #print-sheet-wrapper .print-page.layout-A6 {
+            display: grid !important;
+            grid-template-columns: 105mm 105mm !important;
+            justify-content: center !important;
+            align-content: start !important;
+            gap: 2mm 0 !important;
+        }
+        #print-sheet-wrapper .print-page.layout-TRON {
+            display: grid !important;
+            grid-template-columns: 70mm 70mm !important;
+            justify-content: center !important;
+            align-content: start !important;
+            gap: 2mm 10mm !important;
+        }
+        #print-sheet-wrapper .print-page.layout-A8 {
+            display: grid !important;
+            grid-template-columns: 52mm 52mm 52mm !important;
+            justify-content: center !important;
+            align-content: start !important;
+            gap: 4mm !important;
+        }
         /* --- HỆ THỐNG IN ẤN V13.0 (GRID MASTERCLASS) --- */
         @page {
             size: A4 portrait;
@@ -1379,7 +1415,7 @@
                         <button onclick="ProductController.clearAllProducts()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">Xóa danh sách</button>
                         <button id="home-open-preview-btn" onclick="PrintEngine.openPreviewModal()" class="hidden px-4 py-1.5 rounded-xl bg-[#E60067] text-white hover:bg-[#b9055f] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                             <i data-feather="printer" class="w-4 h-4"></i>
-                            <span>Xem trước &amp; in A4 (Mẫu A8)</span>
+                            <span>Xem trước &amp; in A4 (POPUP CŨ)</span>
                         </button>
                     </div>
                 </div>
@@ -4632,8 +4668,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 16:02',
-            version: '2027.01.01-1602',
+            updatedAt: '01/01/2027 16:18',
+            version: '2027.01.01-1618',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -5006,9 +5042,9 @@
                         let currentFontSize = initSz;
                         container.style.fontSize = currentFontSize + 'px';
                         const minFontSize = 5;
-                        const maxH = Math.max(4, container.clientHeight - 2);
-                        const maxW = Math.max(8, container.clientWidth - 2);
-                        while ((span.offsetHeight > maxH || span.scrollHeight > maxH || span.offsetWidth > maxW) && currentFontSize > minFontSize) {
+                        const maxH = container.clientHeight + 1;
+                        const maxW = container.clientWidth + 1;
+                        while ((span.offsetHeight > maxH || span.scrollHeight > maxH || span.scrollWidth > maxW) && currentFontSize > minFontSize) {
                             currentFontSize -= 0.5;
                             container.style.fontSize = currentFontSize + 'px';
                         }
