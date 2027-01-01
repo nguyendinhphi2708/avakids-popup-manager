@@ -1657,73 +1657,75 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- 1C. IN ĐT: QUÉT MÃ NCC TRÊN ĐIỆN THOẠI -> ĐỐI CHIẾU MÃ SP -> COPY LINK IN -->
-        <section id="mobile-scan-view" class="no-print hidden w-full max-w-2xl mx-auto px-3 sm:px-4 py-4 space-y-4">
-            <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
-                <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-2" style="background: linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%);">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-white/20 inline-flex items-center justify-center text-base">📱</span>
-                        <div>
-                            <h2 class="text-sm sm:text-base font-extrabold tracking-tight">IN ĐT — Quét mã NCC tạo Link In</h2>
-                        </div>
-                    </div>
-                    <button type="button" onclick="App.switchView('user')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
-                        ← Về In Popup
-                    </button>
+        <!-- 1C. IN ĐT: QUÉT MÃ NCC -> ĐỐI CHIẾU MÃ SP -> COPY LINK IN -->
+        <section id="mobile-scan-view" class="no-print hidden w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+            <!-- Thanh tiêu đề đồng bộ AVAKids -->
+            <div class="ava-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 border border-pink-200/80" style="background: linear-gradient(90deg, #FED7AA 0%, #FBCFE8 100%);">
+                <div class="flex items-center gap-2.5 text-[#881337]">
+                    <span class="w-8 h-8 rounded-xl bg-[#E60067] text-white inline-flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </span>
+                    <h2 class="text-sm sm:text-base font-extrabold tracking-tight">IN ĐT — Quét mã tạo Link In</h2>
                 </div>
+                <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-200 text-xs font-bold shadow-sm transition cursor-pointer">
+                    ← Quay lại In Popup
+                </button>
+            </div>
 
-                <div class="p-3.5 sm:p-4 space-y-4">
-                    <!-- Khung Camera Quét Mã -->
-                    <div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <button type="button" id="mobile-cam-toggle-btn" onclick="MobileScannerManager.toggleCamera()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer inline-flex items-center gap-2">
-                                <span>📷</span>
-                                <span id="mobile-cam-btn-label">Bật Camera Quét Mã</span>
-                            </button>
-                            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
-                                <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-indigo-600">
-                                <span>Tự thêm khi quét</span>
-                            </label>
-                        </div>
-                        <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden"></div>
-                        <div id="mobile-scan-feedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
+            <!-- Bố cục 2 cột (PC) / Xếp dọc gọn (Mobile) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- CỘT TRÁI: CAMERA & NHẬP MÃ -->
+                <div class="lg:col-span-5 ava-card p-4 border border-slate-200 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-800">Quét mã NCC / Mã SP</span>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                            <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                            <span>Tự thêm khi quét</span>
+                        </label>
                     </div>
 
-                    <!-- Nhập tay hoặc quét máy Bluetooth -->
+                    <button type="button" id="mobile-cam-toggle-btn" onclick="MobileScannerManager.toggleCamera()" class="w-full py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span id="mobile-cam-btn-label">Bật Camera Quét Mã</span>
+                    </button>
+
+                    <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden"></div>
+                    <div id="mobile-scan-feedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
+
                     <form onsubmit="event.preventDefault(); MobileScannerManager.lookupCode(document.getElementById('mobile-barcode-input').value);" class="flex gap-2">
-                        <input type="text" id="mobile-barcode-input" inputmode="numeric" placeholder="Nhập / bắn mã NCC (vd: 8936238240128) hoặc Mã SP..." class="ava-input text-sm py-2.5 px-3 flex-1 font-mono">
-                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                        <input type="text" id="mobile-barcode-input" inputmode="numeric" placeholder="Nhập mã NCC hoặc Mã SP..." class="ava-input text-sm py-2 px-3 flex-1 font-mono">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0 cursor-pointer transition">
                             Tìm mã
                         </button>
                     </form>
 
-                    <!-- Kết quả đối chiếu vừa quét -->
                     <div id="mobile-scan-result" class="hidden space-y-2"></div>
+                </div>
 
-                    <!-- Danh sách sản phẩm đã quét -->
-                    <div class="border-t border-slate-200 pt-3 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs sm:text-sm font-extrabold text-slate-800">📋 Danh sách đã quét</span>
-                                <span id="mobile-queue-count-badge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">0 SP</span>
-                            </div>
-                            <button type="button" onclick="MobileScannerManager.clearQueue()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Xóa hết</button>
+                <!-- CỘT PHẢI: DANH SÁCH ĐÃ QUÉT & COPY LINK IN -->
+                <div class="lg:col-span-7 ava-card p-4 border border-slate-200 space-y-3.5">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-800">Danh sách chờ tạo Link In</span>
+                            <span id="mobile-queue-count-badge" class="px-2.5 py-0.5 rounded-full bg-pink-50 text-[#E60067] border border-pink-200 text-xs font-extrabold">0 SP</span>
                         </div>
+                        <button type="button" onclick="MobileScannerManager.clearQueue()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Xóa hết</button>
+                    </div>
 
-                        <div id="mobile-scan-queue-list" class="space-y-2 max-h-[340px] overflow-y-auto">
-                            <div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">
-                                Chưa có sản phẩm nào. Hãy bật Camera hoặc nhập mã NCC để quét.
-                            </div>
+                    <div id="mobile-scan-queue-list" class="space-y-2 min-h-[180px] max-h-[380px] overflow-y-auto pr-0.5">
+                        <div class="p-8 text-center text-xs text-slate-400 bg-slate-50/80 rounded-xl border border-slate-200">
+                            Chưa có sản phẩm nào. Hãy bật Camera hoặc nhập mã để thêm vào danh sách.
                         </div>
                     </div>
 
-                    <!-- Thanh nút Copy Link In gửi Zalo -->
-                    <div class="sticky bottom-2 z-20 bg-white/95 backdrop-blur border border-indigo-200 rounded-2xl p-2.5 shadow-lg flex flex-wrap gap-2">
-                        <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="flex-1 min-w-[180px] py-3 px-4 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 text-white font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer">
-                            🔗 Copy Link In (<span id="mobile-copy-btn-count">0</span> SP)
+                    <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2.5">
+                        <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            <span>Copy Link In (<span id="mobile-copy-btn-count">0</span> SP)</span>
                         </button>
-                        <button type="button" onclick="MobileScannerManager.sendToDesktopPrint()" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
-                            🖨️ Mở In Popup
+                        <button type="button" onclick="MobileScannerManager.sendToDesktopPrint()" class="py-2.5 px-4 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-300 font-extrabold text-xs sm:text-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            <span>Mở In Popup</span>
                         </button>
                     </div>
                 </div>
@@ -4668,8 +4670,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 16:50',
-            version: '2027.01.01-1650',
+            updatedAt: '01/01/2027 17:02',
+            version: '2027.01.01-1702',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
