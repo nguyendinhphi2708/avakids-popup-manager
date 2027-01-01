@@ -43,6 +43,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@800&family=Baloo+2:wght@800&family=Saira+Extra+Condensed:wght@900&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;900&family=Lato:wght@400;700;900&family=Montserrat:wght@400;500;600;700;900&family=Noto+Sans:wght@400;500;700;900&family=Open+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;700&family=Roboto+Condensed:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Passion+One&family=Russo+One&family=Paytone+One&display=swap" rel="stylesheet">
     <!-- Feather Icons -->
     <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Camera Barcode/QR Scanner for Mobile (iOS & Android) -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 
     <style>
         * {
@@ -783,6 +785,13 @@
                     <span class="text-base font-bold text-slate-900">Hàng hóa</span>
                 </button>
 
+                <button type="button" class="ava-launcher-card !items-center" data-accent="indigo" data-target-btn="header-mobile-scan-btn">
+                    <span class="ava-launcher-icon bg-indigo-100 text-indigo-700">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </span>
+                    <span class="text-base font-bold text-slate-900">IN ĐT (Quét mã)</span>
+                </button>
+
                 <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order"></button>
                 <button type="button" class="ava-launcher-card hidden" data-accent="slate" data-target-btn="btn-view-admin" data-admin-subtab="sync-deals"></button>
                 <button type="button" class="ava-launcher-card hidden" data-accent="slate" data-target-btn="btn-view-admin" data-admin-subtab="comms"></button>
@@ -832,6 +841,10 @@
                 <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer" title="Hàng hóa: Xin Dự Trù &amp; Khuyến Mãi (Kho quà Web)">
                     <i data-feather="package" class="w-3.5 h-3.5 shrink-0"></i>
                     <span>Hàng hóa</span>
+                </button>
+                <button type="button" id="header-mobile-scan-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('mobile-scan')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 text-white border border-indigo-200/80 shadow-sm transition cursor-pointer" title="Quét mã NCC trên điện thoại &amp; tạo link in">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    <span>IN ĐT</span>
                 </button>
                 <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1700,6 +1713,86 @@
         </section>
 
         <!-- ======================================================= -->
+        <!-- 1C. IN ĐT: QUÉT MÃ NCC TRÊN ĐIỆN THOẠI -> ĐỐI CHIẾU MÃ SP -> COPY LINK IN -->
+        <section id="mobile-scan-view" class="no-print hidden w-full max-w-2xl mx-auto px-3 sm:px-4 py-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-2" style="background: linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%);">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-white/20 inline-flex items-center justify-center text-base">📱</span>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-extrabold tracking-tight">IN ĐT — Quét mã NCC tạo Link In</h2>
+                            <p class="text-[11px] text-indigo-100">Quét mã vạch trên sản phẩm → đối chiếu MSP → lấy giá mới nhất → Copy link gửi Zalo</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="App.switchView('user')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
+                        ← Về In Popup
+                    </button>
+                </div>
+
+                <div class="p-3.5 sm:p-4 space-y-4">
+                    <!-- Trạng thái dữ liệu -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span id="mobile-barcode-status" class="font-bold text-slate-700">Đang tải bảng đối chiếu Barcode NCC...</span>
+                        <span id="mobile-catalog-status" class="font-semibold text-emerald-700">Đang kiểm tra kho giá...</span>
+                    </div>
+
+                    <!-- Khung Camera Quét Mã -->
+                    <div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" id="mobile-cam-toggle-btn" onclick="MobileScannerManager.toggleCamera()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer inline-flex items-center gap-2">
+                                <span>📷</span>
+                                <span id="mobile-cam-btn-label">Bật Camera Quét Mã</span>
+                            </button>
+                            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-indigo-600">
+                                <span>Tự động thêm vào DS khi quét trúng</span>
+                            </label>
+                        </div>
+                        <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden"></div>
+                        <div id="mobile-scan-feedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
+                    </div>
+
+                    <!-- Nhập tay hoặc quét máy Bluetooth -->
+                    <form onsubmit="event.preventDefault(); MobileScannerManager.lookupCode(document.getElementById('mobile-barcode-input').value);" class="flex gap-2">
+                        <input type="text" id="mobile-barcode-input" inputmode="numeric" placeholder="Nhập / bắn mã NCC (vd: 8936238240128) hoặc Mã SP..." class="ava-input text-sm py-2.5 px-3 flex-1 font-mono">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                            Tìm mã
+                        </button>
+                    </form>
+
+                    <!-- Kết quả đối chiếu vừa quét -->
+                    <div id="mobile-scan-result" class="hidden space-y-2"></div>
+
+                    <!-- Danh sách sản phẩm đã quét -->
+                    <div class="border-t border-slate-200 pt-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-slate-800">📋 Danh sách đã quét</span>
+                                <span id="mobile-queue-count-badge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">0 SP</span>
+                            </div>
+                            <button type="button" onclick="MobileScannerManager.clearQueue()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Xóa hết</button>
+                        </div>
+
+                        <div id="mobile-scan-queue-list" class="space-y-2 max-h-[340px] overflow-y-auto">
+                            <div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">
+                                Chưa có sản phẩm nào. Hãy bật Camera hoặc nhập mã NCC để quét.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh nút Copy Link In gửi Zalo -->
+                    <div class="sticky bottom-2 z-20 bg-white/95 backdrop-blur border border-indigo-200 rounded-2xl p-2.5 shadow-lg flex flex-wrap gap-2">
+                        <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="flex-1 min-w-[180px] py-3 px-4 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 text-white font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer">
+                            🔗 Copy Link In (<span id="mobile-copy-btn-count">0</span> SP)
+                        </button>
+                        <button type="button" onclick="MobileScannerManager.sendToDesktopPrint()" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                            🖨️ Mở In Popup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- 2. KHU VỰC QUẢN TRỊ: ĐỒNG BỘ GIÁ & THIẾT KẾ MẪU POPUP -->
         <!-- ======================================================= -->
         <section id="admin-view" class="hidden space-y-6">
@@ -4638,8 +4731,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 12:08',
-            version: '2027.01.01-1208',
+            updatedAt: '01/01/2027 13:18',
+            version: '2027.01.01-1318',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -22000,16 +22093,23 @@
                 const forecastOnCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-white text-[#EA580C] ring-2 ring-orange-300 shadow-sm transition cursor-pointer';
                 const forecastOffCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer';
                 if (forecastBtn) forecastBtn.className = activeKey === 'forecast' ? forecastOnCls : forecastOffCls;
+                const mobileBtn = document.getElementById('header-mobile-scan-btn');
+                const mobileOnCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-white text-indigo-700 ring-2 ring-indigo-300 shadow-sm transition cursor-pointer';
+                const mobileOffCls = 'px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 text-white border border-indigo-200/80 shadow-sm transition cursor-pointer';
+                if (mobileBtn) mobileBtn.className = activeKey === 'mobile-scan' ? mobileOnCls : mobileOffCls;
                 if (adminBtn) adminBtn.className = activeKey === 'admin' ? onCls : offCls;
             },
             switchView(viewName) {
-                const navKey = viewName === 'admin' ? 'admin' : (viewName === 'forecast' ? 'forecast' : (viewName === 'order' ? 'order' : (window.HomeCommsManager && HomeCommsManager.isOpen ? 'comms' : 'user')));
+                const navKey = viewName === 'admin' ? 'admin' : (viewName === 'forecast' ? 'forecast' : (viewName === 'mobile-scan' ? 'mobile-scan' : (viewName === 'order' ? 'order' : (window.HomeCommsManager && HomeCommsManager.isOpen ? 'comms' : 'user'))));
                 this.syncHeaderNavButtons(navKey);
                 const userView = document.getElementById("user-view");
                 const forecastView = document.getElementById("forecast-view");
+                const mobileScanView = document.getElementById("mobile-scan-view");
                 const orderView = document.getElementById("order-view");
                 const adminView = document.getElementById("admin-view");
                 if (forecastView) forecastView.classList.toggle("hidden", viewName !== 'forecast');
+                if (mobileScanView) mobileScanView.classList.toggle("hidden", viewName !== 'mobile-scan');
+                if (viewName !== 'mobile-scan' && typeof MobileScannerManager !== 'undefined') MobileScannerManager.stopCamera();
                 const btnUser = document.getElementById("btn-view-user");
                 const btnOrder = document.getElementById("btn-view-order");
                 const btnAdmin = document.getElementById("btn-view-admin");
@@ -22031,6 +22131,12 @@
                         TemplateEngine.updateLivePreview();
                         ProductController.resizeAllTextareas();
                     }, 30);
+                } else if (viewName === 'mobile-scan') {
+                    userView.classList.add("hidden");
+                    adminView.classList.add("hidden");
+                    if (orderView) orderView.classList.add("hidden");
+                    if (typeof MobileScannerManager !== 'undefined') MobileScannerManager.init();
+                    if (typeof feather !== 'undefined') feather.replace();
                 } else if (viewName === 'forecast') {
                     userView.classList.add("hidden");
                     adminView.classList.add("hidden");
@@ -24406,6 +24512,356 @@
         };
         window.SavedPopupSets = SavedPopupSets;
 
+        const MobileScannerManager = {
+            STORAGE_KEY: 'avakids_mobile_scan_queue_v1',
+            barcodeMap: null,
+            catalogByCode: new Map(),
+            queue: [],
+            qrScanner: null,
+            isScanning: false,
+            lastScannedCode: '',
+            lastScannedAt: 0,
+            initialized: false,
+
+            async init() {
+                this.loadQueue();
+                this.renderQueue();
+                await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog()]);
+                this.initialized = true;
+            },
+
+            async ensureBarcodeMap() {
+                const statusEl = document.getElementById('mobile-barcode-status');
+                if (this.barcodeMap) {
+                    if (statusEl) statusEl.textContent = `✓ Đã nạp ${Object.keys(this.barcodeMap).length.toLocaleString('vi-VN')} mã NCC`;
+                    return;
+                }
+                try {
+                    const res = await fetch('barcode-avakids.json?v=20270101', { cache: 'no-store' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    this.barcodeMap = await res.json();
+                    if (statusEl) {
+                        statusEl.textContent = `✓ Đã nạp ${Object.keys(this.barcodeMap).length.toLocaleString('vi-VN')} mã NCC`;
+                    }
+                } catch (err) {
+                    this.barcodeMap = {};
+                    if (statusEl) statusEl.textContent = '⚠ Không tải được bảng mã NCC (' + err.message + ')';
+                }
+            },
+
+            async ensureCatalog() {
+                const catEl = document.getElementById('mobile-catalog-status');
+                if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
+                    const cur = window.AvakidsCatalog.getItems ? window.AvakidsCatalog.getItems() : [];
+                    if (!cur || cur.length === 0) {
+                        try { await window.AvakidsCatalog.refresh(false); } catch (_) {}
+                    }
+                }
+                const items = (window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function')
+                    ? (window.AvakidsCatalog.getItems() || [])
+                    : [];
+                this.catalogByCode.clear();
+                items.forEach((it) => {
+                    const code = String(it.product_code || it.sku || '').trim();
+                    if (code) this.catalogByCode.set(code, it);
+                });
+                if (catEl) {
+                    catEl.textContent = `✓ Kho giá mới nhất: ${this.catalogByCode.size.toLocaleString('vi-VN')} SP`;
+                }
+            },
+
+            loadQueue() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    const arr = raw ? JSON.parse(raw) : [];
+                    this.queue = Array.isArray(arr) ? arr : [];
+                } catch (_) {
+                    this.queue = [];
+                }
+            },
+
+            saveQueue() {
+                try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.queue)); } catch (_) {}
+            },
+
+            playBeep() {
+                try {
+                    if (navigator.vibrate) navigator.vibrate(80);
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 1050;
+                    gain.gain.value = 0.08;
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.09);
+                } catch (_) {}
+            },
+
+            showFeedback(msg, isOk = true) {
+                const el = document.getElementById('mobile-scan-feedback');
+                if (!el) return;
+                el.className = isOk
+                    ? 'text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800'
+                    : 'text-xs font-bold px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700';
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            },
+
+            async toggleCamera() {
+                if (this.isScanning) {
+                    await this.stopCamera();
+                } else {
+                    await this.startCamera();
+                }
+            },
+
+            async startCamera() {
+                if (this.isScanning) return;
+                if (typeof Html5Qrcode === 'undefined') {
+                    alert('Thư viện quét camera đang tải hoặc chưa sẵn sàng. Bạn có thể nhập mã trực tiếp vào ô bên dưới.');
+                    return;
+                }
+                const box = document.getElementById('mobile-qr-reader');
+                const lbl = document.getElementById('mobile-cam-btn-label');
+                if (box) box.classList.remove('hidden');
+                try {
+                    this.qrScanner = new Html5Qrcode('mobile-qr-reader');
+                    await this.qrScanner.start(
+                        { facingMode: 'environment' },
+                        { fps: 12, qrbox: { width: 250, height: 150 }, aspectRatio: 1.5 },
+                        (decodedText) => {
+                            const code = String(decodedText || '').trim();
+                            const now = Date.now();
+                            if (!code || (code === this.lastScannedCode && now - this.lastScannedAt < 2000)) return;
+                            this.lastScannedCode = code;
+                            this.lastScannedAt = now;
+                            this.lookupCode(code, true);
+                        },
+                        () => {}
+                    );
+                    this.isScanning = true;
+                    if (lbl) lbl.textContent = 'Tắt Camera';
+                    this.showFeedback('Camera đang bật — hãy đưa mã vạch/QR vào khung.', true);
+                } catch (err) {
+                    if (box) box.classList.add('hidden');
+                    this.showFeedback('Không mở được Camera (' + (err?.message || err) + '). Hãy cấp quyền Camera hoặc nhập mã tay.', false);
+                }
+            },
+
+            async stopCamera() {
+                const box = document.getElementById('mobile-qr-reader');
+                const lbl = document.getElementById('mobile-cam-btn-label');
+                if (this.qrScanner && this.isScanning) {
+                    try { await this.qrScanner.stop(); } catch (_) {}
+                    try { this.qrScanner.clear(); } catch (_) {}
+                }
+                this.isScanning = false;
+                if (box) box.classList.add('hidden');
+                if (lbl) lbl.textContent = 'Bật Camera Quét Mã';
+            },
+
+            async lookupCode(rawInput, fromCamera = false) {
+                const code = String(rawInput || '').trim();
+                if (!code) return;
+                await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog()]);
+
+                let skus = [];
+                const mapped = this.barcodeMap ? this.barcodeMap[code] : null;
+                if (Array.isArray(mapped)) skus = mapped;
+                else if (typeof mapped === 'string' && mapped) skus = [mapped];
+                else if (this.catalogByCode.has(code)) skus = [code];
+
+                const matches = skus.map((s) => this.catalogByCode.get(s)).filter(Boolean);
+                const resultBox = document.getElementById('mobile-scan-result');
+                const inputEl = document.getElementById('mobile-barcode-input');
+                if (inputEl && !fromCamera) inputEl.value = '';
+
+                if (matches.length === 0) {
+                    this.showFeedback(`Không tìm thấy sản phẩm khớp mã "${code}". Kiểm tra lại mã NCC hoặc mã SP.`, false);
+                    if (resultBox) resultBox.classList.add('hidden');
+                    return;
+                }
+
+                this.playBeep();
+                const autoAdd = Boolean(document.getElementById('mobile-auto-add-chk')?.checked);
+                if (autoAdd && matches.length === 1) {
+                    this.addProductToQueue(matches[0], 1, code);
+                    this.showFeedback(`✓ Đã thêm: ${matches[0].product_name} (${matches[0].product_code})`, true);
+                    if (resultBox) resultBox.classList.add('hidden');
+                    return;
+                }
+
+                this.showFeedback(`Tìm thấy ${matches.length} sản phẩm khớp mã "${code}" — bấm "+ Thêm" để đưa vào DS in.`, true);
+                if (resultBox) {
+                    resultBox.classList.remove('hidden');
+                    resultBox.innerHTML = matches.map((m) => {
+                        const sale = Number(m.sale_price || m.original_price || 0);
+                        const orig = Number(m.original_price || 0);
+                        const promo = (m.promo_text && m.promo_text !== 'Không có') ? m.promo_text : '';
+                        const safeSku = JSON.stringify(String(m.product_code || '')).replace(/"/g, '&quot;');
+                        const safeBc = JSON.stringify(code).replace(/"/g, '&quot;');
+                        return `
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-900 text-yellow-300 font-bold">${Utils.escapeHTML(m.product_code)}</span>
+                                        <span class="text-[11px] text-slate-500 font-mono">NCC: ${Utils.escapeHTML(code)}</span>
+                                    </div>
+                                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${Utils.escapeHTML(m.product_name)}</div>
+                                    <div class="flex items-center gap-2 mt-1 text-xs">
+                                        <span class="font-black text-rose-600">${sale > 0 ? Math.round(sale).toLocaleString('vi-VN') + 'đ' : 'Liên hệ'}</span>
+                                        ${orig > sale ? `<span class="line-through text-slate-400">${Math.round(orig).toLocaleString('vi-VN')}đ</span>` : ''}
+                                        ${promo ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">${Utils.escapeHTML(promo)}</span>` : ''}
+                                    </div>
+                                </div>
+                                <button type="button" onclick="MobileScannerManager.addBySku(${safeSku}, ${safeBc})" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                                    + Thêm
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            },
+
+            addBySku(sku, barcode = '') {
+                const item = this.catalogByCode.get(String(sku || '').trim());
+                if (!item) return;
+                this.addProductToQueue(item, 1, barcode);
+                this.showFeedback(`✓ Đã thêm: ${item.product_name}`, true);
+            },
+
+            addProductToQueue(item, qty = 1, barcode = '') {
+                const code = String(item.product_code || '').trim();
+                const existing = this.queue.find((q) => q.product_code === code);
+                if (existing) {
+                    existing.qty = Math.max(1, Number(existing.qty || 1) + qty);
+                } else {
+                    this.queue.unshift({
+                        product_code: code,
+                        barcode: barcode || code,
+                        name: String(item.product_name || code).trim(),
+                        sale_price: Number(item.sale_price || item.original_price || 0),
+                        original_price: Number(item.original_price || 0),
+                        promo_text: (item.promo_text && item.promo_text !== 'Không có') ? String(item.promo_text).trim() : '',
+                        qty: Math.max(1, qty)
+                    });
+                }
+                this.saveQueue();
+                this.renderQueue();
+            },
+
+            changeQty(idx, delta) {
+                if (!this.queue[idx]) return;
+                this.queue[idx].qty = Math.max(1, Number(this.queue[idx].qty || 1) + delta);
+                this.saveQueue();
+                this.renderQueue();
+            },
+
+            removeItem(idx) {
+                this.queue.splice(idx, 1);
+                this.saveQueue();
+                this.renderQueue();
+            },
+
+            clearQueue() {
+                if (this.queue.length === 0) return;
+                if (!confirm(`Xóa toàn bộ ${this.queue.length} sản phẩm đã quét?`)) return;
+                this.queue = [];
+                this.saveQueue();
+                this.renderQueue();
+            },
+
+            renderQueue() {
+                const listEl = document.getElementById('mobile-scan-queue-list');
+                const cntBadge = document.getElementById('mobile-queue-count-badge');
+                const btnCnt = document.getElementById('mobile-copy-btn-count');
+                if (cntBadge) cntBadge.textContent = `${this.queue.length} SP`;
+                if (btnCnt) btnCnt.textContent = String(this.queue.length);
+                if (!listEl) return;
+                if (this.queue.length === 0) {
+                    listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">Chưa có sản phẩm nào. Hãy bật Camera hoặc nhập mã NCC để quét.</div>';
+                    return;
+                }
+                listEl.innerHTML = this.queue.map((it, idx) => {
+                    const live = this.catalogByCode.get(it.product_code) || it;
+                    const sale = Number(live.sale_price || live.original_price || it.sale_price || 0);
+                    return `
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">${Utils.escapeHTML(it.product_code)}</span>
+                                    <span class="text-xs font-black text-rose-600">${sale > 0 ? Math.round(sale).toLocaleString('vi-VN') + 'đ' : ''}</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-900 truncate mt-0.5">${Utils.escapeHTML(live.product_name || it.name)}</div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="MobileScannerManager.changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-xs cursor-pointer">−</button>
+                                <span class="w-6 text-center text-xs font-extrabold tabular-nums">${it.qty}</span>
+                                <button type="button" onclick="MobileScannerManager.changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-xs cursor-pointer">+</button>
+                                <button type="button" onclick="MobileScannerManager.removeItem(${idx})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 font-bold text-xs cursor-pointer" title="Xóa">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            async copyPrintLink() {
+                if (this.queue.length === 0) {
+                    alert('Danh sách đã quét đang trống! Hãy quét ít nhất 1 sản phẩm trước.');
+                    return;
+                }
+                const payload = {
+                    items: this.queue.map((it) => [it.product_code, it.qty || 1, it.name || ''])
+                };
+                const token = SharePopupLink.encode(payload);
+                const base = window.location.href.split('#')[0].split('?')[0];
+                const url = `${base}#mprint=${token}`;
+                try {
+                    await navigator.clipboard.writeText(url);
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã Copy Link In (${this.queue.length} SP)! Gửi qua Zalo để mở in với giá mới nhất.`);
+                    }
+                } catch (_) {
+                    prompt('Copy đường link in bên dưới gửi qua Zalo:', url);
+                }
+            },
+
+            async sendToDesktopPrint() {
+                if (this.queue.length === 0) {
+                    alert('Danh sách đã quét đang trống!');
+                    return;
+                }
+                await this.ensureCatalog();
+                const products = this.queue.map((it) => {
+                    const live = this.catalogByCode.get(it.product_code);
+                    const saleNum = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
+                    const origNum = Number(live ? live.original_price : it.original_price) || 0;
+                    const rawPromo = live ? String(live.promo_text || '').trim() : (it.promo_text || '');
+                    return {
+                        product_code: it.product_code,
+                        name: (live ? live.product_name : it.name) || it.product_code,
+                        price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
+                        originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                        promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                        dk: '',
+                        date: 'AVAKIDS',
+                        quantity: it.qty || 1
+                    };
+                });
+                await DBManager.clearAll();
+                await DBManager.addProductsBatch(products);
+                await ProductController.loadProducts();
+                App.switchView('user');
+                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    Utils.showToast(`Đã chuyển ${products.length} SP (giá mới nhất) sang trang In Popup!`);
+                }
+            }
+        };
+        window.MobileScannerManager = MobileScannerManager;
+
         const SharePopupLink = {
             encode(obj) {
                 const json = JSON.stringify(obj);
@@ -24452,6 +24908,76 @@
             async checkUrlAndImport() {
                 const hash = window.location.hash || '';
                 const search = window.location.search || '';
+
+                // Hỗ trợ link từ IN ĐT (#mprint=...) -> luôn tra giá & KM mới nhất tại thời điểm mở
+                let mToken = '';
+                if (hash.includes('mprint=')) mToken = hash.split('mprint=')[1].split('&')[0];
+                else if (search.includes('mprint=')) mToken = new URLSearchParams(search).get('mprint') || '';
+                if (mToken) {
+                    try {
+                        const data = this.decode(mToken);
+                        if (data && Array.isArray(data.items) && data.items.length > 0) {
+                            if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
+                                const cur = window.AvakidsCatalog.getItems ? window.AvakidsCatalog.getItems() : [];
+                                if (!cur || cur.length === 0) {
+                                    try { await window.AvakidsCatalog.refresh(false); } catch (_) {}
+                                }
+                            }
+                            const catalog = (window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function')
+                                ? (window.AvakidsCatalog.getItems() || [])
+                                : [];
+                            const byCode = new Map();
+                            catalog.forEach((c) => {
+                                const code = String(c.product_code || c.sku || '').trim();
+                                if (code) byCode.set(code, c);
+                            });
+
+                            const products = data.items.map((pair) => {
+                                const code = String(pair[0] || '').trim();
+                                const qty = Math.max(1, parseInt(pair[1], 10) || 1);
+                                const live = byCode.get(code);
+                                if (live) {
+                                    const saleNum = Number(live.sale_price || live.original_price || 0);
+                                    const origNum = Number(live.original_price || 0);
+                                    const rawPromo = String(live.promo_text || '').trim();
+                                    return {
+                                        product_code: code,
+                                        name: String(live.product_name || code).trim(),
+                                        price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
+                                        originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                                        promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                                        dk: '',
+                                        date: 'AVAKIDS',
+                                        quantity: qty
+                                    };
+                                }
+                                return {
+                                    product_code: code,
+                                    name: String(pair[2] || code).trim(),
+                                    price: '',
+                                    originalPrice: '',
+                                    promo: '',
+                                    dk: '',
+                                    date: 'AVAKIDS',
+                                    quantity: qty
+                                };
+                            });
+
+                            await DBManager.clearAll();
+                            await DBManager.addProductsBatch(products);
+                            await ProductController.loadProducts();
+                            document.getElementById('ava-welcome-launcher')?.classList.add('hidden');
+                            App.switchView('user');
+                            if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                                Utils.showToast(`Đã mở link IN ĐT (${products.length} SP) với giá mới nhất hôm nay!`);
+                            }
+                            return;
+                        }
+                    } catch (err) {
+                        console.warn('Lỗi giải mã link mprint:', err);
+                    }
+                }
+
                 let token = '';
                 if (hash.includes('share=')) token = hash.split('share=')[1].split('&')[0];
                 else if (search.includes('share=')) token = new URLSearchParams(search).get('share') || '';
