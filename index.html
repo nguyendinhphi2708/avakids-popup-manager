@@ -769,7 +769,7 @@
                     <span class="ava-launcher-icon bg-orange-100 text-[#EA580C]">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     </span>
-                    <span class="text-base font-bold text-slate-900">Xin Dự Trù</span>
+                    <span class="text-base font-bold text-slate-900">Hàng hóa</span>
                 </button>
 
                 <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order"></button>
@@ -783,7 +783,7 @@
     <!-- TOPBAR / NAVIGATION (NO-PRINT) -->
     <header class="no-print sticky top-0 z-50 border-b border-pink-700/30 shadow-md" style="background: linear-gradient(105deg, #b9055f 0%, #e0086f 55%, #ff3f9b 100%);">
         <div class="w-full px-3 sm:px-6 min-h-[58px] py-2 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="document.getElementById('ava-welcome-launcher')?.classList.remove('hidden')" title="Trang chủ: Chọn chức năng (In Popup · Tờ rơi Zalo · Xin Dự Trù)">
+            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="document.getElementById('ava-welcome-launcher')?.classList.remove('hidden')" title="Trang chủ: Chọn chức năng (In Popup · Tờ rơi Zalo · Hàng hóa)">
                 <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#e0086f] font-black text-lg leading-none overflow-hidden shrink-0 shadow-sm">
                     <img src="LOGO.png?v=20261231" alt="AVAKids" class="w-full h-full object-contain p-0.5" onerror="this.style.display='none'; this.parentElement.textContent='A';">
                 </div>
@@ -818,9 +818,9 @@
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
                     <span>Tờ rơi Zalo</span>
                 </button>
-                <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer" title="Chọn nhóm ngành hàng &amp; tải Excel Xin Dự Trù (Mã SP + Tên SP)">
-                    <i data-feather="file-text" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span>Xin Dự Trù</span>
+                <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer" title="Hàng hóa: Xin Dự Trù &amp; Khuyến Mãi (Kho quà Web)">
+                    <i data-feather="package" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Hàng hóa</span>
                 </button>
                 <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1505,26 +1505,38 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- 1B. XIN DỰ TRÙ (ĐỘC LẬP - CHỌN NHÓM NGÀNH & TẢI EXCEL) -->
+        <!-- ======================================================= -->
+        <!-- 1B. HÀNG HÓA (XIN DỰ TRÙ & KHUYẾN MÃI - KHO QUÀ WEB) -->
         <!-- ======================================================= -->
         <section id="forecast-view" class="hidden space-y-4">
             <div class="ava-card overflow-hidden border border-pink-200/80">
                 <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3" style="background: linear-gradient(90deg, #F97316 0%, #E60067 100%);">
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-lg bg-white text-[#F97316] inline-flex items-center justify-center shrink-0">
-                            <i data-feather="file-text" class="w-4 h-4"></i>
+                            <i data-feather="package" class="w-4 h-4"></i>
                         </span>
                         <div>
-                            <h2 class="text-sm md:text-base font-extrabold tracking-tight">Xin Dự Trù — Tải danh sách Mã SP &amp; Tên SP</h2>
-                            <p class="text-[11px] text-pink-50">Tích chọn các nhóm ngành hàng cần xin dự trù rồi bấm Tải Excel (2 cột: Mã sản phẩm &amp; Tên sản phẩm)</p>
+                            <h2 class="text-sm md:text-base font-extrabold tracking-tight">Hàng hóa — Xin Dự Trù &amp; Khuyến Mãi</h2>
+                            <p class="text-[11px] text-pink-50">Chọn nhóm ngành hàng tải Excel Xin Dự Trù hoặc xem Kho quà Web &amp; in tem Khuyến Mãi</p>
                         </div>
                     </div>
-                    <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
-                        ← Quay lại In Popup
-                    </button>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="inline-flex items-center p-1 rounded-xl bg-black/20 backdrop-blur-sm gap-1">
+                            <button type="button" id="goods-tab-forecast" onclick="PublicGoodsManager.switchSubTab('forecast')" class="px-3.5 py-1.5 rounded-lg bg-white text-[#EA580C] font-extrabold text-xs shadow-sm transition cursor-pointer">
+                                📋 Xin Dự Trù
+                            </button>
+                            <button type="button" id="goods-tab-promo" onclick="PublicGoodsManager.switchSubTab('promo')" class="px-3.5 py-1.5 rounded-lg text-white/90 hover:bg-white/15 font-extrabold text-xs transition cursor-pointer">
+                                🎁 Khuyến Mãi
+                            </button>
+                        </div>
+                        <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
+                            ← Quay lại In Popup
+                        </button>
+                    </div>
                 </div>
 
-                <div class="p-4 sm:p-5 space-y-4">
+                <!-- SUB-TAB 1: XIN DỰ TRÙ -->
+                <div id="goods-pane-forecast" class="p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-xs sm:text-sm font-extrabold text-slate-800">Chọn Nhóm Ngành Hàng:</span>
@@ -1553,6 +1565,107 @@
                             <i data-feather="download" class="w-4 h-4"></i>
                             <span id="forecast-btn-label">Tải Excel</span>
                         </button>
+                    </div>
+                </div>
+
+                <!-- SUB-TAB 2: KHUYẾN MÃI (KHO QUÀ WEB + IN TEM KHUYẾN MÃI RIÊNG BIỆT) -->
+                <div id="goods-pane-promo" class="hidden p-4 sm:p-5 space-y-5 bg-slate-50/40">
+                    <!-- Thanh công cụ Kho quà Web -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-800">🎁 Kho quà Web</span>
+                            <span id="public-promo-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Đang tải...</span>
+                            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl text-[11px] font-bold">
+                                <button type="button" id="public-promo-filter-active" onclick="PublicPromoCatalog.setStatusFilter('active')" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm cursor-pointer">Đang chạy hôm nay</button>
+                                <button type="button" id="public-promo-filter-all" onclick="PublicPromoCatalog.setStatusFilter('all')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Tất cả</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[240px] max-w-md">
+                            <input type="text" id="public-promo-search" oninput="PublicPromoCatalog.renderList()" placeholder="Tìm mã quà, tên quà, hoặc sản phẩm mua..." class="ava-input text-xs py-2 px-3 w-full">
+                            <button type="button" onclick="PublicPromoCatalog.refresh()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 cursor-pointer" title="Tải lại Kho quà Web">
+                                ↻ Tải lại
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bố cục 2 cột: Trái = Danh sách quà & checkbox tối đa 5 SP | Phải = Mẫu in Khuyến Mãi (8 mẫu) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                        <!-- CỘT TRÁI: KHO QUÀ WEB -->
+                        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-slate-700">Danh sách quà &amp; sản phẩm mua kèm (tối đa 5 SP / quà)</span>
+                                <span class="text-[11px] text-slate-500">Tick chọn SP rồi bấm <strong>Chọn in mẫu này</strong></span>
+                            </div>
+                            <div class="max-h-[680px] overflow-y-auto divide-y divide-slate-100" id="public-promo-list-wrap">
+                                <div class="p-8 text-center text-xs text-slate-400">Đang tải dữ liệu Kho quà Web...</div>
+                            </div>
+                        </div>
+
+                        <!-- CỘT PHẢI: KHU VỰC IN TEM KHUYẾN MÃI ĐỘC LẬP (8 MẪU) -->
+                        <div class="xl:col-span-5 space-y-4">
+                            <div class="bg-white rounded-2xl border border-amber-300/80 overflow-hidden shadow-sm">
+                                <div class="px-4 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-900 flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="text-sm font-black tracking-tight">🖨️ In Tem Khuyến Mãi (8 Mẫu Vàng-Đen)</h3>
+                                        <p class="text-[11px] font-semibold text-slate-800/80">Khu vực in riêng biệt trong Khuyến Mãi · Tối đa 5 sản phẩm/tem</p>
+                                    </div>
+                                    <span id="public-promo-selected-count" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-slate-900 text-yellow-300">0/5 SP</span>
+                                </div>
+
+                                <div class="p-4 space-y-3.5">
+                                    <!-- Thông tin quà đang chọn -->
+                                    <div id="public-promo-active-info" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-slate-700">
+                                        Chưa chọn quà nào. Hãy bấm <strong>"Chọn in mẫu này"</strong> ở danh sách bên trái!
+                                    </div>
+
+                                    <!-- Điều kiện chuẩn hóa (cho phép chỉnh tay nếu cần) -->
+                                    <div>
+                                        <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Tiêu đề điều kiện trên tem (tự động chuẩn hóa):</label>
+                                        <input type="text" id="public-promo-cond-input" oninput="PublicPromoPrintStudio.onConditionInput(this.value)" placeholder="VD: Khi mua 1 sản phẩm" class="ava-input text-xs py-1.5 px-3 font-bold">
+                                    </div>
+
+                                    <!-- Chọn 1 trong 8 mẫu thiết kế -->
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1.5">
+                                            <span class="text-[11px] font-extrabold text-slate-700">Chọn mẫu thiết kế (8 mẫu):</span>
+                                            <span id="public-promo-tpl-name" class="text-[11px] font-bold text-[#E60067]">Mẫu 1: Vé quà trái</span>
+                                        </div>
+                                        <div id="public-promo-tpl-grid" class="grid grid-cols-4 gap-2"></div>
+                                    </div>
+
+                                    <!-- Xem trước tem đang chọn -->
+                                    <div class="rounded-xl border border-slate-200 bg-slate-100 p-3">
+                                        <div class="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center justify-between">
+                                            <span>Xem trước tem (100 × 58 mm)</span>
+                                            <span class="text-[10px] text-slate-400">2 cột × 4 hàng / A4</span>
+                                        </div>
+                                        <div id="public-promo-live-preview" class="w-full bg-white rounded-lg shadow-sm overflow-hidden"></div>
+                                    </div>
+
+                                    <!-- Nút thêm vào danh sách in / In ngay -->
+                                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                                        <button type="button" onclick="PublicPromoPrintStudio.addToQueue()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition cursor-pointer">
+                                            + Thêm vào danh sách in (<span id="public-promo-queue-count">0</span>)
+                                        </button>
+                                        <button type="button" onclick="PublicPromoPrintStudio.printNow(true)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-xs shadow-sm transition cursor-pointer">
+                                            🖨️ In ngay tem này
+                                        </button>
+                                    </div>
+
+                                    <!-- Danh sách chờ in riêng của Khuyến Mãi -->
+                                    <div id="public-promo-queue-box" class="hidden pt-2 border-t border-slate-100 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold text-slate-800">Danh sách chờ in Khuyến Mãi</span>
+                                            <button type="button" onclick="PublicPromoPrintStudio.clearQueue()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Xóa hết</button>
+                                        </div>
+                                        <div id="public-promo-queue-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs"></div>
+                                        <button type="button" onclick="PublicPromoPrintStudio.printNow(false)" class="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 text-white font-extrabold text-xs shadow-md transition cursor-pointer">
+                                            🖨️ In tất cả danh sách (A4)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -7949,9 +8062,10 @@
                 }
 
                 tbody.innerHTML = filtered.map(({ gift, isActiveToday, parents }) => {
-                    const imgHtml = gift.image_url
+                    const isPlaceholderImg = !gift.image_url || String(gift.image_url).toLowerCase().includes('desktop150843.png');
+                    const imgHtml = !isPlaceholderImg
                         ? `<img src="${Utils.escapeHTML(gift.image_url)}" referrerpolicy="no-referrer" loading="lazy" data-zoom-src="${Utils.escapeHTML(gift.image_url)}" data-zoom-title="${Utils.escapeHTML(`${gift.product_code} — ${gift.gift_name}`)}" onmouseenter="AdminGiantImageZoom.show(this)" onmouseleave="AdminGiantImageZoom.hide()" class="w-16 h-16 object-contain rounded-xl border border-slate-200 bg-white mx-auto cursor-zoom-in hover:border-amber-400 transition" alt="">`
-                        : `<div class="w-16 h-16 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-[10px] font-bold mx-auto">No IMG</div>`;
+                        : `<div class="w-16 h-16 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex flex-col items-center justify-center text-[9.5px] font-bold mx-auto text-center leading-tight px-1">Chưa có ảnh thật</div>`;
 
                     const statusBadge = isActiveToday
                         ? `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10.5px] font-bold mb-1.5 mr-1">● Đang chạy hôm nay</span>`
@@ -22560,6 +22674,762 @@
             }
         };
         window.PublicForecastExport = PublicForecastExport;
+
+        const PublicGoodsManager = {
+            subTab: 'forecast',
+            switchSubTab(tab) {
+                this.subTab = tab === 'promo' ? 'promo' : 'forecast';
+                const paneForecast = document.getElementById('goods-pane-forecast');
+                const panePromo = document.getElementById('goods-pane-promo');
+                const btnForecast = document.getElementById('goods-tab-forecast');
+                const btnPromo = document.getElementById('goods-tab-promo');
+
+                const onCls = 'px-3.5 py-1.5 rounded-lg bg-white text-[#EA580C] font-extrabold text-xs shadow-sm transition cursor-pointer';
+                const offCls = 'px-3.5 py-1.5 rounded-lg text-white/90 hover:bg-white/15 font-extrabold text-xs transition cursor-pointer';
+
+                if (paneForecast) paneForecast.classList.toggle('hidden', this.subTab !== 'forecast');
+                if (panePromo) panePromo.classList.toggle('hidden', this.subTab !== 'promo');
+                if (btnForecast) btnForecast.className = this.subTab === 'forecast' ? onCls : offCls;
+                if (btnPromo) btnPromo.className = this.subTab === 'promo' ? onCls : offCls;
+
+                if (this.subTab === 'promo') {
+                    PublicPromoCatalog.init();
+                } else {
+                    PublicForecastExport.init();
+                }
+            }
+        };
+        window.PublicGoodsManager = PublicGoodsManager;
+
+        const PublicPromoCatalog = {
+            MAX_CHECKED: 5,
+            giftList: [],
+            loaded: false,
+            statusFilter: 'active',
+            expandedCodes: new Set(),
+            selectedSkusByGift: new Map(),
+            parentsCache: new Map(),
+
+            isPlaceholderImage(url) {
+                const s = String(url || '').trim().toLowerCase();
+                return !s || s.includes('desktop150843.png');
+            },
+
+            normalizePromoCondition(rawTitle) {
+                const s = String(rawTitle || '').replace(/:+$/, '').trim();
+                if (!s) return 'Khi mua sản phẩm áp dụng';
+                const m = s.match(/mua\s*(\d+)/i);
+                if (m) return `Khi mua ${m[1]} sản phẩm`;
+                return s;
+            },
+
+            async init() {
+                if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
+                    const cur = window.AvakidsCatalog.getItems ? window.AvakidsCatalog.getItems() : [];
+                    if (!cur || cur.length === 0) {
+                        try { await window.AvakidsCatalog.refresh(false); } catch (_) {}
+                    }
+                }
+                if (!this.loaded) {
+                    await this.loadFromSupabase();
+                }
+                this.renderList();
+                PublicPromoPrintStudio.init();
+            },
+
+            async refresh() {
+                this.loaded = false;
+                this.parentsCache.clear();
+                await this.loadFromSupabase();
+                this.renderList();
+            },
+
+            async loadFromSupabase() {
+                const wrap = document.getElementById('public-promo-list-wrap');
+                if (wrap && !this.loaded) {
+                    wrap.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Đang tải Kho quà Web...</div>';
+                }
+                try {
+                    const url = `${SUPABASE_URL}/rest/v1/gift_catalog?select=product_code,gift_name,image_url,sample_parent_sku,sample_parent_name,promo_title,updated_at&order=gift_name.asc&limit=5000`;
+                    const res = await fetch(url, {
+                        headers: {
+                            apikey: SUPABASE_ANON_KEY,
+                            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+                        }
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        this.giftList = data
+                            .filter((r) => r && String(r.product_code || '').trim())
+                            .map((r) => ({
+                                product_code: String(r.product_code || '').trim(),
+                                gift_name: String(r.gift_name || '').trim(),
+                                image_url: String(r.image_url || '').trim(),
+                                sample_parent_sku: String(r.sample_parent_sku || '').trim(),
+                                sample_parent_name: String(r.sample_parent_name || '').trim(),
+                                promo_title: String(r.promo_title || '').trim(),
+                                updated_at: String(r.updated_at || '').trim()
+                            }));
+                        this.loaded = true;
+                        this.parentsCache.clear();
+                    }
+                } catch (err) {
+                    if (wrap) {
+                        wrap.innerHTML = `<div class="p-8 text-center text-xs text-rose-500">Không tải được Kho quà Web (${Utils.escapeHTML(err.message)}).</div>`;
+                    }
+                }
+            },
+
+            setStatusFilter(mode) {
+                this.statusFilter = mode === 'all' ? 'all' : 'active';
+                const btnAct = document.getElementById('public-promo-filter-active');
+                const btnAll = document.getElementById('public-promo-filter-all');
+                const onCls = 'px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-sm cursor-pointer';
+                const offCls = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+                if (btnAct) btnAct.className = this.statusFilter === 'active' ? onCls : offCls;
+                if (btnAll) btnAll.className = this.statusFilter === 'all' ? onCls : offCls;
+                this.renderList();
+            },
+
+            getParentsForGift(gift) {
+                if (this.parentsCache.has(gift.product_code)) {
+                    return this.parentsCache.get(gift.product_code);
+                }
+                const liveResults = [];
+                const seen = new Set();
+                const addLive = (sku, name, price) => {
+                    const s = String(sku || '').trim();
+                    const n = String(name || '').trim();
+                    if (!s && !n) return;
+                    const key = s || n;
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    liveResults.push({ sku: s, name: n, price: Number(price || 0) });
+                };
+
+                const gNameNorm = AdminInventoryFlyer.normalizeHeaderKey(gift.gift_name);
+                const pool = (window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function')
+                    ? (window.AvakidsCatalog.getItems() || [])
+                    : [];
+
+                if (gNameNorm && pool.length > 0) {
+                    const gWords = gNameNorm.split(/\s+/).filter((w) => w.length >= 2 && w !== 'km' && w !== 'qua' && w !== 'tang');
+                    pool.forEach((p) => {
+                        const promoStr = String(p.promo_text || '').trim();
+                        if (!promoStr || promoStr === 'Không có') return;
+                        const pNorm = AdminInventoryFlyer.normalizeHeaderKey(promoStr);
+                        if (pNorm.includes(gNameNorm) || (gWords.length >= 3 && gWords.slice(0, Math.min(4, gWords.length)).every((w) => pNorm.includes(w)))) {
+                            addLive(p.product_code || p.sku, p.product_name || p.name, p.sale_price);
+                        }
+                    });
+                }
+
+                const isActiveToday = liveResults.length > 0;
+                const finalParents = [...liveResults];
+                if (finalParents.length === 0 && (gift.sample_parent_sku || gift.sample_parent_name)) {
+                    finalParents.push({ sku: gift.sample_parent_sku, name: gift.sample_parent_name, price: 0 });
+                }
+                const result = { isActiveToday, parents: finalParents };
+                this.parentsCache.set(gift.product_code, result);
+                return result;
+            },
+
+            ensureGiftSelection(giftCode, parents) {
+                if (!this.selectedSkusByGift.has(giftCode)) {
+                    const initSet = new Set();
+                    parents.slice(0, this.MAX_CHECKED).forEach((p) => {
+                        const key = p.sku || p.name;
+                        if (key) initSet.add(key);
+                    });
+                    this.selectedSkusByGift.set(giftCode, initSet);
+                }
+                return this.selectedSkusByGift.get(giftCode);
+            },
+
+            toggleProduct(giftCode, prodKey, checked) {
+                const gift = this.giftList.find((g) => g.product_code === giftCode);
+                if (!gift) return;
+                const { parents } = this.getParentsForGift(gift);
+                const sel = this.ensureGiftSelection(giftCode, parents);
+
+                if (checked) {
+                    if (sel.size >= this.MAX_CHECKED && !sel.has(prodKey)) {
+                        if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                            Utils.showToast(`Tối đa ${this.MAX_CHECKED} sản phẩm cho mỗi tem khuyến mãi!`);
+                        }
+                        this.renderList();
+                        return;
+                    }
+                    sel.add(prodKey);
+                } else {
+                    sel.delete(prodKey);
+                }
+                this.renderList();
+                if (PublicPromoPrintStudio.activeGiftCode === giftCode) {
+                    PublicPromoPrintStudio.syncFromGift(giftCode);
+                }
+            },
+
+            quickSelectGiftProducts(giftCode, takeFirstFive) {
+                const gift = this.giftList.find((g) => g.product_code === giftCode);
+                if (!gift) return;
+                const { parents } = this.getParentsForGift(gift);
+                const next = new Set();
+                if (takeFirstFive) {
+                    parents.slice(0, this.MAX_CHECKED).forEach((p) => {
+                        const k = p.sku || p.name;
+                        if (k) next.add(k);
+                    });
+                }
+                this.selectedSkusByGift.set(giftCode, next);
+                this.renderList();
+                if (PublicPromoPrintStudio.activeGiftCode === giftCode) {
+                    PublicPromoPrintStudio.syncFromGift(giftCode);
+                }
+            },
+
+            toggleExpand(giftCode) {
+                if (this.expandedCodes.has(giftCode)) this.expandedCodes.delete(giftCode);
+                else this.expandedCodes.add(giftCode);
+                this.renderList();
+            },
+
+            selectGiftForPrint(giftCode) {
+                PublicPromoPrintStudio.loadGift(giftCode);
+                this.renderList();
+            },
+
+            renderList() {
+                const wrap = document.getElementById('public-promo-list-wrap');
+                const badge = document.getElementById('public-promo-count-badge');
+                if (!wrap) return;
+
+                const q = AdminInventoryFlyer.normalizeHeaderKey(document.getElementById('public-promo-search')?.value || '');
+                const rows = this.giftList.map((g) => {
+                    const info = this.getParentsForGift(g);
+                    return { gift: g, isActiveToday: info.isActiveToday, parents: info.parents };
+                });
+
+                const byStatus = this.statusFilter === 'active' ? rows.filter((x) => x.isActiveToday) : rows;
+                const filtered = q ? byStatus.filter(({ gift, parents }) => {
+                    const hay = AdminInventoryFlyer.normalizeHeaderKey(
+                        `${gift.product_code} ${gift.gift_name} ${gift.promo_title} ${parents.map((p) => `${p.sku} ${p.name}`).join(' ')}`
+                    );
+                    return hay.includes(q);
+                }) : byStatus;
+
+                const activeCount = rows.filter((x) => x.isActiveToday).length;
+                const btnAct = document.getElementById('public-promo-filter-active');
+                const btnAll = document.getElementById('public-promo-filter-all');
+                if (btnAct) btnAct.textContent = `Đang chạy hôm nay (${activeCount})`;
+                if (btnAll) btnAll.textContent = `Tất cả (${this.giftList.length})`;
+                if (badge) badge.textContent = `${filtered.length} quà`;
+
+                if (filtered.length === 0) {
+                    wrap.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Không tìm thấy quà khuyến mãi phù hợp.</div>';
+                    return;
+                }
+
+                wrap.innerHTML = filtered.map(({ gift, isActiveToday, parents }) => {
+                    const isPlaceholder = this.isPlaceholderImage(gift.image_url);
+                    const imgHtml = !isPlaceholder
+                        ? `<img src="${Utils.escapeHTML(gift.image_url)}" referrerpolicy="no-referrer" loading="lazy" data-zoom-src="${Utils.escapeHTML(gift.image_url)}" data-zoom-title="${Utils.escapeHTML(`${gift.product_code} — ${gift.gift_name}`)}" onmouseenter="AdminGiantImageZoom.show(this)" onmouseleave="AdminGiantImageZoom.hide()" class="w-16 h-16 object-contain rounded-xl border border-slate-200 bg-white cursor-zoom-in hover:border-amber-400 transition shrink-0" alt="">`
+                        : `<div class="w-16 h-16 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex flex-col items-center justify-center text-[9.5px] font-bold text-center leading-tight px-1 shrink-0" title="Quà chưa có hình thật trên web AVAKids">Chưa có ảnh thật</div>`;
+
+                    const sel = this.ensureGiftSelection(gift.product_code, parents);
+                    const isAtCap = sel.size >= this.MAX_CHECKED;
+                    const isActiveCard = PublicPromoPrintStudio.activeGiftCode === gift.product_code;
+                    const condText = this.normalizePromoCondition(gift.promo_title);
+                    const safeCodeArg = JSON.stringify(gift.product_code).replace(/"/g, '&quot;');
+
+                    const isExpanded = this.expandedCodes.has(gift.product_code);
+                    const maxShow = 5;
+                    const shownParents = isExpanded ? parents : parents.slice(0, maxShow);
+                    const hiddenCount = parents.length - maxShow;
+
+                    return `
+                        <div class="p-3.5 transition ${isActiveCard ? 'bg-amber-50/70 ring-1 ring-inset ring-amber-300' : 'hover:bg-slate-50/70'}">
+                            <div class="flex items-start gap-3">
+                                ${imgHtml}
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">${Utils.escapeHTML(gift.product_code)}</span>
+                                                <span class="inline-block px-2 py-0.5 rounded-md ${isActiveToday ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-slate-100 border border-slate-200 text-slate-500'} text-[10px] font-bold">${isActiveToday ? '● Đang chạy' : '○ Hết hạn'}</span>
+                                                <span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10.5px] font-extrabold">${Utils.escapeHTML(condText)}</span>
+                                            </div>
+                                            <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${Utils.escapeHTML(gift.gift_name)}</div>
+                                        </div>
+                                        <button type="button" onclick="PublicPromoCatalog.selectGiftForPrint(${safeCodeArg})" class="px-3 py-1.5 rounded-xl ${isActiveCard ? 'bg-slate-900 text-yellow-300' : 'bg-amber-400 hover:bg-amber-500 text-slate-950'} text-[11px] font-extrabold shrink-0 shadow-sm transition cursor-pointer">
+                                            ${isActiveCard ? '✓ Đang chọn in' : 'Chọn in mẫu này →'}
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-2.5 pt-2 border-t border-slate-100">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                            <span class="text-[11px] font-bold ${isAtCap ? 'text-amber-700' : 'text-slate-600'}">
+                                                Đã chọn: <strong>${sel.size}/${this.MAX_CHECKED}</strong> sản phẩm ${isAtCap ? '(đã đạt tối đa 5 SP)' : ''}
+                                            </span>
+                                            <div class="flex items-center gap-2 text-[11px]">
+                                                <button type="button" onclick="PublicPromoCatalog.quickSelectGiftProducts(${safeCodeArg}, true)" class="font-bold text-[#E60067] hover:underline cursor-pointer">Chọn 5 SP đầu</button>
+                                                <span class="text-slate-300">|</span>
+                                                <button type="button" onclick="PublicPromoCatalog.quickSelectGiftProducts(${safeCodeArg}, false)" class="font-bold text-slate-500 hover:underline cursor-pointer">Bỏ chọn</button>
+                                            </div>
+                                        </div>
+                                        ${shownParents.length > 0 ? `
+                                            <ul class="space-y-1">
+                                                ${shownParents.map((p) => {
+                                                    const key = p.sku || p.name;
+                                                    const isChecked = sel.has(key);
+                                                    const disabled = !isChecked && isAtCap;
+                                                    const safeKeyArg = JSON.stringify(key).replace(/"/g, '&quot;');
+                                                    return `
+                                                        <li>
+                                                            <label class="flex items-start gap-2 text-xs ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-white'} px-1.5 py-1 rounded-lg transition">
+                                                                <input type="checkbox" ${isChecked ? 'checked' : ''} ${disabled ? 'disabled' : ''} onchange="PublicPromoCatalog.toggleProduct(${safeCodeArg}, ${safeKeyArg}, this.checked)" class="mt-0.5 w-3.5 h-3.5 rounded accent-[#E60067] shrink-0">
+                                                                <span class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                                                    <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${Utils.escapeHTML(p.sku)}</span>
+                                                                    <span class="font-semibold text-slate-800">${Utils.escapeHTML(p.name)}</span>
+                                                                    ${p.price > 0 ? `<span class="text-rose-600 font-bold">(${Number(p.price).toLocaleString('vi-VN')}đ)</span>` : ''}
+                                                                </span>
+                                                            </label>
+                                                        </li>
+                                                    `;
+                                                }).join('')}
+                                            </ul>
+                                            ${hiddenCount > 0 || isExpanded ? `
+                                                <button type="button" onclick="PublicPromoCatalog.toggleExpand(${safeCodeArg})" class="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer">
+                                                    ${isExpanded ? '▲ Thu gọn danh sách' : `+ Xem thêm ${hiddenCount} sản phẩm khác`}
+                                                </button>
+                                            ` : ''}
+                                        ` : '<div class="text-xs text-slate-400 italic">Chưa có sản phẩm mua kèm.</div>'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+        window.PublicPromoCatalog = PublicPromoCatalog;
+
+        const PublicPromoPrintStudio = {
+            activeGiftCode: '',
+            tplIndex: 0,
+            condText: 'Khi mua 1 sản phẩm',
+            queue: [],
+
+            TEMPLATE_NAMES: [
+                'Mẫu 1: Vé quà trái',
+                'Mẫu 2: Vát chéo phải',
+                'Mẫu 3: Ruy băng trên',
+                'Mẫu 4: Thẻ treo lỗ đục',
+                'Mẫu 5: Khung dấu cộng',
+                'Mẫu 6: Tem nổ + Lưới',
+                'Mẫu 7: Bảng + Thanh dưới',
+                'Mẫu 8: Sọc cảnh báo'
+            ],
+
+            init() {
+                this.renderTemplateGrid();
+                if (!this.activeGiftCode && PublicPromoCatalog.giftList.length > 0) {
+                    const first = PublicPromoCatalog.giftList.find((g) => PublicPromoCatalog.getParentsForGift(g).isActiveToday) || PublicPromoCatalog.giftList[0];
+                    if (first) this.loadGift(first.product_code);
+                } else {
+                    this.renderLivePreview();
+                }
+                this.renderQueue();
+            },
+
+            loadGift(giftCode) {
+                const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === giftCode);
+                if (!gift) return;
+                this.activeGiftCode = giftCode;
+                this.condText = PublicPromoCatalog.normalizePromoCondition(gift.promo_title);
+                const condInput = document.getElementById('public-promo-cond-input');
+                if (condInput) condInput.value = this.condText;
+                this.syncFromGift(giftCode);
+            },
+
+            syncFromGift(giftCode) {
+                const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === giftCode);
+                if (!gift) return;
+                const data = this.buildPayload(gift);
+                const infoEl = document.getElementById('public-promo-active-info');
+                const cntEl = document.getElementById('public-promo-selected-count');
+                if (cntEl) cntEl.textContent = `${data.items.length}/5 SP`;
+                if (infoEl) {
+                    infoEl.innerHTML = `
+                        <div class="font-extrabold text-slate-900">🎁 ${Utils.escapeHTML(data.giftName)}</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">Mã quà: <span class="font-mono font-bold">${Utils.escapeHTML(data.giftCode)}</span> · Đang chọn <strong>${data.items.length}/5</strong> sản phẩm</div>
+                    `;
+                }
+                this.renderTemplateGrid();
+                this.renderLivePreview();
+            },
+
+            onConditionInput(val) {
+                this.condText = String(val || '').trim() || 'Khi mua sản phẩm áp dụng';
+                this.renderLivePreview();
+            },
+
+            setTemplate(idx) {
+                this.tplIndex = Math.max(0, Math.min(7, Number(idx) || 0));
+                const lbl = document.getElementById('public-promo-tpl-name');
+                if (lbl) lbl.textContent = this.TEMPLATE_NAMES[this.tplIndex];
+                this.renderTemplateGrid();
+                this.renderLivePreview();
+            },
+
+            buildPayload(gift) {
+                const info = PublicPromoCatalog.getParentsForGift(gift);
+                const sel = PublicPromoCatalog.ensureGiftSelection(gift.product_code, info.parents);
+                const chosen = info.parents.filter((p) => sel.has(p.sku || p.name)).slice(0, 5);
+                return {
+                    giftCode: gift.product_code,
+                    giftName: gift.gift_name,
+                    condText: this.condText || PublicPromoCatalog.normalizePromoCondition(gift.promo_title),
+                    items: chosen
+                };
+            },
+
+            esc(s) {
+                return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            },
+
+            wrapText(str, maxChars, maxLines) {
+                const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+                if (words.length === 0) return [''];
+                const lines = [];
+                let cur = '';
+                for (const w of words) {
+                    const test = cur ? `${cur} ${w}` : w;
+                    if (test.length <= maxChars) {
+                        cur = test;
+                    } else {
+                        if (cur) lines.push(cur);
+                        cur = w.length > maxChars ? w.slice(0, maxChars - 1) + '…' : w;
+                        if (lines.length >= maxLines) break;
+                    }
+                }
+                if (cur && lines.length < maxLines) lines.push(cur);
+                if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
+                    const last = lines[maxLines - 1];
+                    if (!last.endsWith('…')) lines[maxLines - 1] = last.slice(0, Math.max(1, maxChars - 1)) + '…';
+                }
+                return lines;
+            },
+
+            fmtPrice(p) {
+                const n = Number(p || 0);
+                return n > 0 ? `${n.toLocaleString('vi-VN')}đ` : '';
+            },
+
+            giftIconSvg(x, y, size, color = '#ffe44d') {
+                const s = size / 24;
+                return `<g transform="translate(${x},${y}) scale(${s})">` +
+                    `<rect x="3" y="8" width="18" height="4" rx="1" fill="${color}"/>` +
+                    `<rect x="4.5" y="12" width="15" height="9" rx="1" fill="none" stroke="${color}" stroke-width="2"/>` +
+                    `<line x1="12" y1="8" x2="12" y2="21" stroke="${color}" stroke-width="2"/>` +
+                    `<path d="M12 8C12 5 9.5 3.5 7.5 4.5C6 5.3 6.5 7.5 9 8H12ZM12 8C12 5 14.5 3.5 16.5 4.5C18 5.3 17.5 7.5 15 8H12Z" fill="none" stroke="${color}" stroke-width="1.8"/>` +
+                    `</g>`;
+            },
+
+            renderSvgCard(tplIdx, payload) {
+                const Y = '#ffe44d';
+                const Y2 = '#fff59d';
+                const K = '#111111';
+                const W = '#ffffff';
+                const F = "font-family='Arial,Helvetica,sans-serif'";
+                const items = (payload.items || []).slice(0, 5);
+                const cond = this.esc((payload.condText || 'Khi mua 1 sản phẩm').toUpperCase());
+                const gNameLines = this.wrapText(payload.giftName || 'Quà tặng khuyến mãi', 22, 3);
+                const gNameWide = this.wrapText(payload.giftName || 'Quà tặng khuyến mãi', 46, 2);
+                const gCode = this.esc(payload.giftCode || '');
+
+                const renderRows = (x, yStart, w, rowH, gap, style = 'plain') => {
+                    return items.map((it, idx) => {
+                        const y = yStart + idx * (rowH + gap);
+                        const priceStr = this.esc(this.fmtPrice(it.price));
+                        const skuStr = this.esc(it.sku || '');
+                        const maxNameChars = Math.max(18, Math.floor((w - 28) * 0.78));
+                        const nameStr = this.esc(this.wrapText(it.name || '', maxNameChars, 1)[0]);
+                        let bg = '';
+                        if (style === 'pill') bg = `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" rx="1.6" fill="${W}" stroke="${K}" stroke-width=".35"/>`;
+                        else if (style === 'zebra') bg = `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="${idx % 2 === 0 ? W : Y2}"/>`;
+                        else if (style === 'divider' && idx > 0) bg = `<line x1="${x}" y1="${y - gap / 2}" x2="${x + w}" y2="${y - gap / 2}" stroke="${K}" stroke-width=".2" stroke-dasharray="0.8 0.6"/>`;
+
+                        const skuBadge = style === 'sku-black'
+                            ? `<rect x="${x + 0.8}" y="${y + 1}" width="16.5" height="${rowH - 2}" rx="1.1" fill="${K}"/><text x="${x + 9}" y="${y + rowH / 2 + 0.8}" text-anchor="middle" fill="${Y}" font-size="2.05" font-weight="800" ${F}>${skuStr}</text>`
+                            : `<rect x="${x + 0.8}" y="${y + 1}" width="16.5" height="${rowH - 2}" rx="1" fill="#f1f5f9" stroke="#cbd5e1" stroke-width=".2"/><text x="${x + 9}" y="${y + rowH / 2 + 0.8}" text-anchor="middle" fill="${K}" font-size="2.0" font-weight="700" ${F}>${skuStr}</text>`;
+
+                        const priceBadge = style === 'price-pill' && priceStr
+                            ? `<rect x="${x + w - 13.5}" y="${y + 0.9}" width="12.7" height="${rowH - 1.8}" rx="1.4" fill="${K}"/><text x="${x + w - 7.1}" y="${y + rowH / 2 + 0.8}" text-anchor="middle" fill="${Y}" font-size="2.2" font-weight="900" ${F}>${priceStr}</text>`
+                            : `<text x="${x + w - 1}" y="${y + rowH / 2 + 0.85}" text-anchor="end" fill="${K}" font-size="2.35" font-weight="900" ${F}>${priceStr}</text>`;
+
+                        return `${bg}${skuBadge}<text x="${x + 18.3}" y="${y + rowH / 2 + 0.85}" fill="${K}" font-size="2.2" font-weight="700" ${F}>${nameStr}</text>${priceBadge}`;
+                    }).join('');
+                };
+
+                let body = `<rect x="0" y="0" width="100" height="58" fill="${Y}"/>`;
+                if (tplIdx === 0) {
+                    // Mẫu 1: Vé quà trái + vạch đứt + 5 dòng phải
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.5" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<rect x="2.5" y="2.5" width="27.5" height="53" rx="1.8" fill="${K}"/>` +
+                        `<line x1="31.2" y1="3" x2="31.2" y2="55" stroke="${K}" stroke-width=".55" stroke-dasharray="1.4 1.1"/>` +
+                        `<circle cx="31.2" cy="1.8" r="1.8" fill="${W}" stroke="${K}" stroke-width=".6"/>` +
+                        `<circle cx="31.2" cy="56.2" r="1.8" fill="${W}" stroke="${K}" stroke-width=".6"/>` +
+                        `<rect x="6" y="5" width="20.5" height="4.4" rx="1.2" fill="${Y}"/><text x="16.25" y="8" text-anchor="middle" fill="${K}" font-size="2.6" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(11.5, 11, 9.5, Y) +
+                        gNameLines.map((ln, i) => `<text x="16.25" y="${26 + i * 4.2}" text-anchor="middle" fill="${W}" font-size="2.55" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
+                        `<rect x="5" y="45.5" width="22.5" height="4.4" rx="1.2" fill="${Y}"/><text x="16.25" y="48.5" text-anchor="middle" fill="${K}" font-size="2.3" font-weight="900" ${F}>${gCode}</text>` +
+                        `<text x="33.5" y="8.2" fill="${K}" font-size="3.4" font-weight="900" ${F}>${cond}</text>` +
+                        `<line x1="33.5" y1="10.2" x2="95.5" y2="10.2" stroke="${K}" stroke-width=".55"/>` +
+                        renderRows(33.5, 12.5, 62.5, 7.6, 1.1, 'divider');
+                } else if (tplIdx === 1) {
+                    // Mẫu 2: Trái 5 dòng SKU đen + Phải vát chéo đen
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<polygon points="69,1.8 98.2,1.8 98.2,56.2 63,56.2" fill="${K}"/>` +
+                        `<text x="4" y="8" fill="${K}" font-size="3.4" font-weight="900" ${F}>${cond}</text>` +
+                        `<line x1="4" y1="9.8" x2="64" y2="9.8" stroke="${K}" stroke-width=".5"/>` +
+                        renderRows(3.8, 12, 60.5, 7.6, 1.1, 'sku-black') +
+                        `<text x="82.5" y="9" text-anchor="middle" fill="${Y}" font-size="3.1" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(77.5, 11.5, 10, Y) +
+                        gNameLines.map((ln, i) => `<text x="82.5" y="${27 + i * 4.2}" text-anchor="middle" fill="${W}" font-size="2.45" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
+                        `<rect x="69.5" y="46.5" width="25" height="4.4" rx="1.2" fill="${Y}"/><text x="82" y="49.5" text-anchor="middle" fill="${K}" font-size="2.25" font-weight="900" ${F}>${gCode}</text>`;
+                } else if (tplIdx === 2) {
+                    // Mẫu 3: Ruy băng gập trên đầu + 5 thanh pill
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<polygon points="6,4 11,4 11,13 6,13 8.5,8.5" fill="#333"/>` +
+                        `<polygon points="94,4 89,4 89,13 94,13 91.5,8.5" fill="#333"/>` +
+                        `<rect x="10" y="2.8" width="80" height="10.8" rx="1.5" fill="${K}"/>` +
+                        this.giftIconSvg(12, 4.3, 7.5, Y) +
+                        `<text x="21.5" y="7.5" fill="${Y}" font-size="2.7" font-weight="900" ${F}>TẶNG NGAY: ${this.esc(gNameWide[0] || '')}</text>` +
+                        `<text x="21.5" y="11.4" fill="${W}" font-size="2.35" font-weight="700" ${F}>${this.esc(gNameWide[1] || '')} · Mã quà: ${gCode}</text>` +
+                        `<text x="50" y="18.2" text-anchor="middle" fill="${K}" font-size="3.2" font-weight="900" ${F}>${cond}</text>` +
+                        renderRows(4, 20.5, 92, 6.4, 0.85, 'pill');
+                } else if (tplIdx === 3) {
+                    // Mẫu 4: Thẻ treo lỗ đục trái + pill trên/dưới
+                    body += `<path d="M10,2 H96 A2,2 0 0 1 98,4 V54 A2,2 0 0 1 96,56 H10 L2,36 V22 Z" fill="${Y}" stroke="${K}" stroke-width=".9"/>` +
+                        `<circle cx="6.2" cy="29" r="2.1" fill="${W}" stroke="${K}" stroke-width=".7"/>` +
+                        `<rect x="13" y="4" width="82" height="5.8" rx="2.9" fill="${K}"/><text x="54" y="7.8" text-anchor="middle" fill="${Y}" font-size="3.0" font-weight="900" ${F}>${cond}</text>` +
+                        renderRows(12.5, 11.4, 83, 6.5, 0.8, 'divider') +
+                        `<rect x="13" y="46.2" width="82" height="7.6" rx="2" fill="${K}"/>` +
+                        this.giftIconSvg(15, 46.8, 6.2, Y) +
+                        `<text x="22.5" y="49.7" fill="${Y}" font-size="2.4" font-weight="900" ${F}>TẶNG: ${this.esc(gNameWide[0] || '')}</text>` +
+                        `<text x="22.5" y="52.6" fill="${W}" font-size="2.1" font-weight="700" ${F}>Mã quà: ${gCode}</text>`;
+                } else if (tplIdx === 4) {
+                    // Mẫu 5: Khung trái + vòng tròn dấu (+) + panel quà phải
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<rect x="3.5" y="3.5" width="61.5" height="51" rx="2" fill="${W}" stroke="${K}" stroke-width=".7"/>` +
+                        `<text x="6" y="8.8" fill="${K}" font-size="3.2" font-weight="900" ${F}>${cond}</text>` +
+                        `<line x1="6" y1="10.5" x2="62.5" y2="10.5" stroke="${K}" stroke-width=".45"/>` +
+                        renderRows(4.8, 12.2, 59, 7.6, 0.8, 'divider') +
+                        `<rect x="68" y="3.5" width="28.5" height="51" rx="2" fill="${K}"/>` +
+                        `<circle cx="66.5" cy="29" r="3.4" fill="${K}" stroke="${Y}" stroke-width=".7"/><text x="66.5" y="30.4" text-anchor="middle" fill="${Y}" font-size="4.6" font-weight="900" ${F}>+</text>` +
+                        `<text x="82.5" y="9.5" text-anchor="middle" fill="${Y}" font-size="2.9" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(77.5, 11.5, 9.5, Y) +
+                        gNameLines.map((ln, i) => `<text x="82.5" y="${26.5 + i * 4.2}" text-anchor="middle" fill="${W}" font-size="2.4" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
+                        `<rect x="71" y="47" width="23" height="4.2" rx="1.1" fill="${Y}"/><text x="82.5" y="49.9" text-anchor="middle" fill="${K}" font-size="2.2" font-weight="900" ${F}>${gCode}</text>`;
+                } else if (tplIdx === 5) {
+                    // Mẫu 6: Tem nổ Starburst trái + thanh quà phải + lưới 2x2+1
+                    const starPts = Array.from({ length: 24 }, (_, k) => {
+                        const ang = (k * Math.PI) / 12;
+                        const r = k % 2 === 0 ? 8.2 : 6.4;
+                        return `${(11.5 + r * Math.cos(ang)).toFixed(1)},${(10.5 + r * Math.sin(ang)).toFixed(1)}`;
+                    }).join(' ');
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<polygon points="${starPts}" fill="${K}"/>` +
+                        `<text x="11.5" y="9.8" text-anchor="middle" fill="${Y}" font-size="2.55" font-weight="900" ${F}>TẶNG</text>` +
+                        `<text x="11.5" y="12.8" text-anchor="middle" fill="${Y}" font-size="2.55" font-weight="900" ${F}>NGAY</text>` +
+                        `<rect x="22" y="3.2" width="74.5" height="12.5" rx="1.8" fill="${K}"/>` +
+                        this.giftIconSvg(24, 5.2, 8, Y) +
+                        `<text x="33.5" y="8.2" fill="${Y}" font-size="2.55" font-weight="900" ${F}>${this.esc(gNameWide[0] || '')}</text>` +
+                        `<text x="33.5" y="11.4" fill="${W}" font-size="2.2" font-weight="700" ${F}>Mã quà: ${gCode}</text>` +
+                        `<text x="33.5" y="14.4" fill="${Y}" font-size="2.25" font-weight="800" ${F}>${cond}</text>` +
+                        items.map((it, idx) => {
+                            const isLastOdd = idx === 4;
+                            const col = isLastOdd ? 0 : idx % 2;
+                            const row = Math.floor(idx / 2);
+                            const bw = isLastOdd ? 92.4 : 45.4;
+                            const bx = 3.8 + col * 47;
+                            const by = 18.2 + row * 12.2;
+                            const pStr = this.esc(this.fmtPrice(it.price));
+                            const nm = this.esc(this.wrapText(it.name || '', isLastOdd ? 56 : 26, 2).join(' '));
+                            return `<rect x="${bx}" y="${by}" width="${bw}" height="10.8" rx="1.5" fill="${W}" stroke="${K}" stroke-width=".4"/>` +
+                                `<text x="${bx + 1.5}" y="${by + 3.6}" fill="#475569" font-size="2.0" font-weight="700" ${F}>${this.esc(it.sku || '')}</text>` +
+                                `<text x="${bx + bw - 1.5}" y="${by + 3.8}" text-anchor="end" fill="${K}" font-size="2.5" font-weight="900" ${F}>${pStr}</text>` +
+                                `<text x="${bx + 1.5}" y="${by + 8.0}" fill="${K}" font-size="2.2" font-weight="800" ${F}>${nm}</text>`;
+                        }).join('');
+                } else if (tplIdx === 6) {
+                    // Mẫu 7: Thanh đen trên (điều kiện) + bảng 5 dòng + thanh quà đen dưới
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<rect x="3" y="3" width="94" height="6.2" rx="1.2" fill="${K}"/>` +
+                        `<text x="50" y="7.1" text-anchor="middle" fill="${Y}" font-size="3.1" font-weight="900" ${F}>${cond}</text>` +
+                        `<rect x="3" y="10" width="94" height="35" rx="1.2" fill="${W}" stroke="${K}" stroke-width=".45"/>` +
+                        renderRows(3.8, 10.7, 92.4, 6.2, 0.7, 'divider') +
+                        `<rect x="3" y="46.2" width="94" height="8.6" rx="1.4" fill="${K}"/>` +
+                        this.giftIconSvg(5, 47.2, 6.5, Y) +
+                        `<text x="13" y="50.2" fill="${Y}" font-size="2.55" font-weight="900" ${F}>TẶNG NGAY: ${this.esc(gNameWide[0] || '')}</text>` +
+                        `<text x="13" y="53.3" fill="${W}" font-size="2.15" font-weight="700" ${F}>${this.esc(gNameWide[1] || '')} · Mã quà: ${gCode}</text>`;
+                } else {
+                    // Mẫu 8: Hộp quà viền sọc trên + thanh điều kiện đen + 5 dòng xen kẽ trắng/vàng nhạt + giá pill đen
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                        `<rect x="3" y="3" width="94" height="11" rx="1.5" fill="${W}" stroke="${K}" stroke-width=".75"/>` +
+                        `<rect x="4.5" y="4.5" width="16" height="8" rx="1" fill="${K}"/><text x="12.5" y="9.5" text-anchor="middle" fill="${Y}" font-size="2.35" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(22, 5.2, 6.5, K) +
+                        `<text x="30" y="7.8" fill="${K}" font-size="2.45" font-weight="900" ${F}>${this.esc(gNameWide[0] || '')}</text>` +
+                        `<text x="30" y="11.5" fill="#475569" font-size="2.15" font-weight="700" ${F}>Mã quà: ${gCode}</text>` +
+                        `<rect x="3" y="14.8" width="94" height="5.2" rx="1" fill="${K}"/><text x="50" y="18.3" text-anchor="middle" fill="${Y}" font-size="2.8" font-weight="900" ${F}>${cond}</text>` +
+                        renderRows(3, 20.8, 94, 6.6, 0.4, 'zebra').replace(/fill="#f1f5f9"/g, 'fill="#fef08a"') ;
+                }
+
+                return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 58" class="w-full h-auto block">${body}</svg>`;
+            },
+
+            renderTemplateGrid() {
+                const grid = document.getElementById('public-promo-tpl-grid');
+                if (!grid) return;
+                const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === this.activeGiftCode) || {
+                    product_code: '9912880001218',
+                    gift_name: 'Quà tặng khuyến mãi AVAKids',
+                    promo_title: 'Mua 1 được chọn 1 quà:'
+                };
+                const samplePayload = this.activeGiftCode ? this.buildPayload(gift) : {
+                    giftCode: '9912880001218',
+                    giftName: 'Bộ 2 thớt kháng khuẩn Yoko - KM',
+                    condText: 'Khi mua 1 sản phẩm',
+                    items: [
+                        { sku: '1053140000551', name: 'Sữa bột Similac Eye-Q Plus số 4 850g', price: 807000 },
+                        { sku: '1053140000552', name: 'Sữa bột Similac 5G số 4 850g', price: 815000 },
+                        { sku: '1053140000553', name: 'Sữa bột Similac Total Protection 850g', price: 845000 }
+                    ]
+                };
+
+                grid.innerHTML = this.TEMPLATE_NAMES.map((name, i) => {
+                    const active = i === this.tplIndex;
+                    return `
+                        <button type="button" onclick="PublicPromoPrintStudio.setTemplate(${i})" class="p-1.5 rounded-xl border-2 ${active ? 'border-[#E60067] bg-pink-50/70 ring-2 ring-pink-200' : 'border-slate-200 bg-white hover:border-amber-400'} transition text-left cursor-pointer" title="${Utils.escapeHTML(name)}">
+                            <div class="rounded overflow-hidden">${this.renderSvgCard(i, samplePayload)}</div>
+                            <div class="text-[10px] font-bold ${active ? 'text-[#E60067]' : 'text-slate-600'} truncate mt-1 text-center">Mẫu ${i + 1}</div>
+                        </button>
+                    `;
+                }).join('');
+            },
+
+            renderLivePreview() {
+                const box = document.getElementById('public-promo-live-preview');
+                if (!box) return;
+                const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === this.activeGiftCode);
+                if (!gift) {
+                    box.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Chọn 1 quà ở danh sách bên trái để xem trước tem in.</div>';
+                    return;
+                }
+                const payload = this.buildPayload(gift);
+                box.innerHTML = this.renderSvgCard(this.tplIndex, payload);
+            },
+
+            addToQueue() {
+                const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === this.activeGiftCode);
+                if (!gift) {
+                    alert('Vui lòng chọn 1 quà ở danh sách bên trái trước!');
+                    return;
+                }
+                const payload = this.buildPayload(gift);
+                if (payload.items.length === 0) {
+                    alert('Vui lòng tick chọn ít nhất 1 sản phẩm (tối đa 5 sản phẩm)!');
+                    return;
+                }
+                this.queue.push({ tplIdx: this.tplIndex, payload });
+                this.renderQueue();
+                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    Utils.showToast(`Đã thêm tem "${payload.giftName}" vào danh sách in Khuyến Mãi!`);
+                }
+            },
+
+            removeFromQueue(index) {
+                this.queue.splice(index, 1);
+                this.renderQueue();
+            },
+
+            clearQueue() {
+                this.queue = [];
+                this.renderQueue();
+            },
+
+            renderQueue() {
+                const cntEl = document.getElementById('public-promo-queue-count');
+                const box = document.getElementById('public-promo-queue-box');
+                const list = document.getElementById('public-promo-queue-list');
+                if (cntEl) cntEl.textContent = String(this.queue.length);
+                if (box) box.classList.toggle('hidden', this.queue.length === 0);
+                if (!list) return;
+                list.innerHTML = this.queue.map((entry, idx) => `
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 truncate">${idx + 1}. ${Utils.escapeHTML(entry.payload.giftName)}</div>
+                            <div class="text-[10.5px] text-slate-500">Mẫu ${entry.tplIdx + 1} · ${entry.payload.items.length} SP · ${Utils.escapeHTML(entry.payload.condText)}</div>
+                        </div>
+                        <button type="button" onclick="PublicPromoPrintStudio.removeFromQueue(${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 cursor-pointer" title="Xóa">✕</button>
+                    </div>
+                `).join('');
+            },
+
+            printNow(singleCurrent) {
+                let jobs = [];
+                if (singleCurrent) {
+                    const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === this.activeGiftCode);
+                    if (!gift) {
+                        alert('Vui lòng chọn 1 quà ở danh sách bên trái trước!');
+                        return;
+                    }
+                    const payload = this.buildPayload(gift);
+                    if (payload.items.length === 0) {
+                        alert('Vui lòng tick chọn ít nhất 1 sản phẩm!');
+                        return;
+                    }
+                    jobs = [{ tplIdx: this.tplIndex, payload }];
+                } else {
+                    if (this.queue.length === 0) {
+                        alert('Danh sách chờ in Khuyến Mãi đang trống!');
+                        return;
+                    }
+                    jobs = this.queue;
+                }
+
+                const perPage = 8; // 2 cột x 4 hàng (100x58mm) trên khổ A4
+                const pages = [];
+                for (let i = 0; i < jobs.length; i += perPage) {
+                    pages.push(jobs.slice(i, i + perPage));
+                }
+
+                const pagesHtml = pages.map((pg) => `
+                    <div class="a4-sheet">
+                        ${pg.map((j) => `<div class="promo-slot">${this.renderSvgCard(j.tplIdx, j.payload)}</div>`).join('')}
+                    </div>
+                `).join('');
+
+                const w = window.open('', '_blank', 'width=980,height=780');
+                if (!w) {
+                    alert('Trình duyệt đang chặn cửa sổ bật lên (Popup). Vui lòng cho phép để in!');
+                    return;
+                }
+                w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>In Tem Khuyến Mãi AVAKids</title><style>
+                    @page { size: A4 portrait; margin: 6mm; }
+                    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                    body { margin: 0; background: #f1f5f9; font-family: Arial, Helvetica, sans-serif; }
+                    .a4-sheet { width: 198mm; min-height: 280mm; margin: 6mm auto; background: #fff; display: grid; grid-template-columns: repeat(2, 97mm); grid-auto-rows: 58mm; gap: 3.5mm; justify-content: center; align-content: start; padding: 3mm; page-break-after: always; }
+                    .a4-sheet:last-child { page-break-after: auto; }
+                    .promo-slot { width: 97mm; height: 58mm; overflow: hidden; }
+                    .promo-slot svg { width: 100%; height: 100%; display: block; }
+                    @media print { body { background: #fff; } .a4-sheet { margin: 0; padding: 0; min-height: auto; } }
+                </style></head><body>${pagesHtml}<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>`);
+                w.document.close();
+            }
+        };
+        window.PublicPromoPrintStudio = PublicPromoPrintStudio;
 
                 const SvgPopupStudio = {
             kind: 'ngang', // 'lucgiac' | 'ngang' | 'muatang' | 'a8' | 'legacy'
