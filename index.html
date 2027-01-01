@@ -4637,8 +4637,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 11:24',
-            version: '2027.01.01-1124',
+            updatedAt: '01/01/2027 11:28',
+            version: '2027.01.01-1128',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -22526,7 +22526,7 @@
                     if (!cfg) return '';
                     const [w, h, list] = cfg;
                     let svg = DAI[k] ? CHAN(k, idx, p) : (list[idx] || list[0])[1](p);
-                    if (isPreview) svg = svg.replace(/#fff/g, '#FFE600');
+                    if (isPreview) svg = svg.replace(/<(?!text\b)([^>]*?)(fill|stroke)="#fff"/g, '<$1$2="#FFE600"');
                     const cut = k === 'lucgiac' ? '' : `<rect x=".08" y=".08" width="${w - 0.16}" height="${h - 0.16}" fill="none" stroke="#8a8a8a" stroke-width=".14" stroke-dasharray="1.1 1.1"/>`;
                     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" class="w-full h-auto block">${svg}${cut}</svg>`;
                 }
