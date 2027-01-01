@@ -1521,11 +1521,11 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <div class="inline-flex items-center p-1 rounded-xl bg-black/20 backdrop-blur-sm gap-1">
+                        <div class="inline-flex items-center p-1 rounded-xl bg-white/20 border border-white/35 backdrop-blur-sm gap-1.5">
                             <button type="button" id="goods-tab-forecast" onclick="PublicGoodsManager.switchSubTab('forecast')" class="px-3.5 py-1.5 rounded-lg bg-white text-[#EA580C] font-extrabold text-xs shadow-sm transition cursor-pointer">
                                 📋 Xin Dự Trù
                             </button>
-                            <button type="button" id="goods-tab-promo" onclick="PublicGoodsManager.switchSubTab('promo')" class="px-3.5 py-1.5 rounded-lg text-white/90 hover:bg-white/15 font-extrabold text-xs transition cursor-pointer">
+                            <button type="button" id="goods-tab-promo" onclick="PublicGoodsManager.switchSubTab('promo')" class="px-4 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-xs shadow-sm transition cursor-pointer">
                                 🎁 Khuyến Mãi
                             </button>
                         </div>
@@ -4626,8 +4626,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 10:42',
-            version: '2027.01.01-1042',
+            updatedAt: '01/01/2027 10:48',
+            version: '2027.01.01-1048',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -22700,13 +22700,15 @@
                 const btnForecast = document.getElementById('goods-tab-forecast');
                 const btnPromo = document.getElementById('goods-tab-promo');
 
-                const onCls = 'px-3.5 py-1.5 rounded-lg bg-white text-[#EA580C] font-extrabold text-xs shadow-sm transition cursor-pointer';
-                const offCls = 'px-3.5 py-1.5 rounded-lg text-white/90 hover:bg-white/15 font-extrabold text-xs transition cursor-pointer';
+                const forecastOnCls = 'px-3.5 py-1.5 rounded-lg bg-white text-[#EA580C] font-extrabold text-xs shadow-sm transition cursor-pointer';
+                const forecastOffCls = 'px-3.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs transition cursor-pointer';
+                const promoOnCls = 'px-4 py-1.5 rounded-lg bg-amber-300 text-slate-950 font-black text-xs shadow-md ring-2 ring-white transition cursor-pointer';
+                const promoOffCls = 'px-4 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-xs shadow-sm transition cursor-pointer';
 
                 if (paneForecast) paneForecast.classList.toggle('hidden', this.subTab !== 'forecast');
                 if (panePromo) panePromo.classList.toggle('hidden', this.subTab !== 'promo');
-                if (btnForecast) btnForecast.className = this.subTab === 'forecast' ? onCls : offCls;
-                if (btnPromo) btnPromo.className = this.subTab === 'promo' ? onCls : offCls;
+                if (btnForecast) btnForecast.className = this.subTab === 'forecast' ? forecastOnCls : forecastOffCls;
+                if (btnPromo) btnPromo.className = this.subTab === 'promo' ? promoOnCls : promoOffCls;
 
                 if (this.subTab === 'promo') {
                     PublicPromoCatalog.init();
@@ -23257,63 +23259,6 @@
                 this.renderLivePreview();
             },
 
-            showZoom(el, evt, tplIdx, useActivePayload = false) {
-                const pop = document.getElementById('promo-tpl-zoom-popover');
-                const body = document.getElementById('promo-tpl-zoom-body');
-                const title = document.getElementById('promo-tpl-zoom-title');
-                if (!pop || !body) return;
-
-                let payload = null;
-                if (useActivePayload || this.activeGiftCode) {
-                    const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === this.activeGiftCode);
-                    if (gift) payload = this.buildPayload(gift);
-                }
-                if (!payload) {
-                    payload = {
-                        giftCode: '9912880001218',
-                        giftName: 'Bộ 2 thớt kháng khuẩn Yoko',
-                        condText: 'Khi mua 1 sản phẩm',
-                        items: [
-                            { sku: '1053140000551', name: 'Sữa bột Similac Eye-Q Plus số 4 850g', price: 807000 },
-                            { sku: '1053140000552', name: 'Sữa bột Similac 5G số 4 850g', price: 815000 },
-                            { sku: '1053140000553', name: 'Sữa bột Similac Total Protection 850g', price: 845000 }
-                        ]
-                    };
-                }
-                const liveBox = document.getElementById('public-promo-live-preview');
-                const targetW = liveBox && liveBox.clientWidth > 180 ? Math.min(820, Math.round(liveBox.clientWidth * 2)) : 700;
-                pop.style.width = `${targetW}px`;
-
-                if (title) {
-                    title.innerHTML = `<span>🔍 ${Utils.escapeHTML(this.TEMPLATE_NAMES[tplIdx] || '')} (Phóng to 2x trên nền giấy vàng)</span><span class="text-[10px] font-bold text-slate-600">In thực tế: mực đen trên giấy vàng</span>`;
-                }
-                body.innerHTML = this.renderSvgCard(tplIdx, payload, false);
-                pop.style.display = 'block';
-                this.moveZoom(evt);
-            },
-
-            moveZoom(evt) {
-                const pop = document.getElementById('promo-tpl-zoom-popover');
-                if (!pop || pop.style.display === 'none' || !evt) return;
-                const pw = pop.offsetWidth || 680;
-                const ph = pop.offsetHeight || 420;
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                let left = evt.clientX - pw - 20;
-                if (left < 12) left = Math.min(vw - pw - 12, evt.clientX + 20);
-                if (left < 12) left = 12;
-                let top = evt.clientY - ph / 2;
-                if (top < 12) top = 12;
-                if (top + ph > vh - 12) top = Math.max(12, vh - ph - 12);
-                pop.style.left = `${left}px`;
-                pop.style.top = `${top}px`;
-            },
-
-            hideZoom() {
-                const pop = document.getElementById('promo-tpl-zoom-popover');
-                if (pop) pop.style.display = 'none';
-            },
-
             buildPayload(gift) {
                 const info = PublicPromoCatalog.getParentsForGift(gift);
                 const sel = PublicPromoCatalog.ensureGiftSelection(gift.product_code, info.parents);
@@ -23638,7 +23583,7 @@
                 grid.innerHTML = this.TEMPLATE_NAMES.map((name, i) => {
                     const active = i === this.tplIndex;
                     return `
-                        <button type="button" onclick="PublicPromoPrintStudio.setTemplate(${i})" onmouseenter="PublicPromoPrintStudio.showZoom(this, event, ${i}, false)" onmousemove="PublicPromoPrintStudio.moveZoom(event)" onmouseleave="PublicPromoPrintStudio.hideZoom()" class="p-1.5 rounded-xl border-2 ${active ? 'border-[#E60067] bg-pink-50/70 ring-2 ring-pink-200' : 'border-slate-200 bg-white hover:border-amber-400'} transition text-left cursor-pointer" title="${Utils.escapeHTML(name)}">
+                        <button type="button" onclick="PublicPromoPrintStudio.setTemplate(${i})" class="p-1.5 rounded-xl border-2 ${active ? 'border-[#E60067] bg-pink-50/70 ring-2 ring-pink-200' : 'border-slate-200 bg-white hover:border-amber-400'} transition text-left cursor-pointer" title="${Utils.escapeHTML(name)}">
                             <div class="rounded overflow-hidden">${this.renderSvgCard(i, samplePayload, false)}</div>
                             <div class="text-[10px] font-bold ${active ? 'text-[#E60067]' : 'text-slate-600'} truncate mt-1 text-center">Mẫu ${i + 1}</div>
                         </button>
@@ -23655,7 +23600,7 @@
                     return;
                 }
                 const payload = this.buildPayload(gift);
-                box.innerHTML = `<div class="cursor-zoom-in" onmouseenter="PublicPromoPrintStudio.showZoom(this, event, PublicPromoPrintStudio.tplIndex, true)" onmousemove="PublicPromoPrintStudio.moveZoom(event)" onmouseleave="PublicPromoPrintStudio.hideZoom()">${this.renderSvgCard(this.tplIndex, payload, false)}</div>`;
+                box.innerHTML = this.renderSvgCard(this.tplIndex, payload, false);
             },
 
             addToQueue() {
@@ -24433,12 +24378,6 @@
     </script>
     <script src="in-sieu-toc.js?v=20261215a"></script>
     <div id="svg-print-host"></div>
-
-    <!-- Phóng to 2x mẫu tem Khuyến Mãi khi rê chuột -->
-    <div id="promo-tpl-zoom-popover" style="display:none; position:fixed; z-index:99999; pointer-events:none; width:680px; max-width:92vw; background:#fef08a; border:2px solid #0f172a; border-radius:16px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); padding:8px;">
-        <div id="promo-tpl-zoom-title" style="font-size:11px; font-weight:900; color:#0f172a; margin-bottom:4px; padding:0 4px; display:flex; align-items:center; justify-content:space-between;"></div>
-        <div id="promo-tpl-zoom-body" style="width:100%; border-radius:8px; overflow:hidden;"></div>
-    </div>
 </body>
 </html>
 
