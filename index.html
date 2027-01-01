@@ -4626,8 +4626,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 10:28',
-            version: '2027.01.01-1028',
+            updatedAt: '01/01/2027 10:35',
+            version: '2027.01.01-1035',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -13962,7 +13962,13 @@
                     .print-page { width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; page-break-after: always; }
                     .print-page:last-child { page-break-after: auto; }
                     .print-page img { max-width: 100%; max-height: 282mm; width: auto; height: auto; object-fit: contain; display: block; }
-                </style></head><body>${imgTags}<script>window.onload = function () { setTimeout(function () { window.print(); }, 180); };<\/script></body></html>`);
+                </style></head><body>${imgTags}<script>window.onload = function () { setTimeout(function () { window.print(); }, 180); };<\/script>
+    <!-- Phóng to 2x mẫu tem Khuyến Mãi khi rê chuột -->
+    <div id="promo-tpl-zoom-popover" class="fixed z-[9999] hidden pointer-events-none rounded-2xl border-2 border-slate-900 bg-[#fef08a] shadow-2xl p-2" style="width: 680px; max-width: 92vw;">
+        <div id="promo-tpl-zoom-title" class="text-[11px] font-black text-slate-900 mb-1 px-1 flex items-center justify-between"></div>
+        <div id="promo-tpl-zoom-body" class="w-full rounded-lg overflow-hidden"></div>
+    </div>
+</body></html>`);
                 win.document.close();
             },
 
@@ -23203,7 +23209,7 @@
                 'Mẫu 5: Khung dấu cộng',
                 'Mẫu 6: Tem nổ + Lưới',
                 'Mẫu 7: Bảng + Thanh dưới',
-                'Mẫu 8: Sọc cảnh báo'
+                'Mẫu 8: Khung viền nổi'
             ],
 
             init() {
@@ -23257,6 +23263,63 @@
                 this.renderLivePreview();
             },
 
+            showZoom(el, evt, tplIdx, useActivePayload = false) {
+                const pop = document.getElementById('promo-tpl-zoom-popover');
+                const body = document.getElementById('promo-tpl-zoom-body');
+                const title = document.getElementById('promo-tpl-zoom-title');
+                if (!pop || !body) return;
+
+                let payload = null;
+                if (useActivePayload || this.activeGiftCode) {
+                    const gift = PublicPromoCatalog.giftList.find((g) => g.product_code === this.activeGiftCode);
+                    if (gift) payload = this.buildPayload(gift);
+                }
+                if (!payload) {
+                    payload = {
+                        giftCode: '9912880001218',
+                        giftName: 'Bộ 2 thớt kháng khuẩn Yoko',
+                        condText: 'Khi mua 1 sản phẩm',
+                        items: [
+                            { sku: '1053140000551', name: 'Sữa bột Similac Eye-Q Plus số 4 850g', price: 807000 },
+                            { sku: '1053140000552', name: 'Sữa bột Similac 5G số 4 850g', price: 815000 },
+                            { sku: '1053140000553', name: 'Sữa bột Similac Total Protection 850g', price: 845000 }
+                        ]
+                    };
+                }
+                const liveBox = document.getElementById('public-promo-live-preview');
+                const targetW = liveBox && liveBox.clientWidth > 180 ? Math.min(820, Math.round(liveBox.clientWidth * 2)) : 700;
+                pop.style.width = `${targetW}px`;
+
+                if (title) {
+                    title.innerHTML = `<span>🔍 ${Utils.escapeHTML(this.TEMPLATE_NAMES[tplIdx] || '')} (Phóng to 2x trên nền giấy vàng)</span><span class="text-[10px] font-bold text-slate-600">In thực tế: mực đen trên giấy vàng</span>`;
+                }
+                body.innerHTML = this.renderSvgCard(tplIdx, payload, false);
+                pop.classList.remove('hidden');
+                this.moveZoom(evt);
+            },
+
+            moveZoom(evt) {
+                const pop = document.getElementById('promo-tpl-zoom-popover');
+                if (!pop || pop.classList.contains('hidden') || !evt) return;
+                const pw = pop.offsetWidth || 680;
+                const ph = pop.offsetHeight || 420;
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                let left = evt.clientX - pw - 20;
+                if (left < 12) left = Math.min(vw - pw - 12, evt.clientX + 20);
+                if (left < 12) left = 12;
+                let top = evt.clientY - ph / 2;
+                if (top < 12) top = 12;
+                if (top + ph > vh - 12) top = Math.max(12, vh - ph - 12);
+                pop.style.left = `${left}px`;
+                pop.style.top = `${top}px`;
+            },
+
+            hideZoom() {
+                const pop = document.getElementById('promo-tpl-zoom-popover');
+                if (pop) pop.classList.add('hidden');
+            },
+
             buildPayload(gift) {
                 const info = PublicPromoCatalog.getParentsForGift(gift);
                 const sel = PublicPromoCatalog.ensureGiftSelection(gift.product_code, info.parents);
@@ -23273,27 +23336,46 @@
                 return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             },
 
+            cleanTrailingPunctuation(str) {
+                return String(str || '')
+                    .replace(/(\.{2,}|…)+/g, ' ')
+                    .replace(/[()]/g, ' ')
+                    .replace(/\s*[-–,]\s*$/g, '')
+                    .replace(/^\s*[-–,]\s*/g, '')
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+            },
+
             wrapText(str, maxChars, maxLines) {
-                const words = String(str || '').trim().split(/\s+/).filter(Boolean);
+                const cleaned = this.cleanTrailingPunctuation(str);
+                const words = cleaned.split(/\s+/).filter(Boolean);
                 if (words.length === 0) return [''];
                 const lines = [];
                 let cur = '';
-                for (const w of words) {
+                for (let i = 0; i < words.length; i++) {
+                    const w = words[i];
                     const test = cur ? `${cur} ${w}` : w;
                     if (test.length <= maxChars) {
                         cur = test;
                     } else {
-                        if (cur) lines.push(cur);
-                        cur = w.length > maxChars ? w.slice(0, maxChars - 1) + '…' : w;
-                        if (lines.length >= maxLines) break;
+                        if (cur) {
+                            lines.push(this.cleanTrailingPunctuation(cur));
+                            cur = w;
+                        } else {
+                            // Nếu 1 từ đơn quá dài thì giữ nguyên từ đó để fitFontSize tự thu nhỏ, tuyệt đối không cắt nửa từ
+                            lines.push(this.cleanTrailingPunctuation(w));
+                            cur = '';
+                        }
+                        if (lines.length >= maxLines) {
+                            cur = '';
+                            break;
+                        }
                     }
                 }
-                if (cur && lines.length < maxLines) lines.push(cur);
-                if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
-                    const last = lines[maxLines - 1];
-                    if (!last.endsWith('…')) lines[maxLines - 1] = last.slice(0, Math.max(1, maxChars - 1)) + '…';
+                if (cur && lines.length < maxLines) {
+                    lines.push(this.cleanTrailingPunctuation(cur));
                 }
-                return lines;
+                return lines.length > 0 ? lines : [''];
             },
 
             shortenGiftName(raw) {
@@ -23302,26 +23384,22 @@
                 s = s.replace(/\s*[-–(]\s*(?:giao\s+)?(?:bao\s*bì|màu|mẫu|hình)[^)]*ngẫu\s+nhiên\)?.*$/gi, '');
                 s = s.replace(/\s*[-–]\s*KM\b.*$/gi, '');
                 s = s.replace(/\s*\(\s*KM[^)]*\)\s*/gi, ' ');
-                s = s.replace(/\s{2,}/g, ' ').replace(/[\s,\-–/]+$/g, '').trim();
-                return s || String(raw || '').trim();
+                return this.cleanTrailingPunctuation(s) || String(raw || '').trim();
             },
 
             shortenProductName(raw) {
                 let s = String(raw || '').trim();
                 if (!s) return '';
-                // Bỏ ghi chú giao ngẫu nhiên / cộng miếng
                 s = s.replace(/\s*[-–(]\s*(?:giao\s+)?(?:bao\s*bì|màu|mẫu|hình)[^)]*ngẫu\s+nhiên\)?.*$/gi, '');
                 s = s.replace(/\s*\(?\s*giao\s+(?:bao\s*bì|màu|mẫu|hình).*?\)?\s*$/gi, '');
                 s = s.replace(/\s+cộng\s+miếng\s+ngẫu\s+nhiên/gi, '');
                 s = s.replace(/\s+ngẫu\s+nhiên\s*$/gi, '');
-                // Bỏ khoảng tuổi / cân nặng trong ngoặc: (0 - 6 tháng), (2 - 6 tuổi), (9 - 14kg), (bé 0 - 3 tuổi)
+                // Bỏ khoảng tuổi / cân nặng trong ngoặc
                 s = s.replace(/\(\s*(?:cho\s+)?(?:trẻ|bé|từ)?\s*\d+\s*[-–]\s*\d+\s*(?:tháng|tuổi|kg|m|y)[^)]*\)/gi, '');
                 s = s.replace(/\(\s*(?:trên|từ|dưới)\s*\d+\s*(?:tháng|tuổi|kg)[^)]*\)/gi, '');
-                // Rút gọn cụm từ thừa phổ biến
                 s = s.replace(/\b(?:dành\s+cho\s+bé|dành\s+cho\s+trẻ|cho\s+bé|cho\s+trẻ)\b/gi, '');
                 s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL)\s+(\d{1,3})\s*(?:miếng|tã)\b/gi, (_, sz, cnt) => `${sz.toUpperCase()}${cnt}`);
-                s = s.replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,\-–/]+$/g, '').trim();
-                return s || String(raw || '').trim();
+                return this.cleanTrailingPunctuation(s) || String(raw || '').trim();
             },
 
             fmtPrice(p) {
@@ -23329,7 +23407,7 @@
                 return n > 0 ? `${n.toLocaleString('vi-VN')}đ` : '';
             },
 
-            giftIconSvg(x, y, size, color = '#ffe44d') {
+            giftIconSvg(x, y, size, color = '#ffffff') {
                 const s = size / 24;
                 return `<g transform="translate(${x},${y}) scale(${s})">` +
                     `<rect x="3" y="8" width="18" height="4" rx="1" fill="${color}"/>` +
@@ -23339,37 +23417,37 @@
                     `</g>`;
             },
 
-            fitFontSize(text, maxWidthMm, baseSize, minSize = 1.65) {
+            fitFontSize(text, maxWidthMm, baseSize, minSize = 1.45) {
                 const len = String(text || '').length;
                 if (!len) return baseSize;
-                // Average glyph width for Be Vietnam Pro bold ~0.55em
                 const estW = len * baseSize * 0.56;
                 if (estW <= maxWidthMm) return baseSize;
                 const scaled = (maxWidthMm / (len * 0.56));
                 return Math.max(minSize, Number(scaled.toFixed(2)));
             },
 
-            renderSvgCard(tplIdx, payload) {
-                const Y = '#ffe44d';
-                const Y2 = '#fff59d';
+            renderSvgCard(tplIdx, payload, forPrint = false) {
+                // Thiết kế tối ưu in mực Đen trên GIẤY MÀU VÀNG (không đổ mực vàng gây trỗi màu)
+                const PAPER = forPrint ? 'none' : '#fef08a';
+                const KNOCKOUT = forPrint ? '#ffffff' : '#fef08a';
                 const K = '#111111';
-                const W = '#ffffff';
+                const W = forPrint ? 'none' : '#ffffff';
                 const F = "font-family=\"'Be Vietnam Pro', 'Lexend', Arial, sans-serif\"";
                 const items = (payload.items || []).slice(0, 5);
-                const rawCond = String(payload.condText || 'Khi mua 1 sản phẩm').toUpperCase();
+                const rawCond = this.cleanTrailingPunctuation(String(payload.condText || 'Khi mua 1 sản phẩm').toUpperCase());
                 const cond = this.esc(rawCond);
                 const cleanGiftName = this.shortenGiftName(payload.giftName || 'Quà tặng khuyến mãi');
                 const gNameSideLines = this.wrapText(cleanGiftName, 17, 3);
-                const gNameWideLines = this.wrapText(cleanGiftName, 38, 2);
+                const gNameWideLines = this.wrapText(cleanGiftName, 36, 2);
                 const gCode = this.esc(payload.giftCode || '');
-                const uid = `pc${tplIdx}_${Math.random().toString(36).slice(2, 7)}`;
 
                 const renderRows = (x, yStart, w, rowH, gap, style = 'plain') => {
-                    const skuW = 15.8;
-                    const priceW = 14.5;
+                    // Khung SKU rộng rãi (18.4mm) để mã 13 số nằm thỏm gọn bên trong
+                    const skuW = 18.4;
+                    const priceW = 13.8;
                     const nameX = x + skuW + 1.4;
-                    const nameMaxW = Math.max(18, w - skuW - priceW - 2.6);
-                    const maxCharsPerLine = Math.max(16, Math.floor(nameMaxW / 1.12));
+                    const nameMaxW = Math.max(16, w - skuW - priceW - 2.6);
+                    const maxCharsPerLine = Math.max(15, Math.floor(nameMaxW / 1.08));
 
                     return items.map((it, idx) => {
                         const y = yStart + idx * (rowH + gap);
@@ -23378,100 +23456,102 @@
                         const skuStr = this.esc(it.sku || '');
                         const shortNm = this.shortenProductName(it.name || '');
                         const lines = this.wrapText(shortNm, maxCharsPerLine, 2);
-                        const clipId = `${uid}_r${idx}`;
 
                         let bg = '';
-                        if (style === 'pill') bg = `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" rx="1.4" fill="${W}" stroke="${K}" stroke-width=".32"/>`;
-                        else if (style === 'zebra') bg = `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="${idx % 2 === 0 ? W : Y2}"/>`;
-                        else if (style === 'divider' && idx > 0) bg = `<line x1="${x}" y1="${y - gap / 2}" x2="${x + w}" y2="${y - gap / 2}" stroke="${K}" stroke-width=".22" stroke-dasharray="0.8 0.6"/>`;
+                        if (style === 'pill') bg = `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" rx="1.4" fill="none" stroke="${K}" stroke-width=".4"/>`;
+                        else if (style === 'zebra') bg = idx % 2 === 1 ? `<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="rgba(17,17,17,0.06)"/>` : '';
+                        else if (style === 'divider' && idx > 0) bg = `<line x1="${x}" y1="${y - gap / 2}" x2="${x + w}" y2="${y - gap / 2}" stroke="${K}" stroke-width=".25" stroke-dasharray="0.9 0.6"/>`;
 
+                        // Mã sản phẩm nằm thỏm gọn trong khung (padding trái phải rộng rãi)
                         const skuBadge = style === 'sku-black'
-                            ? `<rect x="${x + 0.6}" y="${y + 0.9}" width="${skuW}" height="${rowH - 1.8}" rx="1" fill="${K}"/><text x="${x + 0.6 + skuW / 2}" y="${cy}" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="1.85" font-weight="800" ${F}>${skuStr}</text>`
-                            : `<rect x="${x + 0.6}" y="${y + 0.9}" width="${skuW}" height="${rowH - 1.8}" rx="1" fill="#f1f5f9" stroke="#cbd5e1" stroke-width=".2"/><text x="${x + 0.6 + skuW / 2}" y="${cy}" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="1.8" font-weight="700" ${F}>${skuStr}</text>`;
+                            ? `<rect x="${x + 0.6}" y="${y + 1.0}" width="${skuW}" height="${rowH - 2.0}" rx="1.1" fill="${K}"/><text x="${x + 0.6 + skuW / 2}" y="${cy}" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="1.62" font-weight="800" ${F}>${skuStr}</text>`
+                            : `<rect x="${x + 0.6}" y="${y + 1.0}" width="${skuW}" height="${rowH - 2.0}" rx="1.1" fill="none" stroke="${K}" stroke-width=".35"/><text x="${x + 0.6 + skuW / 2}" y="${cy}" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="1.62" font-weight="700" ${F}>${skuStr}</text>`;
 
                         const priceBadge = (style === 'price-pill' || style === 'zebra') && priceStr
-                            ? `<rect x="${x + w - priceW}" y="${y + 0.9}" width="${priceW - 0.6}" height="${rowH - 1.8}" rx="1.2" fill="${K}"/><text x="${x + w - priceW / 2 - 0.3}" y="${cy}" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="2.05" font-weight="900" ${F}>${priceStr}</text>`
-                            : `<text x="${x + w - 0.9}" y="${cy}" dominant-baseline="central" text-anchor="end" fill="${K}" font-size="2.2" font-weight="900" ${F}>${priceStr}</text>`;
+                            ? `<rect x="${x + w - priceW}" y="${y + 0.9}" width="${priceW - 0.6}" height="${rowH - 1.8}" rx="1.2" fill="${K}"/><text x="${x + w - priceW / 2 - 0.3}" y="${cy}" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="1.95" font-weight="900" ${F}>${priceStr}</text>`
+                            : `<text x="${x + w - 0.8}" y="${cy}" dominant-baseline="central" text-anchor="end" fill="${K}" font-size="2.1" font-weight="900" ${F}>${priceStr}</text>`;
 
                         let nameSvg = '';
                         if (lines.length >= 2 && rowH >= 6.4) {
-                            const fSz = 1.95;
+                            const sz1 = this.fitFontSize(lines[0], nameMaxW, 1.9, 1.45);
+                            const sz2 = this.fitFontSize(lines[1], nameMaxW, 1.9, 1.45);
+                            const fSz = Math.min(sz1, sz2);
                             nameSvg = `<text x="${nameX}" y="${cy - 1.15}" dominant-baseline="central" fill="${K}" font-size="${fSz}" font-weight="700" ${F}>${this.esc(lines[0])}</text>` +
                                       `<text x="${nameX}" y="${cy + 1.15}" dominant-baseline="central" fill="${K}" font-size="${fSz}" font-weight="700" ${F}>${this.esc(lines[1])}</text>`;
                         } else {
                             const single = lines[0] || '';
-                            const fSz = this.fitFontSize(single, nameMaxW, 2.05, 1.65);
+                            const fSz = this.fitFontSize(single, nameMaxW, 2.0, 1.45);
                             nameSvg = `<text x="${nameX}" y="${cy}" dominant-baseline="central" fill="${K}" font-size="${fSz}" font-weight="700" ${F}>${this.esc(single)}</text>`;
                         }
 
-                        return `${bg}${skuBadge}<defs><clipPath id="${clipId}"><rect x="${nameX - 0.2}" y="${y}" width="${nameMaxW + 0.4}" height="${rowH}"/></clipPath></defs><g clip-path="url(#${clipId})">${nameSvg}</g>${priceBadge}`;
+                        return `${bg}${skuBadge}${nameSvg}${priceBadge}`;
                     }).join('');
                 };
 
-                let body = `<rect x="0" y="0" width="100" height="58" fill="${Y}"/>`;
+                let body = `<rect x="0" y="0" width="100" height="58" fill="${PAPER}"/>`;
                 if (tplIdx === 0) {
-                    const condSz = this.fitFontSize(rawCond, 60, 3.15, 2.1);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.5" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                    const condSz = this.fitFontSize(rawCond, 60, 3.1, 2.0);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.5" fill="none" stroke="${K}" stroke-width=".85"/>` +
                         `<rect x="2.5" y="2.5" width="27.5" height="53" rx="1.8" fill="${K}"/>` +
                         `<line x1="31.2" y1="3" x2="31.2" y2="55" stroke="${K}" stroke-width=".55" stroke-dasharray="1.4 1.1"/>` +
-                        `<circle cx="31.2" cy="1.8" r="1.8" fill="${W}" stroke="${K}" stroke-width=".6"/>` +
-                        `<circle cx="31.2" cy="56.2" r="1.8" fill="${W}" stroke="${K}" stroke-width=".6"/>` +
-                        `<rect x="6" y="4.8" width="20.5" height="4.4" rx="1.2" fill="${Y}"/><text x="16.25" y="7" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.4" font-weight="900" ${F}>TẶNG NGAY</text>` +
-                        this.giftIconSvg(11.5, 10.6, 9.2, Y) +
-                        gNameSideLines.map((ln, i) => `<text x="16.25" y="${25 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="${W}" font-size="${this.fitFontSize(ln, 24.5, 2.35, 1.75)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
-                        `<rect x="5" y="45.8" width="22.5" height="4.4" rx="1.2" fill="${Y}"/><text x="16.25" y="48" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.15" font-weight="900" ${F}>${gCode}</text>` +
+                        `<circle cx="31.2" cy="1.8" r="1.8" fill="${W === 'none' ? '#ffffff' : W}" stroke="${K}" stroke-width=".6"/>` +
+                        `<circle cx="31.2" cy="56.2" r="1.8" fill="${W === 'none' ? '#ffffff' : W}" stroke="${K}" stroke-width=".6"/>` +
+                        `<rect x="6" y="4.8" width="20.5" height="4.4" rx="1.2" fill="${KNOCKOUT}"/><text x="16.25" y="7" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.35" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(11.5, 10.6, 9.2, KNOCKOUT) +
+                        gNameSideLines.map((ln, i) => `<text x="16.25" y="${25 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="${this.fitFontSize(ln, 24.5, 2.3, 1.65)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
+                        `<rect x="5" y="45.8" width="22.5" height="4.4" rx="1.2" fill="${KNOCKOUT}"/><text x="16.25" y="48" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.0" font-weight="900" ${F}>${gCode}</text>` +
                         `<text x="33.5" y="6.8" dominant-baseline="central" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
                         `<line x1="33.5" y1="10.2" x2="95.5" y2="10.2" stroke="${K}" stroke-width=".55"/>` +
                         renderRows(33.5, 12.0, 62.5, 7.8, 0.95, 'divider');
                 } else if (tplIdx === 1) {
-                    const condSz = this.fitFontSize(rawCond, 59, 3.15, 2.1);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                    const condSz = this.fitFontSize(rawCond, 59, 3.1, 2.0);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
                         `<polygon points="69,1.8 98.2,1.8 98.2,56.2 63,56.2" fill="${K}"/>` +
                         `<text x="4" y="6.8" dominant-baseline="central" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
                         `<line x1="4" y1="9.8" x2="64" y2="9.8" stroke="${K}" stroke-width=".5"/>` +
                         renderRows(3.8, 11.6, 60.5, 7.8, 0.95, 'sku-black') +
-                        `<text x="82.5" y="7.5" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="2.8" font-weight="900" ${F}>TẶNG NGAY</text>` +
-                        this.giftIconSvg(77.5, 11, 9.5, Y) +
-                        gNameSideLines.map((ln, i) => `<text x="82.5" y="${26 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="${W}" font-size="${this.fitFontSize(ln, 24.5, 2.3, 1.7)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
-                        `<rect x="69.5" y="46.5" width="25" height="4.4" rx="1.2" fill="${Y}"/><text x="82" y="48.7" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.15" font-weight="900" ${F}>${gCode}</text>`;
+                        `<text x="82.5" y="7.5" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.7" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(77.5, 11, 9.5, KNOCKOUT) +
+                        gNameSideLines.map((ln, i) => `<text x="82.5" y="${26 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="${this.fitFontSize(ln, 24.5, 2.25, 1.65)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
+                        `<rect x="69.5" y="46.5" width="25" height="4.4" rx="1.2" fill="${KNOCKOUT}"/><text x="82" y="48.7" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.0" font-weight="900" ${F}>${gCode}</text>`;
                 } else if (tplIdx === 2) {
                     const topTitle = `TẶNG NGAY: ${gNameWideLines[0] || ''}`;
-                    const topSz = this.fitFontSize(topTitle, 66, 2.45, 1.85);
-                    const condSz = this.fitFontSize(rawCond, 88, 2.95, 2.0);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                    const topSz = this.fitFontSize(topTitle, 66, 2.4, 1.75);
+                    const condSz = this.fitFontSize(rawCond, 88, 2.9, 1.95);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
                         `<polygon points="6,4 11,4 11,13 6,13 8.5,8.5" fill="#333"/>` +
                         `<polygon points="94,4 89,4 89,13 94,13 91.5,8.5" fill="#333"/>` +
                         `<rect x="10" y="2.8" width="80" height="10.8" rx="1.5" fill="${K}"/>` +
-                        this.giftIconSvg(12, 4.3, 7.5, Y) +
-                        `<text x="21.5" y="6.3" dominant-baseline="central" fill="${Y}" font-size="${topSz}" font-weight="900" ${F}>${this.esc(topTitle)}</text>` +
-                        `<text x="21.5" y="10.6" dominant-baseline="central" fill="${W}" font-size="2.1" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>` +
+                        this.giftIconSvg(12, 4.3, 7.5, KNOCKOUT) +
+                        `<text x="21.5" y="6.3" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${topSz}" font-weight="900" ${F}>${this.esc(topTitle)}</text>` +
+                        `<text x="21.5" y="10.6" dominant-baseline="central" fill="#ffffff" font-size="2.05" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>` +
                         `<text x="50" y="16.8" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
                         renderRows(4, 19.6, 92, 6.6, 0.75, 'pill');
                 } else if (tplIdx === 3) {
-                    const condSz = this.fitFontSize(rawCond, 76, 2.8, 1.95);
+                    const condSz = this.fitFontSize(rawCond, 76, 2.8, 1.9);
                     const botTitle = `TẶNG: ${gNameWideLines[0] || ''}`;
-                    const botSz = this.fitFontSize(botTitle, 70, 2.25, 1.75);
-                    body += `<path d="M10,2 H96 A2,2 0 0 1 98,4 V54 A2,2 0 0 1 96,56 H10 L2,36 V22 Z" fill="${Y}" stroke="${K}" stroke-width=".9"/>` +
-                        `<circle cx="6.2" cy="29" r="2.1" fill="${W}" stroke="${K}" stroke-width=".7"/>` +
-                        `<rect x="13" y="4" width="82" height="5.8" rx="2.9" fill="${K}"/><text x="54" y="6.9" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
+                    const botSz = this.fitFontSize(botTitle, 70, 2.2, 1.7);
+                    body += `<path d="M10,2 H96 A2,2 0 0 1 98,4 V54 A2,2 0 0 1 96,56 H10 L2,36 V22 Z" fill="none" stroke="${K}" stroke-width=".9"/>` +
+                        `<circle cx="6.2" cy="29" r="2.1" fill="#ffffff" stroke="${K}" stroke-width=".7"/>` +
+                        `<rect x="13" y="4" width="82" height="5.8" rx="2.9" fill="${K}"/><text x="54" y="6.9" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
                         renderRows(12.5, 11.0, 83, 6.5, 0.75, 'divider') +
                         `<rect x="13" y="46.2" width="82" height="7.6" rx="2" fill="${K}"/>` +
-                        this.giftIconSvg(15, 46.8, 6.2, Y) +
-                        `<text x="22.5" y="48.8" dominant-baseline="central" fill="${Y}" font-size="${botSz}" font-weight="900" ${F}>${this.esc(botTitle)}</text>` +
-                        `<text x="22.5" y="51.9" dominant-baseline="central" fill="${W}" font-size="1.95" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>`;
+                        this.giftIconSvg(15, 46.8, 6.2, KNOCKOUT) +
+                        `<text x="22.5" y="48.8" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${botSz}" font-weight="900" ${F}>${this.esc(botTitle)}</text>` +
+                        `<text x="22.5" y="51.9" dominant-baseline="central" fill="#ffffff" font-size="1.95" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>`;
                 } else if (tplIdx === 4) {
-                    const condSz = this.fitFontSize(rawCond, 56, 3.0, 2.0);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
-                        `<rect x="3.5" y="3.5" width="61.5" height="51" rx="2" fill="${W}" stroke="${K}" stroke-width=".7"/>` +
+                    const condSz = this.fitFontSize(rawCond, 56, 2.95, 1.95);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
+                        `<rect x="3.5" y="3.5" width="61.5" height="51" rx="2" fill="none" stroke="${K}" stroke-width=".7"/>` +
                         `<text x="6" y="7.2" dominant-baseline="central" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
                         `<line x1="6" y1="10.2" x2="62.5" y2="10.2" stroke="${K}" stroke-width=".45"/>` +
                         renderRows(4.8, 11.6, 59, 7.6, 0.75, 'divider') +
                         `<rect x="68" y="3.5" width="28.5" height="51" rx="2" fill="${K}"/>` +
-                        `<circle cx="66.5" cy="29" r="3.4" fill="${K}" stroke="${Y}" stroke-width=".7"/><text x="66.5" y="29.1" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="4.4" font-weight="900" ${F}>+</text>` +
-                        `<text x="82.5" y="8.2" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="2.75" font-weight="900" ${F}>TẶNG NGAY</text>` +
-                        this.giftIconSvg(77.5, 11.2, 9.2, Y) +
-                        gNameSideLines.map((ln, i) => `<text x="82.5" y="${25.5 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="${W}" font-size="${this.fitFontSize(ln, 24.5, 2.25, 1.7)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
-                        `<rect x="71" y="47" width="23" height="4.2" rx="1.1" fill="${Y}"/><text x="82.5" y="49.1" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.1" font-weight="900" ${F}>${gCode}</text>`;
+                        `<circle cx="66.5" cy="29" r="3.4" fill="${K}" stroke="${KNOCKOUT}" stroke-width=".7"/><text x="66.5" y="29.1" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="4.4" font-weight="900" ${F}>+</text>` +
+                        `<text x="82.5" y="8.2" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.7" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                        this.giftIconSvg(77.5, 11.2, 9.2, KNOCKOUT) +
+                        gNameSideLines.map((ln, i) => `<text x="82.5" y="${25.5 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="${this.fitFontSize(ln, 24.5, 2.2, 1.65)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
+                        `<rect x="71" y="47" width="23" height="4.2" rx="1.1" fill="${KNOCKOUT}"/><text x="82.5" y="49.1" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="1.95" font-weight="900" ${F}>${gCode}</text>`;
                 } else if (tplIdx === 5) {
                     const starPts = Array.from({ length: 24 }, (_, k) => {
                         const ang = (k * Math.PI) / 12;
@@ -23479,17 +23559,17 @@
                         return `${(11.5 + r * Math.cos(ang)).toFixed(1)},${(10.2 + r * Math.sin(ang)).toFixed(1)}`;
                     }).join(' ');
                     const topGift = gNameWideLines[0] || '';
-                    const topGiftSz = this.fitFontSize(topGift, 61, 2.4, 1.8);
-                    const condSz = this.fitFontSize(rawCond, 61, 2.1, 1.7);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                    const topGiftSz = this.fitFontSize(topGift, 61, 2.35, 1.75);
+                    const condSz = this.fitFontSize(rawCond, 61, 2.05, 1.65);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
                         `<polygon points="${starPts}" fill="${K}"/>` +
-                        `<text x="11.5" y="8.8" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="2.45" font-weight="900" ${F}>TẶNG</text>` +
-                        `<text x="11.5" y="11.8" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="2.45" font-weight="900" ${F}>NGAY</text>` +
+                        `<text x="11.5" y="8.8" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.4" font-weight="900" ${F}>TẶNG</text>` +
+                        `<text x="11.5" y="11.8" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.4" font-weight="900" ${F}>NGAY</text>` +
                         `<rect x="22" y="3.2" width="74.5" height="12.5" rx="1.8" fill="${K}"/>` +
-                        this.giftIconSvg(24, 5.2, 8, Y) +
-                        `<text x="33.5" y="6.6" dominant-baseline="central" fill="${Y}" font-size="${topGiftSz}" font-weight="900" ${F}>${this.esc(topGift)}</text>` +
-                        `<text x="33.5" y="10.0" dominant-baseline="central" fill="${W}" font-size="2.0" font-weight="700" ${F}>Mã quà: ${gCode}</text>` +
-                        `<text x="33.5" y="13.2" dominant-baseline="central" fill="${Y}" font-size="${condSz}" font-weight="800" ${F}>${cond}</text>` +
+                        this.giftIconSvg(24, 5.2, 8, KNOCKOUT) +
+                        `<text x="33.5" y="6.6" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${topGiftSz}" font-weight="900" ${F}>${this.esc(topGift)}</text>` +
+                        `<text x="33.5" y="10.0" dominant-baseline="central" fill="#ffffff" font-size="1.95" font-weight="700" ${F}>Mã quà: ${gCode}</text>` +
+                        `<text x="33.5" y="13.2" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${condSz}" font-weight="800" ${F}>${cond}</text>` +
                         items.map((it, idx) => {
                             const isLastOdd = idx === 4;
                             const col = isLastOdd ? 0 : idx % 2;
@@ -23498,42 +23578,43 @@
                             const bx = 3.8 + col * 47;
                             const by = 18.0 + row * 12.3;
                             const pStr = this.esc(this.fmtPrice(it.price));
-                            const nmLines = this.wrapText(this.shortenProductName(it.name || ''), isLastOdd ? 64 : 28, 2);
-                            const clipId = `${uid}_g${idx}`;
-                            return `<rect x="${bx}" y="${by}" width="${bw}" height="11.0" rx="1.5" fill="${W}" stroke="${K}" stroke-width=".4"/>` +
-                                `<text x="${bx + 1.5}" y="${by + 2.8}" dominant-baseline="central" fill="#475569" font-size="1.85" font-weight="700" ${F}>${this.esc(it.sku || '')}</text>` +
-                                `<text x="${bx + bw - 1.5}" y="${by + 2.8}" dominant-baseline="central" text-anchor="end" fill="${K}" font-size="2.35" font-weight="900" ${F}>${pStr}</text>` +
-                                `<defs><clipPath id="${clipId}"><rect x="${bx + 1.2}" y="${by + 4.4}" width="${bw - 2.4}" height="6.2"/></clipPath></defs>` +
-                                `<g clip-path="url(#${clipId})">` +
-                                `<text x="${bx + 1.5}" y="${by + 6.1}" dominant-baseline="central" fill="${K}" font-size="2.0" font-weight="800" ${F}>${this.esc(nmLines[0] || '')}</text>` +
-                                (nmLines[1] ? `<text x="${bx + 1.5}" y="${by + 8.9}" dominant-baseline="central" fill="${K}" font-size="2.0" font-weight="800" ${F}>${this.esc(nmLines[1])}</text>` : '') +
-                                `</g>`;
+                            const shortNm = this.shortenProductName(it.name || '');
+                            const nmLines = this.wrapText(shortNm, isLastOdd ? 64 : 30, 2);
+                            const f1 = this.fitFontSize(nmLines[0] || '', bw - 3.2, 1.95, 1.45);
+                            const f2 = nmLines[1] ? this.fitFontSize(nmLines[1], bw - 3.2, 1.95, 1.45) : f1;
+                            const fSz = Math.min(f1, f2);
+                            return `<rect x="${bx}" y="${by}" width="${bw}" height="11.0" rx="1.5" fill="none" stroke="${K}" stroke-width=".45"/>` +
+                                `<rect x="${bx + 1.2}" y="${by + 1.0}" width="18.2" height="3.2" rx="0.8" fill="none" stroke="${K}" stroke-width=".28"/>` +
+                                `<text x="${bx + 10.3}" y="${by + 2.6}" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="1.6" font-weight="700" ${F}>${this.esc(it.sku || '')}</text>` +
+                                `<text x="${bx + bw - 1.4}" y="${by + 2.6}" dominant-baseline="central" text-anchor="end" fill="${K}" font-size="2.25" font-weight="900" ${F}>${pStr}</text>` +
+                                `<text x="${bx + 1.4}" y="${by + 6.2}" dominant-baseline="central" fill="${K}" font-size="${fSz}" font-weight="800" ${F}>${this.esc(nmLines[0] || '')}</text>` +
+                                (nmLines[1] ? `<text x="${bx + 1.4}" y="${by + 8.9}" dominant-baseline="central" fill="${K}" font-size="${fSz}" font-weight="800" ${F}>${this.esc(nmLines[1])}</text>` : '');
                         }).join('');
                 } else if (tplIdx === 6) {
-                    const condSz = this.fitFontSize(rawCond, 88, 2.95, 2.0);
+                    const condSz = this.fitFontSize(rawCond, 88, 2.9, 1.95);
                     const botTitle = `TẶNG NGAY: ${gNameWideLines[0] || ''}`;
-                    const botSz = this.fitFontSize(botTitle, 80, 2.4, 1.8);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
+                    const botSz = this.fitFontSize(botTitle, 80, 2.35, 1.75);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
                         `<rect x="3" y="3" width="94" height="6.2" rx="1.2" fill="${K}"/>` +
-                        `<text x="50" y="6.1" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
-                        `<rect x="3" y="10" width="94" height="35" rx="1.2" fill="${W}" stroke="${K}" stroke-width=".45"/>` +
+                        `<text x="50" y="6.1" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
+                        `<rect x="3" y="10" width="94" height="35" rx="1.2" fill="none" stroke="${K}" stroke-width=".45"/>` +
                         renderRows(3.8, 10.6, 92.4, 6.2, 0.7, 'divider') +
                         `<rect x="3" y="46.2" width="94" height="8.6" rx="1.4" fill="${K}"/>` +
-                        this.giftIconSvg(5, 47.2, 6.5, Y) +
-                        `<text x="13" y="49.1" dominant-baseline="central" fill="${Y}" font-size="${botSz}" font-weight="900" ${F}>${this.esc(botTitle)}</text>` +
-                        `<text x="13" y="52.4" dominant-baseline="central" fill="${W}" font-size="2.0" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>`;
+                        this.giftIconSvg(5, 47.2, 6.5, KNOCKOUT) +
+                        `<text x="13" y="49.1" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${botSz}" font-weight="900" ${F}>${this.esc(botTitle)}</text>` +
+                        `<text x="13" y="52.4" dominant-baseline="central" fill="#ffffff" font-size="1.95" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>`;
                 } else {
                     const topGift = gNameWideLines[0] || '';
-                    const topSz = this.fitFontSize(topGift, 64, 2.35, 1.8);
-                    const condSz = this.fitFontSize(rawCond, 88, 2.65, 1.9);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="${Y}" stroke="${K}" stroke-width=".8"/>` +
-                        `<rect x="3" y="3" width="94" height="11" rx="1.5" fill="${W}" stroke="${K}" stroke-width=".75"/>` +
-                        `<rect x="4.5" y="4.5" width="16" height="8" rx="1" fill="${K}"/><text x="12.5" y="8.5" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="2.2" font-weight="900" ${F}>TẶNG NGAY</text>` +
+                    const topSz = this.fitFontSize(topGift, 64, 2.3, 1.75);
+                    const condSz = this.fitFontSize(rawCond, 88, 2.6, 1.85);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
+                        `<rect x="3" y="3" width="94" height="11" rx="1.5" fill="none" stroke="${K}" stroke-width=".75"/>` +
+                        `<rect x="4.5" y="4.5" width="16" height="8" rx="1" fill="${K}"/><text x="12.5" y="8.5" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.15" font-weight="900" ${F}>TẶNG NGAY</text>` +
                         this.giftIconSvg(22, 5.2, 6.5, K) +
                         `<text x="30" y="6.8" dominant-baseline="central" fill="${K}" font-size="${topSz}" font-weight="900" ${F}>${this.esc(topGift)}</text>` +
-                        `<text x="30" y="10.7" dominant-baseline="central" fill="#475569" font-size="2.0" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>` +
-                        `<rect x="3" y="14.8" width="94" height="5.2" rx="1" fill="${K}"/><text x="50" y="17.4" dominant-baseline="central" text-anchor="middle" fill="${Y}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
-                        renderRows(3, 20.8, 94, 6.6, 0.4, 'zebra').replace(/fill="#f1f5f9"/g, 'fill="#fef08a"');
+                        `<text x="30" y="10.7" dominant-baseline="central" fill="#334155" font-size="1.95" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>` +
+                        `<rect x="3" y="14.8" width="94" height="5.2" rx="1" fill="${K}"/><text x="50" y="17.4" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
+                        renderRows(3, 20.8, 94, 6.6, 0.4, 'zebra');
                 }
 
                 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 58" class="w-full h-auto block">${body}</svg>`;
@@ -23549,7 +23630,7 @@
                 };
                 const samplePayload = this.activeGiftCode ? this.buildPayload(gift) : {
                     giftCode: '9912880001218',
-                    giftName: 'Bộ 2 thớt kháng khuẩn Yoko - KM',
+                    giftName: 'Bộ 2 thớt kháng khuẩn Yoko',
                     condText: 'Khi mua 1 sản phẩm',
                     items: [
                         { sku: '1053140000551', name: 'Sữa bột Similac Eye-Q Plus số 4 850g', price: 807000 },
@@ -23561,8 +23642,8 @@
                 grid.innerHTML = this.TEMPLATE_NAMES.map((name, i) => {
                     const active = i === this.tplIndex;
                     return `
-                        <button type="button" onclick="PublicPromoPrintStudio.setTemplate(${i})" class="p-1.5 rounded-xl border-2 ${active ? 'border-[#E60067] bg-pink-50/70 ring-2 ring-pink-200' : 'border-slate-200 bg-white hover:border-amber-400'} transition text-left cursor-pointer" title="${Utils.escapeHTML(name)}">
-                            <div class="rounded overflow-hidden">${this.renderSvgCard(i, samplePayload)}</div>
+                        <button type="button" onclick="PublicPromoPrintStudio.setTemplate(${i})" onmouseenter="PublicPromoPrintStudio.showZoom(this, event, ${i}, false)" onmousemove="PublicPromoPrintStudio.moveZoom(event)" onmouseleave="PublicPromoPrintStudio.hideZoom()" class="p-1.5 rounded-xl border-2 ${active ? 'border-[#E60067] bg-pink-50/70 ring-2 ring-pink-200' : 'border-slate-200 bg-white hover:border-amber-400'} transition text-left cursor-pointer" title="${Utils.escapeHTML(name)}">
+                            <div class="rounded overflow-hidden">${this.renderSvgCard(i, samplePayload, false)}</div>
                             <div class="text-[10px] font-bold ${active ? 'text-[#E60067]' : 'text-slate-600'} truncate mt-1 text-center">Mẫu ${i + 1}</div>
                         </button>
                     `;
@@ -23578,7 +23659,7 @@
                     return;
                 }
                 const payload = this.buildPayload(gift);
-                box.innerHTML = this.renderSvgCard(this.tplIndex, payload);
+                box.innerHTML = `<div class="cursor-zoom-in" onmouseenter="PublicPromoPrintStudio.showZoom(this, event, PublicPromoPrintStudio.tplIndex, true)" onmousemove="PublicPromoPrintStudio.moveZoom(event)" onmouseleave="PublicPromoPrintStudio.hideZoom()">${this.renderSvgCard(this.tplIndex, payload, false)}</div>`;
             },
 
             addToQueue() {
@@ -23657,7 +23738,7 @@
 
                 const pagesHtml = pages.map((pg) => `
                     <div class="a4-sheet">
-                        ${pg.map((j) => `<div class="promo-slot">${this.renderSvgCard(j.tplIdx, j.payload)}</div>`).join('')}
+                        ${pg.map((j) => `<div class="promo-slot">${this.renderSvgCard(j.tplIdx, j.payload, true)}</div>`).join('')}
                     </div>
                 `).join('');
 
@@ -23666,7 +23747,7 @@
                     alert('Trình duyệt đang chặn cửa sổ bật lên (Popup). Vui lòng cho phép để in!');
                     return;
                 }
-                w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>In Tem Khuyến Mãi AVAKids</title>
+                w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>In Tem Khuyến Mãi AVAKids (Giấy Vàng)</title>
                 <link rel="preconnect" href="https://fonts.googleapis.com">
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
                 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Lexend:wght@700;800;900&display=swap" rel="stylesheet">
