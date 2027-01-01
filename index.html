@@ -4632,8 +4632,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 15:52',
-            version: '2027.01.01-1552',
+            updatedAt: '01/01/2027 16:02',
+            version: '2027.01.01-1602',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -4995,17 +4995,29 @@
             },
             
             autoScaleTextToFitNode: function(node) {
-                const textContainers = node.querySelectorAll('.autofit-text');
-                textContainers.forEach(container => {
-                    const span = container.querySelector('span');
-                    if (!span) return;
-                    let currentFontSize = parseFloat(window.getComputedStyle(container).fontSize);
-                    const minFontSize = 6; 
-                    while ((span.offsetWidth > container.clientWidth || span.offsetHeight > container.clientHeight) && currentFontSize > minFontSize) {
-                        currentFontSize -= 0.5;
+                if (!node) return;
+                const fitAll = () => {
+                    const textContainers = node.querySelectorAll('.autofit-text');
+                    textContainers.forEach(container => {
+                        const span = container.querySelector('span');
+                        if (!span) return;
+                        const initSz = parseFloat(container.dataset.initFontSize || window.getComputedStyle(container).fontSize) || 12;
+                        container.dataset.initFontSize = String(initSz);
+                        let currentFontSize = initSz;
                         container.style.fontSize = currentFontSize + 'px';
-                    }
-                });
+                        const minFontSize = 5;
+                        const maxH = Math.max(4, container.clientHeight - 2);
+                        const maxW = Math.max(8, container.clientWidth - 2);
+                        while ((span.offsetHeight > maxH || span.scrollHeight > maxH || span.offsetWidth > maxW) && currentFontSize > minFontSize) {
+                            currentFontSize -= 0.5;
+                            container.style.fontSize = currentFontSize + 'px';
+                        }
+                    });
+                };
+                fitAll();
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(fitAll).catch(() => {});
+                }
             },
             
             init() {
@@ -5165,7 +5177,11 @@
                     } else if (layer.id === 'prod_box') {
                         content = product.name;
                     } else if (layer.id === 'promo') {
-                        content = product.promo || ""; 
+                        let pTxt = String(product.promo || "").trim();
+                        if (pTxt && window.AvakidsPrintHelper && typeof window.AvakidsPrintHelper.compactPromoText === 'function') {
+                            pTxt = window.AvakidsPrintHelper.compactPromoText(pTxt);
+                        }
+                        content = pTxt;
                     } else if (layer.id === 'date_box') {
                         content = product.date || `AVAKIDS`;
                     }
@@ -5184,13 +5200,24 @@
                         shouldStrike = origNum !== null && origNum > 0 && (saleNum === null || origNum > saleNum);
                     }
 
+                    let boxY = Number(layer.y || 0);
+                    let boxH = Number(layer.h || 6);
+                    if (layer.id === 'promo' && !isOctagon) {
+                        const priceL = (tplConfig.layers || []).find(l => l.id === 'price' && l.isVisible);
+                        const prodL = (tplConfig.layers || []).find(l => l.id === 'prod_box' && l.isVisible);
+                        const minTop = priceL ? (Number(priceL.y || 0) + Number(priceL.h || 0) + 1.0) : boxY;
+                        const maxBot = prodL ? (Number(prodL.y || 0) - 1.0) : (Number(tplConfig.heightMm || 60) - 2);
+                        if (boxY < minTop) boxY = minTop;
+                        if (boxY + boxH > maxBot) boxH = Math.max(4.5, maxBot - boxY);
+                    }
                     layersHTML += `
                         <div class="layer-uppercase autofit-text" style="
                             position: absolute;
+                            box-sizing: border-box;
                             left: ${layer.x}mm;
-                            top: ${layer.y}mm;
+                            top: ${boxY}mm;
                             width: ${layer.w}mm;
-                            height: ${layer.h}mm;
+                            height: ${boxH}mm;
                             font-family: ${finalFont};
                             font-size: ${layer.fontSize}px;
                             font-weight: ${layer.fontWeight};
@@ -6473,19 +6500,10 @@
             },
             
             autoScaleTextToFit() {
-                const textContainers = document.querySelectorAll('#print-sheet-wrapper .autofit-text');
-                textContainers.forEach(container => {
-                    const span = container.querySelector('span');
-                    if (!span) return;
-                    
-                    let currentFontSize = parseFloat(window.getComputedStyle(container).fontSize);
-                    const minFontSize = 6; 
-                    
-                    while ((span.offsetWidth > container.clientWidth || span.offsetHeight > container.clientHeight) && currentFontSize > minFontSize) {
-                        currentFontSize -= 0.5;
-                        container.style.fontSize = currentFontSize + 'px';
-                    }
-                });
+                const wrap = document.getElementById('print-sheet-wrapper');
+                if (wrap && typeof TemplateEngine !== 'undefined') {
+                    TemplateEngine.autoScaleTextToFitNode(wrap);
+                }
             },
 
             closeModal() {

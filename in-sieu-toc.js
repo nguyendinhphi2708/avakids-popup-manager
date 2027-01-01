@@ -250,6 +250,8 @@
       return val >= 1000 ? `${Math.round(val / 1000)}k` : m;
     });
     c = c.replace(/được\s+chọn/gi, 'chọn');
+    c = c.replace(/\bmua\s*1\s*(?:tặng|chọn)\s*1(?:\s*quà)?\b/gi, 'Mua 1 tặng');
+    c = c.replace(/\bmua\s*(\d+)\s*chọn\s*1\s*quà\b/gi, 'Mua $1 chọn 1');
     return c.trim();
   }
 
@@ -349,7 +351,9 @@
     }
 
     const colonIdx = b.indexOf(':');
-    const condShort = shortenCondition(b.slice(0, colonIdx));
+    const rawCondPart = b.slice(0, colonIdx);
+    const isChooseOne = /chọn\s*1\b/i.test(rawCondPart);
+    const condShort = shortenCondition(rawCondPart);
     const giftPart = b.slice(colonIdx + 1);
     const rawGifts = giftPart.split(',').map((g) => g.trim()).filter(Boolean);
     const parsed = rawGifts.map(parseGiftItem).filter((p) => p.label);
@@ -401,7 +405,7 @@
 
     if (plushEntries.length >= 2) {
       const uniqueAnimals = Array.from(new Set(plushEntries.map((a) => a.charAt(0).toUpperCase() + a.slice(1).toLowerCase())));
-      formattedParts.push(`Thú bông (${uniqueAnimals.slice(0, 5).join(', ')})`);
+      formattedParts.push(`Thú bông (${uniqueAnimals.slice(0, 5).join(isChooseOne ? ' / ' : ', ')})`);
     } else if (plushEntries.length === 1) {
       const singlePlush = groups.find((g) => /^(chó|vịt|thỏ|gấu|khỉ|voi|ngựa)\s+bông|^thú\s+bông/i.test(g.label));
       if (singlePlush) formattedParts.push(singlePlush.label);
@@ -430,7 +434,7 @@
       formattedParts.push(text);
     }
 
-    const joined = formattedParts.slice(0, 4).join(', ');
+    const joined = formattedParts.slice(0, 4).join(isChooseOne ? ' / ' : ', ');
     return `${condShort}: ${joined}`;
   }
 
