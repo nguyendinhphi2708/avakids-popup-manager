@@ -16,6 +16,7 @@
     keyword: '',
     onlyFlash: false,
     compactPromo: true,
+    compactName: true,
     applyTime: '',
     selectedCodes: new Set(),
     rowQtyMap: {},
@@ -253,6 +254,27 @@
     c = c.replace(/\bmua\s*1\s*(?:tặng|chọn)\s*1(?:\s*quà)?\b/gi, 'Mua 1 tặng');
     c = c.replace(/\bmua\s*(\d+)\s*chọn\s*1\s*quà\b/gi, 'Mua $1 chọn 1');
     return c.trim();
+  }
+
+  function compactProductName(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    s = s.replace(/\s*[-–(]\s*(?:giao\s+)?(?:bao\s*bì|màu|mẫu|hình)[^)]*ngẫu\s+nhiên\)?.*$/gi, '');
+    s = s.replace(/\s*\(?\s*giao\s+(?:bao\s*bì|màu|mẫu|hình).*?\)?\s*$/gi, '');
+    s = s.replace(/\s+cộng\s+miếng\s+ngẫu\s+nhiên/gi, '');
+    s = s.replace(/\s+ngẫu\s+nhiên\s*$/gi, '');
+    s = s.replace(/\(\s*(?:cho\s+)?(?:trẻ|bé|từ)?\s*\d+\s*[-–]\s*\d+\s*(?:tháng|tuổi|kg|m|y)[^)]*\)/gi, '');
+    s = s.replace(/\(\s*(?:trên|từ|dưới)\s*\d+\s*(?:tháng|tuổi|kg)[^)]*\)/gi, '');
+    s = s.replace(/\b(?:dành\s+cho\s+bé|dành\s+cho\s+trẻ|cho\s+bé|cho\s+trẻ)\b/gi, '');
+    s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL)\s+(\d{1,3})\s*(?:miếng|tã)\b/gi, (_, sz, cnt) => `${sz.toUpperCase()}${cnt}`);
+    s = s.replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,\-–/]+$/g, '').trim();
+    return s || String(raw || '').trim();
+  }
+
+  function formatProductNameDisplay(item) {
+    const raw = String(item?.product_name || '').trim();
+    if (!raw) return '';
+    return state.compactName ? compactProductName(raw) : raw;
   }
 
   function extractBrandTag(raw) {
@@ -1245,7 +1267,7 @@
     const imgUrl = getProductImageUrl(item.product_code, item.product_name, item.image_url);
 
     return {
-      name: String(item.product_name || '').trim(),
+      name: formatProductNameDisplay(item),
       price: finalSale,
       originalPrice: finalOrig,
       promo: promoText,
@@ -1498,7 +1520,7 @@
         const origStr = origNum > 0 && saleNum > 0 && origNum > saleNum ? `${formatVND(origNum)}đ` : '';
         const discountPct = Math.round(Number(item.discount_pct) || 0);
         const promoStr = formatPromoDisplay(item);
-        const safeName = escapeHTML(item.product_name || '');
+        const safeName = escapeHTML(formatProductNameDisplay(item));
         const safeBrand = escapeHTML(item.brand || '');
         const safeCat = escapeHTML(item.sub_category || item.category_group || '');
         const safeCode = escapeHTML(item.product_code || '-');
@@ -1632,6 +1654,9 @@
           <span id="ist-filter-count" style="font-size:12px;color:#475569;font-weight:600;white-space:nowrap;">Đang chờ...</span>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;">
+          <label class="ist-toggle-chip">
+            <input type="checkbox" id="ist-compact-name" checked /> Rút gọn tên SP
+          </label>
           <label class="ist-toggle-chip">
             <input type="checkbox" id="ist-compact-promo" checked /> Rút gọn khuyến mãi
           </label>
@@ -1811,6 +1836,11 @@
 
     document.getElementById('ist-search-input')?.addEventListener('input', (e) => {
       state.keyword = e.target.value;
+      renderResults();
+    });
+
+    document.getElementById('ist-compact-name')?.addEventListener('change', (e) => {
+      state.compactName = e.target.checked;
       renderResults();
     });
 
