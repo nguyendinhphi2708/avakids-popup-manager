@@ -903,30 +903,28 @@
                     <span class="w-6 h-6 rounded-full bg-[#E60067] text-white text-xs font-black inline-flex items-center justify-center shrink-0">1</span>
                     <span class="text-sm font-extrabold tracking-tight">Bước 1: Chọn Popup</span>
                 </div>
-                <span class="text-[11px] font-semibold text-[#9d174d]/80 hidden sm:inline">Chọn kích thước &amp; mẫu thiết kế bên dưới</span>
             </div>
 
             <!-- THANH CHỌN LOẠI POPUP (4 NHÓM MẪU MỚI 28 MẪU SVG + MẪU A8 CŨ) -->
             <div id="svg-popup-kind-bar" class="no-print grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 <button type="button" onclick="SvgPopupStudio.setKind('lucgiac')" id="svg-kind-btn-lucgiac" class="svg-kind-tab">
                     <div class="text-xs sm:text-sm font-extrabold">Popup Lục Giác</div>
-                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Cận Date · 66×57,4mm (5 mẫu)</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Cận Date</div>
                 </button>
                 <button type="button" onclick="SvgPopupStudio.setKind('ngang')" id="svg-kind-btn-ngang" class="svg-kind-tab active">
                     <div class="text-xs sm:text-sm font-extrabold">Popup Ngang</div>
-                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Sữa, Tã · 100×46mm (10 mẫu)</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Sữa, Tã</div>
                 </button>
                 <button type="button" onclick="SvgPopupStudio.setKind('muatang')" id="svg-kind-btn-muatang" class="svg-kind-tab">
                     <div class="text-xs sm:text-sm font-extrabold">Mua gì tặng gì</div>
-                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Mua có quà · 100×46mm (10 mẫu)</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Mua có quà</div>
                 </button>
                 <button type="button" onclick="SvgPopupStudio.setKind('a8')" id="svg-kind-btn-a8" class="svg-kind-tab">
                     <div class="text-xs sm:text-sm font-extrabold">In Popup A8</div>
-                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Bán kèm, Lãi gộp · 50×70,5mm (6 mẫu)</div>
+                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">Bán kèm, Lãi gộp</div>
                 </button>
                 <button type="button" onclick="SvgPopupStudio.setKind('legacy')" id="svg-kind-btn-legacy" class="svg-kind-tab col-span-2 sm:col-span-1">
-                    <div class="text-xs sm:text-sm font-extrabold">Mẫu A8</div>
-                    <div class="svg-kind-sub text-[11px] text-slate-500 mt-0.5">A8, A6, Ngang, Giảm ngay, Bát giác</div>
+                    <div class="text-xs sm:text-sm font-extrabold">POPUP CŨ</div>
                 </button>
             </div>
 
@@ -999,7 +997,6 @@
                                 <span class="w-6 h-6 rounded-full bg-[#E60067] text-white text-xs font-black inline-flex items-center justify-center shrink-0">2</span>
                                 <span class="text-sm font-extrabold tracking-tight">Bước 2: Thêm sản phẩm</span>
                             </div>
-                            <span class="text-[11px] font-semibold text-[#9d174d]/80 hidden sm:inline">Chọn từ danh sách · Nhập tay · Tải Excel · IN ĐT</span>
                         </div>
                         <div>
                             <div class="flex border-b border-slate-200 px-3 pt-2 bg-slate-50">
@@ -1098,16 +1095,14 @@
                         <!-- Tờ giấy vàng in mực đen -->
                         <div id="svg-sheet-paper" class="svg-sheet-paper"></div>
 
-                        <div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] text-amber-900 font-semibold leading-snug">
-                            💡 <strong>In mực đen trên giấy vàng:</strong> Bản xem trước hiển thị nền vàng để bạn hình dung thực tế khi gắn giấy vàng vào máy in. Khi in ra giấy vàng, máy chỉ phun mực đen.
-                        </div>
+
 
                         <div class="space-y-2 pt-1">
                             <button type="button" id="svg-btn-print" onclick="SvgPopupStudio.printSheets()" disabled class="w-full py-2.5 px-4 rounded-xl bg-[#e0086f] hover:bg-[#b9055f] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-pink-600/20 transition cursor-pointer">
                                 Nhập số lượng để in
                             </button>
                             <button type="button" id="svg-btn-pdf" onclick="SvgPopupStudio.downloadPdf()" disabled class="w-full py-2 px-4 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 disabled:opacity-50 disabled:cursor-not-allowed text-[#e0086f] font-bold text-xs transition cursor-pointer">
-                                📄 Tải file PDF (nếu máy không hiện bảng in)
+                                📄 Tải PDF
                             </button>
                         </div>
                     </div>
@@ -1460,7 +1455,6 @@
                         </span>
                         <div>
                             <h2 class="text-sm md:text-base font-extrabold tracking-tight">Hàng hóa — Xin Dự Trù &amp; Khuyến Mãi</h2>
-                            <p class="text-[11px] text-pink-50">Chọn nhóm ngành hàng tải Excel Xin Dự Trù hoặc xem Kho quà Web &amp; in tem Khuyến Mãi</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1551,10 +1545,6 @@
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                         <!-- CỘT TRÁI: KHO QUÀ WEB -->
                         <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold text-slate-700">Danh sách quà &amp; sản phẩm mua kèm (tối đa 5 SP / quà)</span>
-                                <span class="text-[11px] text-slate-500">Tick chọn SP rồi bấm <strong>Chọn in mẫu này</strong></span>
-                            </div>
                             <div class="max-h-[680px] overflow-y-auto divide-y divide-slate-100" id="public-promo-list-wrap">
                                 <div class="p-8 text-center text-xs text-slate-400">Đang tải dữ liệu Kho quà Web...</div>
                             </div>
@@ -1566,7 +1556,7 @@
                                 <div class="px-4 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-900 flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <h3 class="text-sm font-black tracking-tight">🖨️ In Tem Khuyến Mãi (8 Mẫu Vàng-Đen)</h3>
-                                        <p class="text-[11px] font-semibold text-slate-800/80">Khu vực in riêng biệt trong Khuyến Mãi · Tối đa 5 sản phẩm/tem</p>
+                                        <p class="text-[11px] font-semibold text-slate-800/80">Tối đa 5 SP/tem</p>
                                     </div>
                                     <span id="public-promo-selected-count" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-slate-900 text-yellow-300">0/5 SP</span>
                                 </div>
@@ -1579,15 +1569,15 @@
 
                                     <!-- Điều kiện chuẩn hóa (cho phép chỉnh tay nếu cần) -->
                                     <div>
-                                        <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Tiêu đề điều kiện trên tem (tự động chuẩn hóa):</label>
+                                        <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Tiêu đề điều kiện:</label>
                                         <input type="text" id="public-promo-cond-input" oninput="PublicPromoPrintStudio.onConditionInput(this.value)" placeholder="VD: Khi mua 1 sản phẩm" class="ava-input text-xs py-1.5 px-3 font-bold">
                                     </div>
 
                                     <!-- Chọn 1 trong 8 mẫu thiết kế -->
                                     <div>
                                         <div class="flex items-center justify-between mb-1.5">
-                                            <span class="text-[11px] font-extrabold text-slate-700">Chọn mẫu thiết kế (8 mẫu):</span>
-                                            <span id="public-promo-tpl-name" class="text-[11px] font-bold text-[#E60067]">Mẫu 1: Vé quà trái</span>
+                                            <span class="text-[11px] font-extrabold text-slate-700">Chọn mẫu (8 mẫu):</span>
+                                            <span id="public-promo-tpl-name" class="text-[11px] font-bold text-[#E60067]">Mẫu 1</span>
                                         </div>
                                         <div id="public-promo-tpl-grid" class="grid grid-cols-4 gap-2"></div>
                                     </div>
@@ -1639,7 +1629,6 @@
                         <span class="w-8 h-8 rounded-xl bg-white/20 inline-flex items-center justify-center text-base">📱</span>
                         <div>
                             <h2 class="text-sm sm:text-base font-extrabold tracking-tight">IN ĐT — Quét mã NCC tạo Link In</h2>
-                            <p class="text-[11px] text-indigo-100">Quét mã vạch trên sản phẩm → đối chiếu MSP → lấy giá mới nhất → Copy link gửi Zalo</p>
                         </div>
                     </div>
                     <button type="button" onclick="App.switchView('user')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
@@ -1648,12 +1637,6 @@
                 </div>
 
                 <div class="p-3.5 sm:p-4 space-y-4">
-                    <!-- Trạng thái dữ liệu -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span id="mobile-barcode-status" class="font-bold text-slate-700">Đang tải bảng đối chiếu Barcode NCC...</span>
-                        <span id="mobile-catalog-status" class="font-semibold text-emerald-700">Đang kiểm tra kho giá...</span>
-                    </div>
-
                     <!-- Khung Camera Quét Mã -->
                     <div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1663,7 +1646,7 @@
                             </button>
                             <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
                                 <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-indigo-600">
-                                <span>Tự động thêm vào DS khi quét trúng</span>
+                                <span>Tự thêm khi quét</span>
                             </label>
                         </div>
                         <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden"></div>
@@ -4649,8 +4632,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 14:35',
-            version: '2027.01.01-1435',
+            updatedAt: '01/01/2027 14:48',
+            version: '2027.01.01-1448',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -23292,7 +23275,7 @@
             setTemplate(idx) {
                 this.tplIndex = Math.max(0, Math.min(7, Number(idx) || 0));
                 const lbl = document.getElementById('public-promo-tpl-name');
-                if (lbl) lbl.textContent = this.TEMPLATE_NAMES[this.tplIndex];
+                if (lbl) lbl.textContent = `Mẫu ${this.tplIndex + 1}`;
                 this.renderTemplateGrid();
                 this.renderLivePreview();
             },
@@ -24079,7 +24062,7 @@
                         <button type="button" onclick="SvgPopupStudio.selectTemplate(${idx})" class="svg-tpl-card ${active ? 'active' : ''}">
                             <div class="svg-tpl-thumb">${MAUIN.render(rk, idx, sample, true)}</div>
                             <div class="text-[11px] font-extrabold text-center ${active ? 'text-[#e0086f]' : 'text-slate-700'} truncate">
-                                Mẫu ${idx + 1}: ${this.esc(tplName)}
+                                Mẫu ${idx + 1}
                             </div>
                         </button>
                     `;
@@ -24276,7 +24259,7 @@
                 } finally {
                     if (btn) {
                         btn.disabled = false;
-                        btn.textContent = '📄 Tải file PDF (nếu máy không hiện bảng in)';
+                        btn.textContent = '📄 Tải PDF';
                     }
                 }
             }
