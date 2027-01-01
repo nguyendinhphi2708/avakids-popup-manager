@@ -481,7 +481,7 @@
     const manualTab = candidates.find((el) => /nhập\s*tay|thủ\s*công/i.test(el.textContent || ''));
     const batchTab = candidates.find((el) => /đồng\s*loạt|tự\s*động|excel/i.test(el.textContent || ''));
     const imageTab =
-      document.getElementById('tab-btn-image-match') ||
+      document.getElementById('tab-btn-mobile-scan') ||
       candidates.find((el) => /in\s*theo\s*ảnh/i.test(el.textContent || ''));
     if (manualTab && batchTab && manualTab.parentElement === batchTab.parentElement) {
       return { parent: manualTab.parentElement, manualTab, batchTab, imageTab };
@@ -1610,9 +1610,9 @@
 
     const btnImage = document.createElement('button');
     btnImage.type = 'button';
-    btnImage.id = 'ist-tab-image-btn';
+    btnImage.id = 'ist-tab-mobile-btn';
     btnImage.className = 'ist-tab-btn';
-    btnImage.innerHTML = `<svg ${iconAttrs}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>In từ ảnh</span>`;
+    btnImage.innerHTML = `<svg ${iconAttrs}><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>IN ĐT</span>`;
 
     tabBar.appendChild(btnSuper);
     tabBar.appendChild(btnManual);
@@ -1738,7 +1738,10 @@
     btnManual.addEventListener('click', () => switchMode('manual'));
     btnSuper.addEventListener('click', () => switchMode('super'));
     btnBatch.addEventListener('click', () => switchMode('batch'));
-    btnImage.addEventListener('click', () => switchMode('image'));
+    btnImage.addEventListener('click', () => {
+      if (window.HomeCommsManager && HomeCommsManager.isOpen) HomeCommsManager.close();
+      if (window.App && typeof App.switchView === 'function') App.switchView('mobile-scan');
+    });
 
     const setMap = {
       group: () => state.selectedGroups,
