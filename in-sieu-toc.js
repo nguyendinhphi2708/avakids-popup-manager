@@ -263,10 +263,15 @@
     s = s.replace(/\s*\(?\s*giao\s+(?:bao\s*bì|màu|mẫu|hình).*?\)?\s*$/gi, '');
     s = s.replace(/\s+cộng\s+miếng\s+ngẫu\s+nhiên/gi, '');
     s = s.replace(/\s+ngẫu\s+nhiên\s*$/gi, '');
+    // Bỏ ngoặc dư thừa: tuổi/cân nặng/combo/bịch/gói/lốc/thùng
     s = s.replace(/\(\s*(?:cho\s+)?(?:trẻ|bé|từ)?\s*\d+\s*[-–]\s*\d+\s*(?:tháng|tuổi|kg|m|y)[^)]*\)/gi, '');
     s = s.replace(/\(\s*(?:trên|từ|dưới)\s*\d+\s*(?:tháng|tuổi|kg)[^)]*\)/gi, '');
+    s = s.replace(/\(\s*(?:combo\s*\d+|\d+\s*(?:bịch|gói|lốc|hộp|lon|chai|túi|miếng))[^)]*\)/gi, '');
+    // Bỏ từ nối thừa & "/bịch", "/gói"
     s = s.replace(/\b(?:dành\s+cho\s+bé|dành\s+cho\s+trẻ|cho\s+bé|cho\s+trẻ)\b/gi, '');
-    s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL)\s+(\d{1,3})\s*(?:miếng|tã)\b/gi, (_, sz, cnt) => `${sz.toUpperCase()}${cnt}`);
+    s = s.replace(/\s*\/\s*(?:bịch|gói|túi)\b/gi, '');
+    // Rút gọn size + số miếng (+ tặng thêm): "size L 48 + 4 miếng" -> "L48+4", "size L 48 miếng" -> "L48"
+    s = s.replace(/\bsize\s+(NB|S|M|L|XL|XXL|XXXL)\s+(\d{1,3})(?:\s*\+\s*(\d{1,3}))?\s*(?:miếng|tã)?\b/gi, (_, sz, cnt, bonus) => `${sz.toUpperCase()}${cnt}${bonus ? '+' + bonus : ''}`);
     s = s.replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,\-–/]+$/g, '').trim();
     return s || String(raw || '').trim();
   }
