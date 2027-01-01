@@ -4626,8 +4626,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 10:35',
-            version: '2027.01.01-1035',
+            updatedAt: '01/01/2027 10:42',
+            version: '2027.01.01-1042',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -13962,13 +13962,7 @@
                     .print-page { width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; page-break-after: always; }
                     .print-page:last-child { page-break-after: auto; }
                     .print-page img { max-width: 100%; max-height: 282mm; width: auto; height: auto; object-fit: contain; display: block; }
-                </style></head><body>${imgTags}<script>window.onload = function () { setTimeout(function () { window.print(); }, 180); };<\/script>
-    <!-- Phóng to 2x mẫu tem Khuyến Mãi khi rê chuột -->
-    <div id="promo-tpl-zoom-popover" class="fixed z-[9999] hidden pointer-events-none rounded-2xl border-2 border-slate-900 bg-[#fef08a] shadow-2xl p-2" style="width: 680px; max-width: 92vw;">
-        <div id="promo-tpl-zoom-title" class="text-[11px] font-black text-slate-900 mb-1 px-1 flex items-center justify-between"></div>
-        <div id="promo-tpl-zoom-body" class="w-full rounded-lg overflow-hidden"></div>
-    </div>
-</body></html>`);
+                </style></head><body>${imgTags}<script>window.onload = function () { setTimeout(function () { window.print(); }, 180); };<\/script></body></html>`);
                 win.document.close();
             },
 
@@ -23202,11 +23196,11 @@
             queue: [],
 
             TEMPLATE_NAMES: [
-                'Mẫu 1: Vé quà trái',
-                'Mẫu 2: Vát chéo phải',
+                'Mẫu 1: Quà trên + Bảng rộng',
+                'Mẫu 2: Điều kiện trên + Thẻ bo',
                 'Mẫu 3: Ruy băng trên',
                 'Mẫu 4: Thẻ treo lỗ đục',
-                'Mẫu 5: Khung dấu cộng',
+                'Mẫu 5: Tiêu đề đôi + Sọc rộng',
                 'Mẫu 6: Tem nổ + Lưới',
                 'Mẫu 7: Bảng + Thanh dưới',
                 'Mẫu 8: Khung viền nổi'
@@ -23294,13 +23288,13 @@
                     title.innerHTML = `<span>🔍 ${Utils.escapeHTML(this.TEMPLATE_NAMES[tplIdx] || '')} (Phóng to 2x trên nền giấy vàng)</span><span class="text-[10px] font-bold text-slate-600">In thực tế: mực đen trên giấy vàng</span>`;
                 }
                 body.innerHTML = this.renderSvgCard(tplIdx, payload, false);
-                pop.classList.remove('hidden');
+                pop.style.display = 'block';
                 this.moveZoom(evt);
             },
 
             moveZoom(evt) {
                 const pop = document.getElementById('promo-tpl-zoom-popover');
-                if (!pop || pop.classList.contains('hidden') || !evt) return;
+                if (!pop || pop.style.display === 'none' || !evt) return;
                 const pw = pop.offsetWidth || 680;
                 const ph = pop.offsetHeight || 420;
                 const vw = window.innerWidth;
@@ -23317,7 +23311,7 @@
 
             hideZoom() {
                 const pop = document.getElementById('promo-tpl-zoom-popover');
-                if (pop) pop.classList.add('hidden');
+                if (pop) pop.style.display = 'none';
             },
 
             buildPayload(gift) {
@@ -23490,30 +23484,29 @@
 
                 let body = `<rect x="0" y="0" width="100" height="58" fill="${PAPER}"/>`;
                 if (tplIdx === 0) {
-                    const condSz = this.fitFontSize(rawCond, 60, 3.1, 2.0);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.5" fill="none" stroke="${K}" stroke-width=".85"/>` +
-                        `<rect x="2.5" y="2.5" width="27.5" height="53" rx="1.8" fill="${K}"/>` +
-                        `<line x1="31.2" y1="3" x2="31.2" y2="55" stroke="${K}" stroke-width=".55" stroke-dasharray="1.4 1.1"/>` +
-                        `<circle cx="31.2" cy="1.8" r="1.8" fill="${W === 'none' ? '#ffffff' : W}" stroke="${K}" stroke-width=".6"/>` +
-                        `<circle cx="31.2" cy="56.2" r="1.8" fill="${W === 'none' ? '#ffffff' : W}" stroke="${K}" stroke-width=".6"/>` +
-                        `<rect x="6" y="4.8" width="20.5" height="4.4" rx="1.2" fill="${KNOCKOUT}"/><text x="16.25" y="7" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.35" font-weight="900" ${F}>TẶNG NGAY</text>` +
-                        this.giftIconSvg(11.5, 10.6, 9.2, KNOCKOUT) +
-                        gNameSideLines.map((ln, i) => `<text x="16.25" y="${25 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="${this.fitFontSize(ln, 24.5, 2.3, 1.65)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
-                        `<rect x="5" y="45.8" width="22.5" height="4.4" rx="1.2" fill="${KNOCKOUT}"/><text x="16.25" y="48" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.0" font-weight="900" ${F}>${gCode}</text>` +
-                        `<text x="33.5" y="6.8" dominant-baseline="central" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
-                        `<line x1="33.5" y1="10.2" x2="95.5" y2="10.2" stroke="${K}" stroke-width=".55"/>` +
-                        renderRows(33.5, 12.0, 62.5, 7.8, 0.95, 'divider');
+                    // Mẫu 1 (Mới): Thanh Quà đen trên cùng + Điều kiện nổi + 5 dòng sản phẩm rộng hết khổ 94mm (chữ to rõ)
+                    const topGift = `TẶNG NGAY: ${gNameWideLines[0] || ''}`;
+                    const topSz = this.fitFontSize(topGift, 72, 2.5, 1.85);
+                    const condSz = this.fitFontSize(rawCond, 88, 2.8, 1.95);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".9"/>` +
+                        `<rect x="3" y="3" width="94" height="10.2" rx="1.4" fill="${K}"/>` +
+                        this.giftIconSvg(4.8, 4.3, 7.2, KNOCKOUT) +
+                        `<text x="13.5" y="6.3" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${topSz}" font-weight="900" ${F}>${this.esc(topGift)}</text>` +
+                        `<text x="13.5" y="10.3" dominant-baseline="central" fill="#ffffff" font-size="2.0" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>` +
+                        `<rect x="3" y="14.0" width="94" height="4.8" rx="1.0" fill="none" stroke="${K}" stroke-width=".55"/><text x="50" y="16.4" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
+                        renderRows(3, 19.6, 94, 6.8, 0.5, 'divider');
                 } else if (tplIdx === 1) {
-                    const condSz = this.fitFontSize(rawCond, 59, 3.1, 2.0);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
-                        `<polygon points="69,1.8 98.2,1.8 98.2,56.2 63,56.2" fill="${K}"/>` +
-                        `<text x="4" y="6.8" dominant-baseline="central" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
-                        `<line x1="4" y1="9.8" x2="64" y2="9.8" stroke="${K}" stroke-width=".5"/>` +
-                        renderRows(3.8, 11.6, 60.5, 7.8, 0.95, 'sku-black') +
-                        `<text x="82.5" y="7.5" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.7" font-weight="900" ${F}>TẶNG NGAY</text>` +
-                        this.giftIconSvg(77.5, 11, 9.5, KNOCKOUT) +
-                        gNameSideLines.map((ln, i) => `<text x="82.5" y="${26 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="${this.fitFontSize(ln, 24.5, 2.25, 1.65)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
-                        `<rect x="69.5" y="46.5" width="25" height="4.4" rx="1.2" fill="${KNOCKOUT}"/><text x="82" y="48.7" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="2.0" font-weight="900" ${F}>${gCode}</text>`;
+                    // Mẫu 2 (Mới): Điều kiện trên + 5 thẻ khung bo rộng hết khổ 93mm + Chân Quà đen dưới cùng (chữ to rõ)
+                    const condSz = this.fitFontSize(rawCond, 88, 2.95, 2.0);
+                    const botTitle = `TẶNG NGAY: ${gNameWideLines[0] || ''}`;
+                    const botSz = this.fitFontSize(botTitle, 78, 2.4, 1.8);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".9"/>` +
+                        `<rect x="3" y="3" width="94" height="5.8" rx="1.2" fill="${K}"/><text x="50" y="5.9" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
+                        renderRows(3.2, 9.7, 93.6, 6.6, 0.65, 'pill') +
+                        `<rect x="3" y="46.2" width="94" height="8.6" rx="1.4" fill="${K}"/>` +
+                        this.giftIconSvg(5, 47.2, 6.4, KNOCKOUT) +
+                        `<text x="13" y="49.1" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${botSz}" font-weight="900" ${F}>${this.esc(botTitle)}</text>` +
+                        `<text x="13" y="52.4" dominant-baseline="central" fill="#ffffff" font-size="1.95" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>`;
                 } else if (tplIdx === 2) {
                     const topTitle = `TẶNG NGAY: ${gNameWideLines[0] || ''}`;
                     const topSz = this.fitFontSize(topTitle, 66, 2.4, 1.75);
@@ -23540,18 +23533,21 @@
                         `<text x="22.5" y="48.8" dominant-baseline="central" fill="${KNOCKOUT}" font-size="${botSz}" font-weight="900" ${F}>${this.esc(botTitle)}</text>` +
                         `<text x="22.5" y="51.9" dominant-baseline="central" fill="#ffffff" font-size="1.95" font-weight="700" ${F}>${this.esc(gNameWideLines[1] ? gNameWideLines[1] + ' · ' : '')}Mã quà: ${gCode}</text>`;
                 } else if (tplIdx === 4) {
-                    const condSz = this.fitFontSize(rawCond, 56, 2.95, 1.95);
-                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".85"/>` +
-                        `<rect x="3.5" y="3.5" width="61.5" height="51" rx="2" fill="none" stroke="${K}" stroke-width=".7"/>` +
-                        `<text x="6" y="7.2" dominant-baseline="central" fill="${K}" font-size="${condSz}" font-weight="900" ${F}>${cond}</text>` +
-                        `<line x1="6" y1="10.2" x2="62.5" y2="10.2" stroke="${K}" stroke-width=".45"/>` +
-                        renderRows(4.8, 11.6, 59, 7.6, 0.75, 'divider') +
-                        `<rect x="68" y="3.5" width="28.5" height="51" rx="2" fill="${K}"/>` +
-                        `<circle cx="66.5" cy="29" r="3.4" fill="${K}" stroke="${KNOCKOUT}" stroke-width=".7"/><text x="66.5" y="29.1" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="4.4" font-weight="900" ${F}>+</text>` +
-                        `<text x="82.5" y="8.2" dominant-baseline="central" text-anchor="middle" fill="${KNOCKOUT}" font-size="2.7" font-weight="900" ${F}>TẶNG NGAY</text>` +
-                        this.giftIconSvg(77.5, 11.2, 9.2, KNOCKOUT) +
-                        gNameSideLines.map((ln, i) => `<text x="82.5" y="${25.5 + i * 3.8}" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-size="${this.fitFontSize(ln, 24.5, 2.2, 1.65)}" font-weight="800" ${F}>${this.esc(ln)}</text>`).join('') +
-                        `<rect x="71" y="47" width="23" height="4.2" rx="1.1" fill="${KNOCKOUT}"/><text x="82.5" y="49.1" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="1.95" font-weight="900" ${F}>${gCode}</text>`;
+                    // Mẫu 5 (Mới): Tiêu đề đôi Quà đen trái + Điều kiện phải + 5 dòng rộng hết khổ 94mm (chữ to rõ)
+                    const gBoxLines = this.wrapText(cleanGiftName, 26, 2);
+                    const condLines = this.wrapText(rawCond, 18, 2);
+                    const g1Sz = this.fitFontSize(gBoxLines[0] || '', 47, 2.25, 1.7);
+                    const c1Sz = this.fitFontSize(condLines[0] || '', 30, 2.4, 1.75);
+                    body += `<rect x="1.8" y="1.8" width="96.4" height="54.4" rx="2.2" fill="none" stroke="${K}" stroke-width=".9"/>` +
+                        `<rect x="3" y="3" width="58" height="13.5" rx="1.5" fill="${K}"/>` +
+                        this.giftIconSvg(4.8, 4.6, 7.2, KNOCKOUT) +
+                        `<text x="13.2" y="6.0" dominant-baseline="central" fill="${KNOCKOUT}" font-size="2.0" font-weight="900" ${F}>TẶNG NGAY · ${gCode}</text>` +
+                        `<text x="13.2" y="9.8" dominant-baseline="central" fill="#ffffff" font-size="${g1Sz}" font-weight="800" ${F}>${this.esc(gBoxLines[0] || '')}</text>` +
+                        (gBoxLines[1] ? `<text x="13.2" y="13.4" dominant-baseline="central" fill="#ffffff" font-size="1.85" font-weight="700" ${F}>${this.esc(gBoxLines[1])}</text>` : '') +
+                        `<rect x="62.2" y="3" width="34.8" height="13.5" rx="1.5" fill="none" stroke="${K}" stroke-width=".7"/>` +
+                        `<text x="79.6" y="${condLines[1] ? 7.6 : 9.75}" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="${c1Sz}" font-weight="900" ${F}>${this.esc(condLines[0] || '')}</text>` +
+                        (condLines[1] ? `<text x="79.6" y="12.2" dominant-baseline="central" text-anchor="middle" fill="${K}" font-size="${this.fitFontSize(condLines[1], 30, 2.25, 1.7)}" font-weight="900" ${F}>${this.esc(condLines[1])}</text>` : '') +
+                        renderRows(3, 17.8, 94, 7.0, 0.5, 'sku-black');
                 } else if (tplIdx === 5) {
                     const starPts = Array.from({ length: 24 }, (_, k) => {
                         const ang = (k * Math.PI) / 12;
@@ -24437,6 +24433,12 @@
     </script>
     <script src="in-sieu-toc.js?v=20261215a"></script>
     <div id="svg-print-host"></div>
+
+    <!-- Phóng to 2x mẫu tem Khuyến Mãi khi rê chuột -->
+    <div id="promo-tpl-zoom-popover" style="display:none; position:fixed; z-index:99999; pointer-events:none; width:680px; max-width:92vw; background:#fef08a; border:2px solid #0f172a; border-radius:16px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); padding:8px;">
+        <div id="promo-tpl-zoom-title" style="font-size:11px; font-weight:900; color:#0f172a; margin-bottom:4px; padding:0 4px; display:flex; align-items:center; justify-content:space-between;"></div>
+        <div id="promo-tpl-zoom-body" style="width:100%; border-radius:8px; overflow:hidden;"></div>
+    </div>
 </body>
 </html>
 
