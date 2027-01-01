@@ -735,7 +735,7 @@
                 box-sizing: border-box;
                 display: grid;
                 justify-content: center;
-                align-content: center;
+                align-content: start;
                 overflow: hidden;
                 margin: 0;
             }
@@ -4649,8 +4649,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 14:22',
-            version: '2027.01.01-1422',
+            updatedAt: '01/01/2027 14:35',
+            version: '2027.01.01-1435',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -23752,7 +23752,7 @@
                     @page { size: A4 portrait; margin: 0; }
                     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
                     body { margin: 0; padding: 0; background: #f1f5f9; font-family: 'Be Vietnam Pro', 'Lexend', Arial, sans-serif; }
-                    .a4-sheet { width: 210mm; height: 296.4mm; margin: 6mm auto; background: #fff; display: grid; grid-template-columns: repeat(2, 97mm); grid-auto-rows: 58mm; gap: 3.5mm; justify-content: center; align-content: center; padding: 5mm; overflow: hidden; page-break-after: always; break-after: page; }
+                    .a4-sheet { width: 210mm; height: 296.4mm; margin: 6mm auto; background: #fff; display: grid; grid-template-columns: repeat(2, 97mm); grid-auto-rows: 58mm; gap: 3.5mm; justify-content: center; align-content: start; padding: 5mm; overflow: hidden; page-break-after: always; break-after: page; }
                     .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
                     .promo-slot { width: 97mm; height: 58mm; overflow: hidden; }
                     .promo-slot svg { width: 100%; height: 100%; display: block; }
