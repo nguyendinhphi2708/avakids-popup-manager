@@ -1055,11 +1055,11 @@
                                     </div>
                                     <div class="md:col-span-3">
                                         <label class="ava-label" id="manual-lbl-orig-price">Giá gốc <span class="text-slate-400 font-normal">(bỏ trống nếu không có)</span></label>
-                                        <input type="text" id="manual-original-price" placeholder="VD: 450.000" class="ava-input tabular-nums">
+                                        <input type="text" id="manual-original-price" oninput="ProductController.formatThousandInput(this)" placeholder="VD: 450.000" class="ava-input tabular-nums">
                                     </div>
                                     <div class="md:col-span-3">
                                         <label class="ava-label">Giá giảm <span class="text-rose-500">*</span></label>
-                                        <input type="text" id="manual-price" placeholder="VD: 250.000" class="ava-input font-bold text-ava-pink tabular-nums">
+                                        <input type="text" id="manual-price" oninput="ProductController.formatThousandInput(this)" placeholder="VD: 250.000" class="ava-input font-bold text-ava-pink tabular-nums">
                                     </div>
                                     <div class="md:col-span-4">
                                         <label class="ava-label">Khuyến mãi</label>
@@ -4691,8 +4691,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 09:12',
-            version: '2027.01.02-0912',
+            updatedAt: '02/01/2027 09:20',
+            version: '2027.01.02-0920',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -6295,6 +6295,22 @@
                     return;
                 }
                 Utils.showToast("Đã thêm sản phẩm thành công!");
+            },
+
+            formatThousandInput(el) {
+                if (!el) return;
+                const raw = String(el.value || '');
+                // Nếu người dùng gõ chữ (VD: GIẢM SỐC, 50%...) thì giữ nguyên
+                if (/[^0-9.,\s]/.test(raw)) return;
+                const digits = raw.replace(/\D/g, '');
+                if (!digits) {
+                    el.value = '';
+                    return;
+                }
+                const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                if (el.value !== formatted) {
+                    el.value = formatted;
+                }
             },
 
             onManualNearExpiryChange(checked) {
