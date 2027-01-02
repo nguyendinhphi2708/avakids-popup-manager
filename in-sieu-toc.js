@@ -15,6 +15,7 @@
     dropdownSearch: {},
     keyword: '',
     onlyFlash: false,
+    nearExpiry: false,
     compactPromo: true,
     compactName: true,
     applyTime: '',
@@ -1270,12 +1271,18 @@
 
     let finalSale = saleNum > 0 ? formatAvaPrice(saleNum) : formatAvaPrice(origNum);
     let finalOrig = '';
-    if (origNum > 0 && saleNum > 0 && Math.abs(origNum - saleNum) > 1e-6) {
+    let promoText = formatPromoDisplay(item);
+
+    if (state.nearExpiry) {
+      const baseNum = origNum > 0 ? origNum : saleNum;
+      const halfNum = Math.round(baseNum * 0.5);
+      finalOrig = baseNum > 0 ? formatAvaPrice(baseNum) : '';
+      finalSale = halfNum > 0 ? formatAvaPrice(halfNum) : '';
+      promoText = '';
+    } else if (origNum > 0 && saleNum > 0 && Math.abs(origNum - saleNum) > 1e-6) {
       finalOrig = formatAvaPrice(origNum);
       finalSale = formatAvaPrice(saleNum);
     }
-
-    const promoText = formatPromoDisplay(item);
     const applyDate = (state.applyTime || '').trim() || 'AVAKIDS';
     const imgUrl = getProductImageUrl(item.product_code, item.product_name, item.image_url);
 
@@ -1527,12 +1534,15 @@
         const key = makeItemKey(item);
         const isChecked = state.selectedCodes.has(key);
         const rowQty = state.rowQtyMap[key] || 1;
-        const saleNum = Number(item.sale_price) || 0;
-        const origNum = Number(item.original_price) || 0;
+        const rawSale = Number(item.sale_price) || 0;
+        const rawOrig = Number(item.original_price) || 0;
+        const baseNear = rawOrig > 0 ? rawOrig : rawSale;
+        const saleNum = state.nearExpiry ? Math.round(baseNear * 0.5) : rawSale;
+        const origNum = state.nearExpiry ? baseNear : rawOrig;
         const saleStr = saleNum > 0 ? `${formatVND(saleNum)}đ` : '';
         const origStr = origNum > 0 && saleNum > 0 && origNum > saleNum ? `${formatVND(origNum)}đ` : '';
-        const discountPct = Math.round(Number(item.discount_pct) || 0);
-        const promoStr = formatPromoDisplay(item);
+        const discountPct = state.nearExpiry ? (baseNear > 0 ? 50 : 0) : Math.round(Number(item.discount_pct) || 0);
+        const promoStr = state.nearExpiry ? '' : formatPromoDisplay(item);
         const safeName = escapeHTML(formatProductNameDisplay(item));
         const safeBrand = escapeHTML(item.brand || '');
         const safeCat = escapeHTML(item.sub_category || item.category_group || '');
@@ -1675,6 +1685,9 @@
           </label>
           <label class="ist-toggle-chip">
             <input type="checkbox" id="ist-flash-only" /> Chỉ Flash Sale
+          </label>
+          <label class="ist-toggle-chip" style="border-color:#fca5a5;color:#be123c;">
+            <input type="checkbox" id="ist-near-expiry" /> CẬN DATE (-50%)
           </label>
           <button type="button" id="ist-reset-filter-btn" class="ist-btn" style="padding:6px 10px;">Xóa lọc</button>
           <button type="button" id="ist-refresh-btn" class="ist-btn ist-btn-primary" style="padding:6px 10px;">Làm mới giá</button>
@@ -1864,6 +1877,11 @@
 
     document.getElementById('ist-flash-only')?.addEventListener('change', (e) => {
       state.onlyFlash = e.target.checked;
+      renderResults();
+    });
+
+    document.getElementById('ist-near-expiry')?.addEventListener('change', (e) => {
+      state.nearExpiry = e.target.checked;
       renderResults();
     });
 
