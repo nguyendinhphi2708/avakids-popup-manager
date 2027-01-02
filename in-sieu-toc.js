@@ -15,7 +15,6 @@
     dropdownSearch: {},
     keyword: '',
     onlyFlash: false,
-    rowNearMap: {},
     compactPromo: true,
     compactName: true,
     applyTime: '',
@@ -499,9 +498,6 @@
     if (safePromo) {
       parts.push(state.compactPromo ? compactPromoText(safePromo) : safePromo);
     }
-    if (item.is_flash_sale && !parts.some((p) => /flash\s*sale/i.test(p))) {
-      parts.unshift('FLASH SALE');
-    }
     return parts.join('\n');
   }
 
@@ -582,8 +578,6 @@
       }
       #ist-tab-mobile-btn { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-color: #fb7185; color: #be123c; font-weight: 800; box-shadow: 0 2px 8px rgba(230, 0, 103, 0.14); }
       #ist-tab-mobile-btn:hover { background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%); border-color: #e60067; }
-      .ist-row-near-wrap { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #be123c; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 7px; padding: 4px 7px; cursor: pointer; user-select: none; white-space: nowrap; }
-      .ist-row-near-wrap input { width: 14px; height: 14px; accent-color: #e60067; cursor: pointer; margin: 0; }
       .ist-tab-btn.active {
         background: var(--ava-pink, #D81B76);
         color: #ffffff;
@@ -1277,14 +1271,7 @@
     let finalOrig = '';
     let promoText = formatPromoDisplay(item);
 
-    const isRowNear = Boolean(state.rowNearMap[makeItemKey(item)]);
-    if (isRowNear) {
-      const baseNum = origNum > 0 ? origNum : saleNum;
-      const halfNum = Math.round(baseNum * 0.5);
-      finalOrig = baseNum > 0 ? formatAvaPrice(baseNum) : '';
-      finalSale = halfNum > 0 ? formatAvaPrice(halfNum) : '';
-      promoText = '';
-    } else if (origNum > 0 && saleNum > 0 && Math.abs(origNum - saleNum) > 1e-6) {
+    if (origNum > 0 && saleNum > 0 && Math.abs(origNum - saleNum) > 1e-6) {
       finalOrig = formatAvaPrice(origNum);
       finalSale = formatAvaPrice(saleNum);
     }
@@ -1540,16 +1527,12 @@
         const key = makeItemKey(item);
         const isChecked = state.selectedCodes.has(key);
         const rowQty = state.rowQtyMap[key] || 1;
-        const rawSale = Number(item.sale_price) || 0;
-        const rawOrig = Number(item.original_price) || 0;
-        const isNear = Boolean(state.rowNearMap[key]);
-        const baseNear = rawOrig > 0 ? rawOrig : rawSale;
-        const saleNum = isNear ? Math.round(baseNear * 0.5) : rawSale;
-        const origNum = isNear ? baseNear : rawOrig;
+        const saleNum = Number(item.sale_price) || 0;
+        const origNum = Number(item.original_price) || 0;
         const saleStr = saleNum > 0 ? `${formatVND(saleNum)}đ` : '';
         const origStr = origNum > 0 && saleNum > 0 && origNum > saleNum ? `${formatVND(origNum)}đ` : '';
-        const discountPct = isNear ? (baseNear > 0 ? 50 : 0) : Math.round(Number(item.discount_pct) || 0);
-        const promoStr = isNear ? '' : formatPromoDisplay(item);
+        const discountPct = Math.round(Number(item.discount_pct) || 0);
+        const promoStr = formatPromoDisplay(item);
         const safeName = escapeHTML(formatProductNameDisplay(item));
         const safeBrand = escapeHTML(item.brand || '');
         const safeCat = escapeHTML(item.sub_category || item.category_group || '');
@@ -1588,7 +1571,6 @@
                 ${origStr ? `<div class="ist-orig">${origStr}</div>` : ''}
               </div>
               <input type="number" min="1" class="ist-row-qty" data-idx="${idx}" value="${rowQty}" title="Số lượng tem" />
-              <label class="ist-row-near-wrap" title="Cận Date: Giảm 50% & bỏ khuyến mãi"><input type="checkbox" class="ist-row-near" data-idx="${idx}" ${isNear ? 'checked' : ''} /><span>Cận date</span></label>
               <button type="button" class="ist-btn ist-btn-pink ist-row-add" data-idx="${idx}">+ Thêm</button>
             </div>
           </div>
@@ -1614,16 +1596,6 @@
         const val = Math.max(1, parseInt(e.target.value, 10) || 1);
         state.rowQtyMap[key] = val;
         e.target.value = String(val);
-      });
-    });
-
-    listEl.querySelectorAll('.ist-row-near').forEach((chk) => {
-      chk.addEventListener('change', (e) => {
-        const idx = Number(e.target.getAttribute('data-idx'));
-        const key = makeItemKey(rows[idx]);
-        if (e.target.checked) state.rowNearMap[key] = true;
-        else delete state.rowNearMap[key];
-        renderResults();
       });
     });
 
