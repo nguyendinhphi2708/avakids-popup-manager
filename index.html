@@ -1150,6 +1150,9 @@
                             <button type="button" id="svg-btn-print" onclick="SvgPopupStudio.printSheets()" disabled class="w-full py-2.5 px-4 rounded-xl bg-[#e0086f] hover:bg-[#b9055f] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-pink-600/20 transition cursor-pointer">
                                 Nhập số lượng để in
                             </button>
+                            <button type="button" id="svg-btn-bridge-a4" onclick="SvgPopupStudio.printToA4Bridge()" disabled class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-yellow-300 font-extrabold text-xs transition cursor-pointer" title="Gửi thẳng sang máy in Brother INA4 ở quầy (dùng được từ iPhone, Android, 4G)">
+                                📡 In thẳng INA4 (Brother)
+                            </button>
                             <button type="button" id="svg-btn-pdf" onclick="SvgPopupStudio.downloadPdf()" disabled class="w-full py-2 px-4 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 disabled:opacity-50 disabled:cursor-not-allowed text-[#e0086f] font-bold text-xs transition cursor-pointer">
                                 📄 Tải PDF
                             </button>
@@ -1674,6 +1677,9 @@
                                     <button type="button" id="public-promo-btn-print-all" onclick="PublicPromoPrintStudio.printNow(false)" disabled class="w-full py-2.5 px-4 rounded-xl bg-[#e0086f] hover:bg-[#b9055f] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-pink-600/20 transition cursor-pointer">
                                         🖨️ In tất cả (A4)
                                     </button>
+                                    <button type="button" id="public-promo-btn-bridge-a4" onclick="PublicPromoPrintStudio.printToA4Bridge()" disabled class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-yellow-300 font-extrabold text-xs transition cursor-pointer" title="Gửi thẳng sang máy in Brother INA4 ở quầy (dùng được từ iPhone, Android, 4G)">
+                                        📡 In thẳng INA4 (Brother)
+                                    </button>
                                 </div>
                             </div>
 
@@ -1782,15 +1788,26 @@
                         </div>
                     </div>
 
-                    <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2.5">
-                        <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                            <span>Copy Link In (<span id="mobile-copy-btn-count">0</span> SP)</span>
-                        </button>
-                        <button type="button" onclick="MobileScannerManager.sendToDesktopPrint()" class="py-2.5 px-4 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-300 font-extrabold text-xs sm:text-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            <span id="mobile-open-print-label">Mở In Popup</span>
-                        </button>
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="MobileScannerManager.sendToDesktopPrint(true)" class="flex-1 min-w-[140px] py-2.5 px-3.5 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Chuyển sang trang In và bật lệnh In ngay (PC & Android)">
+                                <span>🖨️ In ngay</span>
+                            </button>
+                            <button type="button" onclick="MobileScannerManager.printDirectA4Bridge()" class="flex-1 min-w-[155px] py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Gửi lệnh in thẳng tới máy Brother INA4 ở quầy (iPhone/iOS, Android, 4G đều in được)">
+                                <span>📡 In thẳng INA4</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="flex-1 min-w-[160px] py-2 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#E60067] border border-pink-200 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                <span>Copy Link In (<span id="mobile-copy-btn-count">0</span> SP)</span>
+                            </button>
+                            <button type="button" onclick="MobileScannerManager.sendToDesktopPrint(false)" class="py-2 px-3.5 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-300 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                <span id="mobile-open-print-label">Mở In Popup</span>
+                            </button>
+                        </div>
+                        <div id="mobile-a4-bridge-status" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></div>
                     </div>
                 </div>
             </div>
@@ -4744,9 +4761,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 12:26',
-            version: '2027.01.02-1226',
-            note: 'In Popup Khuyến Mãi: đưa Bước 3 vào cột phải hết khoảng trống, giữ ảnh quà khi thêm, phóng to tên quà dưới TẶNG NGAY & bỏ giao mẫu ngẫu nhiên'
+            updatedAt: '02/01/2027 12:42',
+            version: '2027.01.02-1242',
+            note: 'Cả 2 chế độ In: nút In ngay (Android/PC) & Trạm In ngầm Brother INA4 qua Supabase (iOS/Android/4G)'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -24359,9 +24376,11 @@
             renderQueue() {
                 const cntBadge = document.getElementById('public-promo-queue-count-badge');
                 const printBtn = document.getElementById('public-promo-btn-print-all');
+                const bridgeBtn = document.getElementById('public-promo-btn-bridge-a4');
                 const list = document.getElementById('public-promo-queue-list');
                 if (cntBadge) cntBadge.textContent = `${this.queue.length} tem`;
                 if (printBtn) printBtn.disabled = this.queue.length === 0;
+                if (bridgeBtn) bridgeBtn.disabled = this.queue.length === 0;
                 if (!list) return;
 
                 if (this.queue.length === 0) {
@@ -24451,6 +24470,11 @@
                     @media print { body { background: #fff; } .a4-sheet { margin: 0; } }
                 </style></head><body>${pagesHtml}<script>window.onload=function(){ var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(); ready.then(function(){ setTimeout(function(){ window.print(); }, 250); }); };<\/script></body></html>`);
                 w.document.close();
+            },
+
+            async printToA4Bridge() {
+                if (typeof AvaA4Bridge === 'undefined') return;
+                await AvaA4Bridge.printPromoStudio();
             }
         };
         window.PublicPromoPrintStudio = PublicPromoPrintStudio;
@@ -24803,6 +24827,7 @@
                 const indEl = document.getElementById('svg-page-indicator');
                 const btnPrint = document.getElementById('svg-btn-print');
                 const btnPdf = document.getElementById('svg-btn-pdf');
+                const btnBridgeA4 = document.getElementById('svg-btn-bridge-a4');
                 if (!cfg || !paperEl) return;
 
                 const items = this.getActiveQueueItems();
@@ -24822,6 +24847,7 @@
                     paperEl.innerHTML = `<div class="col-span-full opacity-60 max-w-[260px] mx-auto">${MAUIN.render(rk, this.tplIndex, sample, true)}</div>`;
                     if (btnPrint) { btnPrint.disabled = true; btnPrint.textContent = 'Nhập số lượng để in'; }
                     if (btnPdf) btnPdf.disabled = true;
+                    if (btnBridgeA4) btnBridgeA4.disabled = true;
                     return;
                 }
 
@@ -24833,6 +24859,12 @@
                     btnPrint.textContent = `In ${items.length} tem, ${totalPages} tờ ${this.paper}`;
                 }
                 if (btnPdf) btnPdf.disabled = false;
+                if (btnBridgeA4) btnBridgeA4.disabled = false;
+            },
+
+            async printToA4Bridge() {
+                if (typeof AvaA4Bridge === 'undefined') return;
+                await AvaA4Bridge.printSvgStudio();
             },
 
             async printSheets() {
@@ -25839,7 +25871,7 @@
                 return added;
             },
 
-            async sendToDesktopPrint() {
+            async sendToDesktopPrint(autoPrint = false) {
                 if (this.queue.length === 0) {
                     alert('Danh sách đã quét đang trống!');
                     return;
@@ -25883,7 +25915,9 @@
 
                 if (giftItems.length > 0 && normalItems.length === 0) {
                     App.switchView('promo');
-                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    if (autoPrint) {
+                        setTimeout(() => { PublicPromoPrintStudio.printNow(false); }, 180);
+                    } else if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
                         Utils.showToast(`Đã chuyển ${addedGifts} Tem Khuyến Mãi sang mục Khuyến Mãi!`);
                     }
                 } else {
@@ -25891,7 +25925,13 @@
                     if (hasNearExpiry && window.SvgPopupStudio && typeof window.SvgPopupStudio.setKind === 'function') {
                         window.SvgPopupStudio.setKind('lucgiac');
                     }
-                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    if (autoPrint) {
+                        setTimeout(() => {
+                            if (window.SvgPopupStudio && typeof window.SvgPopupStudio.printSheets === 'function') {
+                                window.SvgPopupStudio.printSheets();
+                            }
+                        }, 220);
+                    } else if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
                         const msg = addedGifts > 0
                             ? `Đã chuyển ${normalItems.length} SP sang In Popup & ${addedGifts} Tem KM sang Hàng hóa → Khuyến Mãi!`
                             : `Đã chuyển ${normalItems.length} SP (giá mới nhất) sang trang In Popup!`;
@@ -25899,9 +25939,211 @@
                     }
                 }
                 return;
+            },
+
+            async printDirectA4Bridge() {
+                if (this.queue.length === 0) {
+                    alert('Danh sách đã quét đang trống!');
+                    return;
+                }
+                await this.sendToDesktopPrint(false);
+                // Đợi DOM cập nhật xong rồi gửi qua Trạm In INA4
+                setTimeout(async () => {
+                    const normalItems = this.queue.filter((it) => !it.isGift);
+                    const giftItems = this.queue.filter((it) => it.isGift);
+                    if (normalItems.length > 0 && typeof AvaA4Bridge !== 'undefined') {
+                        await AvaA4Bridge.printSvgStudio('mobile-a4-bridge-status');
+                    } else if (giftItems.length > 0 && typeof AvaA4Bridge !== 'undefined') {
+                        await AvaA4Bridge.printPromoStudio('mobile-a4-bridge-status');
+                    }
+                }, 150);
             }
         };
         window.MobileScannerManager = MobileScannerManager;
+
+        const AvaA4Bridge = {
+            setStatus(elId, type, msg) {
+                const el = elId ? document.getElementById(elId) : null;
+                if (el) {
+                    el.classList.remove('hidden');
+                    el.className = type === 'error'
+                        ? 'text-xs font-bold px-3 py-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-700'
+                        : (type === 'done'
+                            ? 'text-xs font-bold px-3 py-2 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : 'text-xs font-bold px-3 py-2 rounded-xl border bg-amber-50 border-amber-200 text-amber-900');
+                    el.textContent = msg;
+                }
+                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                    Utils.showToast(msg);
+                }
+            },
+
+            resolveShop() {
+                if (typeof OrderManager !== 'undefined' && typeof OrderManager.getSelectedShop === 'function') {
+                    const s = OrderManager.getSelectedShop();
+                    if (s && s.id) return s;
+                }
+                let sid = '';
+                try { sid = localStorage.getItem('avakids_order_shop_id') || ''; } catch (_) {}
+                if (!sid) {
+                    sid = prompt('Nhập Mã Shop để gửi lệnh in tới máy Brother INA4 ở quầy (VD: 28415 hoặc AVK_HCM_PTB):', 'AVK_HCM_PTB') || 'AVK_HCM_PTB';
+                    sid = String(sid).trim();
+                    try { localStorage.setItem('avakids_order_shop_id', sid); } catch (_) {}
+                }
+                return { id: sid, name: sid };
+            },
+
+            async svgToPngBase64(svgMarkup, widthPx = 1654, heightPx = 2339) {
+                return new Promise((resolve, reject) => {
+                    const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = widthPx;
+                            canvas.height = heightPx;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, widthPx, heightPx);
+                            ctx.drawImage(img, 0, 0, widthPx, heightPx);
+                            URL.revokeObjectURL(url);
+                            const dataUrl = canvas.toDataURL('image/png');
+                            resolve(dataUrl.replace(/^data:image\/\w+;base64,/i, ''));
+                        } catch (err) {
+                            URL.revokeObjectURL(url);
+                            reject(err);
+                        }
+                    };
+                    img.onerror = (e) => {
+                        URL.revokeObjectURL(url);
+                        reject(new Error('Không render được ảnh SVG để in'));
+                    };
+                    img.src = url;
+                });
+            },
+
+            async sendA4Pages(pageSvgList, statusElId, summaryTitle) {
+                if (!pageSvgList || pageSvgList.length === 0) return;
+                if (typeof supabaseClient === 'undefined') {
+                    alert('Chưa kết nối Supabase!');
+                    return;
+                }
+                const shop = this.resolveShop();
+                this.setStatus(statusElId, 'pending', `⏳ Đang tạo ${pageSvgList.length} trang A4 & gửi tới máy INA4 (Shop ${shop.id})...`);
+
+                try {
+                    const jobIds = [];
+                    for (let i = 0; i < pageSvgList.length; i++) {
+                        const base64Only = await this.svgToPngBase64(pageSvgList[i], 1654, 2339);
+                        const jobRow = {
+                            shop_id: shop.id,
+                            shop_name: shop.name || shop.id,
+                            printer_slot: 99,
+                            printer_name: 'INA4',
+                            printer_ip: 'WINDOWS_A4',
+                            printer_port: 0,
+                            paper_width_mm: 210,
+                            image_base64: base64Only,
+                            order_summary: {
+                                custName: summaryTitle || 'In Popup A4',
+                                custPhone: `Trang ${i + 1}/${pageSvgList.length}`,
+                                total: 0,
+                                staffName: ''
+                            },
+                            status: 'pending'
+                        };
+                        const { data, error } = await supabaseClient.from('print_jobs').insert(jobRow).select('id, status').single();
+                        if (error) throw error;
+                        if (data?.id) jobIds.push(data.id);
+                    }
+
+                    this.setStatus(statusElId, 'pending', `📡 Đã gửi ${jobIds.length} tờ A4 tới Shop ${shop.id}. Đang chờ máy Brother INA4 in...`);
+                    const lastId = jobIds[jobIds.length - 1];
+                    for (let attempt = 0; attempt < 18; attempt++) {
+                        await new Promise((r) => setTimeout(r, 1000));
+                        const { data: stRow } = await supabaseClient.from('print_jobs').select('status, error_message, printer_name').eq('id', lastId).single();
+                        if (!stRow) continue;
+                        if (stRow.status === 'done') {
+                            this.setStatus(statusElId, 'done', `✅ Đã gửi & in xong ${jobIds.length} tờ A4 trên máy ${stRow.printer_name || 'INA4'}!`);
+                            return;
+                        }
+                        if (stRow.status === 'error') {
+                            this.setStatus(statusElId, 'error', `❌ Lỗi in INA4: ${stRow.error_message || 'Không in được'}`);
+                            return;
+                        }
+                    }
+                    this.setStatus(statusElId, 'error', `⚠️ Chưa thấy Trạm In tại Shop ${shop.id} phản hồi. Hãy kiểm tra file CAI_TRAM_IN_AVAKIDS_95SHOP.bat đang chạy trên máy tính có máy in INA4.`);
+                } catch (err) {
+                    this.setStatus(statusElId, 'error', `❌ Lỗi gửi lệnh in A4: ${err?.message || err}`);
+                }
+            },
+
+            async printSvgStudio(statusElId = '') {
+                if (typeof SvgPopupStudio === 'undefined') return;
+                await SvgPopupStudio.ensureBrowserFontsLoaded();
+                MAUIN.clearMetrics();
+                const items = SvgPopupStudio.getActiveQueueItems();
+                const rk = SvgPopupStudio.activeRenderKind();
+                const cfg = SvgPopupStudio.KINDS[rk];
+                if (!cfg || items.length === 0) {
+                    alert('Chưa có sản phẩm nào có số lượng > 0 để in!');
+                    return;
+                }
+                const paper = 'A4';
+                const perPage = cfg.perPage[paper] || 12;
+                const cols = cfg.cols[paper] || 2;
+                const sw = 210;
+                const sh = 297;
+                const totalPages = Math.ceil(items.length / perPage);
+
+                let padX = 2, padY = 2.5, colGap = 3, rowGap = 2.5;
+                if (rk === 'lucgiac') { padX = 2; padY = 3; colGap = 2.5; rowGap = 3.5; }
+                else if (rk === 'a8') { padX = 2; padY = 2.5; colGap = 1.6; rowGap = 2.2; }
+                else if (rk === 'a8t') { padX = 3; padY = 1.5; colGap = 3; rowGap = 1.5; }
+
+                const pageSvgs = [];
+                for (let p = 0; p < totalPages; p++) {
+                    const slice = items.slice(p * perPage, (p + 1) * perPage);
+                    const innerCards = slice.map((it, idx) => {
+                        const col = idx % cols;
+                        const row = Math.floor(idx / cols);
+                        const x = padX + col * (cfg.wMm + colGap);
+                        const y = padY + row * (cfg.hMm + rowGap);
+                        const cardSvg = MAUIN.render(rk, SvgPopupStudio.tplIndex, it, true)
+                            .replace(/^<svg[^>]*>/i, `<svg x="${x}" y="${y}" width="${cfg.wMm}" height="${cfg.hMm}" viewBox="0 0 ${cfg.wMm} ${cfg.hMm}">`);
+                        return cardSvg;
+                    }).join('');
+                    pageSvgs.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="2339" viewBox="0 0 ${sw} ${sh}"><rect width="${sw}" height="${sh}" fill="#ffffff"/>${innerCards}</svg>`);
+                }
+                await this.sendA4Pages(pageSvgs, statusElId, `In Popup (${items.length} tem)`);
+            },
+
+            async printPromoStudio(statusElId = '') {
+                if (typeof PublicPromoPrintStudio === 'undefined' || PublicPromoPrintStudio.queue.length === 0) {
+                    alert('Danh sách chờ in Khuyến Mãi đang trống!');
+                    return;
+                }
+                const jobs = PublicPromoPrintStudio.queue;
+                const perPage = 8;
+                const totalPages = Math.ceil(jobs.length / perPage);
+                const pageSvgs = [];
+                for (let p = 0; p < totalPages; p++) {
+                    const slice = jobs.slice(p * perPage, (p + 1) * perPage);
+                    const innerCards = slice.map((j, idx) => {
+                        const col = idx % 2;
+                        const row = Math.floor(idx / 2);
+                        const x = 3.5 + col * (100 + 3);
+                        const y = 10 + row * (58 + 5);
+                        return PublicPromoPrintStudio.renderSvgCard(j.tplIdx ?? PublicPromoPrintStudio.tplIndex, j.payload, true)
+                            .replace(/^<svg[^>]*>/i, `<svg x="${x}" y="${y}" width="100" height="58" viewBox="0 0 100 58">`);
+                    }).join('');
+                    pageSvgs.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="2339" viewBox="0 0 210 297"><rect width="210" height="297" fill="#ffffff"/>${innerCards}</svg>`);
+                }
+                await this.sendA4Pages(pageSvgs, statusElId, `In Tem KM (${jobs.length} tem)`);
+            }
+        };
+        window.AvaA4Bridge = AvaA4Bridge;
 
         const SharePopupLink = {
             encode(obj) {

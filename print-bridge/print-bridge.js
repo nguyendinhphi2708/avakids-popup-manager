@@ -14,6 +14,60 @@ const { execSync } = require('child_process');
 const DEFAULT_SUPABASE_URL = 'https://anknaltyafulhkoaupyc.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
 
+function detectWindowsA4Printer(preferredName = 'INA4') {
+    if (process.platform !== 'win32') return '';
+    try {
+        const ps = 'Get-Printer | Select-Object Name, Default | ConvertTo-Json -Compress';
+        const out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 4000 }).trim();
+        if (!out) return '';
+        const parsed = JSON.parse(out);
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        const pref = String(preferredName || 'INA4').trim().toLowerCase();
+        const exact = list.find((p) => p && String(p.Name || '').trim().toLowerCase() === pref);
+        if (exact) return exact.Name;
+        const ina4 = list.find((p) => p && /ina4/i.test(String(p.Name || '')));
+        if (ina4) return ina4.Name;
+        const brother = list.find((p) => p && /brother|hl-l23|mfc-|dcp-/i.test(String(p.Name || '')));
+        if (brother) return brother.Name;
+        const def = list.find((p) => p && p.Default);
+        return (def && def.Name) || (list[0] && list[0].Name) || '';
+    } catch (_) {
+        return '';
+    }
+}
+
+function printPngToWindowsA4Printer(base64Str, printerName) {
+    if (process.platform !== 'win32') {
+        throw new Error('Chi ho tro in A4 Windows tren may tinh Windows');
+    }
+    const os = require('os');
+    const cleanB64 = String(base64Str || '').replace(/^data:image\/\w+;base64,/i, '').trim();
+    const imgBuf = Buffer.from(cleanB64, 'base64');
+    const tmpFile = path.join(os.tmpdir(), `avakids_a4_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.png`);
+    fs.writeFileSync(tmpFile, imgBuf);
+
+    try {
+        const safePrinter = String(printerName || '').replace(/'/g, "''");
+        const safePath = tmpFile.replace(/'/g, "''");
+        const psScript = [
+            "Add-Type -AssemblyName System.Drawing;",
+            `$img = [System.Drawing.Image]::FromFile('${safePath}');`,
+            "$pd = New-Object System.Drawing.Printing.PrintDocument;",
+            safePrinter ? `$pd.PrinterSettings.PrinterName = '${safePrinter}';` : '',
+            "$pd.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0,0,0,0);",
+            "$a4 = $pd.PrinterSettings.PaperSizes | Where-Object { $_.Kind -eq 'A4' } | Select-Object -First 1;",
+            "if ($a4) { $pd.DefaultPageSettings.PaperSize = $a4; }",
+            "$pd.PrintController = New-Object System.Drawing.Printing.StandardPrintController;",
+            "$pd.add_PrintPage({ param($s, $e) $e.Graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic; $e.Graphics.DrawImage($img, $e.PageBounds); $e.HasMorePages = $false; });",
+            "try { $pd.Print(); } finally { $img.Dispose(); $pd.Dispose(); }"
+        ].filter(Boolean).join(' ');
+
+        execSync(`powershell -NoProfile -STA -Command "${psScript.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 30000 });
+    } finally {
+        try { fs.unlinkSync(tmpFile); } catch (_) {}
+    }
+}
+
 function detectWindowsPrinterIps() {
     if (process.platform !== 'win32') return [];
     try {
@@ -361,6 +415,35 @@ async function processPendingJobs(cfg) {
                 continue;
             }
 
+            const isA4Job = Number(job.paper_width_mm) >= 200 || Number(job.printer_slot) === 99 || /^INA4$/i.test(String(job.printer_name || ''));
+            if (isA4Job) {
+                const a4Name = detectWindowsA4Printer(job.printer_name || 'INA4');
+                if (!a4Name) {
+                    throw new Error('Khong tim thay may in A4 (INA4 / Brother) tren may tinh Windows.');
+                }
+                const claimedA4 = await claimPendingJob(cfg, job.id, 'printing', {
+                    printer_ip: 'WINDOWS_A4',
+                    printer_port: 0,
+                    printer_name: a4Name
+                });
+                if (!claimedA4) {
+                    console.log(`${tagBase}: May thu ngan khac da nhan in don A4 nay -> bo qua.`);
+                    continue;
+                }
+                console.log(`${tagBase} -> [A4] ${a4Name}: Dang in ra may Brother INA4...`);
+                printPngToWindowsA4Printer(claimedA4.image_base64 || job.image_base64, a4Name);
+                await updateJobStatus(cfg, job.id, {
+                    status: 'done',
+                    printer_ip: 'WINDOWS_A4',
+                    printer_port: 0,
+                    printer_name: a4Name,
+                    printed_at: new Date().toISOString(),
+                    error_message: null
+                });
+                console.log(`${tagBase} -> [A4] ${a4Name}: IN THANH CONG!`);
+                continue;
+            }
+
             const target = resolvePrinterForJob(cfg, job);
             const claimed = await claimPendingJob(cfg, job.id, 'printing', {
                 printer_ip: target.ip,
@@ -409,8 +492,10 @@ function startBridge() {
     console.log(' AVAKIDS PRINT BRIDGE - EPSON TM-T81III (TCP/IP 9100)');
     console.log('==========================================================');
     console.log(` Shop ID   : ${cfg.shopId}`);
+    const a4Detected = detectWindowsA4Printer('INA4');
     console.log(` May in 1  : ${cfg.printer1Name} (${cfg.printer1Ip || 'Chua thay IP'})`);
     console.log(` May in 2  : ${cfg.printer2Name} (${cfg.printer2Ip || 'Chua thay IP'})`);
+    console.log(` May in A4 : ${a4Detected || 'Chua thay INA4 / Brother'}`);
     console.log(` Supabase  : ${cfg.supabaseUrl}`);
     console.log(` Chu ky quet: ${cfg.pollIntervalMs} ms`);
     console.log(' Trang thai: DANG CHO LENH IN TU DIEN THOAI / LAPTOP...');
