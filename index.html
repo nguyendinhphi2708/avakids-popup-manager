@@ -5993,7 +5993,7 @@
                 str = str.replace(/[đĐ\sVNĐvnd]/g, '');
 
                 let isFloatDetected = false;
-                if (!isNaN(raw) && String(raw).includes('.')) {
+                if (typeof raw === 'number' && !isNaN(raw) && String(raw).includes('.')) {
                     isFloatDetected = true;
                 } else if (str.includes('.') && !str.includes(',')) {
                     const parts = str.split('.');
