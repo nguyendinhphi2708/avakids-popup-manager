@@ -17,7 +17,7 @@ const DEFAULT_SUPABASE_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
 function detectWindowsA4Printer(preferredName = 'INA4') {
     if (process.platform !== 'win32') return '';
     try {
-        const ps = 'Get-Printer | Select-Object Name, Default | ConvertTo-Json -Compress';
+        const ps = 'Get-Printer | Select-Object Name, DriverName, Default | ConvertTo-Json -Compress';
         const out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 4000 }).trim();
         if (!out) return '';
         const parsed = JSON.parse(out);
@@ -27,7 +27,7 @@ function detectWindowsA4Printer(preferredName = 'INA4') {
         if (exact) return exact.Name;
         const ina4 = list.find((p) => p && /ina4/i.test(String(p.Name || '')));
         if (ina4) return ina4.Name;
-        const brother = list.find((p) => p && /brother|hl-l23|mfc-|dcp-/i.test(String(p.Name || '')));
+        const brother = list.find((p) => p && /brother|hl-l23|mfc-|dcp-/i.test(`${p.Name || ''} ${p.DriverName || ''}`));
         if (brother) return brother.Name;
         const def = list.find((p) => p && p.Default);
         return (def && def.Name) || (list[0] && list[0].Name) || '';
