@@ -1,0 +1,10 @@
+{
+  "name": "avakids-popup-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "He thong quan ly & in popup gia, deal Telegram va tram in nhiet AVAKids",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process'); for(const f of fs.readdirSync('js')) cp.execFileSync('node',['--check','js/'+f],{stdio:'inherit'}); cp.execFileSync('node',['--check','in-sieu-toc.js'],{stdio:'inherit'}); cp.execFileSync('node',['--check','print-bridge/print-bridge.js'],{stdio:'inherit'}); console.log('Syntax OK');\""
+  }
+}

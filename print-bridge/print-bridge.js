@@ -120,6 +120,7 @@ function detectWindowsPrinterIps() {
 
 function loadConfig() {
     const cfgPath = path.join(__dirname, 'config.json');
+    const localCfgPath = path.join(__dirname, 'config.local.json');
     const examplePath = path.join(__dirname, 'config.example.json');
     let raw = {};
     const readJsonSafe = (p) => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
@@ -131,6 +132,13 @@ function loadConfig() {
             fs.writeFileSync(cfgPath, JSON.stringify(raw, null, 2), 'utf8');
             console.log('[PrintBridge] Da tao config.json tu config.example.json');
         } catch (_) {}
+    }
+    if (fs.existsSync(localCfgPath)) {
+        try {
+            raw = Object.assign({}, raw, readJsonSafe(localCfgPath));
+        } catch (err) {
+            console.warn('[PrintBridge] Loi doc config.local.json:', err.message);
+        }
     }
 
     let detected = [];
@@ -426,15 +434,51 @@ async function updateJobStatus(cfg, id, patch) {
     });
 }
 
+const recentIdempotencyKeys = new Map();
+function isDuplicateIdempotencyKey(key, now = Date.now(), ttlMs = 5 * 60 * 1000) {
+    if (!key) return false;
+    for (const [k, ts] of recentIdempotencyKeys.entries()) {
+        if (now - ts > ttlMs) recentIdempotencyKeys.delete(k);
+    }
+    const prev = recentIdempotencyKeys.get(key);
+    return Boolean(prev && (now - prev) <= ttlMs);
+}
+
+function recordIdempotencyKey(key, now = Date.now()) {
+    if (key) recentIdempotencyKeys.set(key, now);
+}
+
+async function cleanupOldPrintJobs(cfg, daysToKeep = 7) {
+    try {
+        const cutoff = new Date(Date.now() - Math.max(1, daysToKeep) * 86400 * 1000).toISOString();
+        await sbFetch(cfg, `print_jobs?shop_id=eq.${encodeURIComponent(cfg.shopId)}&status=in.(done,error)&created_at=lt.${encodeURIComponent(cutoff)}`, {
+            method: 'DELETE',
+            headers: { Prefer: 'return=minimal' }
+        });
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
 async function processPendingJobs(cfg) {
     const query = `print_jobs?shop_id=eq.${encodeURIComponent(cfg.shopId)}&status=eq.pending&order=created_at.asc&limit=5`;
     const jobs = await sbFetch(cfg, query);
-    if (!Array.isArray(jobs) || jobs.length === 0) return;
+    if (!Array.isArray(jobs) || jobs.length === 0) return 0;
 
     const maxAgeMs = (cfg.maxJobAgeMinutes || 15) * 60 * 1000;
     for (const job of jobs) {
         const tagBase = `[${new Date().toLocaleTimeString('vi-VN')}] Job ${String(job.id).slice(0, 8)}`;
         try {
+            const idemKey = job.order_summary && job.order_summary.idempotency_key ? String(job.order_summary.idempotency_key) : '';
+            if (isDuplicateIdempotencyKey(idemKey)) {
+                const dupClaimed = await claimPendingJob(cfg, job.id, 'done', {
+                    error_message: 'Bo qua in trung (idempotency)'
+                });
+                if (dupClaimed) console.log(`${tagBase}: Bo qua job trung idempotency (${idemKey}).`);
+                continue;
+            }
+
             const ageMs = job.created_at ? (Date.now() - new Date(job.created_at).getTime()) : 0;
             if (ageMs > maxAgeMs) {
                 const expired = await claimPendingJob(cfg, job.id, 'error', {
@@ -461,6 +505,7 @@ async function processPendingJobs(cfg) {
                 }
                 console.log(`${tagBase} -> [A4] ${a4Name}: Dang in ra may Brother INA4...`);
                 printPngToWindowsA4Printer(claimedA4.image_base64 || job.image_base64, a4Name);
+                recordIdempotencyKey(idemKey);
                 await updateJobStatus(cfg, job.id, {
                     status: 'done',
                     printer_ip: 'WINDOWS_A4',
@@ -492,6 +537,7 @@ async function processPendingJobs(cfg) {
                 feedLinesAfterCut: cfg.feedLinesAfterCut
             });
             await sendTcp9100(target.ip, target.port, escBuf, cfg.timeoutMs);
+            recordIdempotencyKey(idemKey);
 
             await updateJobStatus(cfg, job.id, {
                 status: 'done',
@@ -512,6 +558,45 @@ async function processPendingJobs(cfg) {
             } catch (_) {}
         }
     }
+    return jobs.length;
+}
+
+function computeNextPollDelay({ baseIntervalMs = 1200, hadJobs = false, idleStreak = 0, maxIntervalMs = 5000 } = {}) {
+    const base = Math.max(700, Number(baseIntervalMs) || 1200);
+    const maxDelay = Math.max(base, Number(maxIntervalMs) || 5000);
+    if (hadJobs) {
+        return Math.max(400, Math.min(base, 600));
+    }
+    if (idleStreak <= 3) {
+        return base;
+    }
+    return Math.min(maxDelay, Math.round(base * Math.pow(1.4, idleStreak - 3)));
+}
+
+let heartbeatDisabled = false;
+async function sendHeartbeat(cfg, extra = {}) {
+    if (heartbeatDisabled) return false;
+    try {
+        await sbFetch(cfg, 'print_bridge_heartbeats?on_conflict=shop_id', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: {
+                shop_id: cfg.shopId,
+                printer1_ip: cfg.printer1Ip || '',
+                printer2_ip: cfg.printer2Ip || '',
+                printer_a4_name: extra.a4Detected || cfg.printerA4Name || '',
+                last_seen_at: new Date().toISOString(),
+                pid: process.pid
+            }
+        });
+        return true;
+    } catch (err) {
+        const msg = String(err && err.message || '');
+        if (/404|42P01|print_bridge_heartbeats/i.test(msg)) {
+            heartbeatDisabled = true;
+        }
+        return false;
+    }
 }
 
 function startBridge() {
@@ -527,29 +612,65 @@ function startBridge() {
     console.log(` May in 2  : ${cfg.printer2Name} (${cfg.printer2Ip || 'Chua thay IP'})`);
     console.log(` May in A4 : ${a4Detected || 'Chua thay INA4 / Brother'}`);
     console.log(` Supabase  : ${cfg.supabaseUrl}`);
-    console.log(` Chu ky quet: ${cfg.pollIntervalMs} ms`);
+    console.log(` Chu ky quet: ${cfg.pollIntervalMs} ms (Adaptive Backoff toi da 5000 ms)`);
     console.log(' Trang thai: DANG CHO LENH IN TU DIEN THOAI / LAPTOP...');
     console.log('==========================================================\n');
 
     let busy = false;
+    let idleStreak = 0;
+    let lastHeartbeatAt = 0;
+    let lastCleanupAt = 0;
+
     const tick = async () => {
         if (busy) return;
         busy = true;
+        let hadJobs = false;
         try {
-            await processPendingJobs(cfg);
+            const count = await processPendingJobs(cfg);
+            hadJobs = count > 0;
+            idleStreak = hadJobs ? 0 : (idleStreak + 1);
+
+            const now = Date.now();
+            if (now - lastHeartbeatAt >= 30000) {
+                lastHeartbeatAt = now;
+                sendHeartbeat(cfg, { a4Detected }).catch(() => {});
+            }
+            if (now - lastCleanupAt >= 6 * 3600 * 1000) {
+                lastCleanupAt = now;
+                cleanupOldPrintJobs(cfg, 7).catch(() => {});
+            }
         } catch (err) {
+            idleStreak = 0;
             console.warn(`[${new Date().toLocaleTimeString('vi-VN')}] Canh bao quet Supabase:`, err.message);
         } finally {
             busy = false;
+            const nextMs = computeNextPollDelay({
+                baseIntervalMs: cfg.pollIntervalMs,
+                hadJobs,
+                idleStreak
+            });
+            setTimeout(tick, nextMs);
         }
     };
 
     tick();
-    setInterval(tick, cfg.pollIntervalMs);
 }
 
 if (require.main === module) {
     startBridge();
 }
 
-module.exports = { decodePng, pngBase64ToEscPos, sendTcp9100, detectWindowsPrinterIps, resolvePrinterForJob, claimPendingJob, processPendingJobs };
+module.exports = {
+    decodePng,
+    pngBase64ToEscPos,
+    sendTcp9100,
+    detectWindowsPrinterIps,
+    resolvePrinterForJob,
+    claimPendingJob,
+    processPendingJobs,
+    computeNextPollDelay,
+    sendHeartbeat,
+    isDuplicateIdempotencyKey,
+    recordIdempotencyKey,
+    cleanupOldPrintJobs
+};

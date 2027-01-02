@@ -1,0 +1,25 @@
+{
+  "name": "AVAKids Popup Manager",
+  "short_name": "AVAKids Popup",
+  "description": "Quan ly & in popup gia, scan ma vach, theo doi deal AVAKids",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF5F9",
+  "theme_color": "#DC1467",
+  "icons": [
+    {
+      "src": "LOGO.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "LOGO.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
