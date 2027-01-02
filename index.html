@@ -862,7 +862,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap justify-end">
+            <div id="header-main-nav-group" class="flex items-center gap-2 flex-wrap justify-end">
                 <button type="button" onclick="App.switchView('order')" id="btn-view-order" class="ava-dup-hidden">
                     <i data-feather="file-plus" class="w-4 h-4"></i>
                     <span>TẠO ĐƠN HÀNG</span>
@@ -1731,21 +1731,8 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- 1C. IN ĐT: QUÉT MÃ NCC -> ĐỐI CHIẾU MÃ SP -> COPY LINK IN -->
+        <!-- 1C. IN ĐT: QUÉT MÃ NCC -> ĐỐI CHIẾU MÃ SP -> IN TRẠM INA4 -->
         <section id="mobile-scan-view" class="no-print hidden w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 space-y-4">
-            <!-- Thanh tiêu đề đồng bộ AVAKids -->
-            <div class="ava-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 border border-pink-200/80" style="background: linear-gradient(90deg, #FED7AA 0%, #FBCFE8 100%);">
-                <div class="flex items-center gap-2.5 text-[#881337]">
-                    <span class="w-8 h-8 rounded-xl bg-[#E60067] text-white inline-flex items-center justify-center shrink-0 shadow-sm">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    </span>
-                    <h2 class="text-sm sm:text-base font-extrabold tracking-tight">Scan Mã Sản Phẩm</h2>
-                </div>
-                <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-200 text-xs font-bold shadow-sm transition cursor-pointer">
-                    ← Quay lại In Popup
-                </button>
-            </div>
-
             <!-- Bố cục 2 cột (PC) / Xếp dọc gọn (Mobile) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- CỘT TRÁI: CAMERA & NHẬP MÃ -->
@@ -1838,14 +1825,18 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="MobileScannerManager.sendToDesktopPrint(true)" class="flex-1 min-w-[140px] py-2.5 px-3.5 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Chuyển sang trang In và bật lệnh In ngay (PC & Android)">
-                                <span>🖨️ In ngay</span>
-                            </button>
-                            <button type="button" onclick="MobileScannerManager.printDirectA4Bridge()" class="flex-1 min-w-[155px] py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Gửi lệnh in thẳng tới máy Brother INA4 ở quầy (iPhone/iOS, Android, 4G đều in được)">
-                                <span>📡 In thẳng INA4</span>
-                            </button>
+                        <!-- Tem giá demo xem trước mẫu vừa chọn -->
+                        <div class="rounded-xl border border-amber-300/80 bg-amber-50/50 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-700">
+                                <span>👁️ Tem giá mẫu đang chọn:</span>
+                                <span id="mobile-demo-template-label" class="text-[#E60067]">Mẫu 1</span>
+                            </div>
+                            <div id="mobile-demo-template-preview" class="bg-[#FFE600] border border-amber-400 rounded-lg p-2 max-w-[260px] mx-auto shadow-sm"></div>
                         </div>
+
+                        <button type="button" onclick="MobileScannerManager.printDirectA4Bridge()" class="w-full py-3 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-black text-sm sm:text-base shadow-md transition cursor-pointer inline-flex items-center justify-center gap-2" title="In thẳng tới máy Brother INA4 ở quầy (giữ nguyên màn hình)">
+                            <span>🖨️ IN</span>
+                        </button>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 min-w-[165px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Tải file cài đặt 1 lần trên máy tính gắn máy in Brother INA4">
                                 <span>⚙️ Tải Trạm In INA4 (.bat)</span>
@@ -22395,6 +22386,8 @@
                 const adminView = document.getElementById("admin-view");
                 if (forecastView) forecastView.classList.toggle("hidden", viewName !== 'forecast' && viewName !== 'promo');
                 if (mobileScanView) mobileScanView.classList.toggle("hidden", viewName !== 'mobile-scan');
+                const mainNavGroup = document.getElementById("header-main-nav-group");
+                if (mainNavGroup) mainNavGroup.classList.toggle("hidden", viewName === 'mobile-scan');
                 if (viewName !== 'mobile-scan' && typeof MobileScannerManager !== 'undefined') MobileScannerManager.stopCamera();
                 const btnUser = document.getElementById("btn-view-user");
                 const btnOrder = document.getElementById("btn-view-order");
@@ -25304,6 +25297,40 @@
                     }
                     tSel.value = String(Math.min(maxT - 1, Number(SvgPopupStudio.tplIndex || 0)));
                 }
+                this.renderDemoTemplatePreview();
+            },
+
+            renderDemoTemplatePreview() {
+                const box = document.getElementById('mobile-demo-template-preview');
+                const lbl = document.getElementById('mobile-demo-template-label');
+                if (!box || typeof SvgPopupStudio === 'undefined' || typeof MAUIN === 'undefined') return;
+                const rk = SvgPopupStudio.activeRenderKind();
+                const tplIdx = Number(SvgPopupStudio.tplIndex || 0);
+                if (lbl) lbl.textContent = `${SvgPopupStudio.KINDS[rk]?.label || rk} · Mẫu ${tplIdx + 1}`;
+
+                const firstNormal = (this.queue || []).find((it) => !it.isGift);
+                let sampleRaw = null;
+                if (firstNormal) {
+                    const live = this.catalogByCode.get(firstNormal.product_code);
+                    const rawSale = Number(live ? (live.sale_price || live.original_price) : firstNormal.sale_price) || 0;
+                    const rawOrig = Number(live ? live.original_price : firstNormal.original_price) || 0;
+                    const isNear = Boolean(firstNormal.nearExpiry);
+                    const base = rawOrig > 0 ? rawOrig : rawSale;
+                    const saleNum = isNear ? Math.round(base * 0.5) : rawSale;
+                    const origNum = isNear ? base : rawOrig;
+                    const rawPromo = isNear ? '' : (live ? String(live.promo_text || '').trim() : (firstNormal.promo_text || ''));
+                    sampleRaw = {
+                        name: (live ? live.product_name : firstNormal.name) || firstNormal.product_code,
+                        price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
+                        originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                        promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                        dk: '',
+                        date: isNear ? String(firstNormal.hsd || '').trim() : 'AVAKIDS',
+                        isNearExpiry: isNear
+                    };
+                }
+                const item = sampleRaw ? SvgPopupStudio.toMauinItem(sampleRaw) : SvgPopupStudio.getSampleItem();
+                box.innerHTML = MAUIN.render(rk, tplIdx, item, true);
             },
 
             onQuickKindChange(kind) {
@@ -25317,6 +25344,7 @@
                 if (typeof SvgPopupStudio !== 'undefined' && typeof SvgPopupStudio.selectTemplate === 'function') {
                     SvgPopupStudio.selectTemplate(Number(idx) || 0);
                 }
+                this.renderDemoTemplatePreview();
             },
 
             async init() {
@@ -25961,6 +25989,7 @@
                         </div>
                     `;
                 }).join('');
+                this.renderDemoTemplatePreview();
             },
 
             async copyPrintLink() {
@@ -26102,17 +26131,49 @@
                     alert('Danh sách đã quét đang trống!');
                     return;
                 }
-                await this.sendToDesktopPrint(false);
-                // Đợi DOM cập nhật xong rồi gửi qua Trạm In INA4
-                setTimeout(async () => {
-                    const normalItems = this.queue.filter((it) => !it.isGift);
-                    const giftItems = this.queue.filter((it) => it.isGift);
-                    if (normalItems.length > 0 && typeof AvaA4Bridge !== 'undefined') {
-                        await AvaA4Bridge.printSvgStudio('mobile-a4-bridge-status');
-                    } else if (giftItems.length > 0 && typeof AvaA4Bridge !== 'undefined') {
-                        await AvaA4Bridge.printPromoStudio('mobile-a4-bridge-status');
+                if (this.catalogByCode.size === 0 || (this.queue.some((it) => it.isGift) && this.giftByCode.size === 0)) {
+                    await Promise.all([this.ensureCatalog(), this.ensureGifts()]);
+                }
+                const normalItems = this.queue.filter((it) => !it.isGift);
+                const giftItems = this.queue.filter((it) => it.isGift);
+
+                if (normalItems.length > 0 && typeof AvaA4Bridge !== 'undefined') {
+                    const hasNearExpiry = normalItems.some((it) => Boolean(it.nearExpiry));
+                    if (hasNearExpiry && window.SvgPopupStudio && SvgPopupStudio.kind !== 'lucgiac') {
+                        SvgPopupStudio.setKind('lucgiac');
+                        this.syncQuickSelectors();
                     }
-                }, 150);
+                    const products = normalItems.map((it, idx) => {
+                        const live = this.catalogByCode.get(it.product_code);
+                        const rawSale = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
+                        const rawOrig = Number(live ? live.original_price : it.original_price) || 0;
+                        const isNear = Boolean(it.nearExpiry);
+                        const base = rawOrig > 0 ? rawOrig : rawSale;
+                        const saleNum = isNear ? Math.round(base * 0.5) : rawSale;
+                        const origNum = isNear ? base : rawOrig;
+                        const rawPromo = isNear ? '' : (live ? String(live.promo_text || '').trim() : (it.promo_text || ''));
+                        return {
+                            id: Date.now() + idx,
+                            product_code: it.product_code,
+                            name: (live ? live.product_name : it.name) || it.product_code,
+                            price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
+                            originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                            promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                            dk: '',
+                            date: isNear ? String(it.hsd || '').trim() : 'AVAKIDS',
+                            isNearExpiry: isNear,
+                            quantity: it.qty || 1
+                        };
+                    });
+                    if (typeof ProductController !== 'undefined') {
+                        ProductController.products = products;
+                    }
+                    // Gửi lệnh in thẳng tới Trạm In INA4 và giữ nguyên màn hình In Bằng Điện Thoại
+                    await AvaA4Bridge.printSvgStudio('mobile-a4-bridge-status');
+                } else if (giftItems.length > 0 && typeof AvaA4Bridge !== 'undefined') {
+                    await this.pushGiftsToPromoStudio(giftItems);
+                    await AvaA4Bridge.printPromoStudio('mobile-a4-bridge-status');
+                }
             }
         };
         window.MobileScannerManager = MobileScannerManager;
