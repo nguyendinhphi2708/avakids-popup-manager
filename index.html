@@ -4679,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 08:08',
-            version: '2027.01.02-0808',
+            updatedAt: '02/01/2027 08:18',
+            version: '2027.01.02-0818',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -24523,11 +24523,26 @@
             lastScannedAt: 0,
             initialized: false,
 
+            giftByCode: new Map(),
+
             async init() {
                 this.loadQueue();
                 this.renderQueue();
-                await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog()]);
+                await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog(), this.ensureGifts()]);
                 this.initialized = true;
+            },
+
+            async ensureGifts() {
+                if (this.giftByCode.size > 0) return;
+                if (typeof PublicPromoCatalog !== 'undefined') {
+                    if (!PublicPromoCatalog.loaded && typeof PublicPromoCatalog.loadFromSupabase === 'function') {
+                        try { await PublicPromoCatalog.loadFromSupabase(); } catch (_) {}
+                    }
+                    (PublicPromoCatalog.giftList || []).forEach((g) => {
+                        const code = String(g.product_code || '').trim();
+                        if (code) this.giftByCode.set(code, g);
+                    });
+                }
             },
 
             async ensureBarcodeMap() {
@@ -24537,7 +24552,7 @@
                     return;
                 }
                 try {
-                    const res = await fetch('barcode-avakids.json?v=20270101', { cache: 'no-store' });
+                    const res = await fetch('barcode-avakids.json?v=20270102', { cache: 'no-store' });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     this.barcodeMap = await res.json();
                     if (statusEl) {
@@ -24666,18 +24681,65 @@
             async lookupCode(rawInput, fromCamera = false) {
                 const code = String(rawInput || '').trim();
                 if (!code) return;
-                await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog()]);
+                await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog(), this.ensureGifts()]);
 
                 let skus = [];
                 const mapped = this.barcodeMap ? this.barcodeMap[code] : null;
                 if (Array.isArray(mapped)) skus = mapped;
                 else if (typeof mapped === 'string' && mapped) skus = [mapped];
-                else if (this.catalogByCode.has(code)) skus = [code];
+                else if (this.catalogByCode.has(code) || this.giftByCode.has(code)) skus = [code];
 
                 const matches = skus.map((s) => this.catalogByCode.get(s)).filter(Boolean);
+                const giftMatches = skus.map((s) => this.giftByCode.get(s)).filter(Boolean);
                 const resultBox = document.getElementById('mobile-scan-result');
                 const inputEl = document.getElementById('mobile-barcode-input');
                 if (inputEl && !fromCamera) inputEl.value = '';
+
+                if (matches.length === 0 && giftMatches.length > 0) {
+                    this.playBeep();
+                    const g = giftMatches[0];
+                    const info = (typeof PublicPromoCatalog !== 'undefined' && PublicPromoCatalog.getParentsForGift)
+                        ? PublicPromoCatalog.getParentsForGift(g)
+                        : { isActiveToday: false, parents: [] };
+                    const liveParents = (info.parents || [])
+                        .map((p) => this.catalogByCode.get(String(p.sku || '').trim()))
+                        .filter(Boolean);
+                    this.showFeedback(`🎁 Mã "${code}" là QUÀ KHUYẾN MÃI: ${g.gift_name} (${liveParents.length} SP mua kèm)`, true);
+                    if (resultBox) {
+                        resultBox.classList.remove('hidden');
+                        resultBox.innerHTML = `
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10.5px] font-extrabold">🎁 QUÀ KHUYẾN MÃI · ${Utils.escapeHTML(g.product_code)}</span>
+                                        <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${Utils.escapeHTML(g.gift_name)}</div>
+                                        <div class="text-[11px] font-semibold text-amber-900 mt-0.5">${Utils.escapeHTML(g.promo_title || 'Quà tặng kèm sản phẩm')}</div>
+                                    </div>
+                                </div>
+                                ${liveParents.length > 0 ? `
+                                    <div class="text-[11px] font-bold text-slate-700 pt-1 border-t border-amber-200">Chọn sản phẩm mua kèm đang áp dụng để in giá:</div>
+                                    <div class="space-y-1.5 max-h-56 overflow-y-auto">
+                                        ${liveParents.map((m) => {
+                                            const sale = Number(m.sale_price || m.original_price || 0);
+                                            const safeSku = JSON.stringify(String(m.product_code || '')).replace(/"/g, '&quot;');
+                                            const safeBc = JSON.stringify(code).replace(/"/g, '&quot;');
+                                            return `
+                                                <div class="p-2 rounded-lg bg-white border border-amber-200 flex items-center justify-between gap-2">
+                                                    <div class="min-w-0">
+                                                        <div class="text-[11px] font-mono text-slate-500">${Utils.escapeHTML(m.product_code)} · <strong class="text-rose-600">${sale > 0 ? Math.round(sale).toLocaleString('vi-VN') + 'đ' : ''}</strong></div>
+                                                        <div class="text-xs font-bold text-slate-900 truncate">${Utils.escapeHTML(m.product_name)}</div>
+                                                    </div>
+                                                    <button type="button" onclick="MobileScannerManager.addBySku(${safeSku}, ${safeBc})" class="px-3 py-1.5 rounded-lg bg-[#E60067] hover:bg-[#b9055f] text-white text-[11px] font-extrabold shrink-0 cursor-pointer">+ Thêm</button>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                ` : '<div class="text-xs text-slate-500 italic">Hiện chưa có sản phẩm bán nào đang chạy khuyến mãi tặng quà này hôm nay.</div>'}
+                            </div>
+                        `;
+                    }
+                    return;
+                }
 
                 if (matches.length === 0) {
                     this.showFeedback(`Không tìm thấy sản phẩm khớp mã "${code}". Kiểm tra lại mã NCC hoặc mã SP.`, false);
