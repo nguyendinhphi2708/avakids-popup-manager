@@ -1862,10 +1862,17 @@
                     <div class="font-black text-sm sm:text-base">📱 IN BẰNG ĐIỆN THOẠI</div>
                     <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer">✕</button>
                 </div>
-                <div class="p-5 space-y-4">
-                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
-                        Hãy tải file <strong>TRAMIN.BAT</strong> (<code class="font-mono text-[11px] bg-white px-1 py-0.5 rounded border">CAI_TRAM_IN_AVAKIDS_95SHOP.bat</code>) cài vào <strong>máy tính thu ngân</strong> trước khi bấm In.
-                        <div class="mt-1.5 text-emerald-700 font-bold">✓ Bỏ qua nếu máy tính quầy đã cài đặt sẵn.</div>
+                <div class="p-5 space-y-3.5">
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2 leading-relaxed">
+                        <div class="font-extrabold text-sm text-amber-900">Làm đúng 3 bước sau để in thẳng ra máy Brother INA4:</div>
+                        <div><strong>Bước 1 (Trên máy tính thu ngân):</strong> Bấm <strong>"⚙️ Tải Trạm In INA4 (.bat)"</strong> → mở chạy 1 lần → nhập <strong>Mã Shop</strong> (VD: <code class="font-mono bg-white px-1 rounded border">28415</code>). <span class="text-emerald-700 font-bold">(Bỏ qua nếu máy tính quầy đã cài).</span></div>
+                        <div><strong>Bước 2 (Trên điện thoại này):</strong> Nhập <strong>đúng Mã Shop</strong> vừa cài ở máy tính vào ô bên dưới để 2 máy khớp nhau.</div>
+                        <div><strong>Bước 3:</strong> Quét mã sản phẩm → chọn mẫu → bấm <strong>"🖨️ IN"</strong> là máy in tự nhả giấy.</div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">🏪 Mã Shop của bạn (trùng với file .bat trên máy tính):</label>
+                        <input type="text" id="mobile-guide-shop-input" placeholder="VD: 28415 (hoặc mã shop của bạn)" class="ava-input text-sm py-2 px-3 font-mono font-bold uppercase">
                     </div>
 
                     <label class="inline-flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none">
@@ -25261,8 +25268,14 @@
 
             openWithGuide() {
                 let skip = false;
-                try { skip = localStorage.getItem(this.GUIDE_SKIP_KEY) === '1'; } catch (_) {}
-                if (skip) {
+                let curShop = '';
+                try {
+                    skip = localStorage.getItem(this.GUIDE_SKIP_KEY) === '1';
+                    curShop = localStorage.getItem('avakids_order_shop_id') || '';
+                } catch (_) {}
+                const shopInput = document.getElementById('mobile-guide-shop-input');
+                if (shopInput) shopInput.value = curShop;
+                if (skip && curShop) {
                     App.switchView('mobile-scan');
                     return;
                 }
@@ -25275,6 +25288,13 @@
             },
 
             confirmGuideAndOpen() {
+                const shopInput = document.getElementById('mobile-guide-shop-input');
+                const typedShop = String(shopInput?.value || '').trim();
+                if (typedShop) {
+                    try { localStorage.setItem('avakids_order_shop_id', typedShop); } catch (_) {}
+                    const lbl = document.getElementById('mobile-shop-id-lbl');
+                    if (lbl) lbl.textContent = typedShop;
+                }
                 const chk = document.getElementById('mobile-guide-skip-chk');
                 if (chk && chk.checked) {
                     try { localStorage.setItem(this.GUIDE_SKIP_KEY, '1'); } catch (_) {}
@@ -26208,8 +26228,11 @@
                 let sid = '';
                 try { sid = localStorage.getItem('avakids_order_shop_id') || ''; } catch (_) {}
                 if (!sid) {
-                    sid = prompt('Nhập Mã Shop để gửi lệnh in tới máy Brother INA4 ở quầy (VD: 28415 hoặc AVK_HCM_PTB):', 'AVK_HCM_PTB') || 'AVK_HCM_PTB';
+                    sid = prompt('Nhập Mã Shop của bạn (VD: 28415 — PHẢI TRÙNG với mã đã nhập ở file .bat trên máy tính quầy):', '') || '';
                     sid = String(sid).trim();
+                    if (!sid) {
+                        throw new Error('Bạn chưa nhập Mã Shop! Hãy bấm nút "🏪 Shop" để nhập Mã Shop của bạn.');
+                    }
                     try { localStorage.setItem('avakids_order_shop_id', sid); } catch (_) {}
                 }
                 const lbl = document.getElementById('mobile-shop-id-lbl');
