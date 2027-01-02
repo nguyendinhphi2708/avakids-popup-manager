@@ -25076,7 +25076,7 @@
                 if (this.embeddedFontCssPromise) return this.embeddedFontCssPromise;
                 this.embeddedFontCssPromise = (async () => {
                     try {
-                        const cssUrl = 'https://fonts.googleapis.com/css2?family=Lexend:wght@800&family=Barlow+Condensed:wght@800&family=Baloo+2:wght@800&family=Alfa+Slab+One&family=Saira+Extra+Condensed:wght@900&family=Anton&display=swap';
+                        const cssUrl = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&family=Lexend:wght@700;800;900&family=Barlow+Condensed:wght@800&family=Baloo+2:wght@800&family=Alfa+Slab+One&family=Saira+Extra+Condensed:wght@900&family=Anton&display=swap';
                         const res = await fetch(cssUrl);
                         if (!res.ok) return '';
                         let cssText = await res.text();
@@ -26722,49 +26722,57 @@
                 }
             },
 
-            async svgToPngBase64(svgMarkup, widthPx = 1654, heightPx = 2339) {
-                return new Promise((resolve, reject) => {
-                    const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
-                    const img = new Image();
-                    img.onload = () => {
-                        try {
-                            const canvas = document.createElement('canvas');
-                            canvas.width = widthPx;
-                            canvas.height = heightPx;
-                            const ctx = canvas.getContext('2d');
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, 0, widthPx, heightPx);
-                            ctx.drawImage(img, 0, 0, widthPx, heightPx);
-                            URL.revokeObjectURL(url);
-                            const dataUrl = canvas.toDataURL('image/png');
-                            resolve(dataUrl.replace(/^data:image\/\w+;base64,/i, ''));
-                        } catch (err) {
-                            URL.revokeObjectURL(url);
-                            reject(err);
-                        }
-                    };
-                    img.onerror = (e) => {
-                        URL.revokeObjectURL(url);
-                        reject(new Error('Không render được ảnh SVG để in'));
-                    };
-                    img.src = url;
-                });
+            async renderCardsPageToPngBase64(cards, sw = 210, sh = 297) {
+                const dpiScale = 1654 / 210; // ~200 DPI trên khổ A4 (210x297mm)
+                const isLandscape = sw > sh;
+                const canvasW = 1654;
+                const canvasH = 2339;
+                const canvas = document.createElement('canvas');
+                canvas.width = canvasW;
+                canvas.height = canvasH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvasW, canvasH);
+
+                if (isLandscape) {
+                    ctx.save();
+                    ctx.translate(canvasW, 0);
+                    ctx.rotate(Math.PI / 2);
+                }
+
+                for (const card of cards) {
+                    const pxW = Math.max(120, Math.round(card.wMm * dpiScale));
+                    const pxH = Math.max(80, Math.round(card.hMm * dpiScale));
+                    const dataUrl = await SvgPopupStudio.svgToPngDataUrl(card.svg, pxW, pxH);
+                    const img = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.onload = () => resolve(el);
+                        el.onerror = () => reject(new Error('Không tải được ảnh tem SVG'));
+                        el.src = dataUrl;
+                    });
+                    ctx.drawImage(img, Math.round(card.x * dpiScale), Math.round(card.y * dpiScale), pxW, pxH);
+                }
+
+                if (isLandscape) {
+                    ctx.restore();
+                }
+
+                return canvas.toDataURL('image/png').replace(/^data:image\/\w+;base64,/i, '');
             },
 
-            async sendA4Pages(pageSvgList, statusElId, summaryTitle) {
-                if (!pageSvgList || pageSvgList.length === 0) return;
+            async sendA4Pages(pageCardGroups, statusElId, summaryTitle, sw = 210, sh = 297) {
+                if (!pageCardGroups || pageCardGroups.length === 0) return;
                 if (typeof supabaseClient === 'undefined') {
                     alert('Chưa kết nối Supabase!');
                     return;
                 }
                 const shop = this.resolveShop();
-                this.setStatus(statusElId, 'pending', `⏳ Đang tạo ${pageSvgList.length} trang A4 & gửi tới máy INA4 (Shop ${shop.id})...`);
+                this.setStatus(statusElId, 'pending', `⏳ Đang tạo ${pageCardGroups.length} trang A4 (nhúng font chuẩn) & gửi tới máy INA4 (Shop ${shop.id})...`);
 
                 try {
                     const jobIds = [];
-                    for (let i = 0; i < pageSvgList.length; i++) {
-                        const base64Only = await this.svgToPngBase64(pageSvgList[i], 1654, 2339);
+                    for (let i = 0; i < pageCardGroups.length; i++) {
+                        const base64Only = await this.renderCardsPageToPngBase64(pageCardGroups[i], sw, sh);
                         const jobRow = {
                             shop_id: shop.id,
                             shop_name: shop.name || shop.id,
@@ -26776,7 +26784,7 @@
                             image_base64: base64Only,
                             order_summary: {
                                 custName: summaryTitle || 'In Popup A4',
-                                custPhone: `Trang ${i + 1}/${pageSvgList.length}`,
+                                custPhone: `Trang ${i + 1}/${pageCardGroups.length}`,
                                 total: 0,
                                 staffName: ''
                             },
@@ -26811,6 +26819,7 @@
             async printSvgStudio(statusElId = '') {
                 if (typeof SvgPopupStudio === 'undefined') return;
                 await SvgPopupStudio.ensureBrowserFontsLoaded();
+                await SvgPopupStudio.getEmbeddedFontCss();
                 MAUIN.clearMetrics();
                 const items = SvgPopupStudio.getActiveQueueItems();
                 const rk = SvgPopupStudio.activeRenderKind();
@@ -26822,8 +26831,8 @@
                 const paper = 'A4';
                 const perPage = cfg.perPage[paper] || 12;
                 const cols = cfg.cols[paper] || 2;
-                const sw = 210;
-                const sh = 297;
+                const sw = cfg.sheetW[paper] || 210;
+                const sh = cfg.sheetH[paper] || 297;
                 const totalPages = Math.ceil(items.length / perPage);
 
                 let padX = 2, padY = 2.5, colGap = 3, rowGap = 2.5;
@@ -26831,21 +26840,23 @@
                 else if (rk === 'a8') { padX = 2; padY = 2.5; colGap = 1.6; rowGap = 2.2; }
                 else if (rk === 'a8t') { padX = 3; padY = 1.5; colGap = 3; rowGap = 1.5; }
 
-                const pageSvgs = [];
+                const pageCardGroups = [];
                 for (let p = 0; p < totalPages; p++) {
                     const slice = items.slice(p * perPage, (p + 1) * perPage);
-                    const innerCards = slice.map((it, idx) => {
+                    const cards = slice.map((it, idx) => {
                         const col = idx % cols;
                         const row = Math.floor(idx / cols);
-                        const x = padX + col * (cfg.wMm + colGap);
-                        const y = padY + row * (cfg.hMm + rowGap);
-                        const cardSvg = MAUIN.render(rk, SvgPopupStudio.tplIndex, it, true)
-                            .replace(/^<svg[^>]*>/i, `<svg x="${x}" y="${y}" width="${cfg.wMm}" height="${cfg.hMm}" viewBox="0 0 ${cfg.wMm} ${cfg.hMm}">`);
-                        return cardSvg;
-                    }).join('');
-                    pageSvgs.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="2339" viewBox="0 0 ${sw} ${sh}"><rect width="${sw}" height="${sh}" fill="#ffffff"/>${innerCards}</svg>`);
+                        return {
+                            x: padX + col * (cfg.wMm + colGap),
+                            y: padY + row * (cfg.hMm + rowGap),
+                            wMm: cfg.wMm,
+                            hMm: cfg.hMm,
+                            svg: MAUIN.render(rk, SvgPopupStudio.tplIndex, it, true)
+                        };
+                    });
+                    pageCardGroups.push(cards);
                 }
-                await this.sendA4Pages(pageSvgs, statusElId, `In Popup (${items.length} tem)`);
+                await this.sendA4Pages(pageCardGroups, statusElId, `In Popup (${items.length} tem)`, sw, sh);
             },
 
             async printPromoStudio(statusElId = '') {
@@ -26853,23 +26864,30 @@
                     alert('Danh sách chờ in Khuyến Mãi đang trống!');
                     return;
                 }
+                if (typeof SvgPopupStudio !== 'undefined') {
+                    await SvgPopupStudio.ensureBrowserFontsLoaded();
+                    await SvgPopupStudio.getEmbeddedFontCss();
+                }
                 const jobs = PublicPromoPrintStudio.queue;
                 const perPage = 8;
                 const totalPages = Math.ceil(jobs.length / perPage);
-                const pageSvgs = [];
+                const pageCardGroups = [];
                 for (let p = 0; p < totalPages; p++) {
                     const slice = jobs.slice(p * perPage, (p + 1) * perPage);
-                    const innerCards = slice.map((j, idx) => {
+                    const cards = slice.map((j, idx) => {
                         const col = idx % 2;
                         const row = Math.floor(idx / 2);
-                        const x = 3.5 + col * (100 + 3);
-                        const y = 10 + row * (58 + 5);
-                        return PublicPromoPrintStudio.renderSvgCard(j.tplIdx ?? PublicPromoPrintStudio.tplIndex, j.payload, true)
-                            .replace(/^<svg[^>]*>/i, `<svg x="${x}" y="${y}" width="100" height="58" viewBox="0 0 100 58">`);
-                    }).join('');
-                    pageSvgs.push(`<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="2339" viewBox="0 0 210 297"><rect width="210" height="297" fill="#ffffff"/>${innerCards}</svg>`);
+                        return {
+                            x: 3.5 + col * (100 + 3),
+                            y: 10 + row * (58 + 5),
+                            wMm: 100,
+                            hMm: 58,
+                            svg: PublicPromoPrintStudio.renderSvgCard(j.tplIdx ?? PublicPromoPrintStudio.tplIndex, j.payload, true)
+                        };
+                    });
+                    pageCardGroups.push(cards);
                 }
-                await this.sendA4Pages(pageSvgs, statusElId, `In Tem KM (${jobs.length} tem)`);
+                await this.sendA4Pages(pageCardGroups, statusElId, `In Tem KM (${jobs.length} tem)`, 210, 297);
             }
         };
         window.AvaA4Bridge = AvaA4Bridge;
