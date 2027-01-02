@@ -4679,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 08:18',
-            version: '2027.01.02-0818',
+            updatedAt: '02/01/2027 08:25',
+            version: '2027.01.02-0825',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -24552,7 +24552,7 @@
                     return;
                 }
                 try {
-                    const res = await fetch('barcode-avakids.json?v=20270102', { cache: 'no-store' });
+                    const res = await fetch('barcode-avakids.json?v=20270102full', { cache: 'default' });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     this.barcodeMap = await res.json();
                     if (statusEl) {
@@ -24741,8 +24741,31 @@
                     return;
                 }
 
+                if (matches.length === 0 && skus.length > 0) {
+                    this.playBeep();
+                    this.showFeedback(`✓ Đã tìm thấy Mã SP: ${skus.join(', ')} (từ Barcode NCC "${code}"), nhưng mã này chưa có giá bán trên web AVAKids.`, true);
+                    if (resultBox) {
+                        resultBox.classList.remove('hidden');
+                        resultBox.innerHTML = skus.map((s) => `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-300 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-900 text-white font-bold">MSP: ${Utils.escapeHTML(s)}</span>
+                                        <span class="text-[11px] text-slate-500 font-mono">NCC: ${Utils.escapeHTML(code)}</span>
+                                    </div>
+                                    <div class="text-xs text-slate-600 mt-1">Mã này có trong danh mục tổng nhưng chưa đồng bộ giá bán trên web AVAKids.</div>
+                                </div>
+                                <button type="button" onclick="App.switchView('user'); setTimeout(() => { document.querySelectorAll('.ist-tab-btn, .tab-btn').forEach(b => { if(/gõ tay/i.test(b.textContent)) b.click(); }); const nm=document.getElementById('manual-name'); if(nm){ nm.value='${Utils.escapeHTML(s)}'; nm.focus(); } }, 80);" class="px-3 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                                    Gõ giá in
+                                </button>
+                            </div>
+                        `).join('');
+                    }
+                    return;
+                }
+
                 if (matches.length === 0) {
-                    this.showFeedback(`Không tìm thấy sản phẩm khớp mã "${code}". Kiểm tra lại mã NCC hoặc mã SP.`, false);
+                    this.showFeedback(`Không tìm thấy mã "${code}" trong toàn bộ dữ liệu barcode.`, false);
                     if (resultBox) resultBox.classList.add('hidden');
                     return;
                 }
