@@ -1281,7 +1281,7 @@
                                 <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
                                 <span id="hcm-theme-name-label" class="text-[10.5px] font-bold text-ava-pink">Hồng AVAKids</span>
                             </div>
-                            <div id="hcm-theme-presets" class="grid grid-cols-5 gap-1.5">
+                            <div id="hcm-theme-presets" class="grid grid-cols-6 gap-1.5">
                                 <button type="button" data-hcm-theme="pink" onclick="HomeCommsManager.selectTheme('pink')" class="hcm-theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-ava-pink bg-pink-50/70 transition cursor-pointer" title="Hồng AVAKids">
                                     <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#F02E82,#BE0E58);"></span>
                                     <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Hồng</span>
@@ -1289,6 +1289,10 @@
                                 <button type="button" data-hcm-theme="red" onclick="HomeCommsManager.selectTheme('red')" class="hcm-theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Đỏ Flash Sale">
                                     <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#EF4444,#B91C1C);"></span>
                                     <span class="text-[9.5px] font-bold text-slate-700 truncate w-full text-center">Đỏ</span>
+                                </button>
+                                <button type="button" data-hcm-theme="tet" onclick="HomeCommsManager.selectTheme('tet')" class="hcm-theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 transition cursor-pointer" title="Đỏ Vàng Tết Xuân">
+                                    <span class="w-6 h-6 rounded-full border border-amber-300 shadow-sm" style="background:linear-gradient(135deg,#DC2626 0%,#B91C1C 55%,#FACC15 100%);"></span>
+                                    <span class="text-[9.5px] font-bold text-rose-700 truncate w-full text-center">🧧 Tết</span>
                                 </button>
                                 <button type="button" data-hcm-theme="blue" onclick="HomeCommsManager.selectTheme('blue')" class="hcm-theme-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer" title="Xanh Dương Tươi Mát">
                                     <span class="w-6 h-6 rounded-full border border-white shadow-sm" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);"></span>
@@ -1327,6 +1331,7 @@
                                     <option value="supermarket_ticket">🎟️ Mẫu 4: Vé Coupon Siêu Thị (Răng cưa nổi bật)</option>
                                     <option value="vip_gold">👑 Mẫu 5: VIP Hoàng Gia Ánh Kim (Viền vàng sang trọng)</option>
                                     <option value="classic">🐾 Mẫu 6: Chuẩn AVAKids Truyền Thống (Nền sáng)</option>
+                                    <option value="tet_xuan">🧧 Mẫu 7: Xuân Tết Sum Vầy (Mai Đào · Lân · Bánh Chưng)</option>
                                 </select>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
@@ -2702,6 +2707,7 @@
                                             <option value="supermarket_ticket">🎟️ Mẫu 4: Vé Coupon Siêu Thị (Răng cưa nổi bật)</option>
                                             <option value="vip_gold">👑 Mẫu 5: VIP Hoàng Gia Ánh Kim (Viền vàng sang trọng)</option>
                                             <option value="classic">🐾 Mẫu 6: Chuẩn AVAKids Truyền Thống (Nền sáng)</option>
+                                            <option value="tet_xuan">🧧 Mẫu 7: Xuân Tết Sum Vầy (Mai Đào · Lân · Bánh Chưng)</option>
                                         </select>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2">
@@ -2935,6 +2941,7 @@
                                             <option value="supermarket_ticket">🎟️ Mẫu 4: Vé Coupon Siêu Thị (Răng cưa nổi bật)</option>
                                             <option value="vip_gold">👑 Mẫu 5: VIP Hoàng Gia Ánh Kim (Viền vàng sang trọng)</option>
                                             <option value="classic">🐾 Mẫu 6: Chuẩn AVAKids Truyền Thống (Nền sáng)</option>
+                                            <option value="tet_xuan">🧧 Mẫu 7: Xuân Tết Sum Vầy (Mai Đào · Lân · Bánh Chưng)</option>
                                         </select>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2">
@@ -3149,6 +3156,7 @@
                                             <option value="supermarket_ticket">🎟️ Mẫu 4: Vé Coupon Siêu Thị (Răng cưa nổi bật)</option>
                                             <option value="vip_gold">👑 Mẫu 5: VIP Hoàng Gia Ánh Kim (Viền vàng sang trọng)</option>
                                             <option value="classic">🐾 Mẫu 6: Chuẩn AVAKids Truyền Thống (Nền sáng)</option>
+                                            <option value="tet_xuan">🧧 Mẫu 7: Xuân Tết Sum Vầy (Mai Đào · Lân · Bánh Chưng)</option>
                                         </select>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2">
@@ -8888,7 +8896,7 @@
         };
 
         const FlyerThemeUtils = {
-            HEADER_STYLES: ['shock2026', 'flash_lightning', 'festival_bunting', 'supermarket_ticket', 'vip_gold', 'classic'],
+            HEADER_STYLES: ['shock2026', 'flash_lightning', 'festival_bunting', 'supermarket_ticket', 'vip_gold', 'classic', 'tet_xuan'],
             normalizeHeaderStyle(val) {
                 return this.HEADER_STYLES.includes(val) ? val : 'shock2026';
             },
@@ -9007,6 +9015,29 @@
                     textShadow: 'rgba(124, 45, 18, 0.45)',
                     textShadowStrong: 'rgba(124, 45, 18, 0.6)',
                     textStroke: 'rgba(124, 45, 18, 0.45)'
+                },
+                tet: {
+                    name: 'Đỏ Vàng Tết Xuân',
+                    pageBg: '#FFFBEB',
+                    headerStops: ['#DC2626', '#B91C1C', '#7F1D1D'],
+                    headerColor: '#B91C1C',
+                    headerShadow: 'rgba(185, 28, 28, 0.30)',
+                    accentDark: '#991B1B',
+                    accentText: '#991B1B',
+                    subTitleColor: '#FEF08A',
+                    gridBorder: '#FDE68A',
+                    plusColor: '#F59E0B',
+                    priceColor: '#DC2626',
+                    placeholderBg: '#FEF3C7',
+                    footerStops: ['#FEF08A', '#FACC15'],
+                    footerColor: '#FACC15',
+                    footerBorder: '#D97706',
+                    footerShadow: 'rgba(217, 119, 6, 0.28)',
+                    footerLine1Color: '#991B1B',
+                    footerLine2Color: '#451A03',
+                    textShadow: 'rgba(127, 29, 29, 0.55)',
+                    textShadowStrong: 'rgba(69, 10, 10, 0.72)',
+                    textStroke: 'rgba(127, 29, 29, 0.55)'
                 }
             },
 
@@ -13291,6 +13322,194 @@
                 ctx.restore();
             },
 
+            drawTetBlossom(ctx, cx, cy, r = 12, isPeach = false) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                const petalColor = isPeach ? '#FDA4AF' : '#FACC15';
+                const petalEdge = isPeach ? '#F43F5E' : '#F59E0B';
+                for (let i = 0; i < 5; i++) {
+                    ctx.save();
+                    ctx.rotate((i * Math.PI * 2) / 5);
+                    ctx.fillStyle = petalColor;
+                    ctx.strokeStyle = petalEdge;
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.ellipse(0, -r * 0.62, r * 0.42, r * 0.56, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.fillStyle = isPeach ? '#FACC15' : '#DC2626';
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            },
+
+            drawTetBranch(ctx, x, y, flipX = false, isPeach = false) {
+                ctx.save();
+                ctx.translate(x, y);
+                if (flipX) ctx.scale(-1, 1);
+                ctx.strokeStyle = '#78350F';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(68, 22, 138, 10);
+                ctx.moveTo(45, 13);
+                ctx.quadraticCurveTo(75, 42, 112, 46);
+                ctx.stroke();
+                // Nụ hoa & lá non
+                ctx.fillStyle = '#4ADE80';
+                [[34, 8], [92, 16], [76, 36]].forEach(([lx, ly]) => {
+                    ctx.beginPath();
+                    ctx.ellipse(lx, ly, 7, 3.2, -0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                this.drawTetBlossom(ctx, 26, 4, 13, isPeach);
+                this.drawTetBlossom(ctx, 72, 18, 15, isPeach);
+                this.drawTetBlossom(ctx, 118, 12, 12, isPeach);
+                this.drawTetBlossom(ctx, 104, 44, 11, isPeach);
+                this.drawTetBlossom(ctx, 140, 8, 9, isPeach);
+                ctx.restore();
+            },
+
+            drawTetLantern(ctx, cx, cy, scale = 1) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(scale, scale);
+                ctx.strokeStyle = '#FACC15';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, -28);
+                ctx.lineTo(0, -16);
+                ctx.stroke();
+                const g = ctx.createRadialGradient(-4, -2, 3, 0, 0, 20);
+                g.addColorStop(0, '#F87171');
+                g.addColorStop(0.65, '#DC2626');
+                g.addColorStop(1, '#7F1D1D');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 17, 15, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FACC15';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+                ctx.fillStyle = '#FACC15';
+                ctx.fillRect(-7, -16, 14, 4);
+                ctx.fillRect(-7, 13, 14, 4);
+                // Tua vàng dưới đèn lồng
+                ctx.strokeStyle = '#FDE047';
+                ctx.lineWidth = 1.8;
+                [-4, 0, 4].forEach((tx) => {
+                    ctx.beginPath();
+                    ctx.moveTo(tx, 17);
+                    ctx.lineTo(tx, 29);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            },
+
+            drawTetLionHead(ctx, cx, cy, scale = 1) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(scale, scale);
+                // Vòng bờm trắng/vàng
+                ctx.fillStyle = '#FEF3C7';
+                ctx.beginPath();
+                ctx.arc(0, 2, 34, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FACC15';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                // Mặt lân đỏ son
+                ctx.fillStyle = '#DC2626';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 27, 25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // Sừng vàng trên trán
+                ctx.fillStyle = '#FACC15';
+                ctx.beginPath();
+                ctx.moveTo(-8, -22);
+                ctx.lineTo(0, -37);
+                ctx.lineTo(8, -22);
+                ctx.closePath();
+                ctx.fill();
+                // Chấm gương trán
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(0, -14, 5, 0, Math.PI * 2);
+                ctx.fill();
+                // Mắt lân to vui nhộn
+                [-11, 11].forEach((ex) => {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.ellipse(ex, -4, 6.5, 5.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0F172A';
+                    ctx.beginPath();
+                    ctx.arc(ex, -4, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                // Mũi vàng & râu trắng
+                ctx.fillStyle = '#FACC15';
+                ctx.beginPath();
+                ctx.ellipse(0, 5, 7, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.ellipse(0, 16, 17, 7, 0, 0, Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#FACC15';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            },
+
+            drawTetBanhChungGiay(ctx, cx, cy, scale = 1) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(scale, scale);
+                // Đĩa đỏ viền vàng
+                ctx.fillStyle = '#B91C1C';
+                ctx.beginPath();
+                ctx.ellipse(0, 18, 42, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FACC15';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+                // Bánh chưng vuông xanh lá dong
+                ctx.save();
+                ctx.translate(-12, 0);
+                ctx.fillStyle = '#15803D';
+                ctx.strokeStyle = '#14532D';
+                ctx.lineWidth = 2;
+                this.drawRoundedRectPath(ctx, -20, -18, 40, 34, 5);
+                ctx.fill();
+                ctx.stroke();
+                // Lạt buộc vàng chữ thập
+                ctx.strokeStyle = '#FDE047';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(-20, -1); ctx.lineTo(20, -1);
+                ctx.moveTo(0, -18); ctx.lineTo(0, 16);
+                ctx.stroke();
+                ctx.restore();
+                // Bánh giày tròn trắng
+                ctx.fillStyle = '#FFFDF7';
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.ellipse(19, 8, 16, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#DC2626';
+                ctx.beginPath();
+                ctx.arc(19, 6, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            },
+
             drawGoldenCrownIcon(ctx, cx, cy, scale = 1) {
                 ctx.save();
                 ctx.translate(cx, cy);
@@ -13752,6 +13971,66 @@
                         subColor: '#FEF08A',
                         subShadow: 'rgba(120, 53, 15, 0.80)',
                         subStroke: '#92400E',
+                        isYesterday,
+                        hasCustomSub: Boolean(customSub),
+                        maxDiscPct
+                    }, FONT_FAMILY);
+
+                } else if (headerStyle === 'tet_xuan') {
+                    // === MẪU 7: XUÂN TẾT SUM VẦY (ĐỎ SON + MAI VÀNG ĐÀO HỒNG + ĐẦU LÂN + BÁNH CHƯNG BÁNH GIÀY) ===
+                    const tetTop = '#991B1B';
+                    const tetMid = '#DC2626';
+                    const tetBot = '#B91C1C';
+                    fillVibrantBackdrop(tetTop, tetMid, tetBot);
+
+                    // Tia sáng vàng ấm tỏa ra từ giữa Header
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, W, hdrY + HEADER_H + SEC_GAP + 40);
+                    ctx.clip();
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.085)';
+                    for (let i = 0; i < 16; i++) {
+                        const a1 = (i * Math.PI * 2) / 16;
+                        const a2 = a1 + Math.PI / 24;
+                        ctx.beginPath();
+                        ctx.moveTo(textCx, hdrY + 135);
+                        ctx.arc(textCx, hdrY + 135, 1100, a1, a2);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    // Khung viền vàng Tết bo tròn bên phải logo
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+                    ctx.lineWidth = 3;
+                    this.drawRoundedRectPath(ctx, textZoneX + 4, hdrY + 10, textZoneW - 10, HEADER_H - 12, 24);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Cành Mai Vàng (trái) & Cành Đào Hồng (phải) + Đèn lồng đỏ
+                    this.drawTetBranch(ctx, textZoneX + 8, hdrY + 18, false, false);
+                    this.drawTetBranch(ctx, hdrX + INNER_W - 10, hdrY + 18, true, true);
+                    this.drawTetLantern(ctx, textZoneX + 28, hdrY + 62, 0.85);
+                    this.drawTetLantern(ctx, hdrX + INNER_W - 28, hdrY + 62, 0.85);
+
+                    // Đầu Lân Sư Rồng vui nhộn (góc trái) & Bánh Chưng Bánh Giày (góc phải)
+                    this.drawTetLionHead(ctx, textZoneX + 76, hdrY + 154, 0.96);
+                    this.drawTetBanhChungGiay(ctx, hdrX + INNER_W - 76, hdrY + 158, 0.95);
+
+                    // Cánh hoa mai/đào rơi nhẹ
+                    this.drawTetBlossom(ctx, textZoneX + 148, hdrY + 112, 7, false);
+                    this.drawTetBlossom(ctx, hdrX + INNER_W - 152, hdrY + 114, 7, true);
+
+                    drawApplyDatePillTopRight(6);
+                    this.drawGoldFoldedRibbon(ctx, textCx, hdrY + 52, catTxt || 'CHÚC MỪNG NĂM MỚI', FONT_FAMILY);
+
+                    this.drawHeaderCenteredTypography(ctx, textCx, textZoneW - 180, hdrY + 104, hdrY + 196, mainHeadline, subHeadline, {
+                        mainColor: '#FFFFFF',
+                        mainShadow: 'rgba(127, 29, 29, 0.72)',
+                        subColor: '#FEF08A',
+                        subShadow: 'rgba(69, 10, 10, 0.85)',
+                        subStroke: '#7F1D1D',
                         isYesterday,
                         hasCustomSub: Boolean(customSub),
                         maxDiscPct
@@ -15138,12 +15417,14 @@
                 { value: 'festival_bunting', label: '🎪 Mẫu 3: Lễ Hội Cờ Đuôi Nheo' },
                 { value: 'supermarket_ticket', label: '🎟️ Mẫu 4: Vé Coupon Siêu Thị' },
                 { value: 'vip_gold', label: '👑 Mẫu 5: VIP Hoàng Gia Ánh Kim' },
-                { value: 'classic', label: '🐾 Mẫu 6: Chuẩn AVAKids' }
+                { value: 'classic', label: '🐾 Mẫu 6: Chuẩn AVAKids' },
+                { value: 'tet_xuan', label: '🧧 Mẫu 7: Xuân Tết (Mai Đào · Lân · Bánh Chưng)' }
             ],
 
             TEMPLATE_THEME_OPTIONS: [
                 { value: 'pink', label: '🌸 Hồng AVAKids' },
                 { value: 'red', label: '🔥 Đỏ Flash Sale' },
+                { value: 'tet', label: '🧧 Đỏ Vàng Tết Xuân' },
                 { value: 'blue', label: '💧 Xanh Dương' },
                 { value: 'purple', label: '💜 Tím Lễ Hội' },
                 { value: 'orange', label: '🧡 Cam Năng Động' }
