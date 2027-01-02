@@ -1756,6 +1756,11 @@
                         <span id="mobile-cam-btn-label">Bật Camera Quét Mã</span>
                     </button>
 
+                    <style>
+                        #mobile-qr-reader { max-height: 180px; position: relative; }
+                        #mobile-qr-reader video { width: 100% !important; height: 180px !important; object-fit: cover !important; border-radius: 12px; }
+                        #mobile-qr-reader #qr-shaded-region { border-width: 10px 14px !important; }
+                    </style>
                     <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden"></div>
                     <div id="mobile-cam-controls" class="hidden flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -25525,8 +25530,8 @@
                         {
                             fps: 20,
                             qrbox: (vw, vh) => ({
-                                width: Math.min(340, Math.max(200, Math.round(vw * 0.86))),
-                                height: Math.min(180, Math.max(110, Math.round(vh * 0.46)))
+                                width: Math.max(200, Math.round(vw * 0.90)),
+                                height: Math.max(120, Math.round(vh * 0.84))
                             }),
                             videoConstraints: {
                                 facingMode: { ideal: 'environment' },
