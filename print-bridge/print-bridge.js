@@ -17,21 +17,33 @@ const DEFAULT_SUPABASE_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
 function detectWindowsA4Printer(preferredName = 'INA4') {
     if (process.platform !== 'win32') return '';
     try {
-        const ps = 'Get-Printer | Select-Object Name, DriverName, Default | ConvertTo-Json -Compress';
-        const out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 4000 }).trim();
+        const ps = 'Get-CimInstance Win32_Printer | Select-Object Name, DriverName, PortName, Default | ConvertTo-Json -Compress';
+        const out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 12000 }).trim();
         if (!out) return '';
         const parsed = JSON.parse(out);
-        const list = Array.isArray(parsed) ? parsed : [parsed];
+        const list = (Array.isArray(parsed) ? parsed : [parsed]).filter((p) => p && p.Name);
+        if (list.length === 0) return '';
+
         const pref = String(preferredName || 'INA4').trim().toLowerCase();
-        const exact = list.find((p) => p && String(p.Name || '').trim().toLowerCase() === pref);
+        const exact = list.find((p) => String(p.Name).trim().toLowerCase() === pref);
         if (exact) return exact.Name;
-        const ina4 = list.find((p) => p && /ina4/i.test(String(p.Name || '')));
+
+        const ina4 = list.find((p) => /\bina4\b|ina4/i.test(String(p.Name)));
         if (ina4) return ina4.Name;
-        const brother = list.find((p) => p && /brother|hl-l23|mfc-|dcp-/i.test(`${p.Name || ''} ${p.DriverName || ''}`));
+
+        const brother = list.find((p) => /brother|hl-l23|mfc-|dcp-|canon|hp\s|posm/i.test(`${p.Name || ''} ${p.DriverName || ''}`));
         if (brother) return brother.Name;
-        const def = list.find((p) => p && p.Default);
-        return (def && def.Name) || (list[0] && list[0].Name) || '';
-    } catch (_) {
+
+        const isVirtual = (n) => /fax|xps|pdf|onenote|send to|snagit|anydesk/i.test(String(n || ''));
+        const defReal = list.find((p) => p.Default && !isVirtual(p.Name));
+        if (defReal) return defReal.Name;
+
+        const firstReal = list.find((p) => !isVirtual(p.Name) && !/nhiet|tm-t|80mm/i.test(String(p.Name)));
+        if (firstReal) return firstReal.Name;
+
+        return list[0].Name || '';
+    } catch (err) {
+        console.warn('[PrintBridge] Loi do may in A4:', err.message);
         return '';
     }
 }
