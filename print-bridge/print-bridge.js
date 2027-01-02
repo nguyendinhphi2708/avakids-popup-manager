@@ -48,6 +48,9 @@ function detectWindowsA4Printer(preferredName = 'INA4') {
     const ina4 = list.find((p) => /\bina4\b|ina4/i.test(String(p.Name)));
     if (ina4) return ina4.Name;
 
+    const ip37 = list.find((p) => /10\.100\.100\.37/.test(String(p.PortName || '')));
+    if (ip37) return ip37.Name;
+
     const brother = list.find((p) => /brother|hl-l23|mfc-|dcp-|canon|hp\s|posm/i.test(`${p.Name || ''} ${p.DriverName || ''}`));
     if (brother) return brother.Name;
 
