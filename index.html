@@ -829,6 +829,13 @@
                     <span class="text-base font-bold text-slate-900">File Dự Trù</span>
                 </button>
 
+                <button type="button" class="ava-launcher-card !items-center" data-accent="pink" onclick="document.getElementById('ava-welcome-launcher')?.classList.add('hidden'); MobileScannerManager.openWithGuide();">
+                    <span class="ava-launcher-icon bg-rose-100 text-[#E60067]">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </span>
+                    <span class="text-base font-bold text-slate-900">In Bằng Điện Thoại</span>
+                </button>
+
 
                 <button type="button" class="ava-launcher-card hidden" data-accent="green" data-target-btn="home-btn-create-order"></button>
                 <button type="button" class="ava-launcher-card hidden" data-accent="slate" data-target-btn="btn-view-admin" data-admin-subtab="sync-deals"></button>
@@ -883,6 +890,10 @@
                 <button type="button" id="header-forecast-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();App.switchView('forecast')" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:brightness-110 text-white border border-amber-200/80 shadow-sm transition cursor-pointer" title="Tải Excel File Xin Dự Trù">
                     <i data-feather="file-text" class="w-3.5 h-3.5 shrink-0"></i>
                     <span>File Xin Dự Trù</span>
+                </button>
+                <button type="button" id="header-mobile-print-btn" onclick="if(window.HomeCommsManager&&HomeCommsManager.isOpen)HomeCommsManager.close();MobileScannerManager.openWithGuide()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-yellow-300 border border-slate-700 shadow-sm transition cursor-pointer" title="Quét mã bằng điện thoại & In thẳng ra máy INA4">
+                    <i data-feather="smartphone" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>In Bằng Điện Thoại</span>
                 </button>
                 <button type="button" id="header-admin-entry-btn" onclick="document.getElementById('btn-view-admin')?.click()" class="px-3.5 h-10 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition cursor-pointer" title="Khu vực Quản trị">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1798,7 +1809,35 @@
                         </div>
                     </div>
 
-                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                    <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                        <!-- Chọn nhanh Loại Popup & Mẫu ngay tại đây (không cần quay lại trang In Popup) -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10.5px] font-extrabold text-slate-500 mb-1">Loại Popup in:</label>
+                                <select id="mobile-popup-kind-sel" onchange="MobileScannerManager.onQuickKindChange(this.value)" class="ava-input text-xs py-1.5 px-2.5 font-bold bg-slate-50">
+                                    <option value="ngang">Popup Ngang (Sữa, Tã)</option>
+                                    <option value="lucgiac">Popup Lục Giác (Cận Date)</option>
+                                    <option value="a8">Popup A8 (Bán kèm)</option>
+                                    <option value="muatang">Mua gì tặng gì</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10.5px] font-extrabold text-slate-500 mb-1">Chọn mẫu tem:</label>
+                                <select id="mobile-popup-tpl-sel" onchange="MobileScannerManager.onQuickTplChange(this.value)" class="ava-input text-xs py-1.5 px-2.5 font-bold bg-slate-50">
+                                    <option value="0">Mẫu 1</option>
+                                    <option value="1">Mẫu 2</option>
+                                    <option value="2">Mẫu 3</option>
+                                    <option value="3">Mẫu 4</option>
+                                    <option value="4">Mẫu 5</option>
+                                    <option value="5">Mẫu 6</option>
+                                    <option value="6">Mẫu 7</option>
+                                    <option value="7">Mẫu 8</option>
+                                    <option value="8">Mẫu 9</option>
+                                    <option value="9">Mẫu 10</option>
+                                </select>
+                            </div>
+                        </div>
+
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="MobileScannerManager.sendToDesktopPrint(true)" class="flex-1 min-w-[140px] py-2.5 px-3.5 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Chuyển sang trang In và bật lệnh In ngay (PC & Android)">
                                 <span>🖨️ In ngay</span>
@@ -1808,19 +1847,43 @@
                             </button>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="flex-1 min-w-[160px] py-2 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#E60067] border border-pink-200 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 min-w-[165px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Tải file cài đặt 1 lần trên máy tính gắn máy in Brother INA4">
+                                <span>⚙️ Tải Trạm In INA4 (.bat)</span>
+                            </button>
+                            <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="py-2 px-3.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#E60067] border border-pink-200 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                                 <span>Copy Link In (<span id="mobile-copy-btn-count">0</span> SP)</span>
                             </button>
-                            <button type="button" onclick="MobileScannerManager.sendToDesktopPrint(false)" class="py-2 px-3.5 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-300 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                                <span id="mobile-open-print-label">Mở In Popup</span>
-                            </button>
                         </div>
                         <div id="mobile-a4-bridge-status" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></div>
-                        <div class="text-right">
-                            <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="text-[11px] font-bold text-slate-500 hover:text-[#E60067] underline cursor-pointer" title="Tải file cài đặt 1 lần trên máy tính gắn máy in Brother INA4">
-                                ⚙️ Tải Trạm In INA4 (.bat) cho máy tính quầy
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL HƯỚNG DẪN TẢI TRAMIN.BAT KHI BẤM "IN BẰNG ĐIỆN THOẠI" -->
+            <div id="mobile-print-guide-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="bg-white rounded-2xl border border-pink-200 shadow-2xl max-w-md w-full overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-[#E60067] to-[#F97316] text-white flex items-center justify-between">
+                        <div class="font-black text-sm sm:text-base">📱 IN BẰNG ĐIỆN THOẠI</div>
+                        <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer">✕</button>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
+                            Hãy tải file <strong>TRAMIN.BAT</strong> (<code class="font-mono text-[11px] bg-white px-1 py-0.5 rounded border">CAI_TRAM_IN_AVAKIDS_95SHOP.bat</code>) cài vào <strong>máy tính thu ngân</strong> trước khi bấm In.
+                            <div class="mt-1.5 text-emerald-700 font-bold">✓ Bỏ qua nếu máy tính quầy đã cài đặt sẵn.</div>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none">
+                            <input type="checkbox" id="mobile-guide-skip-chk" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                            <span>Không hiện lại thông báo này trên thiết bị này</span>
+                        </label>
+
+                        <div class="flex flex-wrap gap-2.5 pt-1">
+                            <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 min-w-[160px] py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-extrabold text-xs transition cursor-pointer">
+                                ⚙️ Tải Trạm In INA4 (.bat)
+                            </button>
+                            <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                                ✓ Đã hiểu — Vào In
                             </button>
                         </div>
                     </div>
@@ -25197,10 +25260,66 @@
             initialized: false,
 
             giftByCode: new Map(),
+            GUIDE_SKIP_KEY: 'avakids_mobile_guide_skip_v1',
+
+            openWithGuide() {
+                let skip = false;
+                try { skip = localStorage.getItem(this.GUIDE_SKIP_KEY) === '1'; } catch (_) {}
+                if (skip) {
+                    App.switchView('mobile-scan');
+                    return;
+                }
+                const modal = document.getElementById('mobile-print-guide-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                } else {
+                    App.switchView('mobile-scan');
+                }
+            },
+
+            confirmGuideAndOpen() {
+                const chk = document.getElementById('mobile-guide-skip-chk');
+                if (chk && chk.checked) {
+                    try { localStorage.setItem(this.GUIDE_SKIP_KEY, '1'); } catch (_) {}
+                }
+                document.getElementById('mobile-print-guide-modal')?.classList.add('hidden');
+                App.switchView('mobile-scan');
+            },
+
+            syncQuickSelectors() {
+                if (typeof SvgPopupStudio === 'undefined') return;
+                const kSel = document.getElementById('mobile-popup-kind-sel');
+                const tSel = document.getElementById('mobile-popup-tpl-sel');
+                if (kSel && SvgPopupStudio.kind && SvgPopupStudio.kind !== 'legacy') {
+                    kSel.value = SvgPopupStudio.kind;
+                }
+                if (tSel) {
+                    const maxT = (SvgPopupStudio.kind === 'ngang' || SvgPopupStudio.kind === 'muatang') ? 10 : 8;
+                    const curOpts = tSel.options.length;
+                    if (curOpts !== maxT) {
+                        tSel.innerHTML = Array.from({ length: maxT }, (_, i) => `<option value="${i}">Mẫu ${i + 1}</option>`).join('');
+                    }
+                    tSel.value = String(Math.min(maxT - 1, Number(SvgPopupStudio.tplIndex || 0)));
+                }
+            },
+
+            onQuickKindChange(kind) {
+                if (typeof SvgPopupStudio !== 'undefined' && typeof SvgPopupStudio.setKind === 'function') {
+                    SvgPopupStudio.setKind(kind);
+                }
+                this.syncQuickSelectors();
+            },
+
+            onQuickTplChange(idx) {
+                if (typeof SvgPopupStudio !== 'undefined' && typeof SvgPopupStudio.selectTemplate === 'function') {
+                    SvgPopupStudio.selectTemplate(Number(idx) || 0);
+                }
+            },
 
             async init() {
                 this.loadQueue();
                 this.renderQueue();
+                this.syncQuickSelectors();
                 await Promise.all([this.ensureBarcodeMap(), this.ensureCatalog(), this.ensureGifts()]);
                 this.initialized = true;
             },
