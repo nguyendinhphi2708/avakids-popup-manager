@@ -1521,56 +1521,65 @@
                     </div>
                 </div>
 
-                <!-- SUB-TAB 1: XIN DỰ TRÙ -->
-                <div id="goods-pane-forecast" class="p-4 sm:p-5 space-y-5">
-                    <!-- MỤC TÌM NHANH MÃ NCC / MSP -->
-                    <div class="rounded-2xl border border-pink-200 bg-pink-50/40 p-3.5 sm:p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-slate-900">🔍 Tìm Mã NCC / Mã Sản Phẩm (MSP)</div>
-                                <div class="text-[11px] text-slate-500">Gõ mã NCC (barcode) hoặc MSP để xem nhanh giá bán hoặc Tem Khuyến Mãi</div>
+                <!-- SUB-TAB 1: TÌM MÃ NCC & FILE XIN DỰ TRÙ -->
+                <div id="goods-pane-forecast" class="p-4 sm:p-5 space-y-5 bg-slate-50/40">
+                    <!-- PHẦN 1: TÌM MÃ NCC -->
+                    <div class="ava-card overflow-hidden">
+                        <div class="ava-step-bar px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <span class="ava-step-num w-7 h-7 rounded-full flex items-center justify-center font-black text-sm">1</span>
+                                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">1. TÌM MÃ NCC</h3>
+                            </div>
+                            <span class="text-[11px] font-bold text-slate-600">Gõ Mã NCC, Mã SP hoặc Tên sản phẩm</span>
+                        </div>
+                        <div class="p-4 sm:p-5 space-y-3">
+                            <form onsubmit="event.preventDefault(); PublicForecastExport.lookupCode();" class="flex flex-wrap sm:flex-nowrap gap-2">
+                                <input type="text" id="forecast-lookup-input" oninput="PublicForecastExport.onLookupInput()" placeholder="Nhập Mã NCC, Mã SP hoặc gõ Tên sản phẩm (VD: Similac, Bobby, 893...)..." class="ava-input text-xs sm:text-sm py-2 px-3 flex-1 bg-white">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer transition shadow-sm">
+                                    Tìm ngay
+                                </button>
+                                <button type="button" onclick="PublicForecastExport.clearLookup()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold shrink-0 cursor-pointer transition">
+                                    Xóa
+                                </button>
+                            </form>
+                            <div id="forecast-lookup-result" class="hidden space-y-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- PHẦN 2: FILE XIN DỰ TRÙ -->
+                    <div class="ava-card overflow-hidden">
+                        <div class="ava-step-bar px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <span class="ava-step-num w-7 h-7 rounded-full flex items-center justify-center font-black text-sm">2</span>
+                                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">2. FILE XIN DỰ TRÙ</h3>
+                                <span id="forecast-summary-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-[#E60067] border border-pink-200">Đang tải danh mục...</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="PublicForecastExport.selectAll(true)" class="px-3 py-1 rounded-lg bg-white/85 hover:bg-white text-[#E60067] border border-pink-200 text-xs font-bold transition cursor-pointer">
+                                    Chọn hết
+                                </button>
+                                <button type="button" onclick="PublicForecastExport.selectAll(false)" class="px-3 py-1 rounded-lg bg-white/80 hover:bg-white text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                                    Bỏ chọn hết
+                                </button>
                             </div>
                         </div>
-                        <form onsubmit="event.preventDefault(); PublicForecastExport.lookupCode();" class="flex flex-wrap sm:flex-nowrap gap-2">
-                            <input type="text" id="forecast-lookup-input" inputmode="numeric" placeholder="Nhập Mã NCC hoặc Mã sản phẩm (VD: 893... hoặc 105...)..." class="ava-input text-xs sm:text-sm py-2 px-3 flex-1 font-mono bg-white">
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer transition shadow-sm">
-                                Tìm ngay
-                            </button>
-                            <button type="button" onclick="PublicForecastExport.clearLookup()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold shrink-0 cursor-pointer transition">
-                                Xóa
-                            </button>
-                        </form>
-                        <div id="forecast-lookup-result" class="hidden space-y-2.5"></div>
-                    </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-800">Chọn Nhóm Ngành Hàng:</span>
-                            <span id="forecast-summary-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-[#E60067] border border-pink-200">Đang tải danh mục...</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="PublicForecastExport.selectAll(true)" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#E60067] border border-pink-200 text-xs font-bold transition cursor-pointer">
-                                Chọn hết
-                            </button>
-                            <button type="button" onclick="PublicForecastExport.selectAll(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-                                Bỏ chọn hết
-                            </button>
-                        </div>
-                    </div>
+                        <div class="p-4 sm:p-5 space-y-4">
+                            <!-- Danh sách checkbox Nhóm Ngành Hàng -->
+                            <div id="forecast-category-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                                <div class="col-span-full text-center py-8 text-xs text-slate-400">Đang tải danh sách nhóm ngành hàng từ kho...</div>
+                            </div>
 
-                    <!-- Danh sách checkbox Nhóm Ngành Hàng -->
-                    <div id="forecast-category-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                        <div class="col-span-full text-center py-8 text-xs text-slate-400">Đang tải danh sách nhóm ngành hàng từ kho...</div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                        <div class="text-xs text-slate-500">
-                            File xuất ra định dạng <code class="font-mono font-bold text-slate-700">.xlsx</code> gồm 2 cột: <strong>Mã sản phẩm</strong> (định dạng Text rõ đủ số) &amp; <strong>Tên sản phẩm</strong>.
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                                <div class="text-xs text-slate-500">
+                                    File xuất ra định dạng <code class="font-mono font-bold text-slate-700">.xlsx</code> gồm 2 cột: <strong>Mã sản phẩm</strong> (định dạng Text rõ đủ số) &amp; <strong>Tên sản phẩm</strong>.
+                                </div>
+                                <button type="button" id="forecast-btn-download" onclick="PublicForecastExport.downloadExcel()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition cursor-pointer">
+                                    <i data-feather="download" class="w-4 h-4"></i>
+                                    <span id="forecast-btn-label">Tải Excel</span>
+                                </button>
+                            </div>
                         </div>
-                        <button type="button" id="forecast-btn-download" onclick="PublicForecastExport.downloadExcel()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition cursor-pointer">
-                            <i data-feather="download" class="w-4 h-4"></i>
-                            <span id="forecast-btn-label">Tải Excel</span>
-                        </button>
                     </div>
                 </div>
 
@@ -4724,9 +4733,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 12:04',
-            version: '2027.01.02-1204',
-            note: 'Cận Date: gõ 15022027 giữ nguyên trong ô, khi in tự format thành HSD : 15/02/2027'
+            updatedAt: '02/01/2027 12:07',
+            version: '2027.01.02-1207',
+            note: 'Tách 2 tiêu đề rõ ràng (1. TÌM MÃ NCC, 2. FILE XIN DỰ TRÙ) & tìm theo tên sản phẩm có load hình'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -22987,7 +22996,24 @@
                 }
             },
 
+            _lookupTimer: null,
+
+            onLookupInput() {
+                clearTimeout(this._lookupTimer);
+                const val = String(document.getElementById('forecast-lookup-input')?.value || '').trim();
+                if (!val) {
+                    const box = document.getElementById('forecast-lookup-result');
+                    if (box) { box.innerHTML = ''; box.classList.add('hidden'); }
+                    return;
+                }
+                if (val.length < 2) return;
+                this._lookupTimer = setTimeout(() => {
+                    this.lookupCode();
+                }, 180);
+            },
+
             clearLookup() {
+                clearTimeout(this._lookupTimer);
                 const inp = document.getElementById('forecast-lookup-input');
                 const box = document.getElementById('forecast-lookup-result');
                 if (inp) { inp.value = ''; inp.focus(); }
@@ -22997,16 +23023,15 @@
             async lookupCode() {
                 const inp = document.getElementById('forecast-lookup-input');
                 const box = document.getElementById('forecast-lookup-result');
-                const code = String(inp?.value || '').trim();
+                const rawQuery = String(inp?.value || '').trim();
                 if (!box) return;
-                if (!code) {
+                if (!rawQuery) {
                     box.classList.add('hidden');
                     return;
                 }
                 box.classList.remove('hidden');
-                box.innerHTML = '<div class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-500">Đang tra cứu mã NCC / MSP...</div>';
+                box.innerHTML = '<div class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-500">Đang tìm kiếm sản phẩm / mã NCC / Tem KM...</div>';
 
-                // Nạp đồng thời bảng barcode, kho giá và kho quà
                 if (typeof MobileScannerManager !== 'undefined') {
                     await Promise.all([
                         MobileScannerManager.ensureBarcodeMap(),
@@ -23024,11 +23049,10 @@
                 }
 
                 const bMap = (typeof MobileScannerManager !== 'undefined' && MobileScannerManager.barcodeMap) ? MobileScannerManager.barcodeMap : {};
-                const mapped = bMap[code];
-                let skus = [];
-                if (Array.isArray(mapped)) skus = mapped;
-                else if (typeof mapped === 'string' && mapped) skus = [mapped];
-                else skus = [code];
+                const mapped = bMap[rawQuery];
+                let mappedSkus = [];
+                if (Array.isArray(mapped)) mappedSkus = mapped;
+                else if (typeof mapped === 'string' && mapped) mappedSkus = [mapped];
 
                 const catalogItems = (window.AvakidsCatalog && typeof window.AvakidsCatalog.getItems === 'function')
                     ? (window.AvakidsCatalog.getItems() || [])
@@ -23048,31 +23072,96 @@
                     if (k) giftByCode.set(k, g);
                 });
 
-                const sellMatches = skus.map((s) => byCode.get(String(s).trim())).filter(Boolean);
-                const giftMatches = skus.map((s) => giftByCode.get(String(s).trim())).filter(Boolean);
+                // 1) Khớp chính xác theo Mã NCC / MSP
+                const exactSell = [];
+                const exactGift = [];
+                const seenSell = new Set();
+                const seenGift = new Set();
+                const pushSell = (it) => {
+                    if (!it) return;
+                    const k = String(it.product_code || it.sku || '').trim();
+                    if (!k || seenSell.has(k)) return;
+                    seenSell.add(k);
+                    exactSell.push(it);
+                };
+                const pushGift = (g) => {
+                    if (!g) return;
+                    const k = String(g.product_code || '').trim();
+                    if (!k || seenGift.has(k)) return;
+                    seenGift.add(k);
+                    exactGift.push(g);
+                };
 
-                if (sellMatches.length === 0 && giftMatches.length === 0) {
-                    box.innerHTML = `<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">Không tìm thấy mã <span class="font-mono">${Utils.escapeHTML(code)}</span> trong kho giá bán hay kho quà khuyến mãi.</div>`;
+                mappedSkus.forEach((s) => {
+                    const k = String(s).trim();
+                    pushSell(byCode.get(k));
+                    pushGift(giftByCode.get(k));
+                });
+                pushSell(byCode.get(rawQuery));
+                pushGift(giftByCode.get(rawQuery));
+
+                // 2) Nếu chưa khớp chính xác (hoặc người dùng gõ tên sản phẩm), tìm theo tên / mã gần đúng
+                let totalSellMatched = exactSell.length;
+                let totalGiftMatched = exactGift.length;
+                if (exactSell.length === 0 && exactGift.length === 0) {
+                    const normQ = (typeof AdminInventoryFlyer !== 'undefined' && AdminInventoryFlyer.normalizeHeaderKey)
+                        ? AdminInventoryFlyer.normalizeHeaderKey(rawQuery)
+                        : rawQuery.toLowerCase();
+                    const terms = normQ.split(/\s+/).filter(Boolean);
+                    const matchesTerms = (hay) => terms.every((t) => hay.includes(t));
+
+                    const matchedSell = catalogItems.filter((it) => {
+                        const rawHay = `${it.product_code || it.sku || ''} ${it.product_name || it.name || ''} ${it.brand || ''}`;
+                        const normHay = (typeof AdminInventoryFlyer !== 'undefined' && AdminInventoryFlyer.normalizeHeaderKey)
+                            ? AdminInventoryFlyer.normalizeHeaderKey(rawHay)
+                            : rawHay.toLowerCase();
+                        return matchesTerms(normHay);
+                    });
+                    totalSellMatched = matchedSell.length;
+                    matchedSell.slice(0, 25).forEach(pushSell);
+
+                    const matchedGifts = giftList.filter((g) => {
+                        const rawHay = `${g.product_code || ''} ${g.gift_name || ''}`;
+                        const normHay = (typeof AdminInventoryFlyer !== 'undefined' && AdminInventoryFlyer.normalizeHeaderKey)
+                            ? AdminInventoryFlyer.normalizeHeaderKey(rawHay)
+                            : rawHay.toLowerCase();
+                        return matchesTerms(normHay);
+                    });
+                    totalGiftMatched = matchedGifts.length;
+                    matchedGifts.slice(0, 10).forEach(pushGift);
+                }
+
+                if (exactSell.length === 0 && exactGift.length === 0) {
+                    box.innerHTML = `<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">Không tìm thấy sản phẩm / mã <span class="font-mono">${Utils.escapeHTML(rawQuery)}</span> trong kho giá bán hay kho quà khuyến mãi.</div>`;
                     return;
                 }
 
                 const parts = [];
-                sellMatches.forEach((it) => {
+                if (totalSellMatched + totalGiftMatched > 1) {
+                    const shownCount = exactSell.length + exactGift.length;
+                    const totalAll = totalSellMatched + totalGiftMatched;
+                    parts.push(`<div class="text-[11px] font-bold text-slate-600 px-1">Tìm thấy <strong>${totalAll}</strong> kết quả${totalAll > shownCount ? ` (đang hiện ${shownCount} kết quả đầu)` : ''}:</div>`);
+                }
+
+                exactSell.forEach((it) => {
                     const sku = String(it.product_code || it.sku || '').trim();
                     const saleNum = Number(it.sale_price || it.original_price || 0);
                     const origNum = Number(it.original_price || 0);
                     const pct = origNum > saleNum && saleNum > 0 ? Math.round(((origNum - saleNum) / origNum) * 100) : Math.round(Number(it.discount_pct || 0));
-                    const img = String(it.image_url || '').trim();
+                    const resolvedImg = (typeof ProductController !== 'undefined' && ProductController.resolveProductImage)
+                        ? ProductController.resolveProductImage({ product_code: sku, name: it.product_name, image_url: it.image_url })
+                        : '';
+                    const img = String(it.image_url || resolvedImg || '').trim();
                     const promo = (it.promo_text && it.promo_text !== 'Không có') ? String(it.promo_text).trim() : '';
                     const url = it.product_url ? String(it.product_url) : `https://www.avakids.com/tim-kiem?key=${encodeURIComponent(sku)}`;
                     parts.push(`
-                        <div class="p-3.5 rounded-xl bg-white border border-pink-200 shadow-sm flex flex-wrap sm:flex-nowrap items-start gap-3">
-                            ${img ? `<img src="${Utils.escapeHTML(img)}" referrerpolicy="no-referrer" class="w-16 h-16 object-contain rounded-xl border border-slate-200 bg-white shrink-0" alt="">` : '<div class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0">NO IMG</div>'}
+                        <div class="p-3 rounded-xl bg-white border border-pink-200 shadow-sm flex flex-wrap sm:flex-nowrap items-start gap-3">
+                            ${img ? `<img src="${Utils.escapeHTML(img)}" referrerpolicy="no-referrer" loading="lazy" data-zoom-src="${Utils.escapeHTML(img)}" data-zoom-title="${Utils.escapeHTML(it.product_name || sku)}" onmouseenter="AdminGiantImageZoom.show(this)" onmouseleave="AdminGiantImageZoom.hide()" onerror="this.style.display='none'" class="w-14 h-14 object-contain rounded-xl border border-slate-200 bg-white cursor-zoom-in shrink-0" alt="">` : '<div class="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0">NO IMG</div>'}
                             <div class="flex-1 min-w-0 space-y-1">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">SẢN PHẨM BÁN</span>
                                     <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">#${Utils.escapeHTML(sku)}</span>
-                                    ${code !== sku ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">NCC: ${Utils.escapeHTML(code)}</span>` : ''}
+                                    ${mappedSkus.length > 0 && rawQuery !== sku ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">NCC: ${Utils.escapeHTML(rawQuery)}</span>` : ''}
                                     ${it.category_group ? `<span class="text-[11px] font-bold text-slate-500">${Utils.escapeHTML(it.category_group)}</span>` : ''}
                                     ${it.is_flash_sale ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">Flash Sale</span>' : ''}
                                 </div>
@@ -23089,7 +23178,7 @@
                     `);
                 });
 
-                giftMatches.forEach((g) => {
+                exactGift.forEach((g) => {
                     const info = (typeof PublicPromoCatalog !== 'undefined' && PublicPromoCatalog.getParentsForGift)
                         ? PublicPromoCatalog.getParentsForGift(g)
                         : { isActiveToday: false, parents: [] };
@@ -23109,7 +23198,7 @@
                     parts.push(`
                         <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-300 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
                             <div class="lg:col-span-7 flex items-start gap-3 min-w-0">
-                                ${!isPlaceholder ? `<img src="${Utils.escapeHTML(g.image_url)}" referrerpolicy="no-referrer" class="w-16 h-16 object-contain rounded-xl border border-amber-200 bg-white shrink-0" alt="">` : '<div class="w-16 h-16 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-[10px] font-bold text-amber-800 shrink-0">TEM KM</div>'}
+                                ${!isPlaceholder ? `<img src="${Utils.escapeHTML(g.image_url)}" referrerpolicy="no-referrer" loading="lazy" data-zoom-src="${Utils.escapeHTML(g.image_url)}" data-zoom-title="${Utils.escapeHTML(g.gift_name)}" onmouseenter="AdminGiantImageZoom.show(this)" onmouseleave="AdminGiantImageZoom.hide()" class="w-14 h-14 object-contain rounded-xl border border-amber-200 bg-white cursor-zoom-in shrink-0" alt="">` : '<div class="w-14 h-14 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-[10px] font-bold text-amber-800 shrink-0">TEM KM</div>'}
                                 <div class="min-w-0 space-y-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="px-2 py-0.5 rounded bg-slate-900 text-yellow-300 text-[10px] font-black">TEM KHUYẾN MÃI</span>
