@@ -1846,9 +1846,12 @@
                                 <span>📡 In thẳng INA4</span>
                             </button>
                         </div>
-                        <div class="flex flex-wrap gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 min-w-[165px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5" title="Tải file cài đặt 1 lần trên máy tính gắn máy in Brother INA4">
                                 <span>⚙️ Tải Trạm In INA4 (.bat)</span>
+                            </button>
+                            <button type="button" onclick="AvaA4Bridge.changeShop()" class="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1" title="Đổi Mã Shop gửi lệnh in">
+                                <span>🏪 Shop: <span id="mobile-shop-id-lbl">AVK_HCM_PTB</span></span>
                             </button>
                             <button type="button" onclick="MobileScannerManager.copyPrintLink()" class="py-2 px-3.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#E60067] border border-pink-200 font-extrabold text-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -25942,16 +25945,16 @@
                                     <button type="button" onclick="MobileScannerManager.removeItem(${idx})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 font-bold text-xs cursor-pointer" title="Xóa">✕</button>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t ${isNear ? 'border-pink-200' : 'border-slate-100'}">
-                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold ${isNear ? 'text-[#be123c]' : 'text-slate-600'} cursor-pointer select-none">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1.5 border-t ${isNear ? 'border-pink-200' : 'border-slate-100'}">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold ${isNear ? 'text-[#be123c]' : 'text-slate-600'} cursor-pointer select-none shrink-0">
                                     <input type="checkbox" ${isNear ? 'checked' : ''} onchange="MobileScannerManager.toggleQueueNearExpiry(${idx}, this.checked)" class="w-3.5 h-3.5 rounded accent-[#E60067] cursor-pointer">
                                     <span>Cận date (-50%)</span>
                                 </label>
                                 ${isNear ? `
-                                    <div class="flex items-center gap-1.5 flex-1 min-w-[170px] justify-end">
+                                    <div class="flex items-center gap-1.5 w-full sm:w-auto sm:justify-end">
                                         <span class="text-[11px] font-extrabold text-[#be123c] shrink-0">HSD:</span>
-                                        <input type="text" data-mobile-hsd-idx="${idx}" data-mobile-hsd-code="${Utils.escapeHTML(it.product_code)}" value="${safeHsd}" oninput="MobileScannerManager.updateQueueHsd(${idx}, this.value)" placeholder="VD: 15022027" class="ava-input text-xs py-1 px-2 w-32 font-bold text-[#be123c] border-pink-300 bg-white">
-                                        <input type="date" onchange="MobileScannerManager.setQueueHsdFromPicker(${idx}, this.value)" class="w-7 h-7 rounded-lg border border-pink-200 bg-white text-xs cursor-pointer p-0.5" title="Chọn nhanh ngày HSD từ lịch">
+                                        <input type="text" data-mobile-hsd-idx="${idx}" data-mobile-hsd-code="${Utils.escapeHTML(it.product_code)}" value="${safeHsd}" oninput="MobileScannerManager.updateQueueHsd(${idx}, this.value)" placeholder="VD: 15022027" class="ava-input text-xs py-1 px-2 flex-1 sm:w-28 font-bold text-[#be123c] border-pink-300 bg-white">
+                                        <input type="date" onchange="MobileScannerManager.setQueueHsdFromPicker(${idx}, this.value)" class="w-7 h-7 rounded-lg border border-pink-200 bg-white text-xs cursor-pointer p-0.5 shrink-0" title="Chọn nhanh ngày HSD từ lịch">
                                     </div>
                                 ` : ''}
                             </div>
@@ -26134,7 +26137,11 @@
             resolveShop() {
                 if (typeof OrderManager !== 'undefined' && typeof OrderManager.getSelectedShop === 'function') {
                     const s = OrderManager.getSelectedShop();
-                    if (s && s.id) return s;
+                    if (s && s.id) {
+                        const lbl = document.getElementById('mobile-shop-id-lbl');
+                        if (lbl) lbl.textContent = s.id;
+                        return s;
+                    }
                 }
                 let sid = '';
                 try { sid = localStorage.getItem('avakids_order_shop_id') || ''; } catch (_) {}
@@ -26143,7 +26150,24 @@
                     sid = String(sid).trim();
                     try { localStorage.setItem('avakids_order_shop_id', sid); } catch (_) {}
                 }
+                const lbl = document.getElementById('mobile-shop-id-lbl');
+                if (lbl) lbl.textContent = sid;
                 return { id: sid, name: sid };
+            },
+
+            changeShop() {
+                let cur = 'AVK_HCM_PTB';
+                try { cur = localStorage.getItem('avakids_order_shop_id') || cur; } catch (_) {}
+                const next = prompt('Nhập Mã Shop mới khớp với file TRAMIN.BAT trên máy tính quầy (VD: 28415 hoặc AVK_HCM_PTB):', cur);
+                if (next && next.trim()) {
+                    const sid = next.trim();
+                    try { localStorage.setItem('avakids_order_shop_id', sid); } catch (_) {}
+                    const lbl = document.getElementById('mobile-shop-id-lbl');
+                    if (lbl) lbl.textContent = sid;
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã đổi sang Shop: ${sid}`);
+                    }
+                }
             },
 
             async svgToPngBase64(svgMarkup, widthPx = 1654, heightPx = 2339) {
