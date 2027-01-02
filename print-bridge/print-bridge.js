@@ -443,9 +443,9 @@ async function processPendingJobs(cfg) {
 
             const isA4Job = Number(job.paper_width_mm) >= 200 || Number(job.printer_slot) === 99 || /^INA4$/i.test(String(job.printer_name || ''));
             if (isA4Job) {
-                const a4Name = detectWindowsA4Printer(cfg.printerA4Name || job.printer_name || 'INA4');
+                const a4Name = cfg.printerA4Name || detectWindowsA4Printer(job.printer_name || 'INA4') || (/posm|ina4|brother/i.test(cfg.printer1Name) ? cfg.printer1Name : '');
                 if (!a4Name) {
-                    throw new Error('Khong tim thay may in A4 (INA4 / Brother) tren may tinh Windows.');
+                    throw new Error(`Khong tim thay may in A4 (INA4 / POSM / Brother) tren may tinh Windows. [p1=${cfg.printer1Name}, a4=${cfg.printerA4Name}]`);
                 }
                 const claimedA4 = await claimPendingJob(cfg, job.id, 'printing', {
                     printer_ip: 'WINDOWS_A4',
@@ -513,6 +513,7 @@ async function processPendingJobs(cfg) {
 
 function startBridge() {
     trimLogIfNeeded();
+    try { fs.writeFileSync(path.join(__dirname, 'bridge.pid'), String(process.pid), 'utf8'); } catch (_) {}
     const cfg = loadConfig();
     console.log('==========================================================');
     console.log(' AVAKIDS PRINT BRIDGE - EPSON TM-T81III (TCP/IP 9100)');
