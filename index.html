@@ -1689,12 +1689,18 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- CỘT TRÁI: CAMERA & NHẬP MÃ -->
                 <div class="lg:col-span-5 ava-card p-4 border border-slate-200 space-y-3.5">
-                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                         <span class="text-xs sm:text-sm font-extrabold text-slate-800">Quét mã NCC / Mã SP</span>
-                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
-                            <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
-                            <span>Tự thêm khi quét</span>
-                        </label>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-[#be123c] bg-pink-50 px-2 py-1 rounded-lg border border-pink-200 cursor-pointer select-none" title="Bật để các mã vừa quét tự động giảm 50% & mở ô nhập HSD">
+                                <input type="checkbox" id="mobile-near-expiry-chk" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                                <span>Cận Date (-50%)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                                <span>Tự thêm khi quét</span>
+                            </label>
+                        </div>
                     </div>
 
                     <button type="button" id="mobile-cam-toggle-btn" onclick="MobileScannerManager.toggleCamera()" class="w-full py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2">
@@ -1703,6 +1709,17 @@
                     </button>
 
                     <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 hidden"></div>
+                    <div id="mobile-cam-controls" class="hidden flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" id="mobile-cam-torch-btn" onclick="MobileScannerManager.toggleTorch()" class="hidden px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold hover:bg-amber-50 cursor-pointer">🔦 Đèn Flash</button>
+                            <div id="mobile-cam-zoom-group" class="hidden inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg p-0.5">
+                                <button type="button" onclick="MobileScannerManager.setZoom(1)" data-zoom="1" class="px-2 py-0.5 rounded bg-[#E60067] text-white font-bold cursor-pointer">1x</button>
+                                <button type="button" onclick="MobileScannerManager.setZoom(1.5)" data-zoom="1.5" class="px-2 py-0.5 rounded text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">1.5x</button>
+                                <button type="button" onclick="MobileScannerManager.setZoom(2)" data-zoom="2" class="px-2 py-0.5 rounded text-slate-700 font-bold hover:bg-slate-100 cursor-pointer">2x</button>
+                            </div>
+                        </div>
+                        <span id="mobile-cam-engine-badge" class="text-[11px] font-bold text-emerald-700">⚡ Sẵn sàng</span>
+                    </div>
                     <div id="mobile-scan-feedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
 
                     <form onsubmit="event.preventDefault(); MobileScannerManager.lookupCode(document.getElementById('mobile-barcode-input').value);" class="flex gap-2">
@@ -4693,9 +4710,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 11:12',
-            version: '2027.01.02-1112',
-            note: 'Kho quà Web: thanh load 10 ô Hồng - Trắng, gọn thanh tìm kiếm; Chọn từ danh sách bỏ Cận date & FLASH SALE lặp'
+            updatedAt: '02/01/2027 11:38',
+            version: '2027.01.02-1138',
+            note: 'Tối ưu quét mã Camera siêu tốc (BarcodeDetector + HD + AutoFocus/Flash/Zoom) & quy trình nhập HSD Cận Date'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -6176,7 +6193,7 @@
                             <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'dk', this.value)" placeholder="Nếu có..." class="tbl-wrap-input text-slate-600 text-xs w-full">${Utils.escapeHTML(p.dk || '')}</textarea>
                         </td>
                         <td data-label="Ngày in">
-                            <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'date', this.value)" class="tbl-wrap-input text-slate-500 text-xs w-full">${Utils.escapeHTML(pDate)}</textarea>
+                            <textarea rows="1" data-hsd-id="${p.id}" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'date', this.value)" placeholder="${p.isNearExpiry ? 'Nhập HSD (vd: 15/02/2027)' : ''}" class="tbl-wrap-input text-xs w-full ${p.isNearExpiry ? 'border-pink-400 bg-pink-50/70 font-bold text-[#be123c]' : 'text-slate-500'}">${Utils.escapeHTML(pDate)}</textarea>
                         </td>
                         <td class="text-center" data-label="Số lượng">
                             <input type="number" min="0" max="999" value="${p.quantity ?? 1}" onchange="ProductController.updateField(${p.id}, 'quantity', Math.max(0, parseInt(this.value, 10) || 0))" class="text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 !py-1 min-w-[64px] w-full md:w-16">
@@ -6221,7 +6238,8 @@
                     p._beforeNear = {
                         price: p.price || '',
                         originalPrice: p.originalPrice || '',
-                        promo: p.promo || ''
+                        promo: p.promo || '',
+                        date: p.date || ''
                     };
                     const origNum = Utils.parseNumericPrice(p.originalPrice || '');
                     const saleNum = Utils.parseNumericPrice(p.price || '');
@@ -6231,20 +6249,33 @@
                         p.price = Math.round(base * 0.5).toLocaleString('vi-VN');
                     }
                     p.promo = '';
+                    if (!p.date || String(p.date).trim().toUpperCase() === 'AVAKIDS') {
+                        p.date = '';
+                    }
                     p.isNearExpiry = true;
                 } else {
                     if (p._beforeNear) {
                         p.price = p._beforeNear.price;
                         p.originalPrice = p._beforeNear.originalPrice;
                         p.promo = p._beforeNear.promo;
+                        if (p._beforeNear.date !== undefined) p.date = p._beforeNear.date;
                         delete p._beforeNear;
                     }
                     p.isNearExpiry = false;
                 }
                 await DBManager.updateProduct(p);
                 await this.loadProducts();
+                if (checked) {
+                    requestAnimationFrame(() => {
+                        const hsdInput = document.querySelector(`textarea[data-hsd-id="${id}"]`);
+                        if (hsdInput) {
+                            hsdInput.focus();
+                            hsdInput.select?.();
+                        }
+                    });
+                }
                 if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                    Utils.showToast(checked ? 'Đã bật Cận Date (-50% & bỏ KM)!' : 'Đã khôi phục giá trước Cận Date!');
+                    Utils.showToast(checked ? 'Đã bật Cận Date (-50% & bỏ KM) — hãy nhập Hạn sử dụng!' : 'Đã khôi phục giá trước Cận Date!');
                 }
             },
 
@@ -24794,19 +24825,26 @@
                 try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.queue)); } catch (_) {}
             },
 
+            _audioCtx: null,
+            _torchOn: false,
+            _currentZoom: 1,
+
             playBeep() {
                 try {
-                    if (navigator.vibrate) navigator.vibrate(80);
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
+                    if (navigator.vibrate) navigator.vibrate(60);
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!this._audioCtx) this._audioCtx = new Ctx();
+                    if (this._audioCtx.state === 'suspended') this._audioCtx.resume().catch(() => {});
+                    const osc = this._audioCtx.createOscillator();
+                    const gain = this._audioCtx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.value = 1050;
+                    osc.frequency.value = 1120;
                     gain.gain.value = 0.08;
                     osc.connect(gain);
-                    gain.connect(ctx.destination);
+                    gain.connect(this._audioCtx.destination);
                     osc.start();
-                    osc.stop(ctx.currentTime + 0.09);
+                    osc.stop(this._audioCtx.currentTime + 0.08);
                 } catch (_) {}
             },
 
@@ -24836,40 +24874,152 @@
                 }
                 const box = document.getElementById('mobile-qr-reader');
                 const lbl = document.getElementById('mobile-cam-btn-label');
+                const controls = document.getElementById('mobile-cam-controls');
+                const torchBtn = document.getElementById('mobile-cam-torch-btn');
+                const zoomGroup = document.getElementById('mobile-cam-zoom-group');
+                const engineBadge = document.getElementById('mobile-cam-engine-badge');
                 if (box) box.classList.remove('hidden');
                 try {
-                    this.qrScanner = new Html5Qrcode('mobile-qr-reader');
+                    const formats = (typeof Html5QrcodeSupportedFormats !== 'undefined')
+                        ? [
+                            Html5QrcodeSupportedFormats.QR_CODE,
+                            Html5QrcodeSupportedFormats.EAN_13,
+                            Html5QrcodeSupportedFormats.EAN_8,
+                            Html5QrcodeSupportedFormats.UPC_A,
+                            Html5QrcodeSupportedFormats.UPC_E,
+                            Html5QrcodeSupportedFormats.CODE_128,
+                            Html5QrcodeSupportedFormats.CODE_39,
+                            Html5QrcodeSupportedFormats.ITF
+                        ].filter((f) => f !== undefined)
+                        : undefined;
+                    const scannerCfg = {
+                        verbose: false,
+                        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+                    };
+                    if (formats && formats.length > 0) scannerCfg.formatsToSupport = formats;
+
+                    this.qrScanner = new Html5Qrcode('mobile-qr-reader', scannerCfg);
+                    this._torchOn = false;
+                    this._currentZoom = 1;
+
                     await this.qrScanner.start(
-                        { facingMode: 'environment' },
-                        { fps: 12, qrbox: { width: 250, height: 150 }, aspectRatio: 1.5 },
+                        { facingMode: { ideal: 'environment' } },
+                        {
+                            fps: 20,
+                            qrbox: (vw, vh) => ({
+                                width: Math.min(340, Math.max(200, Math.round(vw * 0.86))),
+                                height: Math.min(180, Math.max(110, Math.round(vh * 0.46)))
+                            }),
+                            videoConstraints: {
+                                facingMode: { ideal: 'environment' },
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 }
+                            },
+                            disableFlip: false
+                        },
                         (decodedText) => {
                             const code = String(decodedText || '').trim();
                             const now = Date.now();
-                            if (!code || (code === this.lastScannedCode && now - this.lastScannedAt < 2000)) return;
+                            if (!code || (code === this.lastScannedCode && now - this.lastScannedAt < 1500)) return;
                             this.lastScannedCode = code;
                             this.lastScannedAt = now;
                             this.lookupCode(code, true);
                         },
                         () => {}
                     );
+
                     this.isScanning = true;
                     if (lbl) lbl.textContent = 'Tắt Camera';
-                    this.showFeedback('Camera đang bật — hãy đưa mã vạch/QR vào khung.', true);
+                    if (controls) controls.classList.remove('hidden');
+
+                    const hasNativeBD = typeof window.BarcodeDetector !== 'undefined';
+                    if (engineBadge) {
+                        engineBadge.textContent = hasNativeBD ? '⚡ Siêu tốc (Native HD)' : '📷 Chuẩn HD (20 FPS)';
+                    }
+
+                    // Kích hoạt AutoFocus liên tục, Đèn Flash & Zoom nếu thiết bị hỗ trợ
+                    try {
+                        const caps = typeof this.qrScanner.getRunningTrackCapabilities === 'function'
+                            ? this.qrScanner.getRunningTrackCapabilities()
+                            : {};
+                        if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+                            await this.qrScanner.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                        }
+                        if (torchBtn) {
+                            torchBtn.classList.toggle('hidden', !caps.torch);
+                            torchBtn.textContent = '🔦 Đèn Flash';
+                        }
+                        if (zoomGroup) {
+                            const canZoom = Boolean(caps.zoom && Number(caps.zoom.max) >= 1.5);
+                            zoomGroup.classList.toggle('hidden', !canZoom);
+                            this._zoomCaps = caps.zoom || null;
+                            this.updateZoomButtons(1);
+                        }
+                    } catch (_) {}
+
+                    this.showFeedback('Camera HD đang bật — đưa mã vạch/QR vào khung để quét siêu tốc.', true);
                 } catch (err) {
                     if (box) box.classList.add('hidden');
+                    if (controls) controls.classList.add('hidden');
                     this.showFeedback('Không mở được Camera (' + (err?.message || err) + '). Hãy cấp quyền Camera hoặc nhập mã tay.', false);
                 }
+            },
+
+            async toggleTorch() {
+                if (!this.qrScanner || !this.isScanning) return;
+                try {
+                    const next = !this._torchOn;
+                    await this.qrScanner.applyVideoConstraints({ advanced: [{ torch: next }] });
+                    this._torchOn = next;
+                    const btn = document.getElementById('mobile-cam-torch-btn');
+                    if (btn) {
+                        btn.textContent = next ? '💡 Tắt Flash' : '🔦 Đèn Flash';
+                        btn.className = next
+                            ? 'px-2.5 py-1 rounded-lg bg-amber-400 border border-amber-500 text-slate-950 font-extrabold cursor-pointer'
+                            : 'px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold hover:bg-amber-50 cursor-pointer';
+                    }
+                } catch (_) {}
+            },
+
+            updateZoomButtons(val) {
+                const group = document.getElementById('mobile-cam-zoom-group');
+                if (!group) return;
+                group.querySelectorAll('button[data-zoom]').forEach((b) => {
+                    const z = Number(b.getAttribute('data-zoom'));
+                    b.className = Math.abs(z - val) < 0.05
+                        ? 'px-2 py-0.5 rounded bg-[#E60067] text-white font-bold cursor-pointer'
+                        : 'px-2 py-0.5 rounded text-slate-700 font-bold hover:bg-slate-100 cursor-pointer';
+                });
+            },
+
+            async setZoom(val) {
+                if (!this.qrScanner || !this.isScanning) return;
+                try {
+                    const minZ = Number(this._zoomCaps?.min || 1);
+                    const maxZ = Number(this._zoomCaps?.max || 3);
+                    const target = Math.min(maxZ, Math.max(minZ, Number(val) || 1));
+                    await this.qrScanner.applyVideoConstraints({ advanced: [{ zoom: target }] });
+                    this._currentZoom = target;
+                    this.updateZoomButtons(val);
+                } catch (_) {}
             },
 
             async stopCamera() {
                 const box = document.getElementById('mobile-qr-reader');
                 const lbl = document.getElementById('mobile-cam-btn-label');
+                const controls = document.getElementById('mobile-cam-controls');
                 if (this.qrScanner && this.isScanning) {
+                    if (this._torchOn) {
+                        try { await this.qrScanner.applyVideoConstraints({ advanced: [{ torch: false }] }); } catch (_) {}
+                    }
                     try { await this.qrScanner.stop(); } catch (_) {}
                     try { this.qrScanner.clear(); } catch (_) {}
                 }
+                this._torchOn = false;
+                this._currentZoom = 1;
                 this.isScanning = false;
                 if (box) box.classList.add('hidden');
+                if (controls) controls.classList.add('hidden');
                 if (lbl) lbl.textContent = 'Bật Camera Quét Mã';
             },
 
@@ -25066,6 +25216,7 @@
                 if (existing) {
                     existing.qty = Math.max(1, Number(existing.qty || 1) + qty);
                     if (isNear) {
+                        existing.nearExpiry = true;
                         existing.sale_price = finalSale;
                         existing.original_price = finalOrig;
                         existing.promo_text = '';
@@ -25079,9 +25230,61 @@
                         original_price: finalOrig,
                         promo_text: finalPromo,
                         nearExpiry: isNear,
+                        hsd: '',
                         qty: Math.max(1, qty)
                     });
                 }
+                this.saveQueue();
+                this.renderQueue();
+                if (isNear) {
+                    requestAnimationFrame(() => {
+                        const input = document.querySelector(`input[data-mobile-hsd-code="${CSS.escape(code)}"]`);
+                        if (input && !input.value) input.focus();
+                    });
+                }
+            },
+
+            toggleQueueNearExpiry(idx, checked) {
+                const it = this.queue[idx];
+                if (!it || it.isGift) return;
+                it.nearExpiry = Boolean(checked);
+                if (!it.nearExpiry) {
+                    const live = this.catalogByCode.get(it.product_code);
+                    if (live) {
+                        it.sale_price = Number(live.sale_price || live.original_price || 0);
+                        it.original_price = Number(live.original_price || 0);
+                        it.promo_text = (live.promo_text && live.promo_text !== 'Không có') ? String(live.promo_text).trim() : '';
+                    }
+                } else {
+                    const live = this.catalogByCode.get(it.product_code) || it;
+                    const rawSale = Number(live.sale_price || live.original_price || 0);
+                    const rawOrig = Number(live.original_price || 0);
+                    const base = rawOrig > 0 ? rawOrig : rawSale;
+                    it.original_price = base;
+                    it.sale_price = Math.round(base * 0.5);
+                    it.promo_text = '';
+                }
+                this.saveQueue();
+                this.renderQueue();
+                if (checked) {
+                    requestAnimationFrame(() => {
+                        const inp = document.querySelector(`input[data-mobile-hsd-idx="${idx}"]`);
+                        if (inp) inp.focus();
+                    });
+                }
+            },
+
+            updateQueueHsd(idx, val) {
+                if (!this.queue[idx]) return;
+                this.queue[idx].hsd = String(val || '').trim();
+                this.saveQueue();
+            },
+
+            setQueueHsdFromPicker(idx, isoVal) {
+                if (!isoVal || !this.queue[idx]) return;
+                const [y, m, d] = String(isoVal).split('-');
+                const formatted = (y && m && d) ? `${d}/${m}/${y}` : isoVal;
+                this.queue[idx].hsd = formatted;
                 this.saveQueue();
                 this.renderQueue();
             },
@@ -25147,21 +25350,44 @@
                         `;
                     }
                     const live = this.catalogByCode.get(it.product_code) || it;
-                    const sale = Number(live.sale_price || live.original_price || it.sale_price || 0);
+                    const rawSale = Number(live.sale_price || live.original_price || it.sale_price || 0);
+                    const rawOrig = Number(live.original_price || it.original_price || 0);
+                    const base = rawOrig > 0 ? rawOrig : rawSale;
+                    const isNear = Boolean(it.nearExpiry);
+                    const displaySale = isNear ? Math.round(base * 0.5) : rawSale;
+                    const displayOrig = isNear ? base : (rawOrig > rawSale ? rawOrig : 0);
+                    const safeHsd = Utils.escapeHTML(it.hsd || '');
                     return `
-                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-sm">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">${Utils.escapeHTML(it.product_code)}</span>
-                                    <span class="text-xs font-black text-rose-600">${sale > 0 ? Math.round(sale).toLocaleString('vi-VN') + 'đ' : ''}</span>
+                        <div class="p-2.5 rounded-xl ${isNear ? 'bg-pink-50/70 border-pink-300' : 'bg-white border-slate-200'} border shadow-sm space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">${Utils.escapeHTML(it.product_code)}</span>
+                                        <span class="text-xs font-black text-rose-600">${displaySale > 0 ? Math.round(displaySale).toLocaleString('vi-VN') + 'đ' : ''}</span>
+                                        ${displayOrig > displaySale ? `<span class="text-[10.5px] line-through text-slate-400">${Math.round(displayOrig).toLocaleString('vi-VN')}đ</span>` : ''}
+                                        ${isNear ? '<span class="px-1.5 py-0.5 rounded bg-[#E60067] text-white text-[10px] font-black">-50% CẬN DATE</span>' : ''}
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-900 truncate mt-0.5">${Utils.escapeHTML(live.product_name || it.name)}</div>
                                 </div>
-                                <div class="text-xs font-bold text-slate-900 truncate mt-0.5">${Utils.escapeHTML(live.product_name || it.name)}</div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="MobileScannerManager.changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-xs cursor-pointer">−</button>
+                                    <span class="w-6 text-center text-xs font-extrabold tabular-nums">${it.qty}</span>
+                                    <button type="button" onclick="MobileScannerManager.changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-xs cursor-pointer">+</button>
+                                    <button type="button" onclick="MobileScannerManager.removeItem(${idx})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 font-bold text-xs cursor-pointer" title="Xóa">✕</button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="MobileScannerManager.changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-xs cursor-pointer">−</button>
-                                <span class="w-6 text-center text-xs font-extrabold tabular-nums">${it.qty}</span>
-                                <button type="button" onclick="MobileScannerManager.changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-xs cursor-pointer">+</button>
-                                <button type="button" onclick="MobileScannerManager.removeItem(${idx})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 font-bold text-xs cursor-pointer" title="Xóa">✕</button>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t ${isNear ? 'border-pink-200' : 'border-slate-100'}">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold ${isNear ? 'text-[#be123c]' : 'text-slate-600'} cursor-pointer select-none">
+                                    <input type="checkbox" ${isNear ? 'checked' : ''} onchange="MobileScannerManager.toggleQueueNearExpiry(${idx}, this.checked)" class="w-3.5 h-3.5 rounded accent-[#E60067] cursor-pointer">
+                                    <span>Cận date (-50%)</span>
+                                </label>
+                                ${isNear ? `
+                                    <div class="flex items-center gap-1.5 flex-1 min-w-[170px] justify-end">
+                                        <span class="text-[11px] font-extrabold text-[#be123c] shrink-0">HSD:</span>
+                                        <input type="text" data-mobile-hsd-idx="${idx}" data-mobile-hsd-code="${Utils.escapeHTML(it.product_code)}" value="${safeHsd}" oninput="MobileScannerManager.updateQueueHsd(${idx}, this.value)" placeholder="VD: 15/02/2027" class="ava-input text-xs py-1 px-2 w-32 font-bold text-[#be123c] border-pink-300 bg-white">
+                                        <input type="date" onchange="MobileScannerManager.setQueueHsdFromPicker(${idx}, this.value)" class="w-7 h-7 rounded-lg border border-pink-200 bg-white text-xs cursor-pointer p-0.5" title="Chọn nhanh ngày HSD từ lịch">
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
                     `;
@@ -25173,13 +25399,18 @@
                     alert('Danh sách đã quét đang trống! Hãy quét ít nhất 1 sản phẩm trước.');
                     return;
                 }
-                // Mã hóa siêu gọn: #m=SKU.SL,SKU2g (g = Tem KM, bỏ qua SL nếu = 1)
+                // Mã hóa siêu gọn: #m=SKU.SL~c15-02-2027,SKU2g (c = Cận Date + HSD, g = Tem KM)
                 const compactParts = this.queue.map((it) => {
                     const code = String(it.product_code || '').trim();
                     const qty = Math.max(1, parseInt(it.qty, 10) || 1);
                     const qtyPart = qty > 1 ? `.${qty}` : '';
                     const giftPart = it.isGift ? 'g' : '';
-                    return `${code}${qtyPart}${giftPart}`;
+                    let nearPart = '';
+                    if (!it.isGift && it.nearExpiry) {
+                        const cleanHsd = String(it.hsd || '').trim().replace(/\//g, '-').replace(/[~,]/g, '');
+                        nearPart = `~c${encodeURIComponent(cleanHsd)}`;
+                    }
+                    return `${code}${qtyPart}${giftPart}${nearPart}`;
                 });
                 const base = window.location.href.split('#')[0].split('?')[0];
                 const url = `${base}#m=${compactParts.join(',')}`;
@@ -25228,13 +25459,18 @@
                 await Promise.all([this.ensureCatalog(), this.ensureGifts()]);
                 const normalItems = this.queue.filter((it) => !it.isGift);
                 const giftItems = this.queue.filter((it) => it.isGift);
+                const hasNearExpiry = normalItems.some((it) => Boolean(it.nearExpiry));
 
                 if (normalItems.length > 0) {
                     const products = normalItems.map((it) => {
                         const live = this.catalogByCode.get(it.product_code);
-                        const saleNum = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
-                        const origNum = Number(live ? live.original_price : it.original_price) || 0;
-                        const rawPromo = live ? String(live.promo_text || '').trim() : (it.promo_text || '');
+                        const rawSale = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
+                        const rawOrig = Number(live ? live.original_price : it.original_price) || 0;
+                        const isNear = Boolean(it.nearExpiry);
+                        const base = rawOrig > 0 ? rawOrig : rawSale;
+                        const saleNum = isNear ? Math.round(base * 0.5) : rawSale;
+                        const origNum = isNear ? base : rawOrig;
+                        const rawPromo = isNear ? '' : (live ? String(live.promo_text || '').trim() : (it.promo_text || ''));
                         return {
                             product_code: it.product_code,
                             name: (live ? live.product_name : it.name) || it.product_code,
@@ -25242,7 +25478,8 @@
                             originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
                             promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
                             dk: '',
-                            date: 'AVAKIDS',
+                            date: isNear ? String(it.hsd || '').trim() : 'AVAKIDS',
+                            isNearExpiry: isNear,
                             quantity: it.qty || 1
                         };
                     });
@@ -25263,6 +25500,9 @@
                     }
                 } else {
                     App.switchView('user');
+                    if (hasNearExpiry && window.SvgPopupStudio && typeof window.SvgPopupStudio.setKind === 'function') {
+                        window.SvgPopupStudio.setKind('lucgiac');
+                    }
                     if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
                         const msg = addedGifts > 0
                             ? `Đã chuyển ${normalItems.length} SP sang In Popup & ${addedGifts} Tem KM sang Hàng hóa → Khuyến Mãi!`
@@ -25341,10 +25581,13 @@
                         const data = mShort
                             ? {
                                 items: mShort.split(',').filter(Boolean).map((seg) => {
-                                    const isGift = seg.endsWith('g');
-                                    const clean = isGift ? seg.slice(0, -1) : seg;
+                                    const [mainPart, nearMeta] = seg.split('~');
+                                    const isGift = mainPart.endsWith('g');
+                                    const clean = isGift ? mainPart.slice(0, -1) : mainPart;
                                     const [code, qStr] = clean.split('.');
-                                    return [code, Math.max(1, parseInt(qStr, 10) || 1), '', isGift ? 1 : 0];
+                                    const isNear = Boolean(nearMeta && nearMeta.startsWith('c'));
+                                    const hsdRaw = isNear ? decodeURIComponent(nearMeta.slice(1)).replace(/-/g, '/') : '';
+                                    return [code, Math.max(1, parseInt(qStr, 10) || 1), '', isGift ? 1 : 0, isNear ? 1 : 0, hsdRaw];
                                 })
                               }
                             : this.decode(mToken);
@@ -25366,16 +25609,22 @@
 
                             const normalPairs = data.items.filter((pair) => !pair[3]);
                             const giftPairs = data.items.filter((pair) => Boolean(pair[3]));
+                            const hasNearExpiry = normalPairs.some((pair) => Boolean(pair[4]));
 
                             if (normalPairs.length > 0) {
                                 const products = normalPairs.map((pair) => {
                                     const code = String(pair[0] || '').trim();
                                     const qty = Math.max(1, parseInt(pair[1], 10) || 1);
+                                    const isNear = Boolean(pair[4]);
+                                    const hsd = String(pair[5] || '').trim();
                                     const live = byCode.get(code);
                                     if (live) {
-                                        const saleNum = Number(live.sale_price || live.original_price || 0);
-                                        const origNum = Number(live.original_price || 0);
-                                        const rawPromo = String(live.promo_text || '').trim();
+                                        const rawSale = Number(live.sale_price || live.original_price || 0);
+                                        const rawOrig = Number(live.original_price || 0);
+                                        const base = rawOrig > 0 ? rawOrig : rawSale;
+                                        const saleNum = isNear ? Math.round(base * 0.5) : rawSale;
+                                        const origNum = isNear ? base : rawOrig;
+                                        const rawPromo = isNear ? '' : String(live.promo_text || '').trim();
                                         return {
                                             product_code: code,
                                             name: String(live.product_name || code).trim(),
@@ -25383,7 +25632,8 @@
                                             originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
                                             promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
                                             dk: '',
-                                            date: 'AVAKIDS',
+                                            date: isNear ? hsd : 'AVAKIDS',
+                                            isNearExpiry: isNear,
                                             quantity: qty
                                         };
                                     }
@@ -25394,7 +25644,8 @@
                                         originalPrice: '',
                                         promo: '',
                                         dk: '',
-                                        date: 'AVAKIDS',
+                                        date: isNear ? hsd : 'AVAKIDS',
+                                        isNearExpiry: isNear,
                                         quantity: qty
                                     };
                                 });
@@ -25418,6 +25669,9 @@
                                 }
                             } else {
                                 App.switchView('user');
+                                if (hasNearExpiry && window.SvgPopupStudio && typeof window.SvgPopupStudio.setKind === 'function') {
+                                    window.SvgPopupStudio.setKind('lucgiac');
+                                }
                                 if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
                                     const note = addedGifts > 0 ? ` & ${addedGifts} Tem KM (ở mục Hàng hóa → Khuyến Mãi)` : '';
                                     Utils.showToast(`Đã mở link Scan (${normalPairs.length} SP giá mới nhất${note})!`);
