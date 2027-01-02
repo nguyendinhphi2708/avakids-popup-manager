@@ -1724,7 +1724,7 @@
                         </button>
                         <button type="button" onclick="MobileScannerManager.sendToDesktopPrint()" class="py-2.5 px-4 rounded-xl bg-white hover:bg-pink-50 text-[#881337] border border-pink-300 font-extrabold text-xs sm:text-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            <span>Mở In Popup</span>
+                            <span id="mobile-open-print-label">Mở In Popup</span>
                         </button>
                     </div>
                 </div>
@@ -4679,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 08:42',
-            version: '2027.01.02-0842',
+            updatedAt: '02/01/2027 08:52',
+            version: '2027.01.02-0852',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -5067,36 +5067,6 @@
                 }
             },
             
-            syncFromMobileScanner() {
-                if (typeof MobileScannerManager === 'undefined') return;
-                if (!MobileScannerManager.queue || MobileScannerManager.queue.length === 0) {
-                    MobileScannerManager.loadQueue();
-                }
-                const giftItems = (MobileScannerManager.queue || []).filter((it) => it && it.isGift);
-                if (giftItems.length === 0) return;
-
-                let changed = false;
-                giftItems.forEach((it) => {
-                    const code = String(it.product_code || '').trim();
-                    const desiredQty = Math.max(1, parseInt(it.qty, 10) || 1);
-                    const gift = (PublicPromoCatalog.giftList || []).find((g) => g.product_code === code);
-                    if (!gift) return;
-                    const existingCount = this.queue.filter((q) => q.fromMobileScan && q.payload && q.payload.giftCode === code).length;
-                    if (existingCount < desiredQty) {
-                        const payload = this.buildPayload(gift);
-                        for (let i = existingCount; i < desiredQty; i++) {
-                            this.queue.push({ tplIdx: this.tplIndex, payload, fromMobileScan: true });
-                            changed = true;
-                        }
-                        this.activeGiftCode = code;
-                    }
-                });
-                if (changed) {
-                    this.renderQueue();
-                    if (this.activeGiftCode) this.loadGift(this.activeGiftCode);
-                }
-            },
-
             init() {
                 // ÉP TRÌNH DUYỆT XÓA SẠCH CACHE ĐỂ NHẬN CONFIG 70X70 CHUẨN
                 localStorage.removeItem('draft_tpl_TRON');
@@ -23359,6 +23329,37 @@
                 'Mẫu 8: Khung viền nổi'
             ],
 
+            syncFromMobileScanner() {
+                if (typeof MobileScannerManager === 'undefined') return;
+                if (!MobileScannerManager.queue || MobileScannerManager.queue.length === 0) {
+                    MobileScannerManager.loadQueue();
+                }
+                const giftItems = (MobileScannerManager.queue || []).filter((it) => it && it.isGift);
+                if (giftItems.length === 0) return;
+
+                let changed = false;
+                giftItems.forEach((it) => {
+                    const code = String(it.product_code || '').trim();
+                    const desiredQty = Math.max(1, parseInt(it.qty, 10) || 1);
+                    const gift = (PublicPromoCatalog.giftList || []).find((g) => g.product_code === code);
+                    if (!gift) return;
+                    const existingCount = this.queue.filter((q) => q.fromMobileScan && q.payload && q.payload.giftCode === code).length;
+                    if (existingCount < desiredQty) {
+                        this.loadGift(code);
+                        const payload = this.buildPayload(gift);
+                        for (let i = existingCount; i < desiredQty; i++) {
+                            this.queue.push({ tplIdx: this.tplIndex, payload, fromMobileScan: true });
+                            changed = true;
+                        }
+                        this.activeGiftCode = code;
+                    }
+                });
+                if (changed) {
+                    this.renderQueue();
+                    if (this.activeGiftCode) this.loadGift(this.activeGiftCode);
+                }
+            },
+
             init() {
                 this.renderTemplateGrid();
                 if (!this.activeGiftCode && PublicPromoCatalog.giftList.length > 0) {
@@ -23781,7 +23782,8 @@
                     box.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Chọn 1 quà ở danh sách bên trái để xem trước tem in.</div>';
                     return;
                 }
-                const payload = this.buildPayload(gift);
+                this.loadGift(code);
+                        const payload = this.buildPayload(gift);
                 box.innerHTML = this.renderSvgCard(this.tplIndex, payload, false);
             },
 
@@ -23791,7 +23793,8 @@
                     alert('Vui lòng chọn 1 quà ở danh sách bên trái trước!');
                     return;
                 }
-                const payload = this.buildPayload(gift);
+                this.loadGift(code);
+                        const payload = this.buildPayload(gift);
                 if (payload.items.length === 0) {
                     alert('Vui lòng tick chọn ít nhất 1 sản phẩm (tối đa 5 sản phẩm)!');
                     return;
@@ -23839,7 +23842,8 @@
                         alert('Vui lòng chọn 1 quà ở danh sách bên trái trước!');
                         return;
                     }
-                    const payload = this.buildPayload(gift);
+                    this.loadGift(code);
+                        const payload = this.buildPayload(gift);
                     if (payload.items.length === 0) {
                         alert('Vui lòng tick chọn ít nhất 1 sản phẩm!');
                         return;
@@ -24935,6 +24939,14 @@
                 const btnCnt = document.getElementById('mobile-copy-btn-count');
                 if (cntBadge) cntBadge.textContent = `${this.queue.length} SP`;
                 if (btnCnt) btnCnt.textContent = String(this.queue.length);
+                const openLbl = document.getElementById('mobile-open-print-label');
+                if (openLbl) {
+                    const hasNormal = this.queue.some((it) => !it.isGift);
+                    const hasGift = this.queue.some((it) => it.isGift);
+                    if (hasGift && !hasNormal) openLbl.textContent = 'Mở In Tem KM';
+                    else if (hasGift && hasNormal) openLbl.textContent = 'Mở In Popup & Tem KM';
+                    else openLbl.textContent = 'Mở In Popup';
+                }
                 if (!listEl) return;
                 if (this.queue.length === 0) {
                     listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">Chưa có sản phẩm nào. Hãy bật Camera hoặc nhập mã NCC để quét.</div>';
@@ -25015,6 +25027,7 @@
                     const qty = Math.max(1, parseInt(entry.qty, 10) || 1);
                     const gift = (PublicPromoCatalog.giftList || []).find((g) => g.product_code === code);
                     if (!gift) return;
+                    PublicPromoPrintStudio.loadGift(code);
                     const payload = PublicPromoPrintStudio.buildPayload(gift);
                     for (let i = 0; i < qty; i++) {
                         PublicPromoPrintStudio.queue.push({ tplIdx: PublicPromoPrintStudio.tplIndex, payload });
