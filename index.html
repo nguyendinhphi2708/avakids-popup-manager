@@ -4724,9 +4724,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 11:58',
-            version: '2027.01.02-1158',
-            note: 'In Popup Khuyến Mãi 3 bước giống In Popup (<=5 tự chọn, >5 tự tick) & Tìm Mã NCC/MSP trong File Dự Trù'
+            updatedAt: '02/01/2027 12:04',
+            version: '2027.01.02-1204',
+            note: 'Cận Date: gõ 15022027 giữ nguyên trong ô, khi in tự format thành HSD : 15/02/2027'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -6207,7 +6207,7 @@
                             <textarea rows="1" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'dk', this.value)" placeholder="Nếu có..." class="tbl-wrap-input text-slate-600 text-xs w-full">${Utils.escapeHTML(p.dk || '')}</textarea>
                         </td>
                         <td data-label="Ngày in">
-                            <textarea rows="1" data-hsd-id="${p.id}" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'date', this.value)" placeholder="${p.isNearExpiry ? 'Nhập HSD (vd: 15/02/2027)' : ''}" class="tbl-wrap-input text-xs w-full ${p.isNearExpiry ? 'border-pink-400 bg-pink-50/70 font-bold text-[#be123c]' : 'text-slate-500'}">${Utils.escapeHTML(pDate)}</textarea>
+                            <textarea rows="1" data-hsd-id="${p.id}" oninput="ProductController.autoResizeTextarea(this)" onchange="ProductController.updateField(${p.id}, 'date', this.value)" placeholder="${p.isNearExpiry ? 'VD: 15022027' : ''}" class="tbl-wrap-input text-xs w-full ${p.isNearExpiry ? 'border-pink-400 bg-pink-50/70 font-bold text-[#be123c]' : 'text-slate-500'}">${Utils.escapeHTML(pDate)}</textarea>
                         </td>
                         <td class="text-center" data-label="Số lượng">
                             <input type="number" min="0" max="999" value="${p.quantity ?? 1}" onchange="ProductController.updateField(${p.id}, 'quantity', Math.max(0, parseInt(this.value, 10) || 0))" class="text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 !py-1 min-w-[64px] w-full md:w-16">
@@ -22748,7 +22748,7 @@
 
             const VH7 = (k, w) => P(HX(k), 'none', `stroke="${K}" stroke-width="${w}"`);
             const CL = (f) => { const i = 'pcat-k' + ++uid; return `<clipPath id="${i}"><path d="${HX(0.952)}"/></clipPath><g clip-path="url(#${i})">${f}</g>`; };
-            const HS = (p) => p.hsd ? 'HSD ' + p.hsd : p.ad ? AD(p) : '';
+            const HS = (p) => p.hsd ? (/^hsd\b/i.test(String(p.hsd).trim()) ? String(p.hsd).trim() : 'HSD : ' + String(p.hsd).trim()) : p.ad ? AD(p) : '';
             const KH0 = (p) => !HS(p);
             const PIN2 = (p) => R(8.4, 20, 52.2, 20.6, 6, K) + GIA(p.gia, 34.5, 30.3, 47, 13.8, 'ba', N);
             const W2 = (y, h, m = 5.4) => Math.min(rg(y - h / 2, m), rg(y + h / 2, m));
@@ -24431,18 +24431,35 @@
                 return digits ? Number(digits) : 0;
             },
 
+            formatHsdValue(rawVal) {
+                const s = String(rawVal || '').trim().replace(/^hsd\s*[:：]?\s*/i, '').trim();
+                if (!s || /^AVAKIDS$/i.test(s)) return '';
+                const digitsOnly = s.replace(/\s+/g, '');
+                if (/^\d{8}$/.test(digitsOnly)) {
+                    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/${digitsOnly.slice(4, 8)}`;
+                }
+                if (/^\d{6}$/.test(digitsOnly)) {
+                    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/20${digitsOnly.slice(4, 6)}`;
+                }
+                return s.replace(/-/g, '/');
+            },
+
             toMauinItem(raw) {
                 const gia = this.parseNum(raw?.price);
                 const cuRaw = this.parseNum(raw?.originalPrice);
                 const cu = cuRaw > gia ? cuRaw : 0;
                 const rawDate = String(raw?.date || '').trim();
-                const cleanAd = /^AVAKIDS$/i.test(rawDate) ? '' : rawDate.replace(/\s+[-–]\s+/, ' đến ');
+                const isNear = Boolean(raw?.isNearExpiry);
+                const formattedHsd = this.formatHsdValue(rawDate);
+                const cleanAd = /^AVAKIDS$/i.test(rawDate)
+                    ? ''
+                    : (isNear && formattedHsd ? `HSD : ${formattedHsd}` : rawDate.replace(/\s+[-–]\s+/, ' đến '));
                 return {
                     n: String(raw?.name || '').trim() || 'Tên sản phẩm',
                     gia: gia > 0 ? gia : 489000,
                     cu,
                     kpt: !this.showPct,
-                    hsd: rawDate && !/^AVAKIDS$/i.test(rawDate) ? rawDate : '15/02/2027',
+                    hsd: formattedHsd || (isNear ? '' : '15/02/2027'),
                     qua: this.kind !== 'muatang' && !this.showGift ? '' : String(raw?.promo || '').trim(),
                     dk: !this.showDk ? '' : String(raw?.dk || '').trim(),
                     ad: cleanAd,
@@ -25630,7 +25647,7 @@
                                 ${isNear ? `
                                     <div class="flex items-center gap-1.5 flex-1 min-w-[170px] justify-end">
                                         <span class="text-[11px] font-extrabold text-[#be123c] shrink-0">HSD:</span>
-                                        <input type="text" data-mobile-hsd-idx="${idx}" data-mobile-hsd-code="${Utils.escapeHTML(it.product_code)}" value="${safeHsd}" oninput="MobileScannerManager.updateQueueHsd(${idx}, this.value)" placeholder="VD: 15/02/2027" class="ava-input text-xs py-1 px-2 w-32 font-bold text-[#be123c] border-pink-300 bg-white">
+                                        <input type="text" data-mobile-hsd-idx="${idx}" data-mobile-hsd-code="${Utils.escapeHTML(it.product_code)}" value="${safeHsd}" oninput="MobileScannerManager.updateQueueHsd(${idx}, this.value)" placeholder="VD: 15022027" class="ava-input text-xs py-1 px-2 w-32 font-bold text-[#be123c] border-pink-300 bg-white">
                                         <input type="date" onchange="MobileScannerManager.setQueueHsdFromPicker(${idx}, this.value)" class="w-7 h-7 rounded-lg border border-pink-200 bg-white text-xs cursor-pointer p-0.5" title="Chọn nhanh ngày HSD từ lịch">
                                     </div>
                                 ` : ''}
