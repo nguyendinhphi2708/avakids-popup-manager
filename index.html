@@ -829,7 +829,7 @@
                     <span class="text-base font-bold text-slate-900">File Dự Trù</span>
                 </button>
 
-                <button type="button" class="ava-launcher-card !items-center" data-accent="pink" onclick="document.getElementById('ava-welcome-launcher')?.classList.add('hidden'); MobileScannerManager.openWithGuide();">
+                <button type="button" class="ava-launcher-card !items-center" data-accent="pink" onclick="if(window.AvaLauncher)AvaLauncher.close(); MobileScannerManager.openWithGuide();">
                     <span class="ava-launcher-icon bg-rose-100 text-[#E60067]">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                     </span>
@@ -1859,37 +1859,37 @@
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- MODAL HƯỚNG DẪN TẢI TRAMIN.BAT KHI BẤM "IN BẰNG ĐIỆN THOẠI" -->
-            <div id="mobile-print-guide-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-2xl border border-pink-200 shadow-2xl max-w-md w-full overflow-hidden">
-                    <div class="px-5 py-3.5 bg-gradient-to-r from-[#E60067] to-[#F97316] text-white flex items-center justify-between">
-                        <div class="font-black text-sm sm:text-base">📱 IN BẰNG ĐIỆN THOẠI</div>
-                        <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer">✕</button>
+        <!-- MODAL HƯỚNG DẪN TẢI TRAMIN.BAT KHI BẤM "IN BẰNG ĐIỆN THOẠI" (ĐẶT NGOÀI #mobile-scan-view ĐỂ LUÔN HIỆN ĐƯỢC) -->
+        <div id="mobile-print-guide-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl border border-pink-200 shadow-2xl max-w-md w-full overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-[#E60067] to-[#F97316] text-white flex items-center justify-between">
+                    <div class="font-black text-sm sm:text-base">📱 IN BẰNG ĐIỆN THOẠI</div>
+                    <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer">✕</button>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
+                        Hãy tải file <strong>TRAMIN.BAT</strong> (<code class="font-mono text-[11px] bg-white px-1 py-0.5 rounded border">CAI_TRAM_IN_AVAKIDS_95SHOP.bat</code>) cài vào <strong>máy tính thu ngân</strong> trước khi bấm In.
+                        <div class="mt-1.5 text-emerald-700 font-bold">✓ Bỏ qua nếu máy tính quầy đã cài đặt sẵn.</div>
                     </div>
-                    <div class="p-5 space-y-4">
-                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
-                            Hãy tải file <strong>TRAMIN.BAT</strong> (<code class="font-mono text-[11px] bg-white px-1 py-0.5 rounded border">CAI_TRAM_IN_AVAKIDS_95SHOP.bat</code>) cài vào <strong>máy tính thu ngân</strong> trước khi bấm In.
-                            <div class="mt-1.5 text-emerald-700 font-bold">✓ Bỏ qua nếu máy tính quầy đã cài đặt sẵn.</div>
-                        </div>
 
-                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none">
-                            <input type="checkbox" id="mobile-guide-skip-chk" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
-                            <span>Không hiện lại thông báo này trên thiết bị này</span>
-                        </label>
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-600 font-semibold cursor-pointer select-none">
+                        <input type="checkbox" id="mobile-guide-skip-chk" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                        <span>Không hiện lại thông báo này trên thiết bị này</span>
+                    </label>
 
-                        <div class="flex flex-wrap gap-2.5 pt-1">
-                            <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 min-w-[160px] py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-extrabold text-xs transition cursor-pointer">
-                                ⚙️ Tải Trạm In INA4 (.bat)
-                            </button>
-                            <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
-                                ✓ Đã hiểu — Vào In
-                            </button>
-                        </div>
+                    <div class="flex flex-wrap gap-2.5 pt-1">
+                        <button type="button" onclick="OrderManager.downloadUniversalBridgeInstaller()" class="flex-1 min-w-[160px] py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-extrabold text-xs transition cursor-pointer">
+                            ⚙️ Tải Trạm In INA4 (.bat)
+                        </button>
+                        <button type="button" onclick="MobileScannerManager.confirmGuideAndOpen()" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                            ✓ Đã hiểu — Vào In
+                        </button>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
 
         <!-- 2. KHU VỰC QUẢN TRỊ: ĐỒNG BỘ GIÁ & THIẾT KẾ MẪU POPUP -->
         <!-- ======================================================= -->
