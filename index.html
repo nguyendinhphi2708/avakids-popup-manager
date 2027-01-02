@@ -4679,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 08:25',
-            version: '2027.01.02-0825',
+            updatedAt: '02/01/2027 08:35',
+            version: '2027.01.02-0835',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -24698,43 +24698,56 @@
                 if (matches.length === 0 && giftMatches.length > 0) {
                     this.playBeep();
                     const g = giftMatches[0];
+                    const autoAdd = Boolean(document.getElementById('mobile-auto-add-chk')?.checked);
                     const info = (typeof PublicPromoCatalog !== 'undefined' && PublicPromoCatalog.getParentsForGift)
                         ? PublicPromoCatalog.getParentsForGift(g)
                         : { isActiveToday: false, parents: [] };
                     const liveParents = (info.parents || [])
                         .map((p) => this.catalogByCode.get(String(p.sku || '').trim()))
                         .filter(Boolean);
-                    this.showFeedback(`🎁 Mã "${code}" là QUÀ KHUYẾN MÃI: ${g.gift_name} (${liveParents.length} SP mua kèm)`, true);
+
+                    if (autoAdd) {
+                        this.addGiftToQueue(g, 1, code);
+                        this.showFeedback(`✓ Đã thêm Tem Khuyến Mãi: ${g.gift_name}`, true);
+                        if (resultBox) resultBox.classList.add('hidden');
+                        return;
+                    }
+
+                    const safeGiftCode = JSON.stringify(String(g.product_code || '')).replace(/"/g, '&quot;');
+                    const safeBc = JSON.stringify(code).replace(/"/g, '&quot;');
+                    this.showFeedback(`🎁 Mã "${code}" là QUÀ KHUYẾN MÃI: ${g.gift_name}`, true);
                     if (resultBox) {
                         resultBox.classList.remove('hidden');
                         resultBox.innerHTML = `
-                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2.5">
                                 <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <span class="inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10.5px] font-extrabold">🎁 QUÀ KHUYẾN MÃI · ${Utils.escapeHTML(g.product_code)}</span>
+                                    <div class="min-w-0">
+                                        <span class="inline-block px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10.5px] font-extrabold">🎁 TEM KHUYẾN MÃI · ${Utils.escapeHTML(g.product_code)}</span>
                                         <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">${Utils.escapeHTML(g.gift_name)}</div>
-                                        <div class="text-[11px] font-semibold text-amber-900 mt-0.5">${Utils.escapeHTML(g.promo_title || 'Quà tặng kèm sản phẩm')}</div>
+                                        <div class="text-[11px] font-semibold text-amber-900 mt-0.5">${Utils.escapeHTML(g.promo_title || 'Quà tặng kèm sản phẩm')} (${liveParents.length} SP áp dụng)</div>
                                     </div>
+                                    <button type="button" onclick="MobileScannerManager.addGiftByCode(${safeGiftCode}, ${safeBc})" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-yellow-300 text-xs font-extrabold shrink-0 cursor-pointer shadow-sm">
+                                        + Thêm Tem KM
+                                    </button>
                                 </div>
                                 ${liveParents.length > 0 ? `
-                                    <div class="text-[11px] font-bold text-slate-700 pt-1 border-t border-amber-200">Chọn sản phẩm mua kèm đang áp dụng để in giá:</div>
-                                    <div class="space-y-1.5 max-h-56 overflow-y-auto">
+                                    <div class="text-[11px] font-bold text-slate-700 pt-1.5 border-t border-amber-200">Hoặc chọn sản phẩm bán bên dưới để in tem giá:</div>
+                                    <div class="space-y-1.5 max-h-48 overflow-y-auto">
                                         ${liveParents.map((m) => {
                                             const sale = Number(m.sale_price || m.original_price || 0);
                                             const safeSku = JSON.stringify(String(m.product_code || '')).replace(/"/g, '&quot;');
-                                            const safeBc = JSON.stringify(code).replace(/"/g, '&quot;');
                                             return `
                                                 <div class="p-2 rounded-lg bg-white border border-amber-200 flex items-center justify-between gap-2">
                                                     <div class="min-w-0">
                                                         <div class="text-[11px] font-mono text-slate-500">${Utils.escapeHTML(m.product_code)} · <strong class="text-rose-600">${sale > 0 ? Math.round(sale).toLocaleString('vi-VN') + 'đ' : ''}</strong></div>
                                                         <div class="text-xs font-bold text-slate-900 truncate">${Utils.escapeHTML(m.product_name)}</div>
                                                     </div>
-                                                    <button type="button" onclick="MobileScannerManager.addBySku(${safeSku}, ${safeBc})" class="px-3 py-1.5 rounded-lg bg-[#E60067] hover:bg-[#b9055f] text-white text-[11px] font-extrabold shrink-0 cursor-pointer">+ Thêm</button>
+                                                    <button type="button" onclick="MobileScannerManager.addBySku(${safeSku}, ${safeBc})" class="px-3 py-1.5 rounded-lg bg-[#E60067] hover:bg-[#b9055f] text-white text-[11px] font-extrabold shrink-0 cursor-pointer">+ Thêm SP</button>
                                                 </div>
                                             `;
                                         }).join('')}
                                     </div>
-                                ` : '<div class="text-xs text-slate-500 italic">Hiện chưa có sản phẩm bán nào đang chạy khuyến mãi tặng quà này hôm nay.</div>'}
+                                ` : ''}
                             </div>
                         `;
                     }
@@ -24811,6 +24824,32 @@
                 }
             },
 
+            addGiftByCode(giftCode, barcode = '') {
+                const g = this.giftByCode.get(String(giftCode || '').trim());
+                if (!g) return;
+                this.addGiftToQueue(g, 1, barcode);
+                this.showFeedback(`✓ Đã thêm Tem Khuyến Mãi: ${g.gift_name}`, true);
+            },
+
+            addGiftToQueue(gift, qty = 1, barcode = '') {
+                const code = String(gift.product_code || '').trim();
+                const existing = this.queue.find((q) => q.isGift && q.product_code === code);
+                if (existing) {
+                    existing.qty = Math.max(1, Number(existing.qty || 1) + qty);
+                } else {
+                    this.queue.unshift({
+                        isGift: true,
+                        product_code: code,
+                        barcode: barcode || code,
+                        name: String(gift.gift_name || code).trim(),
+                        promo_title: String(gift.promo_title || '').trim(),
+                        qty: Math.max(1, qty)
+                    });
+                }
+                this.saveQueue();
+                this.renderQueue();
+            },
+
             addBySku(sku, barcode = '') {
                 const item = this.catalogByCode.get(String(sku || '').trim());
                 if (!item) return;
@@ -24871,6 +24910,25 @@
                     return;
                 }
                 listEl.innerHTML = this.queue.map((it, idx) => {
+                    if (it.isGift) {
+                        return `
+                            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-300 flex items-center justify-between gap-2 shadow-sm">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-900 text-yellow-300 text-[10px] font-black">TEM KM</span>
+                                        <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-white border border-amber-200 text-slate-700 font-bold">${Utils.escapeHTML(it.product_code)}</span>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-900 truncate mt-0.5">${Utils.escapeHTML(it.name)}</div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="MobileScannerManager.changeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-amber-200 hover:bg-amber-100 font-black text-xs cursor-pointer">−</button>
+                                    <span class="w-6 text-center text-xs font-extrabold tabular-nums">${it.qty}</span>
+                                    <button type="button" onclick="MobileScannerManager.changeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-amber-200 hover:bg-amber-100 font-black text-xs cursor-pointer">+</button>
+                                    <button type="button" onclick="MobileScannerManager.removeItem(${idx})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 font-bold text-xs cursor-pointer" title="Xóa">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }
                     const live = this.catalogByCode.get(it.product_code) || it;
                     const sale = Number(live.sale_price || live.original_price || it.sale_price || 0);
                     return `
@@ -24899,7 +24957,7 @@
                     return;
                 }
                 const payload = {
-                    items: this.queue.map((it) => [it.product_code, it.qty || 1, it.name || ''])
+                    items: this.queue.map((it) => [it.product_code, it.qty || 1, it.name || '', it.isGift ? 1 : 0])
                 };
                 const token = SharePopupLink.encode(payload);
                 const base = window.location.href.split('#')[0].split('?')[0];
@@ -24914,35 +24972,84 @@
                 }
             },
 
+            async pushGiftsToPromoStudio(giftEntries) {
+                if (!giftEntries || giftEntries.length === 0) return 0;
+                if (typeof PublicPromoCatalog !== 'undefined' && typeof PublicPromoCatalog.init === 'function') {
+                    await PublicPromoCatalog.init();
+                }
+                if (typeof PublicPromoPrintStudio === 'undefined') return 0;
+                let added = 0;
+                giftEntries.forEach((entry) => {
+                    const code = String(entry.code || entry.product_code || '').trim();
+                    const qty = Math.max(1, parseInt(entry.qty, 10) || 1);
+                    const gift = (PublicPromoCatalog.giftList || []).find((g) => g.product_code === code);
+                    if (!gift) return;
+                    const payload = PublicPromoPrintStudio.buildPayload(gift);
+                    for (let i = 0; i < qty; i++) {
+                        PublicPromoPrintStudio.queue.push({ tplIdx: PublicPromoPrintStudio.tplIndex, payload });
+                        added++;
+                    }
+                    PublicPromoPrintStudio.activeGiftCode = code;
+                });
+                PublicPromoPrintStudio.renderQueue();
+                if (PublicPromoPrintStudio.activeGiftCode) {
+                    PublicPromoPrintStudio.loadGift(PublicPromoPrintStudio.activeGiftCode);
+                }
+                return added;
+            },
+
             async sendToDesktopPrint() {
                 if (this.queue.length === 0) {
                     alert('Danh sách đã quét đang trống!');
                     return;
                 }
-                await this.ensureCatalog();
-                const products = this.queue.map((it) => {
-                    const live = this.catalogByCode.get(it.product_code);
-                    const saleNum = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
-                    const origNum = Number(live ? live.original_price : it.original_price) || 0;
-                    const rawPromo = live ? String(live.promo_text || '').trim() : (it.promo_text || '');
-                    return {
-                        product_code: it.product_code,
-                        name: (live ? live.product_name : it.name) || it.product_code,
-                        price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
-                        originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
-                        promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
-                        dk: '',
-                        date: 'AVAKIDS',
-                        quantity: it.qty || 1
-                    };
-                });
-                await DBManager.clearAll();
-                await DBManager.addProductsBatch(products);
-                await ProductController.loadProducts();
-                App.switchView('user');
-                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                    Utils.showToast(`Đã chuyển ${products.length} SP (giá mới nhất) sang trang In Popup!`);
+                await Promise.all([this.ensureCatalog(), this.ensureGifts()]);
+                const normalItems = this.queue.filter((it) => !it.isGift);
+                const giftItems = this.queue.filter((it) => it.isGift);
+
+                if (normalItems.length > 0) {
+                    const products = normalItems.map((it) => {
+                        const live = this.catalogByCode.get(it.product_code);
+                        const saleNum = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
+                        const origNum = Number(live ? live.original_price : it.original_price) || 0;
+                        const rawPromo = live ? String(live.promo_text || '').trim() : (it.promo_text || '');
+                        return {
+                            product_code: it.product_code,
+                            name: (live ? live.product_name : it.name) || it.product_code,
+                            price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
+                            originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                            promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                            dk: '',
+                            date: 'AVAKIDS',
+                            quantity: it.qty || 1
+                        };
+                    });
+                    await DBManager.clearAll();
+                    await DBManager.addProductsBatch(products);
+                    await ProductController.loadProducts();
                 }
+
+                let addedGifts = 0;
+                if (giftItems.length > 0) {
+                    addedGifts = await this.pushGiftsToPromoStudio(giftItems);
+                }
+
+                if (giftItems.length > 0 && normalItems.length === 0) {
+                    App.switchView('forecast');
+                    if (typeof PublicGoodsManager !== 'undefined') PublicGoodsManager.switchSubTab('promo');
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã chuyển ${addedGifts} Tem Khuyến Mãi sang mục Khuyến Mãi!`);
+                    }
+                } else {
+                    App.switchView('user');
+                    if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        const msg = addedGifts > 0
+                            ? `Đã chuyển ${normalItems.length} SP sang In Popup & ${addedGifts} Tem KM sang Hàng hóa → Khuyến Mãi!`
+                            : `Đã chuyển ${normalItems.length} SP (giá mới nhất) sang trang In Popup!`;
+                        Utils.showToast(msg);
+                    }
+                }
+                return;
             }
         };
         window.MobileScannerManager = MobileScannerManager;
@@ -25022,44 +25129,65 @@
                                 if (code) byCode.set(code, c);
                             });
 
-                            const products = data.items.map((pair) => {
-                                const code = String(pair[0] || '').trim();
-                                const qty = Math.max(1, parseInt(pair[1], 10) || 1);
-                                const live = byCode.get(code);
-                                if (live) {
-                                    const saleNum = Number(live.sale_price || live.original_price || 0);
-                                    const origNum = Number(live.original_price || 0);
-                                    const rawPromo = String(live.promo_text || '').trim();
+                            const normalPairs = data.items.filter((pair) => !pair[3]);
+                            const giftPairs = data.items.filter((pair) => Boolean(pair[3]));
+
+                            if (normalPairs.length > 0) {
+                                const products = normalPairs.map((pair) => {
+                                    const code = String(pair[0] || '').trim();
+                                    const qty = Math.max(1, parseInt(pair[1], 10) || 1);
+                                    const live = byCode.get(code);
+                                    if (live) {
+                                        const saleNum = Number(live.sale_price || live.original_price || 0);
+                                        const origNum = Number(live.original_price || 0);
+                                        const rawPromo = String(live.promo_text || '').trim();
+                                        return {
+                                            product_code: code,
+                                            name: String(live.product_name || code).trim(),
+                                            price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
+                                            originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
+                                            promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                                            dk: '',
+                                            date: 'AVAKIDS',
+                                            quantity: qty
+                                        };
+                                    }
                                     return {
                                         product_code: code,
-                                        name: String(live.product_name || code).trim(),
-                                        price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
-                                        originalPrice: origNum > saleNum ? Math.round(origNum).toLocaleString('vi-VN') : '',
-                                        promo: (rawPromo && rawPromo !== 'Không có') ? rawPromo : '',
+                                        name: String(pair[2] || code).trim(),
+                                        price: '',
+                                        originalPrice: '',
+                                        promo: '',
                                         dk: '',
                                         date: 'AVAKIDS',
                                         quantity: qty
                                     };
-                                }
-                                return {
-                                    product_code: code,
-                                    name: String(pair[2] || code).trim(),
-                                    price: '',
-                                    originalPrice: '',
-                                    promo: '',
-                                    dk: '',
-                                    date: 'AVAKIDS',
-                                    quantity: qty
-                                };
-                            });
+                                });
+                                await DBManager.clearAll();
+                                await DBManager.addProductsBatch(products);
+                                await ProductController.loadProducts();
+                            }
 
-                            await DBManager.clearAll();
-                            await DBManager.addProductsBatch(products);
-                            await ProductController.loadProducts();
+                            let addedGifts = 0;
+                            if (giftPairs.length > 0 && typeof MobileScannerManager !== 'undefined') {
+                                addedGifts = await MobileScannerManager.pushGiftsToPromoStudio(
+                                    giftPairs.map((pair) => ({ code: pair[0], qty: pair[1] }))
+                                );
+                            }
+
                             document.getElementById('ava-welcome-launcher')?.classList.add('hidden');
-                            App.switchView('user');
-                            if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                                Utils.showToast(`Đã mở link IN ĐT (${products.length} SP) với giá mới nhất hôm nay!`);
+                            if (giftPairs.length > 0 && normalPairs.length === 0) {
+                                App.switchView('forecast');
+                                if (typeof PublicGoodsManager !== 'undefined') PublicGoodsManager.switchSubTab('promo');
+                                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                                    Utils.showToast(`Đã mở link Scan (${addedGifts} Tem Khuyến Mãi)!`);
+                                }
+                            } else {
+                                App.switchView('user');
+                                if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                                    const note = addedGifts > 0 ? ` & ${addedGifts} Tem KM (ở mục Hàng hóa → Khuyến Mãi)` : '';
+                                    Utils.showToast(`Đã mở link Scan (${normalPairs.length} SP giá mới nhất${note})!`);
+                                }
                             }
                             return;
                         }
