@@ -2484,38 +2484,7 @@
                                     <div id="zalo-album-status" class="text-[10.5px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 rounded-lg px-2 py-1 hidden"></div>
                                 </div>
 
-                                <!-- CHỌN TRANG CẦN TẢI / IN BỘ ẢNH (KHÔNG TẢI TOÀN BỘ MẶC ĐỊNH) -->
-                                <div id="zalo-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
-                                        <span id="zalo-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
-                                    </div>
-                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
-                                        <button type="button" id="btn-zalo-dl-mode-current" onclick="AdminDealTracker.setZaloDownloadMode('current')" class="py-1 px-1 rounded-md bg-white text-sky-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
-                                        <button type="button" id="btn-zalo-dl-mode-per_cat" onclick="AdminDealTracker.setZaloDownloadMode('per_cat')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate" title="Chọn N trang đầu tiên của mỗi ngành hàng">Mỗi ngành</button>
-                                        <button type="button" id="btn-zalo-dl-mode-custom" onclick="AdminDealTracker.setZaloDownloadMode('custom')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
-                                        <button type="button" id="btn-zalo-dl-mode-all" onclick="AdminDealTracker.setZaloDownloadMode('all')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
-                                    </div>
-                                    <div id="zalo-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
-                                        <div class="flex items-center justify-between gap-1.5">
-                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
-                                            <div class="flex items-center gap-1">
-                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(1)" data-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">1</button>
-                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(2)" data-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">2</button>
-                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(3)" data-per-cat-preset="3" class="px-2 py-0.5 rounded bg-ava-pink border border-ava-pink text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
-                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(5)" data-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">5</button>
-                                                <input type="number" id="zalo-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onZaloPerCatInput()" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800" title="Nhập số trang đầu mỗi ngành">
-                                            </div>
-                                        </div>
-                                        <div id="zalo-per-cat-summary" class="text-[10px] font-semibold text-sky-700">Lấy 3 trang đầu mỗi ngành</div>
-                                    </div>
-                                    <div id="zalo-page-range-wrap" class="hidden space-y-1">
-                                        <input type="text" id="zalo-page-range-input" oninput="AdminDealTracker.onZaloPageRangeInput()" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
-                                    </div>
-                                    <div id="zalo-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
-                                </div>
-
-                                <!-- BẢNG MÀU TEMPLATE (HÔM NAY) -->
+                                                                <!-- BẢNG MÀU TEMPLATE (HÔM NAY) -->
                                 <div class="space-y-2 pb-2.5 border-b border-slate-100">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
@@ -2604,7 +2573,39 @@
                                     </div>
                                 </div>
 
-                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI BỘ ẢNH / IN TRANG ĐÃ CHỌN -->
+<!-- CHỌN TRANG CẦN TẢI / IN BỘ ẢNH (KHÔNG TẢI TOÀN BỘ MẶC ĐỊNH) -->
+                                <div id="zalo-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
+                                        <span id="zalo-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+                                        <button type="button" id="btn-zalo-dl-mode-current" onclick="AdminDealTracker.setZaloDownloadMode('current')" class="py-1 px-1 rounded-md bg-white text-sky-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
+                                        <button type="button" id="btn-zalo-dl-mode-per_cat" onclick="AdminDealTracker.setZaloDownloadMode('per_cat')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate" title="Chọn N trang đầu tiên của mỗi ngành hàng">Mỗi ngành</button>
+                                        <button type="button" id="btn-zalo-dl-mode-custom" onclick="AdminDealTracker.setZaloDownloadMode('custom')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
+                                        <button type="button" id="btn-zalo-dl-mode-all" onclick="AdminDealTracker.setZaloDownloadMode('all')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
+                                    </div>
+                                    <div id="zalo-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(1)" data-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">1</button>
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(2)" data-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">2</button>
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(3)" data-per-cat-preset="3" class="px-2 py-0.5 rounded bg-ava-pink border border-ava-pink text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
+                                                <button type="button" onclick="AdminDealTracker.setZaloPerCatPreset(5)" data-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-ava-pink hover:text-ava-pink transition cursor-pointer">5</button>
+                                                <input type="number" id="zalo-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onZaloPerCatInput()" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800" title="Nhập số trang đầu mỗi ngành">
+                                            </div>
+                                        </div>
+                                        <div id="zalo-per-cat-summary" class="text-[10px] font-semibold text-sky-700">Lấy 3 trang đầu mỗi ngành</div>
+                                    </div>
+                                    <div id="zalo-page-range-wrap" class="hidden space-y-1">
+                                        <input type="text" id="zalo-page-range-input" oninput="AdminDealTracker.onZaloPageRangeInput()" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
+                                    </div>
+                                    <div id="zalo-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
+                                </div>
+
+
+                                                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI BỘ ẢNH / IN TRANG ĐÃ CHỌN -->
                                 <div class="space-y-2 pt-1">
                                     <div class="grid grid-cols-2 gap-2">
                                         <button type="button" onclick="AdminDealTracker.copyCurrentZaloPageImage()" id="btn-copy-zalo-images" class="text-[11px] font-bold text-white bg-ava-pink hover:bg-pink-600 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
@@ -2716,38 +2717,7 @@
                                     <div id="yest-album-status" class="text-[10.5px] font-semibold text-pink-700 bg-pink-50 border border-pink-100 rounded-lg px-2 py-1 hidden"></div>
                                 </div>
 
-                                <!-- CHỌN TRANG MUỐN TẢI / IN -->
-                                <div id="yest-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
-                                        <span id="yest-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
-                                    </div>
-                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
-                                        <button type="button" id="btn-yest-dl-mode-current" onclick="AdminDealTracker.setAlbumDownloadMode('current', 'yesterday')" class="py-1 px-1 rounded-md bg-white text-pink-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
-                                        <button type="button" id="btn-yest-dl-mode-per_cat" onclick="AdminDealTracker.setAlbumDownloadMode('per_cat', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Mỗi ngành</button>
-                                        <button type="button" id="btn-yest-dl-mode-custom" onclick="AdminDealTracker.setAlbumDownloadMode('custom', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
-                                        <button type="button" id="btn-yest-dl-mode-all" onclick="AdminDealTracker.setAlbumDownloadMode('all', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
-                                    </div>
-                                    <div id="yest-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
-                                        <div class="flex items-center justify-between gap-1.5">
-                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
-                                            <div class="flex items-center gap-1">
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(1, 'yesterday')" data-yest-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">1</button>
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(2, 'yesterday')" data-yest-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">2</button>
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(3, 'yesterday')" data-yest-per-cat-preset="3" class="px-2 py-0.5 rounded bg-pink-600 border border-pink-600 text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(5, 'yesterday')" data-yest-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">5</button>
-                                                <input type="number" id="yest-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onAlbumPerCatInput('yesterday')" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800">
-                                            </div>
-                                        </div>
-                                        <div id="yest-per-cat-summary" class="text-[10px] font-semibold text-pink-700">Lấy 3 trang đầu mỗi ngành</div>
-                                    </div>
-                                    <div id="yest-page-range-wrap" class="hidden space-y-1">
-                                        <input type="text" id="yest-page-range-input" oninput="AdminDealTracker.onAlbumPageRangeInput('yesterday')" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
-                                    </div>
-                                    <div id="yest-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
-                                </div>
-
-                                <!-- BẢNG MÀU TEMPLATE (HÔM QUA) -->
+                                                                <!-- BẢNG MÀU TEMPLATE (HÔM QUA) -->
                                 <div class="space-y-2 pb-2.5 border-b border-pink-100">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
@@ -2836,7 +2806,39 @@
                                     </div>
                                 </div>
 
-                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI / IN -->
+<!-- CHỌN TRANG MUỐN TẢI / IN -->
+                                <div id="yest-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
+                                        <span id="yest-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+                                        <button type="button" id="btn-yest-dl-mode-current" onclick="AdminDealTracker.setAlbumDownloadMode('current', 'yesterday')" class="py-1 px-1 rounded-md bg-white text-pink-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
+                                        <button type="button" id="btn-yest-dl-mode-per_cat" onclick="AdminDealTracker.setAlbumDownloadMode('per_cat', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Mỗi ngành</button>
+                                        <button type="button" id="btn-yest-dl-mode-custom" onclick="AdminDealTracker.setAlbumDownloadMode('custom', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
+                                        <button type="button" id="btn-yest-dl-mode-all" onclick="AdminDealTracker.setAlbumDownloadMode('all', 'yesterday')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
+                                    </div>
+                                    <div id="yest-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(1, 'yesterday')" data-yest-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">1</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(2, 'yesterday')" data-yest-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">2</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(3, 'yesterday')" data-yest-per-cat-preset="3" class="px-2 py-0.5 rounded bg-pink-600 border border-pink-600 text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(5, 'yesterday')" data-yest-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-pink-600 hover:text-pink-700 transition cursor-pointer">5</button>
+                                                <input type="number" id="yest-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onAlbumPerCatInput('yesterday')" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800">
+                                            </div>
+                                        </div>
+                                        <div id="yest-per-cat-summary" class="text-[10px] font-semibold text-pink-700">Lấy 3 trang đầu mỗi ngành</div>
+                                    </div>
+                                    <div id="yest-page-range-wrap" class="hidden space-y-1">
+                                        <input type="text" id="yest-page-range-input" oninput="AdminDealTracker.onAlbumPageRangeInput('yesterday')" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
+                                    </div>
+                                    <div id="yest-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
+                                </div>
+
+
+                                                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI / IN -->
                                 <div class="space-y-2 pt-1">
                                     <div class="grid grid-cols-2 gap-2">
                                         <button type="button" onclick="AdminDealTracker.copyCurrentAlbumPageImage('yesterday')" id="btn-copy-yest-images" class="text-[11px] font-bold text-white bg-pink-600 hover:bg-pink-700 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
@@ -2929,38 +2931,7 @@
                                     <div id="flash-album-status" class="text-[10.5px] font-semibold text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-2 py-1 hidden"></div>
                                 </div>
 
-                                <!-- CHỌN TRANG MUỐN TẢI / IN -->
-                                <div id="flash-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
-                                        <span id="flash-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
-                                    </div>
-                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
-                                        <button type="button" id="btn-flash-dl-mode-current" onclick="AdminDealTracker.setAlbumDownloadMode('current', 'flash')" class="py-1 px-1 rounded-md bg-white text-rose-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
-                                        <button type="button" id="btn-flash-dl-mode-per_cat" onclick="AdminDealTracker.setAlbumDownloadMode('per_cat', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Mỗi ngành</button>
-                                        <button type="button" id="btn-flash-dl-mode-custom" onclick="AdminDealTracker.setAlbumDownloadMode('custom', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
-                                        <button type="button" id="btn-flash-dl-mode-all" onclick="AdminDealTracker.setAlbumDownloadMode('all', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
-                                    </div>
-                                    <div id="flash-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
-                                        <div class="flex items-center justify-between gap-1.5">
-                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
-                                            <div class="flex items-center gap-1">
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(1, 'flash')" data-flash-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">1</button>
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(2, 'flash')" data-flash-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">2</button>
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(3, 'flash')" data-flash-per-cat-preset="3" class="px-2 py-0.5 rounded bg-rose-600 border border-rose-600 text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
-                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(5, 'flash')" data-flash-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">5</button>
-                                                <input type="number" id="flash-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onAlbumPerCatInput('flash')" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800">
-                                            </div>
-                                        </div>
-                                        <div id="flash-per-cat-summary" class="text-[10px] font-semibold text-rose-700">Lấy 3 trang đầu mỗi ngành</div>
-                                    </div>
-                                    <div id="flash-page-range-wrap" class="hidden space-y-1">
-                                        <input type="text" id="flash-page-range-input" oninput="AdminDealTracker.onAlbumPageRangeInput('flash')" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
-                                    </div>
-                                    <div id="flash-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
-                                </div>
-
-                                <!-- BẢNG MÀU TEMPLATE (FLASH SALES) -->
+                                                                <!-- BẢNG MÀU TEMPLATE (FLASH SALES) -->
                                 <div class="space-y-2 pb-2.5 border-b border-rose-100">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-xs font-extrabold text-slate-800 tracking-wide">Bảng màu mẫu</span>
@@ -3049,7 +3020,39 @@
                                     </div>
                                 </div>
 
-                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI / IN -->
+<!-- CHỌN TRANG MUỐN TẢI / IN -->
+                                <div id="flash-page-selector" class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10.5px] font-bold text-slate-700">Chọn trang muốn tải / in ảnh</span>
+                                        <span id="flash-page-total-hint" class="text-[10px] font-semibold text-slate-400">Tổng: 0 trang</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-[10px] font-bold">
+                                        <button type="button" id="btn-flash-dl-mode-current" onclick="AdminDealTracker.setAlbumDownloadMode('current', 'flash')" class="py-1 px-1 rounded-md bg-white text-rose-700 shadow-sm transition cursor-pointer truncate">Trang này</button>
+                                        <button type="button" id="btn-flash-dl-mode-per_cat" onclick="AdminDealTracker.setAlbumDownloadMode('per_cat', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Mỗi ngành</button>
+                                        <button type="button" id="btn-flash-dl-mode-custom" onclick="AdminDealTracker.setAlbumDownloadMode('custom', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Nhập trang</button>
+                                        <button type="button" id="btn-flash-dl-mode-all" onclick="AdminDealTracker.setAlbumDownloadMode('all', 'flash')" class="py-1 px-1 rounded-md text-slate-500 hover:text-slate-800 transition cursor-pointer truncate">Tất cả</button>
+                                    </div>
+                                    <div id="flash-per-cat-wrap" class="hidden space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <span class="text-[10px] font-bold text-slate-600 shrink-0">Trang đầu / ngành:</span>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(1, 'flash')" data-flash-per-cat-preset="1" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">1</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(2, 'flash')" data-flash-per-cat-preset="2" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">2</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(3, 'flash')" data-flash-per-cat-preset="3" class="px-2 py-0.5 rounded bg-rose-600 border border-rose-600 text-[10.5px] font-bold text-white transition cursor-pointer">3</button>
+                                                <button type="button" onclick="AdminDealTracker.setAlbumPerCatPreset(5, 'flash')" data-flash-per-cat-preset="5" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700 hover:border-rose-600 hover:text-rose-700 transition cursor-pointer">5</button>
+                                                <input type="number" id="flash-per-cat-pages-input" min="1" value="3" oninput="AdminDealTracker.onAlbumPerCatInput('flash')" class="w-12 text-center bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold text-slate-800">
+                                            </div>
+                                        </div>
+                                        <div id="flash-per-cat-summary" class="text-[10px] font-semibold text-rose-700">Lấy 3 trang đầu mỗi ngành</div>
+                                    </div>
+                                    <div id="flash-page-range-wrap" class="hidden space-y-1">
+                                        <input type="text" id="flash-page-range-input" oninput="AdminDealTracker.onAlbumPageRangeInput('flash')" placeholder="VD: 1, 2, 4 hoặc 1-3" class="ava-input !py-1.5 !px-2.5 text-xs bg-slate-50 font-mono">
+                                    </div>
+                                    <div id="flash-page-range-error" class="hidden text-[10px] font-semibold text-rose-600"></div>
+                                </div>
+
+
+                                                                <!-- KHỐI NÚT HÀNH ĐỘNG: COPY / TẢI / IN -->
                                 <div class="space-y-2 pt-1">
                                     <div class="grid grid-cols-2 gap-2">
                                         <button type="button" onclick="AdminDealTracker.copyCurrentAlbumPageImage('flash')" id="btn-copy-flash-images" class="text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 px-2.5 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
@@ -4676,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '01/01/2027 22:45',
-            version: '2027.01.01-2245',
+            updatedAt: '02/01/2027 08:08',
+            version: '2027.01.02-0808',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
