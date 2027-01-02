@@ -4679,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 08:35',
-            version: '2027.01.02-0835',
+            updatedAt: '02/01/2027 08:42',
+            version: '2027.01.02-0842',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -5067,6 +5067,36 @@
                 }
             },
             
+            syncFromMobileScanner() {
+                if (typeof MobileScannerManager === 'undefined') return;
+                if (!MobileScannerManager.queue || MobileScannerManager.queue.length === 0) {
+                    MobileScannerManager.loadQueue();
+                }
+                const giftItems = (MobileScannerManager.queue || []).filter((it) => it && it.isGift);
+                if (giftItems.length === 0) return;
+
+                let changed = false;
+                giftItems.forEach((it) => {
+                    const code = String(it.product_code || '').trim();
+                    const desiredQty = Math.max(1, parseInt(it.qty, 10) || 1);
+                    const gift = (PublicPromoCatalog.giftList || []).find((g) => g.product_code === code);
+                    if (!gift) return;
+                    const existingCount = this.queue.filter((q) => q.fromMobileScan && q.payload && q.payload.giftCode === code).length;
+                    if (existingCount < desiredQty) {
+                        const payload = this.buildPayload(gift);
+                        for (let i = existingCount; i < desiredQty; i++) {
+                            this.queue.push({ tplIdx: this.tplIndex, payload, fromMobileScan: true });
+                            changed = true;
+                        }
+                        this.activeGiftCode = code;
+                    }
+                });
+                if (changed) {
+                    this.renderQueue();
+                    if (this.activeGiftCode) this.loadGift(this.activeGiftCode);
+                }
+            },
+
             init() {
                 // ÉP TRÌNH DUYỆT XÓA SẠCH CACHE ĐỂ NHẬN CONFIG 70X70 CHUẨN
                 localStorage.removeItem('draft_tpl_TRON');
@@ -22893,6 +22923,7 @@
                 }
                 this.renderList();
                 PublicPromoPrintStudio.init();
+                PublicPromoPrintStudio.syncFromMobileScanner();
             },
 
             async refresh() {
