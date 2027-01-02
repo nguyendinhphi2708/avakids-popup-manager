@@ -24931,6 +24931,7 @@
                 host.innerHTML = pageHtml.join('');
 
                 document.body.classList.add('printing-svg-studio');
+                void host.offsetHeight;
                 const cleanup = () => {
                     document.body.classList.remove('printing-svg-studio');
                     window.removeEventListener('afterprint', cleanup);
