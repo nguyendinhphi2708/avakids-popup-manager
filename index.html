@@ -4679,8 +4679,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 08:52',
-            version: '2027.01.02-0852',
+            updatedAt: '02/01/2027 09:06',
+            version: '2027.01.02-0906',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -24999,12 +24999,16 @@
                     alert('Danh sách đã quét đang trống! Hãy quét ít nhất 1 sản phẩm trước.');
                     return;
                 }
-                const payload = {
-                    items: this.queue.map((it) => [it.product_code, it.qty || 1, it.name || '', it.isGift ? 1 : 0])
-                };
-                const token = SharePopupLink.encode(payload);
+                // Mã hóa siêu gọn: #m=SKU.SL,SKU2g (g = Tem KM, bỏ qua SL nếu = 1)
+                const compactParts = this.queue.map((it) => {
+                    const code = String(it.product_code || '').trim();
+                    const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+                    const qtyPart = qty > 1 ? `.${qty}` : '';
+                    const giftPart = it.isGift ? 'g' : '';
+                    return `${code}${qtyPart}${giftPart}`;
+                });
                 const base = window.location.href.split('#')[0].split('?')[0];
-                const url = `${base}#mprint=${token}`;
+                const url = `${base}#m=${compactParts.join(',')}`;
                 try {
                     await navigator.clipboard.writeText(url);
                     if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
@@ -25150,13 +25154,27 @@
                 }
                 const search = window.location.search || '';
 
-                // Hỗ trợ link từ IN ĐT (#mprint=...) -> luôn tra giá & KM mới nhất tại thời điểm mở
+                // Hỗ trợ link siêu gọn #m=SKU.SL,SKU2g và link cũ #mprint=... -> luôn tra giá & KM mới nhất
+                let mShort = '';
+                if (hash.includes('m=')) mShort = hash.split('m=')[1].split('&')[0];
+                else if (search.includes('m=')) mShort = new URLSearchParams(search).get('m') || '';
+
                 let mToken = '';
                 if (hash.includes('mprint=')) mToken = hash.split('mprint=')[1].split('&')[0];
                 else if (search.includes('mprint=')) mToken = new URLSearchParams(search).get('mprint') || '';
-                if (mToken) {
+
+                if (mShort || mToken) {
                     try {
-                        const data = this.decode(mToken);
+                        const data = mShort
+                            ? {
+                                items: mShort.split(',').filter(Boolean).map((seg) => {
+                                    const isGift = seg.endsWith('g');
+                                    const clean = isGift ? seg.slice(0, -1) : seg;
+                                    const [code, qStr] = clean.split('.');
+                                    return [code, Math.max(1, parseInt(qStr, 10) || 1), '', isGift ? 1 : 0];
+                                })
+                              }
+                            : this.decode(mToken);
                         if (data && Array.isArray(data.items) && data.items.length > 0) {
                             if (window.AvakidsCatalog && typeof window.AvakidsCatalog.refresh === 'function') {
                                 const cur = window.AvakidsCatalog.getItems ? window.AvakidsCatalog.getItems() : [];
