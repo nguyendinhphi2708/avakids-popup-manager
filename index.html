@@ -25493,12 +25493,23 @@
             },
 
             async svgToPngDataUrl(svgMarkup, pxW, pxH) {
-                const fontCss = await this.getEmbeddedFontCss();
-                const enrichedSvg = svgMarkup.replace(
-                    /^<svg ([^>]*)>/,
-                    (m, attrs) => `<svg ${attrs} width="${pxW}" height="${pxH}" preserveAspectRatio="none">${fontCss ? `<style>${fontCss}</style>` : ''}`
-                );
-                const blob = new Blob([enrichedSvg], { type: 'image/svg+xml;charset=utf-8' });
+                await this.ensureBrowserFontsLoaded();
+                const doc = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+                const svgEl = doc.documentElement;
+                const vb = (svgEl.getAttribute('viewBox') || '0 0 100 58').trim().split(/[\s,]+/).map(Number);
+                const vw = vb[2] || 100;
+                const vh = vb[3] || 58;
+
+                // 1) Vẽ toàn bộ hình khối vector (bỏ <text>) bằng SVG -> Canvas
+                const shapesDoc = doc.cloneNode(true);
+                const shapesSvg = shapesDoc.documentElement;
+                shapesSvg.setAttribute('width', String(pxW));
+                shapesSvg.setAttribute('height', String(pxH));
+                shapesSvg.setAttribute('preserveAspectRatio', 'none');
+                shapesSvg.querySelectorAll('text').forEach((t) => t.remove());
+                const shapesMarkup = new XMLSerializer().serializeToString(shapesSvg);
+
+                const blob = new Blob([shapesMarkup], { type: 'image/svg+xml;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 try {
                     const img = await new Promise((resolve, reject) => {
@@ -25514,6 +25525,88 @@
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(0, 0, pxW, pxH);
                     ctx.drawImage(img, 0, 0, pxW, pxH);
+
+                    // 2) Vẽ toàn bộ <text> trực tiếp bằng Canvas 2D (dùng đúng document.fonts đã nạp -> khớp 100% với phép đo MAUIN)
+                    const sx = pxW / vw;
+                    const sy = pxH / vh;
+                    ctx.save();
+                    ctx.scale(sx, sy);
+
+                    const clipMap = new Map();
+                    svgEl.querySelectorAll('clipPath[id]').forEach((cp) => {
+                        const p = cp.querySelector('path[d]');
+                        if (p) clipMap.set(cp.getAttribute('id'), p.getAttribute('d'));
+                    });
+
+                    const parseTransforms = (attr) => {
+                        const ops = [];
+                        const s = String(attr || '');
+                        const re = /(translate|scale)\(([^)]+)\)/g;
+                        let m;
+                        while ((m = re.exec(s)) !== null) {
+                            const nums = m[2].trim().split(/[\s,]+/).map(Number);
+                            ops.push({ type: m[1], nums });
+                        }
+                        return ops;
+                    };
+
+                    const drawNode = (node) => {
+                        if (!node || node.nodeType !== 1) return;
+                        const tag = node.tagName.toLowerCase();
+                        if (tag === 'defs' || tag === 'clippath') return;
+
+                        if (tag === 'g') {
+                            ctx.save();
+                            const tr = node.getAttribute('transform');
+                            if (tr) {
+                                for (const op of parseTransforms(tr)) {
+                                    if (op.type === 'translate') ctx.translate(op.nums[0] || 0, op.nums[1] || 0);
+                                    else if (op.type === 'scale') ctx.scale(op.nums[0] ?? 1, op.nums[1] ?? op.nums[0] ?? 1);
+                                }
+                            }
+                            const cpAttr = node.getAttribute('clip-path') || '';
+                            const cpMatch = cpAttr.match(/url\(#([^)]+)\)/);
+                            if (cpMatch && clipMap.has(cpMatch[1]) && typeof Path2D !== 'undefined') {
+                                ctx.clip(new Path2D(clipMap.get(cpMatch[1])));
+                            }
+                            Array.from(node.children).forEach(drawNode);
+                            ctx.restore();
+                            return;
+                        }
+
+                        if (tag === 'text') {
+                            const txt = node.textContent || '';
+                            if (!txt) return;
+                            const x = Number(node.getAttribute('x') || 0);
+                            const y = Number(node.getAttribute('y') || 0);
+                            const fz = Number(node.getAttribute('font-size') || 4);
+                            const fw = node.getAttribute('font-weight') || '700';
+                            const ff = node.getAttribute('font-family') || "'Be Vietnam Pro', sans-serif";
+                            const fill = node.getAttribute('fill') || '#111111';
+                            const anchor = node.getAttribute('text-anchor') || 'start';
+                            const db = node.getAttribute('dominant-baseline') || '';
+
+                            ctx.save();
+                            // Scale 100px font down by fz/100 để tránh làm tròn subpixel khi fz nhỏ (2..10mm)
+                            const sc = fz / 100;
+                            ctx.translate(x, y);
+                            ctx.scale(sc, sc);
+                            ctx.font = `${fw} 100px ${ff}`;
+                            ctx.fillStyle = fill;
+                            ctx.textAlign = anchor === 'middle' ? 'center' : (anchor === 'end' ? 'right' : 'left');
+                            ctx.textBaseline = db === 'central' ? 'middle' : 'alphabetic';
+                            ctx.fillText(txt, 0, 0);
+                            ctx.restore();
+                            return;
+                        }
+
+                        if (tag === 'svg') {
+                            Array.from(node.children).forEach(drawNode);
+                        }
+                    };
+
+                    drawNode(svgEl);
+                    ctx.restore();
                     return canvas.toDataURL('image/png');
                 } finally {
                     URL.revokeObjectURL(url);

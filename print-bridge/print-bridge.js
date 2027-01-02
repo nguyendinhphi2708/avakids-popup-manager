@@ -82,11 +82,11 @@ function printPngToWindowsA4Printer(base64Str, printerName) {
             `$img = [System.Drawing.Image]::FromFile('${safePath}');`,
             "$pd = New-Object System.Drawing.Printing.PrintDocument;",
             safePrinter ? `$pd.PrinterSettings.PrinterName = '${safePrinter}';` : '',
-            "$pd.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0,0,0,0);",
+            "$pd.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(18,18,18,18);",
             "$a4 = $pd.PrinterSettings.PaperSizes | Where-Object { $_.Kind -eq 'A4' } | Select-Object -First 1;",
             "if ($a4) { $pd.DefaultPageSettings.PaperSize = $a4; }",
             "$pd.PrintController = New-Object System.Drawing.Printing.StandardPrintController;",
-            "$pd.add_PrintPage({ param($s, $e) $e.Graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic; $e.Graphics.DrawImage($img, $e.PageBounds); $e.HasMorePages = $false; });",
+            "$pd.add_PrintPage({ param($s, $e) $e.Graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic; $e.Graphics.DrawImage($img, $e.MarginBounds); $e.HasMorePages = $false; });",
             "try { $pd.Print(); } finally { $img.Dispose(); $pd.Dispose(); }"
         ].filter(Boolean).join(' ');
 
