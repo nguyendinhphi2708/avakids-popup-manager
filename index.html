@@ -1499,14 +1499,83 @@
         <!-- 1B. HÀNG HÓA (XIN DỰ TRÙ & KHUYẾN MÃI - KHO QUÀ WEB) -->
         <!-- ======================================================= -->
         <section id="forecast-view" class="hidden space-y-4">
-            <div class="ava-card overflow-hidden border border-pink-200/80">
+            <!-- SUB-TAB 1: 2 PHẦN ĐỘC LẬP CÓ DẢI MÀU RIÊNG: 1. TÌM MÃ SẢN PHẨM & 2. FILE XIN DỰ TRÙ -->
+            <div id="goods-pane-forecast" class="space-y-5">
+                <!-- PHẦN 1: 1. TÌM MÃ SẢN PHẨM -->
+                <div class="ava-card overflow-hidden border border-pink-200/80">
+                    <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3" style="background: linear-gradient(90deg, #F97316 0%, #E60067 100%);">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-white text-[#F97316] font-black text-sm inline-flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h2 class="text-sm md:text-base font-extrabold tracking-tight">1. Tìm Mã Sản Phẩm</h2>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="text-[11px] font-bold text-white/90 hidden sm:inline">Gõ Mã NCC, Mã SP hoặc Tên sản phẩm</span>
+                            <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
+                                ← Quay lại In Popup
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 space-y-3 bg-white">
+                        <form onsubmit="event.preventDefault(); PublicForecastExport.lookupCode();" class="flex flex-wrap sm:flex-nowrap gap-2">
+                            <input type="text" id="forecast-lookup-input" oninput="PublicForecastExport.onLookupInput()" placeholder="Nhập Mã NCC, Mã SP hoặc gõ Tên sản phẩm (VD: Similac, Bobby, 893...)..." class="ava-input text-xs sm:text-sm py-2 px-3 flex-1 bg-white">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer transition shadow-sm">
+                                Tìm ngay
+                            </button>
+                            <button type="button" onclick="PublicForecastExport.clearLookup()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold shrink-0 cursor-pointer transition">
+                                Xóa
+                            </button>
+                        </form>
+                        <div id="forecast-lookup-result" class="hidden space-y-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- PHẦN 2: 2. FILE XIN DỰ TRÙ -->
+                <div class="ava-card overflow-hidden border border-pink-200/80">
+                    <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3" style="background: linear-gradient(90deg, #F97316 0%, #E60067 100%);">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="w-7 h-7 rounded-lg bg-white text-[#E60067] font-black text-sm inline-flex items-center justify-center shrink-0">2</span>
+                            <h2 class="text-sm md:text-base font-extrabold tracking-tight">2. File Xin Dự Trù</h2>
+                            <span id="forecast-summary-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#E60067]">Đang tải danh mục...</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="PublicForecastExport.selectAll(true)" class="px-3 py-1 rounded-lg bg-white hover:bg-pink-50 text-[#E60067] text-xs font-bold transition cursor-pointer shadow-sm">
+                                Chọn hết
+                            </button>
+                            <button type="button" onclick="PublicForecastExport.selectAll(false)" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
+                                Bỏ chọn hết
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4 bg-white">
+                        <!-- Danh sách checkbox Nhóm Ngành Hàng -->
+                        <div id="forecast-category-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                            <div class="col-span-full text-center py-8 text-xs text-slate-400">Đang tải danh sách nhóm ngành hàng từ kho...</div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                            <div class="text-xs text-slate-500">
+                                File xuất ra định dạng <code class="font-mono font-bold text-slate-700">.xlsx</code> gồm 2 cột: <strong>Mã sản phẩm</strong> (định dạng Text rõ đủ số) &amp; <strong>Tên sản phẩm</strong>.
+                            </div>
+                            <button type="button" id="forecast-btn-download" onclick="PublicForecastExport.downloadExcel()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition cursor-pointer">
+                                <i data-feather="download" class="w-4 h-4"></i>
+                                <span id="forecast-btn-label">Tải Excel</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="goods-promo-shell" class="hidden ava-card overflow-hidden border border-pink-200/80">
                 <div class="px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3" style="background: linear-gradient(90deg, #F97316 0%, #E60067 100%);">
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-lg bg-white text-[#F97316] inline-flex items-center justify-center shrink-0">
                             <i data-feather="package" class="w-4 h-4"></i>
                         </span>
                         <div>
-                            <h2 id="goods-banner-title" class="text-sm md:text-base font-extrabold tracking-tight">File Dự Trù</h2>
+                            <h2 id="goods-banner-title" class="text-sm md:text-base font-extrabold tracking-tight">In Popup Khuyến Mãi</h2>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1521,68 +1590,6 @@
                         <button type="button" onclick="App.switchView('user')" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition cursor-pointer">
                             ← Quay lại In Popup
                         </button>
-                    </div>
-                </div>
-
-                <!-- SUB-TAB 1: TÌM MÃ NCC & FILE XIN DỰ TRÙ -->
-                <div id="goods-pane-forecast" class="p-4 sm:p-5 space-y-5 bg-slate-50/40">
-                    <!-- PHẦN 1: TÌM MÃ NCC -->
-                    <div class="ava-card overflow-hidden">
-                        <div class="ava-step-bar px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <span class="ava-step-num w-7 h-7 rounded-full flex items-center justify-center font-black text-sm">1</span>
-                                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">1. TÌM MÃ NCC</h3>
-                            </div>
-                            <span class="text-[11px] font-bold text-slate-600">Gõ Mã NCC, Mã SP hoặc Tên sản phẩm</span>
-                        </div>
-                        <div class="p-4 sm:p-5 space-y-3">
-                            <form onsubmit="event.preventDefault(); PublicForecastExport.lookupCode();" class="flex flex-wrap sm:flex-nowrap gap-2">
-                                <input type="text" id="forecast-lookup-input" oninput="PublicForecastExport.onLookupInput()" placeholder="Nhập Mã NCC, Mã SP hoặc gõ Tên sản phẩm (VD: Similac, Bobby, 893...)..." class="ava-input text-xs sm:text-sm py-2 px-3 flex-1 bg-white">
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer transition shadow-sm">
-                                    Tìm ngay
-                                </button>
-                                <button type="button" onclick="PublicForecastExport.clearLookup()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold shrink-0 cursor-pointer transition">
-                                    Xóa
-                                </button>
-                            </form>
-                            <div id="forecast-lookup-result" class="hidden space-y-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
-                        </div>
-                    </div>
-
-                    <!-- PHẦN 2: FILE XIN DỰ TRÙ -->
-                    <div class="ava-card overflow-hidden">
-                        <div class="ava-step-bar px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 flex-wrap">
-                                <span class="ava-step-num w-7 h-7 rounded-full flex items-center justify-center font-black text-sm">2</span>
-                                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">2. FILE XIN DỰ TRÙ</h3>
-                                <span id="forecast-summary-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-[#E60067] border border-pink-200">Đang tải danh mục...</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="PublicForecastExport.selectAll(true)" class="px-3 py-1 rounded-lg bg-white/85 hover:bg-white text-[#E60067] border border-pink-200 text-xs font-bold transition cursor-pointer">
-                                    Chọn hết
-                                </button>
-                                <button type="button" onclick="PublicForecastExport.selectAll(false)" class="px-3 py-1 rounded-lg bg-white/80 hover:bg-white text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
-                                    Bỏ chọn hết
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="p-4 sm:p-5 space-y-4">
-                            <!-- Danh sách checkbox Nhóm Ngành Hàng -->
-                            <div id="forecast-category-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                                <div class="col-span-full text-center py-8 text-xs text-slate-400">Đang tải danh sách nhóm ngành hàng từ kho...</div>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                                <div class="text-xs text-slate-500">
-                                    File xuất ra định dạng <code class="font-mono font-bold text-slate-700">.xlsx</code> gồm 2 cột: <strong>Mã sản phẩm</strong> (định dạng Text rõ đủ số) &amp; <strong>Tên sản phẩm</strong>.
-                                </div>
-                                <button type="button" id="forecast-btn-download" onclick="PublicForecastExport.downloadExcel()" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F97316] to-[#E60067] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition cursor-pointer">
-                                    <i data-feather="download" class="w-4 h-4"></i>
-                                    <span id="forecast-btn-label">Tải Excel</span>
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -4761,9 +4768,9 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 12:42',
-            version: '2027.01.02-1242',
-            note: 'Cả 2 chế độ In: nút In ngay (Android/PC) & Trạm In ngầm Brother INA4 qua Supabase (iOS/Android/4G)'
+            updatedAt: '02/01/2027 13:02',
+            version: '2027.01.02-1302',
+            note: 'Tách 2 dải màu riêng biệt ngang hàng: 1. Tìm Mã Sản Phẩm & 2. File Xin Dự Trù'
         };
         (function syncAppBuildBadges() {
             const apply = () => {
@@ -23255,6 +23262,7 @@
             switchSubTab(tab) {
                 this.subTab = tab === 'promo' ? 'promo' : 'forecast';
                 const paneForecast = document.getElementById('goods-pane-forecast');
+                const promoShell = document.getElementById('goods-promo-shell');
                 const panePromo = document.getElementById('goods-pane-promo');
                 const btnForecast = document.getElementById('goods-tab-forecast');
                 const btnPromo = document.getElementById('goods-tab-promo');
@@ -23265,6 +23273,7 @@
                 const promoOffCls = 'px-4 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-xs shadow-sm transition cursor-pointer';
 
                 if (paneForecast) paneForecast.classList.toggle('hidden', this.subTab !== 'forecast');
+                if (promoShell) promoShell.classList.toggle('hidden', this.subTab !== 'promo');
                 if (panePromo) panePromo.classList.toggle('hidden', this.subTab !== 'promo');
                 if (btnForecast) btnForecast.className = this.subTab === 'forecast' ? forecastOnCls : forecastOffCls;
                 if (btnPromo) btnPromo.className = this.subTab === 'promo' ? promoOnCls : promoOffCls;
@@ -24867,8 +24876,7 @@
                 await AvaA4Bridge.printSvgStudio();
             },
 
-            async printSheets() {
-                await this.ensureBrowserFontsLoaded();
+            printSheetsNow() {
                 MAUIN.clearMetrics();
                 const items = this.getActiveQueueItems();
                 const rk = this.activeRenderKind();
@@ -24928,7 +24936,17 @@
                     window.removeEventListener('afterprint', cleanup);
                 };
                 window.addEventListener('afterprint', cleanup);
-                setTimeout(() => window.print(), 120);
+                window.print();
+            },
+
+            async printSheets() {
+                if (this._fontsReady) {
+                    this.printSheetsNow();
+                    return;
+                }
+                await this.ensureBrowserFontsLoaded();
+                this._fontsReady = true;
+                this.printSheetsNow();
             },
 
             async svgToPngDataUrl(svgMarkup, pxW, pxH) {
@@ -25876,13 +25894,16 @@
                     alert('Danh sách đã quét đang trống!');
                     return;
                 }
-                await Promise.all([this.ensureCatalog(), this.ensureGifts()]);
+                if (this.catalogByCode.size === 0 || (this.queue.some((it) => it.isGift) && this.giftByCode.size === 0)) {
+                    await Promise.all([this.ensureCatalog(), this.ensureGifts()]);
+                }
                 const normalItems = this.queue.filter((it) => !it.isGift);
                 const giftItems = this.queue.filter((it) => it.isGift);
                 const hasNearExpiry = normalItems.some((it) => Boolean(it.nearExpiry));
 
+                let productsToSave = [];
                 if (normalItems.length > 0) {
-                    const products = normalItems.map((it) => {
+                    productsToSave = normalItems.map((it, idx) => {
                         const live = this.catalogByCode.get(it.product_code);
                         const rawSale = Number(live ? (live.sale_price || live.original_price) : it.sale_price) || 0;
                         const rawOrig = Number(live ? live.original_price : it.original_price) || 0;
@@ -25892,6 +25913,7 @@
                         const origNum = isNear ? base : rawOrig;
                         const rawPromo = isNear ? '' : (live ? String(live.promo_text || '').trim() : (it.promo_text || ''));
                         return {
+                            id: Date.now() + idx,
                             product_code: it.product_code,
                             name: (live ? live.product_name : it.name) || it.product_code,
                             price: saleNum > 0 ? Math.round(saleNum).toLocaleString('vi-VN') : '',
@@ -25903,39 +25925,42 @@
                             quantity: it.qty || 1
                         };
                     });
-                    await DBManager.clearAll();
-                    await DBManager.addProductsBatch(products);
-                    await ProductController.loadProducts();
-                }
 
-                let addedGifts = 0;
-                if (giftItems.length > 0) {
-                    addedGifts = await this.pushGiftsToPromoStudio(giftItems);
+                    // Cập nhật đồng bộ ngay trong bộ nhớ để giữ nguyên User Gesture cho window.print() trên Android Chrome
+                    if (typeof ProductController !== 'undefined') {
+                        ProductController.products = productsToSave;
+                        ProductController.renderTable(productsToSave);
+                        ProductController.updateCounters();
+                    }
                 }
 
                 if (giftItems.length > 0 && normalItems.length === 0) {
+                    await this.pushGiftsToPromoStudio(giftItems);
                     App.switchView('promo');
                     if (autoPrint) {
-                        setTimeout(() => { PublicPromoPrintStudio.printNow(false); }, 180);
+                        PublicPromoPrintStudio.printNow(false);
                     } else if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                        Utils.showToast(`Đã chuyển ${addedGifts} Tem Khuyến Mãi sang mục Khuyến Mãi!`);
+                        Utils.showToast(`Đã chuyển ${giftItems.length} Tem Khuyến Mãi sang mục Khuyến Mãi!`);
                     }
                 } else {
                     App.switchView('user');
                     if (hasNearExpiry && window.SvgPopupStudio && typeof window.SvgPopupStudio.setKind === 'function') {
                         window.SvgPopupStudio.setKind('lucgiac');
+                    } else if (window.SvgPopupStudio && typeof window.SvgPopupStudio.syncFromProducts === 'function') {
+                        window.SvgPopupStudio.syncFromProducts();
                     }
-                    if (autoPrint) {
-                        setTimeout(() => {
-                            if (window.SvgPopupStudio && typeof window.SvgPopupStudio.printSheets === 'function') {
-                                window.SvgPopupStudio.printSheets();
-                            }
-                        }, 220);
-                    } else if (typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
-                        const msg = addedGifts > 0
-                            ? `Đã chuyển ${normalItems.length} SP sang In Popup & ${addedGifts} Tem KM sang Hàng hóa → Khuyến Mãi!`
-                            : `Đã chuyển ${normalItems.length} SP (giá mới nhất) sang trang In Popup!`;
-                        Utils.showToast(msg);
+                    if (autoPrint && window.SvgPopupStudio && typeof window.SvgPopupStudio.printSheetsNow === 'function') {
+                        window.SvgPopupStudio.printSheetsNow();
+                    }
+                    if (productsToSave.length > 0) {
+                        await DBManager.clearAll();
+                        await DBManager.addProductsBatch(productsToSave);
+                    }
+                    if (giftItems.length > 0) {
+                        await this.pushGiftsToPromoStudio(giftItems);
+                    }
+                    if (!autoPrint && typeof Utils !== 'undefined' && typeof Utils.showToast === 'function') {
+                        Utils.showToast(`Đã chuyển ${normalItems.length} SP (giá mới nhất) sang trang In Popup!`);
                     }
                 }
                 return;
