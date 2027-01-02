@@ -1073,7 +1073,12 @@
                                         <label class="ava-label">Điều kiện áp dụng <span class="text-slate-400 font-normal">(tùy chọn, VD: Áp dụng hóa đơn từ 189k)</span></label>
                                         <input type="text" id="manual-dk" placeholder="Bỏ trống nếu không có điều kiện..." class="ava-input text-xs">
                                     </div>
-                                    <div class="md:col-span-12 flex flex-wrap justify-end items-end gap-3 pt-2 border-t border-slate-100 mt-1">
+                                    <div class="md:col-span-12 flex flex-wrap justify-between items-end gap-3 pt-2 border-t border-slate-100 mt-1">
+                                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-700 text-xs font-extrabold cursor-pointer select-none">
+                                            <input type="checkbox" id="manual-near-expiry" onchange="ProductController.onManualNearExpiryChange(this.checked)" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                                            <span>CẬN DATE (Giảm 50% &amp; bỏ KM)</span>
+                                        </label>
+                                        <div class="flex flex-wrap items-end gap-3 flex-1 justify-end">
                                         <div class="w-28">
                                             <label class="ava-label">Số lượng in</label>
                                             <input type="number" id="manual-quantity" value="1" min="1" class="ava-input font-bold text-center">
@@ -1081,6 +1086,7 @@
                                         <button onclick="ProductController.addManualProduct()" class="ava-btn-primary px-6 flex items-center justify-center shrink-0 w-full md:w-auto" title="Thêm vào danh sách">
                                             <i data-feather="plus" class="w-4 h-4 mr-2"></i> Thêm sản phẩm
                                         </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1677,10 +1683,16 @@
                 <div class="lg:col-span-5 ava-card p-4 border border-slate-200 space-y-3.5">
                     <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                         <span class="text-xs sm:text-sm font-extrabold text-slate-800">Quét mã NCC / Mã SP</span>
-                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
-                            <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
-                            <span>Tự thêm khi quét</span>
-                        </label>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 cursor-pointer select-none">
+                                <input type="checkbox" id="mobile-near-expiry-chk" class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                                <span>CẬN DATE (-50%)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="mobile-auto-add-chk" checked class="w-4 h-4 rounded accent-[#E60067] cursor-pointer">
+                                <span>Tự thêm khi quét</span>
+                            </label>
+                        </div>
                     </div>
 
                     <button type="button" id="mobile-cam-toggle-btn" onclick="MobileScannerManager.toggleCamera()" class="w-full py-2.5 px-4 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2">
@@ -4679,8 +4691,8 @@
          * MỌI LẦN CHỈNH SỬA / CẬP NHẬT CODE PHẢI ĐỔI THỜI GIAN `updatedAt` TẠI ĐÂY TRƯỚC KHI PUSH
          */
         const APP_BUILD_INFO = {
-            updatedAt: '02/01/2027 09:06',
-            version: '2027.01.02-0906',
+            updatedAt: '02/01/2027 09:12',
+            version: '2027.01.02-0912',
             note: 'Kho quà Web: ưu tiên đối chiếu kho giá mới nhất, tách rõ quà Đang chạy hôm nay vs Đã hết hạn'
         };
         (function syncAppBuildBadges() {
@@ -6211,7 +6223,7 @@
                 const name = document.getElementById("manual-name").value.trim();
                 const priceRaw = document.getElementById("manual-price").value.trim();
                 const origRaw = document.getElementById("manual-original-price").value.trim();
-                const promo = document.getElementById("manual-promo").value.trim();
+                let promo = document.getElementById("manual-promo").value.trim();
                 const dkVal = (document.getElementById("manual-dk")?.value || "").trim();
                 const dateVal = document.getElementById("manual-date").value.trim(); 
                 const qty = parseInt(document.getElementById("manual-quantity").value) || 1;
@@ -6221,12 +6233,22 @@
                     return;
                 }
 
-                const priceRes = PriceParser.parse(priceRaw, true); 
+                let priceRes = PriceParser.parse(priceRaw, true);
 
                 let origFormatted = "";
                 if (origRaw) {
                     const origRes = PriceParser.parse(origRaw, true);
                     origFormatted = origRes.formatted;
+                }
+                if (document.getElementById("manual-near-expiry")?.checked) {
+                    const origN = Utils.parseNumericPrice(origFormatted);
+                    const saleN = Utils.parseNumericPrice(priceRes.formatted);
+                    const base = (origN && origN > 0) ? origN : (saleN || 0);
+                    if (base > 0) {
+                        origFormatted = Math.round(base).toLocaleString('vi-VN');
+                        priceRes = PriceParser.parse(String(Math.round(base * 0.5)), true);
+                    }
+                    promo = "";
                 }
 
                 const resolvedImg = this.resolveProductImage({ name });
@@ -6241,6 +6263,10 @@
                     image_url: resolvedImg
                 });
 
+                const nearChk = document.getElementById("manual-near-expiry");
+                const isNearExpiry = Boolean(nearChk?.checked);
+                if (nearChk) nearChk.checked = false;
+
                 document.getElementById("manual-name").value = "";
                 document.getElementById("manual-price").value = "";
                 document.getElementById("manual-original-price").value = "";
@@ -6248,9 +6274,47 @@
                 document.getElementById("manual-promo").value = "";
                 if (document.getElementById("manual-dk")) document.getElementById("manual-dk").value = "";
                 document.getElementById("manual-name").focus();
-                
+
                 await this.loadProducts();
+
+                if (typeof MobileScannerManager !== 'undefined' && MobileScannerManager._returnAfterManualAdd) {
+                    const mSku = MobileScannerManager._manualReturnSku || name;
+                    MobileScannerManager._returnAfterManualAdd = false;
+                    MobileScannerManager._manualReturnSku = '';
+                    const saleN = Utils.parseNumericPrice(priceRes.formatted) || 0;
+                    const origN = Utils.parseNumericPrice(origFormatted) || 0;
+                    MobileScannerManager.addProductToQueue({
+                        product_code: mSku,
+                        product_name: name,
+                        sale_price: saleN,
+                        original_price: origN,
+                        promo_text: isNearExpiry ? '' : (promo || '')
+                    }, qty, mSku);
+                    App.switchView('mobile-scan');
+                    Utils.showToast("Đã thêm sản phẩm & quay lại Scan Mã Sản Phẩm!");
+                    return;
+                }
                 Utils.showToast("Đã thêm sản phẩm thành công!");
+            },
+
+            onManualNearExpiryChange(checked) {
+                if (!checked) return;
+                const origEl = document.getElementById('manual-original-price');
+                const priceEl = document.getElementById('manual-price');
+                const promoEl = document.getElementById('manual-promo');
+                if (!priceEl) return;
+
+                const origNum = Utils.parseNumericPrice(origEl?.value || '');
+                const saleNum = Utils.parseNumericPrice(priceEl.value || '');
+                const base = (origNum && origNum > 0) ? origNum : ((saleNum && saleNum > 0) ? saleNum : 0);
+                if (base > 0) {
+                    if (origEl && (!origNum || origNum <= 0)) {
+                        origEl.value = Math.round(base).toLocaleString('vi-VN');
+                    }
+                    priceEl.value = Math.round(base * 0.5).toLocaleString('vi-VN');
+                }
+                if (promoEl) promoEl.value = '';
+                Utils.showToast('Đã áp dụng CẬN DATE: giảm 50% & bỏ khuyến mãi!');
             },
 
             async deleteProduct(id) {
@@ -24803,7 +24867,7 @@
                                     </div>
                                     <div class="text-xs text-slate-600 mt-1">Mã này có trong danh mục tổng nhưng chưa đồng bộ giá bán trên web AVAKids.</div>
                                 </div>
-                                <button type="button" onclick="App.switchView('user'); setTimeout(() => { document.querySelectorAll('.ist-tab-btn, .tab-btn').forEach(b => { if(/gõ tay/i.test(b.textContent)) b.click(); }); const nm=document.getElementById('manual-name'); if(nm){ nm.value='${Utils.escapeHTML(s)}'; nm.focus(); } }, 80);" class="px-3 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                                <button type="button" onclick="MobileScannerManager._returnAfterManualAdd=true; MobileScannerManager._manualReturnSku='${Utils.escapeHTML(s)}'; App.switchView('user'); setTimeout(() => { document.querySelectorAll('.ist-tab-btn, .tab-btn').forEach(b => { if(/gõ tay/i.test(b.textContent)) b.click(); }); const nm=document.getElementById('manual-name'); if(nm){ nm.value='${Utils.escapeHTML(s)}'; nm.focus(); } }, 80);" class="px-3 py-2 rounded-xl bg-[#E60067] hover:bg-[#b9055f] text-white text-xs font-extrabold shrink-0 cursor-pointer">
                                     Gõ giá in
                                 </button>
                             </div>
@@ -24894,17 +24958,31 @@
 
             addProductToQueue(item, qty = 1, barcode = '') {
                 const code = String(item.product_code || '').trim();
-                const existing = this.queue.find((q) => q.product_code === code);
+                const isNear = Boolean(document.getElementById('mobile-near-expiry-chk')?.checked);
+                const rawSale = Number(item.sale_price || item.original_price || 0);
+                const rawOrig = Number(item.original_price || 0);
+                const base = rawOrig > 0 ? rawOrig : rawSale;
+                const finalSale = isNear ? Math.round(base * 0.5) : rawSale;
+                const finalOrig = isNear ? base : rawOrig;
+                const finalPromo = isNear ? '' : ((item.promo_text && item.promo_text !== 'Không có') ? String(item.promo_text).trim() : '');
+
+                const existing = this.queue.find((q) => !q.isGift && q.product_code === code);
                 if (existing) {
                     existing.qty = Math.max(1, Number(existing.qty || 1) + qty);
+                    if (isNear) {
+                        existing.sale_price = finalSale;
+                        existing.original_price = finalOrig;
+                        existing.promo_text = '';
+                    }
                 } else {
                     this.queue.unshift({
                         product_code: code,
                         barcode: barcode || code,
-                        name: String(item.product_name || code).trim(),
-                        sale_price: Number(item.sale_price || item.original_price || 0),
-                        original_price: Number(item.original_price || 0),
-                        promo_text: (item.promo_text && item.promo_text !== 'Không có') ? String(item.promo_text).trim() : '',
+                        name: String(item.product_name || item.name || code).trim(),
+                        sale_price: finalSale,
+                        original_price: finalOrig,
+                        promo_text: finalPromo,
+                        nearExpiry: isNear,
                         qty: Math.max(1, qty)
                     });
                 }
@@ -25297,7 +25375,7 @@
             setTimeout(() => SharePopupLink.checkUrlAndImport(), 350);
         });
     </script>
-    <script src="in-sieu-toc.js?v=20270101g"></script>
+    <script src="in-sieu-toc.js?v=20270102a"></script>
     <div id="svg-print-host"></div>
 </body>
 </html>
