@@ -16,36 +16,49 @@ const DEFAULT_SUPABASE_KEY = 'sb_publishable_2LbdQ1yiwnrK-FUi5ipI9Q_pzNe7hIz';
 
 function detectWindowsA4Printer(preferredName = 'INA4') {
     if (process.platform !== 'win32') return '';
+    let list = [];
     try {
         const ps = 'Get-CimInstance Win32_Printer | Select-Object Name, DriverName, PortName, Default | ConvertTo-Json -Compress';
         const out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 12000 }).trim();
-        if (!out) return '';
-        const parsed = JSON.parse(out);
-        const list = (Array.isArray(parsed) ? parsed : [parsed]).filter((p) => p && p.Name);
-        if (list.length === 0) return '';
-
-        const pref = String(preferredName || 'INA4').trim().toLowerCase();
-        const exact = list.find((p) => String(p.Name).trim().toLowerCase() === pref);
-        if (exact) return exact.Name;
-
-        const ina4 = list.find((p) => /\bina4\b|ina4/i.test(String(p.Name)));
-        if (ina4) return ina4.Name;
-
-        const brother = list.find((p) => /brother|hl-l23|mfc-|dcp-|canon|hp\s|posm/i.test(`${p.Name || ''} ${p.DriverName || ''}`));
-        if (brother) return brother.Name;
-
-        const isVirtual = (n) => /fax|xps|pdf|onenote|send to|snagit|anydesk/i.test(String(n || ''));
-        const defReal = list.find((p) => p.Default && !isVirtual(p.Name));
-        if (defReal) return defReal.Name;
-
-        const firstReal = list.find((p) => !isVirtual(p.Name) && !/nhiet|tm-t|80mm/i.test(String(p.Name)));
-        if (firstReal) return firstReal.Name;
-
-        return list[0].Name || '';
+        if (out) {
+            const parsed = JSON.parse(out);
+            list = (Array.isArray(parsed) ? parsed : [parsed]).filter((p) => p && p.Name);
+        }
     } catch (err) {
-        console.warn('[PrintBridge] Loi do may in A4:', err.message);
-        return '';
+        console.warn('[PrintBridge] Win32_Printer fallback:', err.message);
     }
+
+    if (list.length === 0) {
+        try {
+            const ps2 = 'Add-Type -AssemblyName System.Drawing; [System.Drawing.Printing.PrinterSettings]::InstalledPrinters | ForEach-Object { [PSCustomObject]@{ Name=$_; DriverName=""; Default=$false } } | ConvertTo-Json -Compress';
+            const out2 = execSync(`powershell -NoProfile -Command "${ps2.replace(/"/g, '\\"')}"`, { encoding: 'utf8', timeout: 8000 }).trim();
+            if (out2) {
+                const parsed2 = JSON.parse(out2);
+                list = (Array.isArray(parsed2) ? parsed2 : [parsed2]).filter((p) => p && p.Name);
+            }
+        } catch (_) {}
+    }
+
+    if (list.length === 0) return '';
+
+    const pref = String(preferredName || 'INA4').trim().toLowerCase();
+    const exact = list.find((p) => String(p.Name).trim().toLowerCase() === pref);
+    if (exact) return exact.Name;
+
+    const ina4 = list.find((p) => /\bina4\b|ina4/i.test(String(p.Name)));
+    if (ina4) return ina4.Name;
+
+    const brother = list.find((p) => /brother|hl-l23|mfc-|dcp-|canon|hp\s|posm/i.test(`${p.Name || ''} ${p.DriverName || ''}`));
+    if (brother) return brother.Name;
+
+    const isVirtual = (n) => /fax|xps|pdf|onenote|send to|snagit|anydesk/i.test(String(n || ''));
+    const defReal = list.find((p) => p.Default && !isVirtual(p.Name));
+    if (defReal) return defReal.Name;
+
+    const firstReal = list.find((p) => !isVirtual(p.Name) && !/nhiet|tm-t|80mm/i.test(String(p.Name)));
+    if (firstReal) return firstReal.Name;
+
+    return list[0].Name || '';
 }
 
 function printPngToWindowsA4Printer(base64Str, printerName) {
@@ -132,6 +145,7 @@ function loadConfig() {
         printer2Name: raw.printer2Name || detected[1]?.name || 'May In Nhiet 2',
         printer2Ip: String(raw.printer2Ip || detected[1]?.ip || '').trim(),
         printer2Port: Number(raw.printer2Port || detected[1]?.port) || 9100,
+        printerA4Name: String(raw.printerA4Name || '').trim(),
         pollIntervalMs: Math.max(700, Number(raw.pollIntervalMs) || 1200),
         threshold: Math.min(240, Math.max(80, Number(raw.threshold) || 175)),
         feedLinesAfterCut: Math.min(8, Math.max(2, Number(raw.feedLinesAfterCut) || 4)),
@@ -429,7 +443,7 @@ async function processPendingJobs(cfg) {
 
             const isA4Job = Number(job.paper_width_mm) >= 200 || Number(job.printer_slot) === 99 || /^INA4$/i.test(String(job.printer_name || ''));
             if (isA4Job) {
-                const a4Name = detectWindowsA4Printer(job.printer_name || 'INA4');
+                const a4Name = detectWindowsA4Printer(cfg.printerA4Name || job.printer_name || 'INA4');
                 if (!a4Name) {
                     throw new Error('Khong tim thay may in A4 (INA4 / Brother) tren may tinh Windows.');
                 }
